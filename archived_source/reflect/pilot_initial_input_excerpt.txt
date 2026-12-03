@@ -1,0 +1,17 @@
+# SOURCE Reports/RoboCasa_AllFailures_20261110/pilot.py lines 14-17
+def base(row):
+ root=B/'base_inputs'/row['case_id'];l=read(B/'hashes'/f"{row['case_id']}_base.json")
+ for rel,h in l['files'].items():assert sha(root/rel)==h,'Base changed: '+rel
+ return root,read(root/'bundle.json')
+
+# SOURCE Reports/RoboCasa_AllFailures_20261110/pilot.py lines 19-27
+def base_items(row):
+ root,bundle=base(row);records=bundle['records']
+ # Exact existing REFLECT initial material, in original order, not re-selected.
+ items=[{'type':'text','text':json.dumps({'metadata':{k:v for k,v in bundle.items() if k!='records'},'raw_records':[V.wire_record(r) for r in records if 'payload'in r]},ensure_ascii=False)}]
+ for r in records:
+  if 'image'in r:
+   p=root/r['image'];assert sha(p)==r['original_payload_sha256']
+   items.extend([{'type':'text','text':json.dumps(V.wire_record(r),ensure_ascii=False)},{'type':'image','url':'data:image/png;base64,'+base64.b64encode(p.read_bytes()).decode()}])
+ return items
+

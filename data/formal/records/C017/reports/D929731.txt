@@ -1,0 +1,99 @@
+# C017 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **pick the potato from the plate and place it in the pan**, not to move the plate onto the stove (R0001).
+
+The evidence comprises tool calls, endpoint robot states and images for steps 0–24, Planner commentary, benchmark feedback, and sampled frames from a 242.25-second agent-view recording. Video time and tool steps are **not exactly aligned**; the chronology below uses each independently (R0002–R0003). Continuous wrist video, contact forces, continuous depth, and complete object trajectories are unavailable. Thus, object relocation is often clearer than the exact grasp, contact, or release mechanism.
+
+The brown elongated object is consistently identifiable as the task potato, the orange wood-patterned dish as the source plate, and the black handled vessel as the destination pan (R0146–R0148). Historical Planner explanations and the final written summary are interpretations, not independent verification.
+
+## Chronological process and important findings
+
+### 1. Initial search exposed the wrong side of the workspace
+
+At step 0, the pan was visible on the stove, but the plate and potato were outside the displayed views (R0104–R0106). The Planner sampled visible geometry, queried the world map, and read a prior record describing a successful **lemon** task. That record does not establish anything about success in this potato run (R0277–R0282).
+
+The first lateral command moved the base approximately 4.7 cm. The Planner then acknowledged that the shift had gone toward the stove’s right side rather than exposing the intended left counter (R0108; R0356–R0357). Navigation toward a sampled left-counter point subsequently failed to meet its tolerance: final distance was approximately 1.00 m versus a requested 0.65 m after 300 steps, with `ok:false` but `stuck:false` (R0115).
+
+The resulting images showed the corner counter rather than the source objects (R0118–R0120). Independently, video samples at **2.55–15.3 s** show a nearly unchanged corner-counter view (R0005–R0010). This supports ineffective early search, but not a specific collision or navigation-controller fault.
+
+### 2. Two full-body skill executions did not establish a target grasp
+
+Despite the source remaining out of view, the Planner dispatched the complete task to `rldx_skill`, then repeated it, describing the second call as preserving visual history (R0359–R0362).
+
+Both executions, at steps 3–4, reached their configured cap: 40 chunks and 320 applied action steps. Both returned `ok:true`, but no detected grasp, no identified grasp object, and no placement success (R0122–R0131). The first also reported 0.127 m of base drift, compared with 0.003 m on the second.
+
+These were completed policy executions, **not successful task executions**. Their endpoint feedback does not prove that no incidental contact occurred anywhere within either call. Video samples at **17.85–48.45 s** show arm movement around the stove/right edge without a visible potato-to-pan transfer (R0011–R0023).
+
+### 3. Reorientation found the source, but the policy lifted the plate
+
+Two turning commands at steps 5–6 exposed the source on the right-hand counter (R0136, R0143, R0146–R0148). This was genuine recovery from the initial visibility problem. The Planner sampled the potato, plate, and pan and switched to `rldx_arm` with the unchanged full-task prompt (R0299–R0305; R0365–R0366). At **51–61.2 s**, the video clearly shows the potato resting on the plate beside the stove and the arm approaching that area (R0024–R0028).
+
+The first arm-policy execution, step 7, produced the principal object-handling deviation:
+
+- The plate was raised and tilted near the gripper.
+- The potato was no longer on it and lay at the stove/counter’s right-front edge.
+- The black pan remained separate on the stove.
+
+These relations are visible in the step-7 images (R0153–R0155). Video samples bracket the transition between the source-area approach at **61.2–63.75 s** and the raised plate with separated potato at **66.3 s** (R0028–R0030). The exact instant and mechanism of separation are not resolved.
+
+The tool reported `grasped:true`, `grasp_detected:true`, and `held_apart:true`, but also `grasp_contact:false` and `grasp_obj:null` (R0150). The images establish plate manipulation; the flags do **not** establish a potato grasp.
+
+The Planner recognized the plate lift and displaced potato, but chose another identical full-task continuation (R0367). By step 8, the plate had been set on the stovetop while the potato remained at the edge (R0160–R0162). The same arrangement is visible at **68.85–71.4 s** (R0031–R0032).
+
+### 4. Repeated continuations stalled; manual staging enabled a partial recovery
+
+The Planner continued the policy at steps 9–10 before intervening. Neither call reported a grasp, and their reported `peak_lift` values were only 0.004 and 0.013; the potato remained separate from the plate (R0164–R0176). Video samples across approximately **74–115 s** likewise show little change in the object arrangement despite small arm/view changes (R0033–R0049).
+
+The Planner then re-localized the potato at approximately `[4.616, -1.889, 0.957]` and issued two Cartesian waypoints, ending approximately 12 cm above that sampled surface (R0313–R0318). Both `move_to` calls reached their commanded positions within about 1 cm, and the proximity feedback changed to `gripper_obj_far:false` at step 12 (R0178, R0185–R0186). This demonstrates successful positioning, not a grasp.
+
+Step 13 brought the gripper down near the potato without a reported grasp (R0191–R0197). Step 14 then produced a meaningful but incomplete recovery: the potato returned to the plate, now on the stove, rather than entering the pan (R0202–R0204).
+
+The video supports that sequence: the gripper approaches the edge object around **132.55 s**, moves toward the plate at **135.1–137.65 s**, and withdraws with the potato visible on the plate at **140.2 s** (R0056–R0059). Step 14 reported `grasp_detected:true` and `grasp_obj:"obj"`, but `grasped:false` at completion (R0199). Together, the images and feedback support transient object handling followed by release; they do not establish every intervening contact.
+
+Returning the potato to the plate recovered the displaced source relationship. It did **not** satisfy the required destination relationship.
+
+### 5. Further staging and policy calls failed to complete the remaining transfer
+
+The Planner again allowed two uninterrupted full-task calls, steps 15–16. Both ended without detected grasp or placement, with little reported lifting motion (R0206–R0215). Video samples at **145.3–178.45 s** show the potato staying on the plate while the arm remains largely withdrawn or makes limited adjustments (R0061–R0074).
+
+After fresh localization of the potato and pan, two more Cartesian moves at steps 17–18 reached their waypoints within approximately 8–10 mm. Proximity again became `gripper_obj_far:false` (R0327–R0334; R0228). Nevertheless, the subsequent individual arm-policy executions at steps 19–20 ended without a grasp and with the gripper far from the target (R0234–R0243).
+
+The Planner explicitly described withdrawal without grasping, then chose another continuation before fallback (R0381–R0382). Video samples show a close approach around **181–186.1 s**, followed by withdrawal and unchanged potato-on-plate placement through **214.15 s** (R0075–R0088).
+
+Thus, the run was not simply unable to reach the vicinity of the potato. Several positioning operations succeeded, but those close starting poses repeatedly failed to yield a sustained grasp and correct placement.
+
+### 6. Scripted fallback failed during descent; the final policy call did not recover
+
+After two further successful waypoints at steps 21–22, the Planner invoked `scripted_grasp` using the refreshed potato surface coordinates, a 0.12 m approach height, and a −0.015 m grasp offset (R0248, R0255, R0340–R0345).
+
+The fallback returned **`ok:false`, `stage:"descent"` after 200 steps**, with a final reported distance of approximately 15.8 mm (R0262). Close-up imagery shows the potato near the fingers, but does not establish a secured grasp (R0265–R0267). The base also changed position and rose approximately 16.5 mm between steps 22 and 23, while the finger coordinates became asymmetric (R0254, R0261). These are notable accompanying state changes, not proof of a particular collision.
+
+The Planner handed this close pose back to the arm policy (R0386). Step 24 again reached the execution cap, ending with an open gripper, no detected grasp, and no container placement (R0269–R0271). Video samples show a prolonged close approach at **216.7–226.9 s**, followed by withdrawal; the potato remains on the plate through **242.2 s** (R0089–R0099).
+
+The Planner finally recorded and submitted `stuck` (R0349–R0352). That administrative completion is separate from the failed physical task.
+
+## Explanations, competing evidence, and unresolved issues
+
+- **Early visibility and positioning difficulties plausibly contributed to the first failures.** The source was absent from the initial views, and navigation missed its tolerance. However, visibility later improved and successful close approaches still failed, so early search difficulty cannot explain the entire trajectory.
+
+- **The policy manipulated the wrong object and later used the wrong destination.** Plate relocation and potato return-to-plate are directly supported by images. If caused by object-role confusion or an unsuitable learned action sequence, those mechanisms would fit the behavior. Alternatively, grasp geometry may have favored the plate, followed by local recovery behavior. The evidence does not reveal the policy’s internal interpretation.
+
+- **The potato may have slipped off as the plate tilted.** The sequence is compatible with that explanation, but pushing or another contact could also have displaced it. Sparse frames and missing force data prevent choosing a mechanism.
+
+- **Repeated continuation did not reliably advance the task.** The Planner deliberately repeated the same prompt after both plate handling and potato recovery. All 13 VLA executions reached the same cap rather than a verified task-completion condition (for example, R0122, R0150, R0199, R0269). This supports a pattern of repeated ineffective execution, not proof that merely increasing or decreasing the cap would solve it.
+
+- **Grasp and lift summaries require caution.** Step 7’s positive grasp flags coincided with plate handling, while step 14’s detected grasp ended with no object held. `peak_lift` is not independently defined as potato elevation and cannot establish a successful target lift.
+
+- **Fallback descent failure has no established physical root cause.** Contact interference, approach orientation, controller tolerance, or targeting error remain possible. Successful preceding waypoints counter an explanation of general arm immobility, but do not demonstrate that the descent path was feasible.
+
+- **A synchronization fault is unproven.** Offline raw records mark `vla_desync:true` after manual actions and `false` after policy executions (e.g., R0318–R0320). Their semantics are unspecified; neither these flags nor Planner claims about preserving history establish stale perception or a causal history-management error.
+
+## Final synthesis
+
+This run progressed from **ineffective search**, to **successful source discovery**, to **plate manipulation that separated the potato from its source**, then to **partial recovery onto the relocated plate**, followed by **repeated unsuccessful regrasp attempts and a failed scripted descent**.
+
+The final physical evidence shows the potato on the plate beside the pan, not inside it (R0272–R0274; R0099, 242.2 s). Benchmark feedback agrees: `obj_in_container:false` and `success:false` at step 24, with no recorded endpoint success earlier (R0270–R0271).
+
+The narrowly supported avoidance lesson is to distinguish **interaction from target progress**: a raised plate, a positive generic grasp flag, or proximity to the potato should not be treated as evidence of the required potato-to-pan transfer. The repeated capped calls also support checking for actual object-relation changes before continuing unchanged. This evidence does not justify a specific replacement grasp pose, controller adjustment, or synchronization repair.

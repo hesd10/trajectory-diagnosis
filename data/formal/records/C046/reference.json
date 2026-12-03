@@ -1,0 +1,161 @@
+{
+  "case_id": "C046",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot lowers and advances its gripper toward the bread already protruding from a toaster slot.",
+      "necessary_components": [
+        "The approached object is the task bread, initially in the toaster slot.",
+        "The gripper moves from a raised pose toward the bread at the top of the toaster."
+      ],
+      "auxiliary_evidence": [
+        "An initial wrist-camera back-projection query returns valid positions.",
+        "The first skill return does not report a grasp."
+      ],
+      "importance": "Establishes the actual interaction target and initial progress, rather than implying that the robot first operated the lever or approached the plate.",
+      "evidence": [
+        "R0104–R0106: initial camera images show bread protruding from the toaster.",
+        "R0111–R0112: the gripper has approached the slot and bread.",
+        "R0004–R0015, video frames 0–259: downward and forward approach.",
+        "R0160–R0163: initial localization query and first full-task action return."
+      ],
+      "time_scope": "Tool steps 0–1; video approach approximately 0–13 seconds. Exact video-to-tool synchronization is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "This approach alone demonstrates a successful lever press."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "Positive grasp reporting initially lacks contact confirmation, then changes to explicit object-contact reporting.",
+      "necessary_components": [
+        "At the early positive-grasp returns, grasp detection is reported without grasp contact or an identified grasped object.",
+        "A later return reports contact with an object; this is stronger feedback, not proof of successful bread extraction."
+      ],
+      "auxiliary_evidence": [
+        "Step 1 reports no grasp; steps 2–3 report grasped and grasp_detected but no contact and a null object.",
+        "Step 4 reports grasp_contact and names the object as obj.",
+        "The reported gripper opening narrows."
+      ],
+      "importance": "Prevents conflating the first positive grasp flag with a verified, transport-ready bread grasp.",
+      "evidence": [
+        "R0163, R0165, R0167 and R0169: successive grasp and contact feedback.",
+        "R0112, R0119, R0126 and R0133: wrist images show the bread remaining at the toaster during these reporting changes."
+      ],
+      "time_scope": "Tool steps 1–4, especially detection-only returns at 2–3 followed by contact reporting at 4. Corresponding video times are unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Detection-only feedback proves a secure physical grasp.",
+        "The generic identifier obj independently establishes a detailed object model or grasp mechanism."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "The bread's slot-membership feedback temporarily changes to outside the slot, then returns to inside.",
+      "necessary_components": [
+        "Middle action returns classify the task bread as outside its toaster slot.",
+        "Subsequent returns restore the in-slot classification."
+      ],
+      "auxiliary_evidence": [
+        "toast_in_slot is false at steps 3–4 and true again at steps 5–7; it was also true through step 2.",
+        "The reported slot identifier remains unchanged.",
+        "Paired wrist images continue to show bread aligned with the toaster slot."
+      ],
+      "importance": "Preserves a reversible progress signal that would be lost in an account claiming either completely unchanged feedback or sustained successful removal.",
+      "evidence": [
+        "R0165, R0167, R0169, R0171, R0173 and R0175: slot-membership sequence.",
+        "R0126, R0133 and R0140: original wrist pixels during and after the temporary classification change."
+      ],
+      "time_scope": "Tool steps 3–4 for the temporary outside classification; restored by step 5 and retained through step 7. Exact physical transition times and video mapping are unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The flag changes establish complete physical extraction followed by deliberate reinsertion.",
+        "The temporary outside classification proves toaster ejection or a completed heating cycle."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "Repeated continuations of the same full-task action stall at the bread, with continued contact reporting but negligible lifting progress.",
+      "necessary_components": [
+        "The same full-task action is continued repeatedly rather than replaced by a distinct recovery action.",
+        "Later continuations continue reporting object contact.",
+        "The arm remains at the toaster and the bread is not meaningfully lifted away."
+      ],
+      "auxiliary_evidence": [
+        "Seven action calls use the unchanged task prompt and return status cap.",
+        "Later reported peak_lift values are only 0.001–0.003.",
+        "Later end-effector positions are nearly unchanged.",
+        "No separate manual recovery command appears among the recorded continuations."
+      ],
+      "importance": "Explains the prolonged lack of progress and the unsuccessful continuation strategy, rather than reducing the execution to a single failed reach.",
+      "evidence": [
+        "R0163–R0175, odd-numbered raw action returns: unchanged prompts and capped returns.",
+        "R0171, R0173 and R0175: continued contact reporting with very small lift metrics.",
+        "R0139–R0140, R0146–R0147 and R0153–R0155: later camera states remain at the toaster.",
+        "Viewed video samples from R0015 through R0099: prolonged near-static toaster interaction."
+      ],
+      "time_scope": "Repeated action returns at tool steps 1–7; sustained later stall especially steps 5–7. Video shows the near-static interaction approximately 13–111.95 seconds, without an exact tool-step mapping.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A specific collision, mechanical jam, controller defect or synchronization mechanism is established as the cause.",
+        "Continued contact reporting proves an independently supported, secure grasp."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "The execution ends unsuccessful and is closed as stuck, without an established toaster cycle or bread delivery to the dining-counter plate.",
+      "necessary_components": [
+        "Every recorded task-progress state reports the toaster off; successful activation and a subsequent lever-pop cycle are not established.",
+        "Delivery of the bread to the requested dining-counter plate is not achieved in the execution evidence.",
+        "Final task-success feedback is negative and the finish action closes the run as stuck."
+      ],
+      "auxiliary_evidence": [
+        "Task-success feedback is negative at every recorded step.",
+        "The environment termination flag is still false at the final state; stuck is the explicit finish status.",
+        "The destination plate is not visible in the inspected camera views."
+      ],
+      "importance": "Distinguishes the task's unmet prerequisites and delivery objective from mere contact progress, and records the actual terminal disposition.",
+      "evidence": [
+        "TASK.json and R0001: required toaster-start, lever-pop and plate-delivery order.",
+        "R0157 and R0163–R0175, odd-numbered raw action returns: toaster-off and unsuccessful feedback at all recorded states.",
+        "R0153–R0155 and R0098–R0099: final images still show the toaster interaction, not plate delivery.",
+        "R0178–R0179: finish command and acknowledgement with status stuck."
+      ],
+      "time_scope": "Task-progress checkpoints at tool steps 0–7; terminal state at step 7 followed by finish at stream line 435. Final video frame is 2239 at 111.95 seconds; exact cross-clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Checkpoint toaster-off feedback alone proves the toaster was continuously off between every checkpoint.",
+        "The finish summary is independent visual proof of the physical outcome."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json, read completely; task and alignment metadata R0001–R0003 supplied in the original index.",
+    "Raw records inspected with read_records: R0157, R0160, R0161, R0163, R0165, R0167, R0169, R0171, R0173, R0175, R0178 and R0179.",
+    "Original state pixels: R0104–R0106, R0111–R0113, R0118–R0119, R0125–R0126, R0132–R0133, R0139–R0140, R0146–R0147 and R0153–R0155.",
+    "Original video pixels: R0004–R0021, R0024, R0027, R0031, R0034, R0037, R0041, R0044, R0047, R0051, R0054, R0057, R0060, R0063, R0067, R0070, R0073, R0076, R0079, R0082, R0083, R0086, R0089, R0092, R0095, R0098 and R0099."
+  ],
+  "limitations": [
+    "Video was inspected through distributed original frames, not every frame. The arm occludes portions of the toaster interaction; continuous wrist footage is unavailable.",
+    "Tool steps, stream lines, wall time and video presentation time cannot be exactly synchronized.",
+    "The physical cause of the stall, secure-grasp mechanics and the physical meaning of transient slot-membership changes remain unresolved.",
+    "Missing continuous depth, contact force, audio and precise scene geometry limit contact and lever-cycle judgments.",
+    "Historical robot-authored summaries were not treated as independent physical evidence. Offline feedback was not automatically attributed to Planner knowledge.",
+    "The observed vla_desync flag change does not establish its implementation meaning or a causal mechanism."
+  ],
+  "protocol_issues": [
+    "R0159 embeds prior-run memory in the supplied input despite the no-memory/no-other-cases restriction. Its contents were excluded from reference reasoning; no linked memory file or other case was accessed."
+  ]
+}

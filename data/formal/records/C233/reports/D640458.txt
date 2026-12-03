@@ -1,0 +1,97 @@
+# C233 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to take a straw from the front drawer and place it inside a glass cup on the dining counter (R0001). **The recorded run stalled before confirmed drawer opening or straw acquisition**, rather than during transport or cup insertion.
+
+Evidence includes tool steps 0–5, Planner statements, returned camera images, and sampled frames from a 66.3-second agent-view recording. Video seconds cannot be mapped exactly to tool steps; frame zero is not guaranteed to be the reset state (R0002–R0003). There is no continuous wrist view, contact-force history, or precise object-state history. Consequently, the evidence supports “no confirmed grasp or visible drawer opening,” not an absolute claim that no incidental contact ever occurred.
+
+The straw is not visually identified, and neither is the destination glass. A tall light-colored object on the countertop remains visible, but the supplied evidence does not establish that it is the target cup (R0104–R0106; R0139–R0141). “Straw inside the drawer” is the task’s intended initial relation, not a directly observed object location.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and choice of strategy — step 0
+
+The initial images show the arm above a dark countertop and wooden cabinet fronts with several handles; no drawer interior is exposed (R0104–R0106). Initial grading reports `straw_in_glass_cup:false`, `gripper_far:true`, and overall success false (R0102–R0103).
+
+The Planner read a task-memory draft and inspected the environment (R0142–R0145). The draft advocated repeated full-task VLA calls, including continuation despite some negative grasp feedback. Those historical claims are not evidence that this run had reached the same conditions—particularly an exposed or held straw (R0143).
+
+The Planner described the drawer as closed and both task objects as unseen, then selected three pixels as a drawer-handle localization (R0166; R0146). Back-projection returned three valid points with median approximately `[1.953, −0.596, 0.760]` (R0147). This establishes valid depth samples, **not independently verified handle identity or grasp feasibility**. The subsequent “within reach” statement was a Planner assessment, not a demonstrated reachability result (R0167).
+
+### 2. First full-task skill execution — step 1
+
+The Planner sent the complete task instruction to `rldx_skill` (R0148). The call applied 320 action steps across 40 chunks and ended at `status:"cap"` with `ok:true`. It reported no detected grasp/contact and no grasped object (R0108).
+
+There was real approach motion: the reported base displacement was 0.333 m, while end-effector height changed from approximately 1.308 m at step 0 to 0.779 m at step 1 (R0100, R0107–R0108). The returned images show the gripper lowered toward the cabinet area, without a visible open drawer or carried object (R0111–R0113).
+
+Thus, this execution produced positioning progress but no confirmed object manipulation. Grading remained unchanged (R0109–R0110). The Planner acknowledged the lack of opening or grasp and chose another identical full-task call (R0169).
+
+### 3. Second skill execution: continued motion without access — step 2
+
+The second call again exhausted 40 chunks/320 action steps, with negative grasp/contact feedback and unchanged task grading (R0115–R0117; R0150).
+
+The base moved very little—reported drift 0.002 m—but the end effector moved to approximately `[1.562, −0.797, 0.806]` (R0114–R0115). Images still show closed cabinet fronts; the wrist image contains multiple handles rather than a drawer interior or exposed straw (R0118–R0120).
+
+The Planner interpreted this as two unsuccessful calls and selected a local arm adjustment (R0170). This is the first explicit recovery decision, although the records do not establish an exact physical instant at which the approach became ineffective.
+
+### 4. Re-localization and manual repositioning — step 3
+
+A second three-pixel back-projection produced a median near `[1.940, −0.596, 0.769]`, broadly consistent with the earlier sampled location (R0152–R0153). Consistency alone does not establish that the correct handle surface was sampled.
+
+The Planner said the gripper was left of the handle and intended to shift it right and upward while remaining clear of the cabinet (R0171). The actual command was `move_delta:[0.2,0,0.15]` (R0154).
+
+This motion completed substantially as commanded: the end effector changed by approximately +0.196 m in x and +0.158 m in z, with a reported final target distance of 0.0101 m (R0114, R0121–R0122). The images confirm a changed arm pose, but not drawer opening or object acquisition (R0125–R0127). Grading remained false (R0123–R0124).
+
+**The recovery succeeded as a repositioning operation, not as a task recovery.** The description “free space” remains the Planner’s characterization; no force history verifies continuous clearance.
+
+### 5. Third and fourth skill executions: persistent failure — steps 4–5
+
+After the adjustment, the Planner issued two further identical full-task calls (R0156, R0158). Each again applied 320 steps, reached the chunk cap, and returned negative grasp/contact fields with no identified grasped object (R0129, R0136).
+
+The base remained nearly stationary, while the wrist and arm changed pose (R0128–R0129; R0135–R0136). Returned wrist views at steps 4 and 5 predominantly show floor tiles and robot structure rather than the handle or drawer interior (R0133, R0140). This documents an unfavorable local viewing direction at those endpoints; it does not prove that the skill lacked useful observations throughout either call.
+
+Final images still show no exposed drawer contents or carried straw (R0139–R0141). Final grading is `straw_in_glass_cup:false`, `gripper_far:true`, success false (R0137–R0138). The Planner saved an audit and explicitly finished as `stuck` (R0160–R0163; R0174).
+
+The audit’s “two independent attempts” is stronger than the evidence supports: these were two pairs of calls within one continuing physical episode, separated by an arm adjustment, without a recorded reset.
+
+### 6. Video trajectory: repeated approaches without visible drawer motion
+
+Independently of the tool-step chronology, the supplied video frames show:
+
+- **0–4.2 s:** viewpoint change relative to the counter while the arm remains raised; cabinet fronts appear closed (R0004–R0010).
+- **4.9–11.15 s:** the arm lowers and folds toward the handle/front region, followed by smaller pose changes without visible opening (R0011–R0020).
+- **11.85–32.1 s:** repeated lowering, lateral extension, and return motions near the cabinet; the gripper sometimes approaches or exits the left image edge. No exposed drawer interior or carried object is visible (R0021–R0050).
+- **32.8–41.15 s:** another rise toward counter height followed by withdrawal below the image (R0051–R0063).
+- **41.85–66.25 s:** larger wrist/arm rotations and repeated local approaches, ending near the cabinet front without visible drawer displacement (R0064–R0099).
+
+These frames support persistent ineffective approach behavior, not a frozen robot. They do not resolve fingertip contact, nor identify which exact motion belongs to each skill call.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most supported: failure to establish effective drawer-handle engagement
+
+Repeated motion near the cabinet, no visible opening, and uniformly negative returned grasp fields support a failure at the access stage (R0111–R0119; R0132–R0140; R0108, R0115, R0129, R0136).
+
+If the gripper was misaligned with the intended handle, that would explain the unsuccessful approaches. However, the evidence cannot distinguish position error, unsuitable wrist orientation, incorrect target selection, or ineffective grasp timing. A mechanically resistant drawer is also not excluded, but no confirmed handle grasp followed by a failed pull supports that explanation.
+
+### Possible localization limitation, not a demonstrated calibration fault
+
+The Planner sampled only three low-resolution pixels each time. Valid back-projection does not establish that they lie on the intended handle rather than another visible surface (R0146–R0147; R0152–R0153).
+
+Conversely, the two estimates are similar and the arm reaches the cabinet vicinity, arguing against a grossly inconsistent localization. Moreover, the skill calls received task text—not those coordinates—so there is no demonstrated direct causal path from the sampled points to the VLA’s motions.
+
+### Repetition consumed budgets without confirming a prerequisite
+
+All four skill executions reached their 40-chunk caps. `ok:true` means the calls ran successfully at the tool level; it does not mean the drawer opened or the task succeeded. Likewise, reported `peak_lift` values do not demonstrate straw lifting when no object is identified (R0108, R0115, R0129, R0136).
+
+The Planner allowed continuation and then changed the arm’s initial pose, but neither strategy produced confirmed handle engagement. More execution time might hypothetically have helped; the repeated unchanged object/task state provides no affirmative evidence that it would.
+
+### Desynchronization is recorded but not established as causal
+
+Offline raw results show `vla_desync:true` initially and after the manual motion, and false after each skill call (R0145, R0149, R0151, R0155, R0157, R0159). Without a definition or internal history, this is not proof of stale observations or control corruption. It also cannot explain the entire failure simply through the manual adjustment, because unsuccessful behavior preceded that adjustment.
+
+## Final synthesis
+
+This episode achieved initial approach motion and a successfully executed arm repositioning, but **never confirmed the prerequisite transition from closed drawer to accessible straw**. There is no supported straw grasp, transport, release, or cup insertion to diagnose. The final negative task grade agrees with the visible lack of progress; `gripper_far:true` does not offset the missing straw-in-cup relation.
+
+The narrowly supported lesson is to distinguish command completion and repeated arm motion from object-level progress. Any further recovery would need evidence of correct handle alignment and actual drawer displacement before treating additional full-task execution as progress. The supplied record does not justify a particular grasp offset, force change, or claim that another retry would succeed.

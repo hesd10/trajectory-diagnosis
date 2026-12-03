@@ -1,0 +1,1579 @@
+{
+  "L1": {
+    "case_key": "5327b37356845f9ae1a70de612716ef593f9e68ec20461588d75fe42ff679396",
+    "stage": "L1",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "R0001 instructs the robot to pick the mug from the counter and place it under the coffee-machine dispenser. The tracked target is the blue mug with a dark interior, initially upright on the counter in front/right of the dark machine. The relevant destination is the machine's slotted drip tray below its dispensing assembly, not merely the surrounding counter. The observed execution contains five full-task learned-policy calls (three rldx_arm, then two rldx_skill), two intervening move_to recovery commands, initial and renewed localization, and a final stuck report. Physical tray placement, tool-call completion, and benchmark task success are treated separately. This draft uses the complete supplied fixed package; no supplemental evidence was requested.",
+    "objects": [
+      "M1: single blue rounded mug, dark purple/blue interior and small side handle; initially on the counter in front/right of the coffee machine, subsequently tracked on the tray.",
+      "C1: dark gray/black coffee machine with a front dispensing assembly and a slim metal attachment on its right.",
+      "T1: C1's rectangular slotted drip tray, elevated above the surrounding counter; M1 ends upright on its right portion near the right edge.",
+      "S1: light stone counter supporting C1 and initially M1.",
+      "G1: robot's white/gray two-finger gripper and articulated arm; initially above the work area, later approaching M1, withdrawing right, being restaged, and finally moving down/left away from the machine.",
+      "Background anchors: geometric tile backsplash, wooden rail, utensil/knife block to the machine's left. These aid comparison of camera shift versus object movement; they are not manipulated task objects."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initial scene: M1 stands upright on S1 in front/right of C1, outside T1. G1 is elevated nearby, not visibly carrying M1. Initial benchmark feedback reports contact_check=false, gripper_obj_far=true, success=false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0004",
+          "R0005",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0102",
+          "R0103"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Video frame zero is not guaranteed to be the reset state. The step-0 observations independently establish the starting arrangement; their exact video correspondence is unknown.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 0.85
+          },
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "The Planner samples pixels identified as mug and tray using two back_project_batch calls, receives median coordinates [4.6543,-0.5527,0.9313] and [4.5214,-0.4193,0.9885], and then invokes rldx_arm with the complete task instruction. These are sampled surface coordinates and the Planner's object associations, not verified object centers.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0158",
+          "R0159",
+          "R0160",
+          "R0161",
+          "R0186",
+          "R0187",
+          "R0162"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The records establish the localization and command sequence, not exact mug/target poses or a metric placement tolerance.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 93,
+            "end": 166
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "Initial visual manipulation has ordered subepisodes: G1 moves to the right from its high initial position (0–0.85 s), returns lower toward M1 (1.75–2.6 s), stays closely aligned at M1's right side (3.45–4.35 s), then M1 moves upward in the image and toward T1 alongside G1 (5.2–6.95 s). M1 leaves its original counter location and reaches the tray region while remaining upright. This is a genuine mug transfer relative to the stationary machine, not just camera motion.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0012"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Co-motion and displacement are visible. Precise clearance above S1, finger/handle contact, and the full load-bearing grasp interval cannot be measured from these low-resolution projections (Q001).",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 6.95
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "M1 is positioned upright on the right portion of T1 while G1 remains nearby (6.95–8.65 s). G1 then visibly separates to the right (9.5–10.4 s), leaving M1 on T1. Independently, the first rldx_arm endpoint at step 1 shows M1 on T1 and an empty withdrawn gripper. Its tool result reports grasp_detected=true and peak_lift=0.2, but endpoint grasped=false, grasp_contact=false, status=cap after 40 chunks/320 steps; benchmark success remains false. Thus the initial transfer achieves a stable tray endpoint but not reported task completion.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0111",
+          "R0112",
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0188"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Release has occurred by visible separation, but its exact instant and contact mechanics are unknown. peak_lift is a reported metric, not a measured visual mug elevation. Tray placement does not establish satisfaction of the dispenser relation (Q001,Q003).",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 6.95,
+            "end": 10.4
+          },
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 201,
+            "end": 201
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "After acknowledging the false success result, the Planner makes a second uninterrupted rldx_arm call with the same instruction. Between steps 1 and 2, G1's recorded end-effector position changes from approximately [4.895,-0.689,0.953] to [5.040,-0.676,0.935], away from the mug-side approach region, while M1 remains upright on T1. The second call reaches its 40-chunk cap with grasp_detected=false, grasped=false and success=false; no lasting placement correction is visible.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0188",
+          "R0164",
+          "R0107",
+          "R0114",
+          "R0111",
+          "R0112",
+          "R0118",
+          "R0119",
+          "R0115",
+          "R0116",
+          "R0117"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Step images establish endpoints, not continuous absence of contact throughout the call. Wrist-view shifts are consistent with gripper/camera movement and do not show the mug traveling with it.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "domain": "stream_line",
+            "start": 201,
+            "end": 206
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "The Planner reports no visible placement progress and issues a third same-prompt rldx_arm continuation. Step-3 agent and wrist views retain M1 on T1, with G1 displaced from the target. The end-effector endpoint changes only modestly from step 2; the tool reports peak_lift=0.0, no detected grasp, and another 40-chunk cap. Benchmark contact_check and success remain false. The continuation fails to produce an observable lasting correction.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0189",
+          "R0166",
+          "R0114",
+          "R0121",
+          "R0118",
+          "R0119",
+          "R0125",
+          "R0126",
+          "R0122",
+          "R0123",
+          "R0124"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "No continuous wrist history or exact video-to-call boundary is available; no claim of zero transient contact is made.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 241,
+            "end": 245
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "Across the supplied video samples from 10.4 through 49.35 s, M1 retains its upright position on the right portion of T1 while the arm is largely away from the target at the lower/right edge. Small whole-scene viewpoint shifts do not constitute mug relocation: M1's relation to T1 and C1 remains stable. No visible topple, return to the counter, or further sustained transport occurs in this sampled interval.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0016",
+          "R0017",
+          "R0022",
+          "R0028",
+          "R0034",
+          "R0040",
+          "R0046",
+          "R0052",
+          "R0058",
+          "R0060",
+          "R0061"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This independent video interval is not assigned to exact tool-call boundaries. Sampling cannot exclude unobserved small motions between frames.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 10.4,
+            "end": 49.35
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "After the two unsuccessful continuations, the Planner explicitly changes to recovery: it re-samples pixels identified as M1, obtaining median [4.6257,-0.413,0.9967], and retrieves a historical task-memory file. The retrieved text recommends an uninterrupted full-task rldx_skill and warns about manual interruptions in a different historical attempt. The Planner then describes M1 as offset toward T1's right edge and elects to raise the empty gripper before approaching again.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0190",
+          "R0168",
+          "R0169",
+          "R0170",
+          "R0171",
+          "R0191"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This establishes what information and plan the Planner received at this boundary. The memory's success story, threshold, and failure mechanisms are not facts about the current execution.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 282,
+            "end": 323
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "First recovery move: move_to targets [4.883,-0.651,1.147]. From step 3 to step 4 G1 rises from z≈0.927 to z≈1.151 while moving back in x, with reported final distance ≈0.0061 m and an open gripper. M1 stays upright on T1; the step-4 wrist image clearly shows its opening and tray support. This restores a higher approach posture but does not transport the mug or satisfy the task.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0125",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0130",
+          "R0131",
+          "R0191",
+          "R0192"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Endpoint execution is confirmed, not collision-free passage at every intermediate instant. The raw result marks vla_desync=true (R0173); this is not evidence of a physical failure mechanism.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 323,
+            "end": 356
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "Second recovery move: move_to targets [4.646,-0.603,1.147], bringing G1 toward M1 while maintaining approximately the same end-effector height. Step 5 reaches [4.655,-0.603,1.147], reported final distance ≈0.0094 m. Agent and wrist views show the open gripper near the upright tray mug without carrying it. Benchmark gripper_obj_far changes from true at step 4 to false at step 5, while contact_check and success stay false. The Planner then chooses a fresh full-body rldx_skill.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0128",
+          "R0135",
+          "R0136",
+          "R0133",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0130",
+          "R0137",
+          "R0138",
+          "R0192",
+          "R0193",
+          "R0176"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Proximity feedback is not a grasp or target-placement result. The image does not determine exact fingertip clearance; the raw result again marks vla_desync=true (R0175).",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 356,
+            "end": 397
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "The later visible return has a distinct reversal: at 50.2 s G1 is again near the right side of M1/C1; by 51.1 s the arm turns across the right foreground; at 51.95 s the arm obscures the target; at 52.8 s G1 emerges to the left, apparently empty, while M1 is visible upright on T1. By 53.7–54.55 s G1 has moved farther down/left toward the counter front. The close approach therefore ends in withdrawal rather than a lasting mug correction.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0061",
+          "R0062",
+          "R0063",
+          "R0064",
+          "R0065",
+          "R0066",
+          "R0067"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This ordered excursion is established in video time, without assigning the occlusion to a precise tool step. Brief contact or small target motion inside the occluded interval is unknown; no lasting displacement survives it (Q002).",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 49.35,
+            "end": 54.55
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "At the first rldx_skill endpoint (step 6), G1 has moved markedly away from its step-5 near-mug posture: recorded end-effector position changes to approximately [4.194,-0.735,0.923]. Agentview still shows M1 upright on T1; the strongly rotated wrist view reflects the changed arm/camera pose, not a tipped mug. The call ends at its 40-chunk cap with grasp_detected=false and grasped=false; benchmark gripper_obj_far returns to true, contact_check=false and success=false. Recovery gains in approach proximity are lost, but the earlier tray placement is retained.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0135",
+          "R0142",
+          "R0139",
+          "R0140",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0143",
+          "R0144",
+          "R0145",
+          "R0194"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The result reports peak_lift=0.191 despite no detected grasp. It cannot be interpreted as proof of mug lift. Endpoint separation and historical no-contact commentary do not prove uninterrupted zero contact.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 397,
+            "end": 428
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "The Planner gives the full-body policy one continuation. Step 7 still shows M1 upright on the same tray portion and G1 away from it; the end effector finishes near [4.169,-0.756,0.990], with another capped, non-grasping result and success=false. Independently, video samples after the down/left withdrawal show low-foreground arm reorientation and modest back-and-forth motion, not a renewed sustained approach to the mug: from 54.55 through 82.25 s M1 retains its tray endpoint. No successful regrasp or lasting correction is observed.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0194",
+          "R0178",
+          "R0142",
+          "R0149",
+          "R0150",
+          "R0151",
+          "R0152",
+          "R0146",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0067",
+          "R0073",
+          "R0075",
+          "R0078",
+          "R0085",
+          "R0089",
+          "R0094",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The video interval spans late activity and is not an exact duration or boundary for the continuation call. Minor foreground reversals are visible, but none establishes target contact or transport.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 428,
+            "end": 432
+          },
+          {
+            "domain": "video_seconds",
+            "start": 54.55,
+            "end": 82.25
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "Final situation: M1 remains upright on the right portion of T1, separated from G1, rather than back at its original counter location. Final benchmark feedback is success=false, contact_check=false, gripper_obj_far=true. The Planner saves an audit and finishes with status=stuck after five learned-policy calls and two manual recovery moves. This is partial physical progress followed by unsuccessful placement correction, not a completed task.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0099",
+          "R0153",
+          "R0150",
+          "R0151",
+          "R0152",
+          "R0195",
+          "R0180",
+          "R0181",
+          "R0182",
+          "R0183"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The exact failed placement condition is not provided (Q003). The audit's account of picking and placing is historical interpretation, corroborated for the transfer and endpoint by images but not a substitute for contact evidence.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 82.25,
+            "end": 82.25
+          },
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 473,
+            "end": 478
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "E01–E02: grounding and localization",
+        "finding": "Compared initial agent, wrist, and navigation views. M1 is separate from T1 on the counter; the machine is partly occluded by the elevated arm in agentview. Historical pixel sampling and object labels explain the Planner's initial localization. No object movement is established by the back-projection calls.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0159",
+          "R0161",
+          "R0187"
+        ],
+        "remaining_gap": "No verified object centers, target pose, or complete original subgoal plan."
+      },
+      {
+        "scope": "E03–E04: approach, transfer, tray placement, separation",
+        "finding": "Inspected all delivered neighboring frames from 0 through 10.4 s, plus step-1 agent/wrist views. The ordered approach, upward/toward-machine displacement, tray arrival, and empty withdrawal are distinguishable. M1 remains upright. The endpoint is established even though exact grasp/release contacts are not.",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0111",
+          "R0112",
+          "R0108",
+          "R0110"
+        ],
+        "remaining_gap": "Q001: sub-frame support and release transitions; Q003: why this placement is not accepted. Additional temporal samples/crops are unavailable."
+      },
+      {
+        "scope": "E05–E07: two arm continuations and long retained placement",
+        "finding": "Reviewed successive step-1/2/3 views and the intervening supplied video sequence. The gripper changes pose and the wrist camera shifts while M1 stays fixed relative to C1/T1. No lasting correction, topple, or return to the counter is shown; both calls cap without success.",
+        "evidence_refs": [
+          "R0111",
+          "R0112",
+          "R0118",
+          "R0119",
+          "R0125",
+          "R0126",
+          "R0115",
+          "R0122",
+          "R0016",
+          "R0028",
+          "R0040",
+          "R0052",
+          "R0061"
+        ],
+        "remaining_gap": "Exact video boundaries of each call and unsampled transients remain unknown. No anomaly is inferred solely from changing wrist perspective."
+      },
+      {
+        "scope": "E08: renewed localization and recovery decision",
+        "finding": "Recovery is preceded by an explicit no-progress assessment, new mug-associated pixel samples, and retrieval of historical task memory. These records establish the decision sequence, not the truth of that memory's causal or metric claims in this case.",
+        "evidence_refs": [
+          "R0190",
+          "R0168",
+          "R0169",
+          "R0170",
+          "R0171",
+          "R0191"
+        ],
+        "remaining_gap": "No validated current target tolerance or causal explanation follows from the retrieved memory."
+      },
+      {
+        "scope": "E09: first manual recovery move",
+        "finding": "Robot state confirms a rise of about 0.225 m in end-effector z with the gripper open. Agent and wrist views retain the upright tray mug. Tool motion succeeds locally, but benchmark task state does not.",
+        "evidence_refs": [
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0130",
+          "R0131"
+        ],
+        "remaining_gap": "Intermediate contact/clearance along the move is not continuously observed."
+      },
+      {
+        "scope": "E10: second manual recovery move",
+        "finding": "Compared step-4 and step-5 views and coordinates. The gripper comes closer at nearly unchanged height, the mug remains tray-supported, and proximity feedback changes to near without contact_check or success becoming true.",
+        "evidence_refs": [
+          "R0128",
+          "R0135",
+          "R0136",
+          "R0133",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0137",
+          "R0138"
+        ],
+        "remaining_gap": "Exact finger clearance is unknown; proximity does not establish contact."
+      },
+      {
+        "scope": "E11–E12: later return, occlusion, reversal, and loss of proximity",
+        "finding": "Inspected neighboring video images at 49.35, 50.2, 51.1, 51.95, 52.8, 53.7, and 54.55 s and step-5/6 multi-view endpoints. The arm returns near the target, sweeps across it, and withdraws left/down. The mug is on T1 before and after occlusion. Step-6 state independently confirms that the gripper ends away; no mug tipping is inferred from the rotated wrist image.",
+        "evidence_refs": [
+          "R0061",
+          "R0062",
+          "R0063",
+          "R0064",
+          "R0065",
+          "R0066",
+          "R0067",
+          "R0139",
+          "R0140",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0142",
+          "R0143",
+          "R0144"
+        ],
+        "remaining_gap": "Q002: hidden brief interaction at the sweep. Fixed access prevents another view at that instant or a denser window; exact tool/video synchronization is absent."
+      },
+      {
+        "scope": "E13–E14: late continuation and endpoint",
+        "finding": "Reviewed late video neighbors and final multi-view snapshots. Arm motion continues in the foreground but M1 does not visibly leave T1 or change upright support. The final no-success benchmark and stuck finish agree with unsuccessful correction, while preserving the initial transfer as real progress.",
+        "evidence_refs": [
+          "R0073",
+          "R0074",
+          "R0075",
+          "R0076",
+          "R0077",
+          "R0078",
+          "R0085",
+          "R0086",
+          "R0087",
+          "R0088",
+          "R0089",
+          "R0098",
+          "R0099",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0150",
+          "R0151",
+          "R0152",
+          "R0183"
+        ],
+        "remaining_gap": "No exact dispenser alignment measurement or predicate definition; late wrist/navigation views do not independently expose all target geometry."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "E01–E02 establish the task and initial scene: the blue mug M1 is upright on the counter in front/right of the coffee machine C1, outside its tray T1. The Planner observes the scene, samples mug- and tray-associated pixels, and invokes the full task through rldx_arm. The samples are localization inputs, not independently verified mug centers or target tolerances.\n\nThe visual sequence in E03–E04 shows real initial progress. The arm first moves right from its elevated pose, returns lower, aligns beside the mug, and moves the mug upward/toward the machine. M1 arrives upright on the right portion of T1; the gripper then separates and withdraws to the right while the mug stays on the tray. This establishes the transfer and post-release endpoint. Exact finger engagement, quantitative counter clearance, and the instant of release remain unresolved, rather than invalidating the visible transfer. Independently, step 1 reports a detected grasp during the call but no held object at its endpoint. The call reaches its cap, and benchmark success is false despite the visible tray placement.\n\nE05 and E06 retain the two continuation decisions separately. After observing the mug on the tray without success, the Planner repeats the same rldx_arm instruction twice without intervening manual motion. The gripper moves away or adjusts its pose, but successive views show no lasting mug correction. Each continuation caps without detected grasp or benchmark success. The independent video account E07 preserves the long stable tray relation from 10.4 to 49.35 seconds; these seconds are not converted to tool steps. Modest camera shifts are not mistaken for mug movement.\n\nThe recovery in E08–E10 is explicit and ordered. Following its no-progress assessment, the Planner re-localizes the mug, reads historical task memory, raises the empty gripper, and then moves it closer to the mug at approximately constant height. Both move_to commands reach their commanded endpoints within their reported tolerances. M1 remains upright on T1. The second move temporarily improves the gripper–mug proximity feedback, but contact_check and success remain false. The historical memory establishes what the Planner received; its previous successful episode and stated thresholds do not establish current geometry or causation.\n\nE11 records the consequential later visual excursion rather than subsuming it under generic repeated attempts. The gripper returns near the machine, the arm turns across the foreground and briefly hides the mug, then the empty-looking gripper emerges to the left and travels down toward the counter front. The mug is visibly on the tray before and after this occlusion, with no sustained relocation. E12 independently records the first fresh rldx_skill endpoint: the end effector has moved away from its staged near-mug position, gripper_obj_far has reverted to true, and neither detected grasp nor success is reported. Thus approach proximity regresses, but the earlier tray placement is not lost. No physical failure mechanism is assigned to the occluded interval or the tool's peak_lift metric.\n\nIn E13 the Planner gives that full-body skill one continuation. Low foreground arm adjustments continue in the late video, without an observed renewed sustained mug approach or correction. The last tool result again caps without a detected grasp or success. E14 closes the run: the mug remains upright on the right portion of the tray, separated from the gripper; the benchmark remains unsuccessful and the Planner finishes stuck after saving its audit. The supported global result is a counter-to-tray transfer followed by stalled correction and unsuccessful recovery, not a mug left at its original counter position, a dropped/tipped mug, or successful task completion. Which exact dispenser-placement condition failed is unknown.\n\nAll supplied phases and neighboring views were reviewed jointly. No additional evidence request was made because this run permits only rereading already delivered IDs; such rereads would not supply the missing temporal resolution. Q001–Q003 record specific residual gaps. Video seconds, tool steps, and stream lines remain separate: mixed-source events combine compatible observations without asserting an exact synchronization.",
+    "coverage_gaps": [
+      "Q001 (unknown): low-resolution sampled images and absent contact data do not resolve exact load-bearing finger engagement, continuous counter clearance, or release timing during the initial transfer. The observed displacement, tray endpoint, and later separation remain established.",
+      "Q002 (unknown): the arm occludes M1 around the 51.95-second sample. Neighboring views constrain the before/after tray relation but cannot exclude transient contact or small intervening displacement.",
+      "Q003 (unknown): benchmark success is false at every delivered step, but the current success predicate and exact target pose/tolerance are unavailable. contact_check is reported literally, not reinterpreted as a proven gripper contact or tray-support measurement.",
+      "No exact video/tool/stream synchronization exists (R0002,R0003). Repeated-call boundaries cannot be assigned precise video seconds from appearance or duration.",
+      "Evidence is fixed: no new frames, crops, views, states, or records can be requested. The sampled video is not continuous inspection despite the recorded source having 20 fps.",
+      "Continuous wrist/navigation history, contact forces, full simulator state, continuous depth, and a precise 3D scene graph are absent. Wrist-camera rotation and occlusion limit direct assessment of contact and target alignment.",
+      "Historical Planner commentary and retrieved memory are evidence of received information, beliefs, and decisions, not ground truth for physical mechanisms. No causal conclusion or validated intervention is asserted at L1."
+    ]
+  },
+  "L2": {
+    "case_key": "5327b37356845f9ae1a70de612716ef593f9e68ec20461588d75fe42ff679396",
+    "stage": "L2",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "The instruction is to pick the mug from the counter and place it under the coffee-machine dispenser (R0001). M1 is the tracked blue mug; S1 is its initial counter support; T1 is the machine's drip tray. The execution is integrated from original video samples, tool-step multi-view images, robot states, tool results, benchmark feedback, and historical Planner records. Physical relocation onto T1 is established independently of the benchmark's consistently false success result. A successful move_to or an ok=true learned-policy return is not physical task completion. Historical task memory is evidence of information received during this execution, not a source of current object positions, target tolerances, or physical causes. No new evidence was requested or returned at L2 because access is fixed.",
+    "objects": [
+      "M1: single blue rounded mug with dark purple/blue interior and small side handle; tracked from the counter in front/right of C1 to the right portion of T1.",
+      "C1: dark gray/black coffee machine, including front dispensing assembly and slim right-side metal attachment.",
+      "T1: rectangular slotted drip tray attached to C1 and elevated above S1; observed final support for upright M1.",
+      "S1: light stone counter supporting C1 and initially supporting M1.",
+      "G1: robot's white/gray two-finger gripper and articulated arm; the manipulator that approaches M1, accompanies its initial transfer, separates, is restaged, and withdraws again.",
+      "Scene anchors: tiled backsplash, wooden rail, and utensil/knife block left of C1; used to distinguish camera motion from changes in mug–machine relations."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initial scene: M1 stands upright on S1 in front/right of C1, outside T1. G1 is elevated nearby, not visibly carrying M1. Initial benchmark feedback reports contact_check=false, gripper_obj_far=true, success=false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0004",
+          "R0005",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0102",
+          "R0103"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Video frame zero is not guaranteed to be the reset state. The step-0 observations independently establish the starting arrangement; their exact video correspondence is unknown.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 0.85
+          },
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "The Planner samples pixels identified as mug and tray using two back_project_batch calls, receives median coordinates [4.6543,-0.5527,0.9313] and [4.5214,-0.4193,0.9885], and then invokes rldx_arm with the complete task instruction. These are sampled surface coordinates and the Planner's object associations, not verified object centers.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0158",
+          "R0159",
+          "R0160",
+          "R0161",
+          "R0186",
+          "R0187",
+          "R0162"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The records establish the localization and command sequence, not exact mug/target poses or a metric placement tolerance.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 93,
+            "end": 166
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "Initial visual manipulation has ordered subepisodes: G1 moves to the right from its high initial position (0–0.85 s), returns lower toward M1 (1.75–2.6 s), stays closely aligned at M1's right side (3.45–4.35 s), then M1 moves upward in the image and toward T1 alongside G1 (5.2–6.95 s). M1 leaves its original counter location and reaches the tray region while remaining upright. This is a genuine mug transfer relative to the stationary machine, not just camera motion.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0012"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Co-motion and displacement are visible. Precise clearance above S1, finger/handle contact, and the full load-bearing grasp interval cannot be measured from these low-resolution projections (Q001).",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 6.95
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "M1 is positioned upright on the right portion of T1 while G1 remains nearby (6.95–8.65 s). G1 then visibly separates to the right (9.5–10.4 s), leaving M1 on T1. Independently, the first rldx_arm endpoint at step 1 shows M1 on T1 and an empty withdrawn gripper. Its tool result reports grasp_detected=true and peak_lift=0.2, but endpoint grasped=false, grasp_contact=false, status=cap after 40 chunks/320 steps; benchmark success remains false. Thus the initial transfer achieves a stable tray endpoint but not reported task completion.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0111",
+          "R0112",
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0188"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Release has occurred by visible separation, but its exact instant and contact mechanics are unknown. peak_lift is a reported metric, not a measured visual mug elevation. Tray placement does not establish satisfaction of the dispenser relation (Q001,Q003).",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 6.95,
+            "end": 10.4
+          },
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 201,
+            "end": 201
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "After acknowledging the false success result, the Planner makes a second uninterrupted rldx_arm call with the same instruction. Between steps 1 and 2, G1's recorded end-effector position changes from approximately [4.895,-0.689,0.953] to [5.040,-0.676,0.935], away from the mug-side approach region, while M1 remains upright on T1. The second call reaches its 40-chunk cap with grasp_detected=false, grasped=false and success=false; no lasting placement correction is visible.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0188",
+          "R0164",
+          "R0107",
+          "R0114",
+          "R0111",
+          "R0112",
+          "R0118",
+          "R0119",
+          "R0115",
+          "R0116",
+          "R0117"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Step images establish endpoints, not continuous absence of contact throughout the call. Wrist-view shifts are consistent with gripper/camera movement and do not show the mug traveling with it.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "domain": "stream_line",
+            "start": 201,
+            "end": 206
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "The Planner reports no visible placement progress and issues a third same-prompt rldx_arm continuation. Step-3 agent and wrist views retain M1 on T1, with G1 displaced from the target. The end-effector endpoint changes only modestly from step 2; the tool reports peak_lift=0.0, no detected grasp, and another 40-chunk cap. Benchmark contact_check and success remain false. The continuation fails to produce an observable lasting correction.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0189",
+          "R0166",
+          "R0114",
+          "R0121",
+          "R0118",
+          "R0119",
+          "R0125",
+          "R0126",
+          "R0122",
+          "R0123",
+          "R0124"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "No continuous wrist history or exact video-to-call boundary is available; no claim of zero transient contact is made.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 241,
+            "end": 245
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "Across the supplied video samples from 10.4 through 49.35 s, M1 retains its upright position on the right portion of T1 while the arm is largely away from the target at the lower/right edge. Small whole-scene viewpoint shifts do not constitute mug relocation: M1's relation to T1 and C1 remains stable. No visible topple, return to the counter, or further sustained transport occurs in this sampled interval.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0016",
+          "R0017",
+          "R0022",
+          "R0028",
+          "R0034",
+          "R0040",
+          "R0046",
+          "R0052",
+          "R0058",
+          "R0060",
+          "R0061"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This independent video interval is not assigned to exact tool-call boundaries. Sampling cannot exclude unobserved small motions between frames.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 10.4,
+            "end": 49.35
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "After the two unsuccessful continuations, the Planner explicitly changes to recovery: it re-samples pixels identified as M1, obtaining median [4.6257,-0.413,0.9967], and retrieves a historical task-memory file. The retrieved text recommends an uninterrupted full-task rldx_skill and warns about manual interruptions in a different historical attempt. The Planner then describes M1 as offset toward T1's right edge and elects to raise the empty gripper before approaching again.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0190",
+          "R0168",
+          "R0169",
+          "R0170",
+          "R0171",
+          "R0191"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This establishes what information and plan the Planner received at this boundary. The memory's success story, threshold, and failure mechanisms are not facts about the current execution.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 282,
+            "end": 323
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "First recovery move: move_to targets [4.883,-0.651,1.147]. From step 3 to step 4 G1 rises from z≈0.927 to z≈1.151 while moving back in x, with reported final distance ≈0.0061 m and an open gripper. M1 stays upright on T1; the step-4 wrist image clearly shows its opening and tray support. This restores a higher approach posture but does not transport the mug or satisfy the task.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0125",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0130",
+          "R0131",
+          "R0191",
+          "R0192",
+          "R0173"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Endpoint execution is confirmed, not collision-free passage at every intermediate instant. The raw result marks vla_desync=true (R0173); this is not evidence of a physical failure mechanism.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 323,
+            "end": 356
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "Second recovery move: move_to targets [4.646,-0.603,1.147], bringing G1 toward M1 while maintaining approximately the same end-effector height. Step 5 reaches [4.655,-0.603,1.147], reported final distance ≈0.0094 m. Agent and wrist views show the open gripper near the upright tray mug without carrying it. Benchmark gripper_obj_far changes from true at step 4 to false at step 5, while contact_check and success stay false. The Planner then chooses a fresh full-body rldx_skill.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0128",
+          "R0135",
+          "R0136",
+          "R0133",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0130",
+          "R0137",
+          "R0138",
+          "R0192",
+          "R0193",
+          "R0176",
+          "R0175"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Proximity feedback is not a grasp or target-placement result. The image does not determine exact fingertip clearance; the raw result again marks vla_desync=true (R0175).",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 356,
+            "end": 397
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "The later visible return has a distinct reversal: at 50.2 s G1 is again near the right side of M1/C1; by 51.1 s the arm turns across the right foreground; at 51.95 s the arm obscures the target; at 52.8 s G1 emerges to the left, apparently empty, while M1 is visible upright on T1. By 53.7–54.55 s G1 has moved farther down/left toward the counter front. The close approach therefore ends in withdrawal rather than a lasting mug correction.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0061",
+          "R0062",
+          "R0063",
+          "R0064",
+          "R0065",
+          "R0066",
+          "R0067"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This ordered excursion is established in video time, without assigning the occlusion to a precise tool step. Brief contact or small target motion inside the occluded interval is unknown; no lasting displacement survives it (Q002).",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 49.35,
+            "end": 54.55
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "At the first rldx_skill endpoint (step 6), G1 has moved markedly away from its step-5 near-mug posture: recorded end-effector position changes to approximately [4.194,-0.735,0.923]. Agentview still shows M1 upright on T1; the strongly rotated wrist view reflects the changed arm/camera pose, not a tipped mug. The call ends at its 40-chunk cap with grasp_detected=false and grasped=false; benchmark gripper_obj_far returns to true, contact_check=false and success=false. Recovery gains in approach proximity are lost, but the earlier tray placement is retained.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0135",
+          "R0142",
+          "R0139",
+          "R0140",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0143",
+          "R0144",
+          "R0145",
+          "R0194"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The result reports peak_lift=0.191 despite no detected grasp. It cannot be interpreted as proof of mug lift. Endpoint separation and historical no-contact commentary do not prove uninterrupted zero contact.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 397,
+            "end": 428
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "The Planner gives the full-body policy one continuation. Step 7 still shows M1 upright on the same tray portion and G1 away from it; the end effector finishes near [4.169,-0.756,0.990], with another capped, non-grasping result and success=false. Independently, video samples after the down/left withdrawal show low-foreground arm reorientation and modest back-and-forth motion, not a renewed sustained approach to the mug: from 54.55 through 82.25 s M1 retains its tray endpoint. No successful regrasp or lasting correction is observed.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0194",
+          "R0178",
+          "R0142",
+          "R0149",
+          "R0150",
+          "R0151",
+          "R0152",
+          "R0146",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0067",
+          "R0073",
+          "R0075",
+          "R0078",
+          "R0085",
+          "R0089",
+          "R0094",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The video interval spans late activity and is not an exact duration or boundary for the continuation call. Minor foreground reversals are visible, but none establishes target contact or transport.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 428,
+            "end": 432
+          },
+          {
+            "domain": "video_seconds",
+            "start": 54.55,
+            "end": 82.25
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "Final situation: M1 remains upright on the right portion of T1, separated from G1, rather than back at its original counter location. Final benchmark feedback is success=false, contact_check=false, gripper_obj_far=true. The Planner saves an audit and finishes with status=stuck after five learned-policy calls and two manual recovery moves. This is partial physical progress followed by unsuccessful placement correction, not a completed task.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0099",
+          "R0153",
+          "R0150",
+          "R0151",
+          "R0152",
+          "R0195",
+          "R0180",
+          "R0181",
+          "R0182",
+          "R0183"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The exact failed placement condition is not provided (Q003). The audit's account of picking and placing is historical interpretation, corroborated for the transfer and endpoint by images but not a substitute for contact evidence.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 82.25,
+            "end": 82.25
+          },
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 473,
+            "end": 478
+          }
+        ]
+      }
+    ],
+    "revisions": [
+      {
+        "event_id": "E09",
+        "action": "revise",
+        "reason": "Add R0173 to the explicit evidence list for the already qualified vla_desync=true observation. The manual lift, retained mug support, and no-success judgment are unchanged; no causal interpretation is added.",
+        "evidence_refs": [
+          "R0173"
+        ]
+      },
+      {
+        "event_id": "E10",
+        "action": "revise",
+        "reason": "Add R0175 to the explicit evidence list for the already qualified vla_desync=true observation after the second manual move. The near-mug endpoint and absence of task completion are unchanged.",
+        "evidence_refs": [
+          "R0175"
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "E01–E02: initial supports, visibility, and localization",
+        "finding": "Initial agentview places M1 on S1 outside the tray. Wrist/navigation views supplement the partly arm-occluded machine view but do not establish an initial grasp. Pixel back-projection and Planner labels establish the localization used before the first policy call, not independently verified object centers. Initial benchmark feedback is unsuccessful.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0102",
+          "R0103",
+          "R0159",
+          "R0161",
+          "R0186",
+          "R0187"
+        ],
+        "remaining_gap": "Precise target geometry and the original complete subgoal plan are unavailable."
+      },
+      {
+        "scope": "E03–E04: local approach, object motion, support transition, and separation",
+        "finding": "Neighboring video samples distinguish initial high/right withdrawal, lower return, close alignment, mug motion toward the machine, arrival at T1, and subsequent gripper separation. The mug's changed position relative to the machine is clear. Step-1 agent/wrist views confirm the stable tray endpoint. Initial grasp_detected=true is historical tool feedback; endpoint grasped=false is compatible with separation, not evidence that no earlier transfer occurred.",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0111",
+          "R0112",
+          "R0108",
+          "R0110"
+        ],
+        "remaining_gap": "Q001: precise load-bearing grip, counter clearance, and release instant are unresolved. Q003: tray placement alone does not explain the false success result. No finer frames or crops are available."
+      },
+      {
+        "scope": "E05: first arm continuation",
+        "finding": "The Planner continues after observing a tray placement without success. Step-1/2 states show end-effector displacement while multi-view images retain M1 on T1. The cap, no detected grasp, and false success describe an unsuccessful correction call, not a new successful transport.",
+        "evidence_refs": [
+          "R0188",
+          "R0164",
+          "R0107",
+          "R0114",
+          "R0111",
+          "R0112",
+          "R0118",
+          "R0119",
+          "R0115",
+          "R0117"
+        ],
+        "remaining_gap": "Intermediate transient contact cannot be excluded from endpoint observations."
+      },
+      {
+        "scope": "E06–E07: second arm continuation and retained visual endpoint",
+        "finding": "The next explicit continuation again retains the upright tray mug, with only modest endpoint changes in the remote gripper pose. Supplied video samples through 49.35 s independently show a long unchanged mug–tray relation. Small scene shifts and moving wrist views are not interpreted as object travel. No observed transfer or regression is omitted.",
+        "evidence_refs": [
+          "R0189",
+          "R0166",
+          "R0114",
+          "R0121",
+          "R0118",
+          "R0119",
+          "R0125",
+          "R0126",
+          "R0122",
+          "R0124",
+          "R0016",
+          "R0028",
+          "R0040",
+          "R0052",
+          "R0061"
+        ],
+        "remaining_gap": "The long visual interval cannot be divided at exact tool-call boundaries; sampling does not establish continuous immobility."
+      },
+      {
+        "scope": "E08: recovery localization and information available to the Planner",
+        "finding": "The recorded order is no-progress assessment, new mug-associated back-projection, historical task-memory retrieval, then a proposed empty-gripper raise and approach. This recovery is not silently treated as an uninterrupted learned-policy phase. The retrieved memory is not used to import a threshold or mechanism from another execution.",
+        "evidence_refs": [
+          "R0190",
+          "R0168",
+          "R0169",
+          "R0170",
+          "R0171",
+          "R0191"
+        ],
+        "remaining_gap": "The records do not show whether the sampled points were optimal or what influence the retrieved text had beyond its receipt and the subsequently recorded decision."
+      },
+      {
+        "scope": "E09: raising and retracting the empty gripper",
+        "finding": "Robot endpoints show z increasing by approximately 0.225 m and x decreasing; the target is reached within about 0.0061 m. M1 stays on T1 in the agent and wrist images. This local motion succeeds without recovering the task. Raw vla_desync=true is recorded without assigning it a causal role.",
+        "evidence_refs": [
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0125",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0130",
+          "R0131",
+          "R0173"
+        ],
+        "remaining_gap": "The command is not a continuous collision/clearance record."
+      },
+      {
+        "scope": "E10: return to a near-mug approach pose",
+        "finding": "The second move holds approximately the same end-effector height while reducing distance to the mug region. The wrist image shows M1's open top and tray location, with no carried mug. Benchmark gripper_obj_far becomes false; contact_check and success remain false. Local approach recovery is retained as a real, temporary change.",
+        "evidence_refs": [
+          "R0128",
+          "R0135",
+          "R0136",
+          "R0133",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0137",
+          "R0138",
+          "R0175",
+          "R0193"
+        ],
+        "remaining_gap": "Nearness is not proof of contact or a grasp; fingertip clearance is unresolved."
+      },
+      {
+        "scope": "E11: consequential later approach/reversal/withdrawal",
+        "finding": "The existing 49.35–54.55 s neighbors show return near the right side of C1, arm rotation, brief occlusion, and emergence to the left followed by down/left withdrawal. Before/after frames retain the upright tray mug. This episode remains separately identifiable rather than being collapsed into repeated attempts.",
+        "evidence_refs": [
+          "R0061",
+          "R0062",
+          "R0063",
+          "R0064",
+          "R0065",
+          "R0066",
+          "R0067"
+        ],
+        "remaining_gap": "Q002: transient contact or small motion during the 51.95-second occlusion cannot be resolved. No new event-scale window or second view at that instant is available."
+      },
+      {
+        "scope": "E12: first full-body policy endpoint and proximity regression",
+        "finding": "Step-5/6 states and images establish that the gripper ends away from the mug after the fresh rldx_skill. The mug remains on T1. Rotated wrist geometry is camera pose, not evidence of a tipped mug. gripper_obj_far returns to true and the tool caps without detected grasp or success; peak_lift is not used as proof of mug lifting.",
+        "evidence_refs": [
+          "R0135",
+          "R0142",
+          "R0139",
+          "R0140",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0143",
+          "R0144",
+          "R0145",
+          "R0194"
+        ],
+        "remaining_gap": "No exact synchronization of the visible sweep to a policy-internal action; absence of all transient contact is not established."
+      },
+      {
+        "scope": "E13: full-body continuation and late foreground motion",
+        "finding": "The Planner explicitly continues once after the away-from-mug result. Step 7 retains the tray endpoint and an away gripper. Neighboring late video frames show small low-foreground reversals and reorientations but no sustained return to the target. No additional mug transfer or lasting correction is supported.",
+        "evidence_refs": [
+          "R0194",
+          "R0178",
+          "R0149",
+          "R0150",
+          "R0151",
+          "R0152",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0073",
+          "R0074",
+          "R0075",
+          "R0076",
+          "R0077",
+          "R0078",
+          "R0085",
+          "R0086",
+          "R0087",
+          "R0088",
+          "R0089",
+          "R0098",
+          "R0099"
+        ],
+        "remaining_gap": "Exact continuation timing and unsampled transients remain unresolved; the weak target visibility in late wrist/navigation views does not override the stable agentview relation."
+      },
+      {
+        "scope": "E14 and complete-draft coverage",
+        "finding": "All E01–E14 draft events survive integration. The initial transfer, both arm continuations, renewed localization, both manual moves, temporary proximity gain, later visible reversal, proximity loss, full-body continuation, and retained final tray support are represented. No useful supplementary observation was left unincorporated because no supplementary evidence was requested. Final false benchmark feedback and the stuck finish are explicitly separated from physical partial progress.",
+        "evidence_refs": [
+          "R0099",
+          "R0153",
+          "R0151",
+          "R0152",
+          "R0195",
+          "R0180",
+          "R0181",
+          "R0182",
+          "R0183"
+        ],
+        "remaining_gap": "Q003: the particular unsatisfied success condition cannot be identified from the supplied records."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "The integrated outcome is an observed counter-to-tray transfer followed by unsuccessful placement correction. The mug is not left at its original counter location, and no sustained loss of the achieved tray support is observed. Nevertheless, every supplied benchmark success result is false, and the Planner terminates the execution as stuck. The event timeline below is integrated across independent observation domains: video seconds identify visible local episodes, tool steps identify command endpoints, and stream lines establish the Planner's decisions and call order. R0002–R0003 provide no precise video-to-tool synchronization.\n\nINITIAL ARRANGEMENT AND LOCALIZATION — E01–E02. The blue mug M1 stands upright on the light counter S1, in front/right of the coffee machine C1 and outside its slotted tray T1. The robot's elevated gripper G1 is not carrying it. Initial multiview images support this arrangement, while benchmark feedback separately reports no success (R0102–R0106). The Planner identifies mug- and tray-associated pixels and receives their back-projected sample coordinates, then dispatches the full pick-and-place instruction through rldx_arm (R0158–R0162, R0186–R0187). These coordinates describe sampled surfaces and received localization information, not exact object centers or a validated dispenser target.\n\nINITIAL TRANSFER AND INCOMPLETE PLACEMENT — E03–E04. The visual sequence has distinct local changes rather than a single unexplained endpoint jump. G1 first moves right from its high pose, then returns lower toward M1 and aligns closely beside it. Between the 5.2- and 6.95-second samples, M1 moves upward in projection and toward the machine alongside the gripper, leaving its original counter position (R0004–R0012). The mug arrives upright on the right portion of T1, stays there while the gripper is still close, and remains supported there after G1 visibly separates rightward at 9.5–10.4 seconds (R0012–R0016). The supported conclusion is genuine transfer followed by a stable tray endpoint and gripper separation. Exactly how the fingers bore the load, the quantitative counter clearance, and the release instant remain unknown; those local uncertainties do not erase the observed relocation.\n\nThe independent step-1 agent/wrist images show the same achieved tray relation with the gripper withdrawn (R0111–R0112). The first tool result reports a detected grasp during the call, but no held object at its endpoint; it reaches the 40-chunk/320-step cap rather than reporting task success (R0108). This is compatible with a transfer ending in separation. Its peak_lift field is not substituted for a visual mug-height measurement. Benchmark success remains false (R0110). Thus placing M1 on T1 represents real partial progress but does not establish the required accepted relation under the dispenser.\n\nTWO DISTINCT ARM CONTINUATIONS — E05–E07. At the first decision boundary the Planner explicitly recognizes the tray placement and false success, then continues the same rldx_arm instruction (R0188,R0164). Between steps 1 and 2 the end effector moves farther from the mug-side approach region, while the target remains upright on the tray. The second call caps without a detected grasp or successful correction (R0107,R0114–R0119). At the next boundary the Planner reports no visible progress and authorizes one more uninterrupted continuation (R0189,R0166). Step 3 again preserves M1's support and location, with only modest gripper endpoint changes and another unsuccessful cap (R0121–R0126). These two calls are separately retained rather than merged into an unspecified number of attempts. Independently, the supplied video samples from 10.4 through 49.35 seconds preserve the mug–tray relation while the arm is away. Small scene shifts and wrist-camera motion are not mug transport. The video is not divided into these calls using an invented time conversion.\n\nRENEWED LOCALIZATION AND TWO-STEP MANUAL RECOVERY — E08–E10. After the two continuations fail to yield visible correction, the Planner records a recovery decision, re-samples the mug region, and retrieves historical task memory (R0190,R0168–R0171). That memory describes prior experience with uninterrupted skill execution and manual interruptions; here it establishes only what the Planner received. Its success example and stated tolerance are not imported as current physical facts. The subsequent recorded plan is to raise the empty gripper and approach the mug again (R0191).\n\nThe first move_to raises G1 from approximately z=0.927 to 1.151 m while retracting in x. It reaches its target within approximately 0.0061 m, and multiview images retain M1 upright on T1 (R0121,R0128–R0134). This is a successful local repositioning, not a mug movement or task success. The second move_to brings G1 toward the mug at nearly constant height and reaches within approximately 0.0094 m of its commanded target (R0135–R0136). Agent/wrist images now place the open gripper near the mug; benchmark gripper_obj_far changes to false, but contact_check and success remain false (R0137–R0141). This is a genuine temporary recovery in approach proximity. Both raw manual-move results mark vla_desync=true (R0173,R0175); no causal consequence is inferred from that flag at this stage.\n\nLATER CLOSE RETURN, REVERSAL, AND WITHDRAWAL — E11–E12. The video preserves a consequential ordered episode: G1 is near the right side of the mug/machine at 50.2 seconds, turns across the foreground at 51.1 seconds, obscures the target at 51.95 seconds, emerges left at 52.8 seconds, and moves down/left by 53.7–54.55 seconds (R0062–R0067). The mug is on T1 before and after the occlusion. Therefore the near-target episode ends in withdrawal without a lasting placement correction; an unseen brief contact or small displacement is not excluded.\n\nIn the command record, the Planner starts a fresh rldx_skill after the near-mug manual staging (R0193,R0176). At step 6 the end effector is near [4.194,-0.735,0.923], substantially away from its staged pose, and gripper_obj_far has reverted to true (R0142,R0144). Agentview retains the upright tray mug; the rotated wrist image reflects changed camera orientation, not a mug topple (R0146–R0148). The call caps without a detected grasp or task success (R0143,R0145). The retained causal-neutral process distinction is important: approach proximity regresses, but the earlier object-placement progress does not. The recorded peak_lift does not establish that the mug was lifted again. This endpoint account and the video excursion are compatible observations, not a precise synchronization of each video frame to a policy action.\n\nFINAL CONTINUATION AND TERMINATION — E13–E14. The Planner notes the away-from-mug result and authorizes one more full-body continuation (R0194,R0178). Step 7 still shows M1 upright on T1 with G1 away; the call again caps without a detected grasp and without success (R0149–R0155). Late video frames show foreground arm reorientation and small reversals, but no sustained renewed approach, regrasp, or lasting mug correction. The last sampled frame retains the same tray support (R0099). The Planner writes its audit and finishes with status=stuck (R0180–R0183).\n\nFINAL INTEGRATED JUDGMENT. Five full-task learned-policy calls and two manual recovery moves produce an initial counter-to-tray transfer but not benchmark task completion. The mug's final upright tray placement and separation from the gripper are supported observations; the exact failed dispenser-placement condition is not supplied. No slip, collision, missed geometric threshold, or policy-internal failure mechanism is asserted. E01–E14 are all retained from L1; only E09 and E10 receive explicit citation-list repairs for already mentioned raw flags. No events are added or retracted, and no new evidence or query observations are claimed. Q001–Q003 remain unknown under the fixed evidence limit.",
+    "coverage_gaps": [
+      "Q001 remains unknown: exact load-bearing grasp, quantitative clearance from the counter, and release instant are unresolved. Observed mug motion, tray support, and subsequent gripper separation remain established.",
+      "Q002 remains unknown: the target is briefly occluded during the later arm sweep. Before/after images exclude a lasting relocation but not transient contact or small hidden motion.",
+      "Q003 remains unknown: all delivered success feedback is false, but the current execution's target geometry and predicate definition are absent. The failure cannot be attributed to a particular offset or threshold using retrieved historical memory.",
+      "Video, tool-step, and stream-line domains are not precisely synchronized (R0002,R0003). The video persistence interval and late excursion are not assigned exact learned-policy call boundaries.",
+      "Fixed access permits only rereading delivered IDs; no denser temporal windows, new crops, alternate instantaneous views, or additional records are available. No reread was made merely to repeat the same sampling.",
+      "Contact forces, continuous wrist/navigation history, continuous depth, full simulator states, and a precise 3D scene graph are absent. Endpoint no-contact feedback and historical commentary do not prove zero contact throughout a call.",
+      "The original complete fixed subgoal plan and policy-internal decisions are unavailable. Recorded Planner intentions, raw tool flags, and benchmark outcomes are kept distinct from physical causes."
+    ]
+  },
+  "L3": {
+    "case_key": "5327b37356845f9ae1a70de612716ef593f9e68ec20461588d75fe42ff679396",
+    "stage": "L3",
+    "mode": "codex_subscription_pilot",
+    "premise_checks": [
+      {
+        "premise_id": "P001",
+        "statement": "M1 was physically relocated from the counter to an upright, independently supported tray endpoint; later correction attempts did not visibly reverse that lasting progress.",
+        "event_ids": [
+          "E01",
+          "E03",
+          "E04",
+          "E05",
+          "E06",
+          "E07",
+          "E09",
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14"
+        ],
+        "question_ids": [
+          "Q001",
+          "Q002",
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0005",
+          "R0007",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0012",
+          "R0013",
+          "R0015",
+          "R0016",
+          "R0111",
+          "R0112",
+          "R0125",
+          "R0133",
+          "R0140",
+          "R0062",
+          "R0065",
+          "R0146",
+          "R0153",
+          "R0099"
+        ],
+        "counterevidence_refs": [
+          "R0064"
+        ],
+        "judgment": "supported",
+        "retained_observation": "M1 changes position relative to C1/T1 alongside the approaching gripper, reaches T1, and remains there when the gripper separates. Step-1 and subsequent agent/wrist observations independently retain the tray endpoint. The late arm occlusion prevents continuous inspection but the same upright tray relation is visible on both sides of it.",
+        "implication": "The failure to finish cannot be described as no initial transfer, a mug left at its original counter location, or an observed lasting drop/topple. This premise does not establish exact finger engagement, quantitative clearance, continuous immobility, or a release instant. Q001 and Q002 remain local contact/visibility uncertainties, not reasons to discard the supported endpoints."
+      },
+      {
+        "premise_id": "P002",
+        "statement": "The upright tray placement failed the benchmark, but the stronger premise that a specific lateral offset or dispenser-alignment tolerance caused that failure is not established.",
+        "event_ids": [
+          "E04",
+          "E05",
+          "E06",
+          "E10",
+          "E12",
+          "E13",
+          "E14"
+        ],
+        "question_ids": [
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0108",
+          "R0110",
+          "R0117",
+          "R0124",
+          "R0138",
+          "R0145",
+          "R0152",
+          "R0111",
+          "R0133",
+          "R0140",
+          "R0153",
+          "R0191",
+          "R0195"
+        ],
+        "counterevidence_refs": [
+          "R0012",
+          "R0112",
+          "R0171"
+        ],
+        "judgment": "limited",
+        "retained_observation": "Every delivered success endpoint is false; images place M1 upright on the right portion of T1. The Planner describes a right-edge offset. Images also show the mug in the machine's dispensing/tray region, so they do not establish a grossly wrong destination or the exact unmet spatial relation.",
+        "implication": "A placement-geometry explanation can only be conditional. No current target coordinate, threshold, or definition of contact_check is supplied. R0171 reports a threshold and failure narrative from historical memory, not this execution, and cannot validate a metric offset here. Neither being on the tray nor visually beneath part of the machine establishes the benchmark predicate."
+      },
+      {
+        "premise_id": "P003",
+        "statement": "The correction sequence lost a regained near-mug approach without achieving a lasting mug correction; its observed failure is not proof that the controller intended to withdraw or that no transient contact occurred.",
+        "event_ids": [
+          "E05",
+          "E06",
+          "E08",
+          "E09",
+          "E10",
+          "E11",
+          "E12",
+          "E13"
+        ],
+        "question_ids": [
+          "Q002",
+          "Q004"
+        ],
+        "evidence_refs": [
+          "R0188",
+          "R0164",
+          "R0115",
+          "R0189",
+          "R0166",
+          "R0122",
+          "R0190",
+          "R0191",
+          "R0193",
+          "R0135",
+          "R0137",
+          "R0139",
+          "R0140",
+          "R0176",
+          "R0062",
+          "R0063",
+          "R0064",
+          "R0065",
+          "R0066",
+          "R0067",
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0146",
+          "R0194",
+          "R0178",
+          "R0149",
+          "R0150",
+          "R0153"
+        ],
+        "counterevidence_refs": [
+          "R0108",
+          "R0173",
+          "R0175"
+        ],
+        "judgment": "supported",
+        "retained_observation": "Two uninterrupted arm continuations already fail to correct the placement. Manual staging then achieves a near-mug endpoint at step 5; step 6 is away again, with no detected grasp and false success. Separately, the video shows a close return, brief occlusion, left/down withdrawal, and retained mug support. One further full-body continuation also fails to correct it.",
+        "implication": "The failed correction behavior occurs within the learned-policy calls, while the Planner visibly chooses retries and the two recovery moves. This locates observed actions and decisions, not root cause. The initial detected grasp shows that the controller earlier accomplished a transfer; manual moves report vla_desync=true, but the stall predates them. Neither permanent grasp incapacity nor manual history disruption as the cause of the whole stall is established. The exact video-to-call join, policy intent, continuous contact history, and actual policy observation buffer remain unknown."
+      }
+    ],
+    "hypotheses": [
+      {
+        "premise_ids": [
+          "P001",
+          "P002"
+        ],
+        "claim": {
+          "claim_id": "H001",
+          "statement": "Conditional placement explanation: the initial transfer may have left M1 on T1 but outside a required dispenser-placement relation, and the subsequent lack of lasting correction may have preserved that unmet condition through termination. This is a candidate explanation for persistent false success, not a demonstrated offset, threshold violation, or cause of the initial placement.",
+          "status": "Suspected",
+          "evidence_refs": [
+            "R0012",
+            "R0016",
+            "R0111",
+            "R0110",
+            "R0133",
+            "R0140",
+            "R0152",
+            "R0153",
+            "R0191"
+          ],
+          "counterevidence_refs": [
+            "R0112",
+            "R0137",
+            "R0171"
+          ],
+          "alternatives": [
+            "M1 could satisfy the visually inferred dispenser alignment while another unreported component of the benchmark predicate remains false.",
+            "The relevant mismatch could involve a support/contact or other spatial relation rather than the Planner's apparent lateral right-edge offset.",
+            "The available projection may make an acceptable alignment appear offset; right-side tray location alone does not establish metric misplacement."
+          ],
+          "uncertainty": "No current-execution success-function definition, target pose, measured mug pose, or tolerance is available. contact_check is uninterpreted benchmark feedback. The historical memory's numeric threshold is inapplicable as proof here. A stable upright mug near the machine is compatible with both an accepted-looking placement and an unobserved predicate mismatch.",
+          "source_basis": "mixed"
+        },
+        "falsifier": "Evidence that the final mug pose satisfies the actual dispenser-placement relation while a different predicate component fails would falsify the specific placement-relation account. Evidence that a defined geometric mismatch is absent would reject any stronger offset claim. Mere tray occupancy or a false success boolean would not discriminate.",
+        "required_validation": "Inspect this execution's actual success predicate and synchronized target/mug geometry or predicate-component diagnostics, if they were available. Determine the failed component before attributing failure to an offset. Testing any corrective motion would additionally require separately authorized controlled validation; none is performed or available in this diagnosis.",
+        "intervention_candidate": "Unvalidated candidate: once the unmet relation is actually identified, use a bounded corrective placement and verify the mug endpoint and benchmark separately. No correction direction, distance, threshold, or guaranteed improvement is justified by this package.",
+        "online_input_requirements": "At the decision boundary the Planner would need current mug/target localization with uncertainty and an authorized, interpretable description of the required placement relation. The Planner did receive unsuccessful feedback and tray images, and later sampled the mug again; those inputs did not provide the missing predicate geometry. Offline diagnostic knowledge or another execution's remembered threshold must not be assumed available as current truth."
+      },
+      {
+        "premise_ids": [
+          "P001",
+          "P003"
+        ],
+        "claim": {
+          "claim_id": "H002",
+          "statement": "Conditional explanation of the same correction stall: the learned controller may have continued or re-entered a post-placement withdrawal behavior rather than reacquiring the already tray-supported mug when given the unchanged full-task instruction. This would explain continued empty-arm motion and loss of the staged near-mug approach without a lasting correction, but the policy's internal phase is not observed.",
+          "status": "Suspected",
+          "evidence_refs": [
+            "R0108",
+            "R0115",
+            "R0122",
+            "R0139",
+            "R0140",
+            "R0137",
+            "R0143",
+            "R0144",
+            "R0062",
+            "R0063",
+            "R0065",
+            "R0066",
+            "R0067",
+            "R0150",
+            "R0153"
+          ],
+          "counterevidence_refs": [
+            "R0108",
+            "R0137",
+            "R0173",
+            "R0175"
+          ],
+          "alternatives": [
+            "The controller intended to reacquire or adjust the mug but failed to localize or engage it at its new tray location; the apparent withdrawal may be an unsuccessful approach sequence rather than a post-placement phase.",
+            "Observation or history changes after manual staging may have affected the later full-body attempt, but cannot by themselves explain the earlier uninterrupted arm-continuation stalls.",
+            "Motion-feasibility or local approach constraints may have led to the away endpoint; the supplied records neither establish such a constraint nor show a specific collision.",
+            "The visible reversal and the learned-policy endpoint may omit a brief attempted interaction in the occluded or unsampled interval; absence of a detected grasp is not proof of no attempted contact."
+          ],
+          "uncertainty": "This hypothesis concerns a possible controller behavior, not proven intent or root cause. The same full-task prompt and capped calls are recorded; policy-internal action selection, exact visual/history inputs, phase state, and contact sequence are not. The two learned tools differ, and no precise video-to-call mapping exists. vla_desync flags establish only reported state, not a causally effective reset. Initial successful relocation argues against a general inability to manipulate this mug but does not demonstrate reacquisition capability from T1.",
+          "source_basis": "mixed"
+        },
+        "falsifier": "A contemporaneous policy/action trace showing explicit sustained reacquisition attempts that fail through engagement or reach constraints would contradict the post-placement-withdrawal interpretation. A trace identifying another directly responsible control or observation failure would likewise replace it. Endpoint no-grasp flags alone cannot confirm or falsify the internal-phase explanation.",
+        "required_validation": "Would require this execution's policy observation/history inputs and action trace at the continuation and post-staging decision boundaries, linked to sufficiently resolved target-relative motion/contact observations. To evaluate a remedy, separately authorized matched-state comparisons could contrast continuation with an explicit correction/reacquisition instruction, but no replay or robot test is available or performed here.",
+        "intervention_candidate": "Unvalidated candidate: if the controller supports it, distinguish residual placement correction from the already achieved counter-to-tray transfer and request explicit reacquisition/correction rather than another undifferentiated full-task retry. A better observation/approach may instead be needed if the alternative engagement explanation is correct. Neither changed prompting nor resetting history is established as beneficial.",
+        "online_input_requirements": "The Planner already knew success was false before the second and third arm calls (R0188,R0189), and again chose recovery before the full-body call (R0190,R0193). It was not demonstrably fooled into believing benchmark success. Any corrective decision would need a current target-visible observation and supported knowledge of the tool's recovery/prompt interface. The exact internal VLA observation buffer and phase were not delivered as known facts. Offline video samples and benchmark interpretations cannot be substituted for inputs known to have reached the controller."
+      }
+    ],
+    "causal_status": "Hypothesis_only",
+    "missing_evidence": [
+      "Q003 remains unknown: current-execution predicate definition and target/mug geometry are missing, preventing identification of the exact unsatisfied placement condition. H001 is not a validated geometric diagnosis.",
+      "Q004 remains unknown: learned-controller internal phase, action trace, exact observation/history inputs, and reasons for withdrawal are unavailable. H002 is one explanation of failed correction, not a separately proven fault or a proven consequence of the unchanged prompt.",
+      "Q001 remains unknown: initial grip support, quantitative counter clearance, and exact release timing are unresolved. No release/slip mechanism is investigated further because the lasting transfer and tray endpoint are already supported, and those details do not presently explain persistent failure.",
+      "Q002 remains unknown: a brief late arm occlusion prevents exclusion of transient contact or small motion. Before/after support is retained; no hidden lasting relocation, collision, or drop is inferred.",
+      "R0002–R0003 explicitly lack a precise video/tool mapping. The later visible sweep cannot be attributed to a specific policy-internal action or exact call boundary.",
+      "The two manual moves report vla_desync=true, but no semantics or causal trace establish history corruption or explain the earlier stalls. Historical memory R0171 is received information from a different execution, not validation of that mechanism here.",
+      "No supplemental evidence was requested: access is fixed to the supplied records, and rereading the same IDs cannot supply missing contact, geometry, or policy-internal information. Premise checks use original delivered observations rather than prior Observed labels.",
+      "No intervention has been executed or validated. Distinguishing H001's exact failed relation and H002's controller explanation would require unavailable evidence or separately authorized tests; neither is promoted to a confirmed cause."
+    ]
+  }
+}
+
+## Original stage L1 response
+L1 submitted for the specified case. No further stages performed.
+
+## Original stage L2 response
+L2 submitted for the specified case. No further stages performed.
+
+## Original stage L3 response
+L3 submitted for the specified case. No further stages performed.

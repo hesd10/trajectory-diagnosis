@@ -1,0 +1,91 @@
+# Q13 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to transfer the **chicken drumstick and bell pepper from separate plates into a bowl**, then place the filled bowl in the fridge (R0001).
+
+The supplied evidence includes low-resolution video frames, step-indexed camera images, robot states, tool feedback, benchmark predicates, and historical Planner commentary. Video seconds and tool steps have **no exact recorded alignment**; they are cited separately below. Continuous wrist video, contact forces, and full object trajectories are unavailable, so the precise mechanics of the drop cannot be established (R0002–R0003). Planner statements and its final report are interpretations, not independent verification.
+
+## Chronological process and findings
+
+### 1. Initial scene inspection and task dispatch
+
+The initial images show a brown bowl between two plates: the tan drumstick is on the left plate and the red bell pepper on the right. The bowl appears empty (R0104–R0106, step 0; R0004, 0.0 s). All three placement predicates initially are false (R0102).
+
+The Planner inspected the scene, read a prior task-memory file, and requested three groups of depth back-projections before dispatching the full-task skill (R0163–R0173). The memory described a different successful seed involving a **cucumber**, not this bell pepper; it therefore does not establish expected success here (R0166). The actual skill prompt consistently specified the current chicken-and-bell-pepper task.
+
+The back-projections returned valid coordinates, but their results did not independently label the sampled objects. Their association with chicken, pepper, and bowl came from the Planner’s visual interpretation (R0167–R0172, R0197–R0198).
+
+### 2. Food loading made genuine progress
+
+The video shows the arm approaching the right-hand pepper, moving it toward the bowl around **10.9–18.15 s**, then approaching the left-hand drumstick around **19.4–24.25 s** and transferring it toward the bowl around **25.45–32.7 s** (R0013–R0031). This pepper-first sequence does not conflict with the instruction, which required both foods to be loaded before fridge placement.
+
+At **step 1**, the wrist image shows the pepper between the gripper and bowl, while the chicken remains on its plate. Tool feedback reports vegetable grasp contact and a current grasp, but neither food-containment predicate is yet true (R0108–R0109, R0111–R0113). Thus this was an intermediate placement posture, not completed loading.
+
+The Planner continued the identical full-task prompt (R0200, R0175). By **step 2**, the images show both foods in the bowl and the source plates empty; both food-containment predicates are true (R0116, R0118–R0120). The gripper is open and feedback reports no current grasp (R0114–R0115). This is well-supported partial success, not merely a Planner claim.
+
+### 3. The filled bowl was lifted and transported
+
+Around **32.7–37.55 s**, the robot changes its grasp around the bowl and lifts it. From approximately **38.75–53.3 s**, the bowl remains visibly beside the gripper as the robot travels around the island and along the kitchen cabinets; the food is visible in it in several views (R0031–R0048).
+
+At **step 3**, the returned images likewise show the bowl and both foods being carried. Both containment checks remain true, while `bowl_in_fridge` remains false (R0123, R0125–R0127). The robot’s base position changes substantially from step 2, and the skill reports `base_drift: 2.561` (R0114, R0121–R0122). Here the large displacement accompanies visible transport; the field name alone does not establish unintended drift.
+
+The Planner’s decision to continue toward fridge placement was consistent with that returned evidence (R0203). However, the step-3 grasp feedback was mixed: `grasped` and `held_apart` were true, but `grasp_contact` was false (R0122). That warrants caution about interpreting a single grasp flag, but it does **not** establish that the bowl had already been lost: the images and containment checks still support successful carrying at that endpoint.
+
+### 4. Carrying failed during subsequent travel
+
+The clearest video transition occurs around **53.3–55.75 s**. The bowl is still beside the gripper at 53.3 s; at 54.5 s it appears substantially lower, below the carrying position; by 55.75 s it is no longer visibly held (R0048–R0050). This brackets the visible loss of carrying, not the exact onset of instability or the moment either food left the bowl.
+
+The step records independently bracket the regression between **steps 3 and 4**:
+
+- Step 3: both foods contained, bowl visibly carried.
+- Step 4: no detected grasp, both food-containment predicates false, and bowl not in fridge (R0122–R0123, R0129–R0130).
+- The step-4 wrist image shows the chicken and pepper separately on the tiled floor, with the bowl partly visible near the lower edge (R0133).
+
+Together, these observations strongly support a **bowl drop with loss of food containment during transport**, rather than a successful set-down or a purely erroneous grading change.
+
+The robot continued to the cabinet area near the toaster and coffee machine with an apparently empty gripper (R0132–R0134). The Planner subsequently recognized the drop and chose one full-task continuation for recovery (R0205, R0181). No supplied image shows successful fridge loading or a door-opening operation.
+
+### 5. Recovery attempts did not regain the objects
+
+The first post-drop continuation, **step 5**, produced no detected grasp or grasp contact and restored none of the placement predicates (R0136–R0138). The floor food remained visible in the wrist view (R0140). In the video, approximately **56.95–81.2 s** is dominated by small movements near the same cabinets, without visible object retrieval (R0051–R0071).
+
+The Planner then queried a wrist-camera map restricted to low heights, **z = 0.015–0.18 m** (R0183–R0184). The output contained unlabeled clusters, including two near the base and several along a farther surface. Consequently, the Planner’s identification of particular clusters as dropped food was not established by the map output alone (R0207). The camera images nevertheless support the presence of the food on the floor.
+
+At **step 6**, a manual `move_to` lowered the end effector from approximately **z = 1.114 m to 0.868 m**, while opening the gripper. It reached within about **5.7 mm** of the requested target (R0135, R0142–R0143). This was successful execution of a staging motion—not a pickup. The chicken and pepper remained on the floor, and all placement predicates stayed false (R0144, R0147).
+
+The Planner then issued two more identical full-task skill calls, **steps 7 and 8** (R0187–R0189). Both returned no detected grasp or grasp contact, with no restored task progress (R0150–R0152, R0157–R0159). Their wrist images continue to show the food on the floor (R0154, R0161). The later video shows arm reconfiguration rather than successful retrieval, through **115.1 s** (R0072–R0099).
+
+The Planner finally recorded the run and finished as `stuck` (R0191–R0194). That conclusion agrees with the supplied final state; writing the report did not add a verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### What likely failed physically?
+
+The supported failure is **loss of the bowl during transport, followed by separation of its contents**. Its precise mechanism remains unresolved.
+
+- **An insecure grasp or slip is plausible**, given the eventual loss and the mixed step-3 grasp feedback. Counterevidence to an already-failed grasp is the sustained visible carrying and retained containment at step 3.
+- **Contact with nearby furniture, transport-induced disturbance, or a controller-commanded release** are also possible. The supplied frames do not resolve collision contact, release commands, bowl orientation dynamics, or forces at the critical instant.
+- A **pure perception or benchmark error** is less persuasive as the main explanation because the images independently show the food on the floor.
+
+There is no basis to diagnose a particular friction, torque, navigation, or gripper-control defect.
+
+### Why did recovery remain unsuccessful?
+
+The evidence supports **failure to re-engage the floor objects**, not failed re-lifting after a successful recovery grasp. The staging motion lowered the arm, but did not bring the gripper to the low-height objects; subsequent calls reported no grasp and left the food visible on the floor.
+
+Conditionally, the unchanged full-task skill may have been poorly suited to recovering objects from the floor, or the staging pose may have been insufficient for a feasible approach. Neither policy limitations nor physical reachability can be proved without internal actions and geometry.
+
+### Planner, skill, tool, and grading must remain separate
+
+There were **seven VLA skill invocations and one manual motion**, not eight independently planned object-level operations. Each VLA invocation received the entire unchanged task and returned after **40 chunks / 320 applied action steps**, with `status: cap` and `ok: true` (R0108, R0115, R0122, R0129, R0136, R0150, R0157). Those flags indicate execution without a reported tool error, not achievement of the requested task.
+
+The Planner selected continuations and the staging intervention; the detailed grasping, carrying, and failed recovery motions occurred inside the skill executions. Benchmark success remained false throughout, even during genuine food-loading progress.
+
+The offline raw results show `vla_desync: true` after the manual move and false after subsequent skill calls (R0186, R0188, R0190). Its semantics are unspecified, and it occurred after the original drop; it cannot explain that earlier failure.
+
+## Final synthesis
+
+The robot **successfully loaded both foods and carried the filled bowl**, then lost it during subsequent travel. The food spilled onto the floor, and three post-drop skill calls—one before and two after a successful manual lowering motion—did not recover either food or restore containment. Fridge placement was never demonstrated.
+
+The narrowly supported avoidance lesson is to distinguish **maintained physical grasp and containment from call completion**, and to reassess recovery after repeated calls produce no object engagement. The evidence does not justify a specific replacement grasp, recovery coordinate, or mechanical fix.

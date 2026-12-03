@@ -1,0 +1,87 @@
+# Q15 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was **“Open the cabinet door.”** (R0001). The apparent target is the gray, glass-fronted upper cabinet with a long black handle, above the countertop. A pink utensil is visible inside; a potted succulent and a small dark vessel with a teal handle sit on the counter. These are distinct from the cabinet handle, and no manipulation of them is established (R0104–R0106).
+
+The evidence includes tool-step images and robot states, execution feedback, historical Planner commentary, and sampled frames from a 130.25-second video. **Video seconds and tool steps cannot be aligned exactly**, and the first video frame is not guaranteed to be the reset state (R0002–R0003). There are no door-joint measurements, contact forces, continuous wrist/depth observations, or complete internal VLA actions. Consequently, visible door movement can be described, but its exact angle and contact mechanism cannot be established.
+
+## Chronological process and important findings
+
+### 1. Inspection and selection of the full-body skill
+
+The Planner inspected the initial scene, read a cabinet-opening memory, and sampled four image points using back-projection (R0177–R0182). It interpreted these points as the handle, judged it reachable, and selected the full-body `rldx_skill` (R0213–R0216).
+
+The back-projection returned valid coordinates centered near **[5.472, −1.145, 1.614]**, but validity establishes a geometric return—not that the sampled surface was correctly identified as the handle (R0182).
+
+The retrieved memory described success in a **different, seed-0 run**, with a different starting base position. Its recommendation to use full-body control plausibly informed the decision, but neither its reported success nor its claimed normalized opening threshold independently verifies this case (R0180).
+
+### 2. Initial approach and partial door movement
+
+At **step 1**, the skill raised the end effector from approximately **z = 1.292 to 1.591 m**, bringing the hand into the cabinet-handle region (R0100, R0107, R0111–R0113). This is genuine approach progress, not evidence of an established grasp.
+
+The call applied 320 action steps and returned `ok: true`, but also `status: "cap"`, no detected grasp/contact, and task success false (R0108, R0110). The Planner recognized the lack of detected grasp and continued the same skill, explaining that it wanted to preserve motion history (R0217). Whether that continuation actually preserved useful policy state is not independently established.
+
+The video shows repeated approaches and wrist reorientation near the black handle during roughly **0–15 seconds**. Around **5.5–6.85 seconds**, the door appears displaced outward; by **8.2 seconds**, it appears nearer its earlier alignment again. This suggests an early transient movement rather than uninterrupted opening, although camera motion and perspective limit the comparison (R0004–R0015, especially R0008–R0010).
+
+At **step 2**, the delivered images provide stronger evidence of partial opening: the door projects outward over the counter rather than remaining flush with the cabinet frontage (R0118–R0120). The Planner explicitly recognized this change and continued toward further opening (R0218). Nevertheless, the second execution again reached its cap with no reported grasp and success false (R0115, R0117).
+
+Thus, **door movement occurred without a confirmed sustained grasp**. The evidence does not determine whether this came from brief finger engagement, pushing, or another contact.
+
+### 3. A prolonged plateau near the partly opened door
+
+Steps **3–4** continued the same full-task skill. The arm changed orientation, then ended in nearly identical positions: the end-effector displacement between these endpoints was only about **4 mm**, and the step-4 feedback reported essentially zero base drift (R0121, R0128–R0129). The corresponding images are also nearly unchanged (R0125–R0134).
+
+Independently, the video shows substantial arm reconfiguration around **32.9–42.5 seconds**, followed by an almost unchanged extended pose through approximately **64.4 seconds** (R0028–R0051). This supports a real stagnation interval, although it cannot be assigned exact tool-call boundaries.
+
+The close-up views show cabinet surfaces and the handle near the gripper, while another view is heavily obscured by the robot at steps 3–4 (R0126–R0127, R0133–R0134). This makes clearance and engagement difficult to judge. The Planner recognized that the last two calls had produced no clear additional opening and decided to retreat (R0220).
+
+Both executions still applied their full 320 steps and returned `status: "cap"` rather than task success (R0122, R0129). The plateau was therefore not simply an unexecuted tool call.
+
+### 4. Arm retreat restored motion, but not successful opening
+
+The Planner sampled wrist-image points, interpreted the handle as just above the hand, and commanded **`move_delta [-0.08, +0.08, −0.10]`** at step 5 (R0191–R0193, R0221).
+
+This adjustment did achieve a substantial physical repositioning. The end effector moved approximately **[−0.074, +0.082, −0.109] m**, with a reported final target error of about **11 mm** (R0128, R0135–R0136). The images show the arm withdrawn and the door still outward (R0139–R0141). The video similarly shows a clear withdrawal around **65.8 seconds**, followed by renewed reaching (R0052–R0057).
+
+The next two skill executions, **steps 6–7**, produced larger arm movements and changed orientations, but again no detected grasp or task success (R0142–R0152).
+
+Importantly, the visual evidence suggests **some opening was lost**, rather than merely failing to increase. Compared with the clearly projecting door at step 5, the step-6 and step-7 views show it nearer the cabinet frontage (R0141, R0148, R0155). The video likewise shows the door becoming more front-aligned during approximately **74–86 seconds** (R0058–R0067). Exact closure is not measurable, but this qualifies the Planner’s simpler description of “no further opening”: recovery restored arm motion without preserving a clear increase in door opening.
+
+### 5. Base adjustment had little physical effect
+
+After step 7, the Planner queried a low-height band of the navigation view. The tool returned **zero matched pixels and no clusters** (R0199–R0200). This is absence of observations in that query, not proof of unobstructed floor. The Planner itself said the counter blocked the floor view (R0224–R0225).
+
+At **step 8**, it issued `move_base` with `forward: -0.2` for 15 steps. The tool returned `ok: true`, but measured displacement was only approximately **3.2 mm** (R0157). The command parameter should not be assumed to specify a 20-cm displacement; nevertheless, the actual movement was too small to establish meaningful restaging. The Planner noticed this limitation (R0226).
+
+A subsequent back-projection returned points near **x = 5.873 m** (R0203–R0204). These were different samples from the earlier queries. Their changed coordinates do not establish movement of the same handle or prove successful relocalization.
+
+### 6. Repeated late approaches and termination
+
+Steps **9–10** repeated the unchanged full-task prompt. Both executions again reached their 40-chunk caps, with no detected grasp and success false (R0164–R0173).
+
+The late video, approximately **86–130.2 seconds**, shows recurring reach–withdraw–reorient movements near the cabinet, without a clearly accumulating opening displacement (R0067–R0099). The final images likewise do not show a widely opened door or a secured handle grasp (R0174–R0176).
+
+The Planner then recorded the run as unsuccessful and invoked `finish(status: "stuck")` (R0209–R0212, R0229). That is a Planner termination decision, not proof of a mechanically jammed robot.
+
+## Explanations, competing evidence, and unresolved issues
+
+- **Failure to maintain useful handle engagement is plausible.** Repeated approaches, wrist changes, open-looking fingers, and consistently negative grasp feedback support this interpretation. However, the observed door movement is counterevidence to “no interaction ever occurred.” Brief or non-grasp contact may not have been captured by the reported flags.
+
+- **Unfavorable arm–door geometry or physical interference could explain the plateau.** The stationary extended pose and close cabinet views are consistent with restricted motion. They do not prove a collision, joint limit, or jam. A policy repeatedly issuing ineffective or near-zero motions could produce similar evidence.
+
+- **The recovery changed arm configuration more than task state.** The arm retreat clearly executed, but subsequent calls did not establish sustained opening and appear to have lost some earlier opening. Whether the door returned because of robot contact, passive dynamics, or another mechanism remains unresolved.
+
+- **The base adjustment did not materially change the approach.** Its millimeter-scale displacement is measured. Obstruction is one possible explanation, but command scaling, controller behavior, or the short execution duration are alternatives; no contact evidence selects among them.
+
+- **Localization remained semantically uncertain.** Back-projection supplied valid surface coordinates, not verified object identities. No coordinate convention error or wrong-object targeting can be established from these records alone.
+
+- **Desynchronization flags are not an established cause.** Offline raw results mark `vla_desync: true` initially and after manual adjustments, and false after skill calls (R0178, R0194, R0202, R0208). Their operational meaning is unspecified, and they must not be treated as proof of stale perception or as facts the Planner necessarily knew.
+
+## Final synthesis
+
+This was **partial opening followed by stagnation, limited recovery, apparent loss of some opening, and repeated ineffective approaches**—not simply eight calls that did nothing.
+
+The Planner made eight separate VLA executions and two manual adjustments. Each VLA execution applied 320 steps and reached its cap; none reported task success. Tool `ok` results describe execution completion, while the benchmark success field remained false at every recorded step. Empty progress fields mean progress was unknown, not physically zero.
+
+The narrowly supported lesson is to distinguish **executed motion, maintained door opening, confirmed engagement, and task success**. Repeated capped calls and millimeter-scale base movement should not be counted as recovery without corresponding object-state improvement. The evidence does not justify a specific corrective pull direction, collision remedy, or guaranteed alternative strategy.

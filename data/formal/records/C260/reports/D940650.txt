@@ -1,0 +1,110 @@
+# C260 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to place **both the sponge and dishbrush on the counter next to the sink** (R0001). The record supports an initial sponge pickup, subsequent loss of that grasp without a valid placement, manipulation of a bread-like distractor, and unsuccessful navigation and arm-repositioning recovery.
+
+Evidence consists of supplied video frames, step-linked camera images, robot/tool telemetry, benchmark feedback, and historical Planner statements. The video lasts 207.8 seconds, but **video seconds cannot be mapped exactly to tool steps or wall-clock time** (R0002–R0003). Video intervals and tool steps below therefore provide separate references, not asserted synchronizations.
+
+The images are low resolution; continuous wrist imagery, contact forces, full object trajectories, and precise scene geometry are unavailable. Planner statements establish its interpretation and decisions, not physical ground truth. Offline-only fields are not assumed to have been available to it.
+
+## Chronological process and important findings
+
+### 1. Initial scene: targets above the microwave, destination elsewhere
+
+The initial images show a green-and-yellow sponge beside a white/yellow-handled dishbrush on an open upper-cabinet shelf above a microwave. A brown ring-shaped bread item lies farther right on that shelf (R0004, video 0.0 s; R0104–R0106, step 0). The microwave occupies the counter below the targets.
+
+The Planner initially described the objects as being “above the sink” (R0321). The images instead identify the appliance below them as a microwave; later views show the sink around the counter corner (R0056–R0059, 113.7–120.3 s). Thus, its early spatial description was inaccurate, although it correctly distinguished the two cleaning tools.
+
+The Planner sampled image points for both targets and a lower surface. Back-projection returned candidate target heights around 1.43–1.45 m and lower-surface heights around 0.924 m (R0249–R0254). These are geometric samples, not independent semantic confirmation of the selected objects or destination.
+
+It judged the current base position suitable and selected an arm skill with the entire task instruction (R0322; R0255). At step 0, neither object satisfied either placement predicate (R0102–R0103).
+
+### 2. Sponge pickup succeeded locally; placement did not
+
+The first arm execution produced genuine task-relevant progress:
+
+- The sponge leaves its shelf position, and green/yellow material is visible at the gripper as the arm withdraws near the microwave (R0006–R0012, 4.35–17.5 s).
+- The step-1 close view clearly shows the sponge at the fingers (R0112).
+- Tool feedback reports `grasp_obj: sponge`, active contact, `grasped: true`, and a reported peak lift of 0.194 m (R0108).
+
+This was a successful **pickup**, not a successful placement: both sponge placement predicates remained false (R0109).
+
+The Planner continued the same full-task skill, explicitly intending to preserve its motion history and allow placement (R0324). At step 2, feedback still recorded a grasp detected during the call, but endpoint contact and holding were false; the fingers were nearly closed and empty (R0114–R0115). Neither placement predicate had become true (R0116).
+
+In the sampled video, the sponge is visible near the gripper at 17.5 s but no longer apparent there at 19.7 s (R0012–R0013). That localizes a visible change, **not a proven release or floor-impact instant**. The exact route from the held state to its eventual floor position is not shown.
+
+The Planner recognized that the sponge was no longer held and that placement checks had failed, but chose another unchanged full-task invocation because a grasp had been detected during the preceding call (R0325).
+
+### 3. Execution switched to the bread distractor
+
+The next major manipulation concerned the wrong object. The arm repeatedly approached the brown ring-shaped item on the shelf, then brought it down toward the counter (R0015–R0028, 24.05–52.5 s). Step-3 close imagery confirms a bread-like ring at the fingers; the corresponding telemetry identifies it as `distr_cab`, with active grasp contact (R0122; R0125–R0127).
+
+The Planner explicitly recognized that it was holding bread rather than either cleaning tool. Nevertheless, it continued the same skill to preserve history and see whether execution recovered (R0326). Another invocation followed while the item was lowered (R0327).
+
+The distractor is visibly on or immediately above the counter by 52.5–56.85 s, followed by further gripper interaction through roughly 65.6 s (R0028–R0034). Step 4 still reports a held distractor, with the end effector lowered to approximately 0.956 m (R0128–R0129; R0132–R0133). By step 5, holding/contact are false, and a delivered downward-looking image shows the ring-shaped item on the floor (R0136; R0140). Its fall is not directly resolved in the sampled frames.
+
+Meanwhile, the dishbrush remains visible on the upper shelf, and neither cleaning tool gains a valid placement (R0028–R0036; R0130, R0137). This is therefore not merely slow progress: execution diverted into relocating a non-target object while the sponge remained unrecovered.
+
+### 4. Empty-handed movement toward the sink did not restore progress
+
+Following the distractor sequence, the camera turns along the counter toward the sink while the gripper appears empty (R0036–R0059, approximately 70.0–120.3 s). Arm calls at steps 6 and 7 report no detected grasp, no active contact, and negligible reported lift (R0143, R0150).
+
+After those two no-contact calls, the Planner changed strategy: it sampled the sink view and floor, then navigated into the aisle before switching to the full-body skill (R0330–R0332; R0269–R0277). The step-8 navigation met its requested tolerance, ending 0.288 m from its waypoint against a 0.3 m tolerance (R0157). This demonstrates waypoint completion, not acquisition or placement of an object.
+
+The two subsequent full-body calls moved the base but did not grasp anything. Their reported base displacements were 0.336 m and 0.297 m; both ended without detected grasp/contact or task progress (R0164–R0173). Video views show the robot facing the sink with no cleaning tool visibly carried or deposited (R0059–R0070, 120.3–144.35 s).
+
+Thus, the destination became better observed and the base moved toward it, but the missing prerequisite—possession of a target object—was not recovered.
+
+### 5. Return to the source regained visibility, but not a brush grasp
+
+The Planner then chose to turn back and locate the tools (R0334–R0339). Four bounded turning commands at steps 11–14 changed base orientation, interleaved with surface back-projection (R0178, R0185, R0192, R0199; R0283–R0296). The video similarly shows a return sweep toward the microwave cabinet around 146.5–153.1 s (R0071–R0074).
+
+Two navigation attempts followed:
+
+- **Step 15:** the robot reached the requested 0.7 m stand-off tolerance, ending 0.691 m from the selected counter point (R0206).
+- **Step 16:** it moved approximately 0.620 m toward the brush-side waypoint but ended 0.868 m away, outside the 0.65 m tolerance, after 300 steps. The tool returned `ok: false` but `stuck: false` (R0213).
+
+The second result is a failed approach, not proof of complete immobilization. The brush was nevertheless clearly visible again on the shelf above the microwave (R0216–R0218).
+
+The Planner acknowledged that navigation had stopped short and delegated final alignment to two more full-body skill calls (R0343–R0344). Neither detected a grasp (R0220, R0227). Images show the arm working beside the microwave below the shelf while the brush remains above it (R0223–R0232; R0085–R0094, 177.15–196.8 s).
+
+Recovery therefore improved source visibility but did not establish brush contact or remove it from the cabinet.
+
+### 6. Final arm repositioning partly worked, then failed
+
+The Planner next attempted an explicit upward-and-backward move, followed by a move toward shelf height (R0345–R0347).
+
+The first `move_to`, at step 19, succeeded geometrically: the end effector reached approximately `[1.366, −0.356, 1.213]`, within 0.0039 m of its command (R0234). This was arm repositioning only; no placement predicate changed (R0235).
+
+The second command targeted `[1.186, −0.356, 1.423]`. After 200 steps it ended approximately 0.371 m away, at an actual height of 1.128 m, and returned `ok: false` (R0241). Across this move, the base shifted about 0.35 m horizontally and changed orientation (R0233, R0240). The desired upward repositioning therefore did not occur as intended.
+
+Final imagery shows the arm beside the microwave, the dishbrush still on the shelf, and the green/yellow sponge on the floor below the counter (R0097–R0099, 203.4–207.75 s; R0244–R0246, step 20). This supports the sponge’s eventual floor location, but not an exact earlier fall time.
+
+The Planner saved a report and finished with status `stuck` (R0315–R0318; R0348). These are termination/reporting actions, **not an independent later verification stage**.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Execution and supervision contributed differently
+
+**Skill execution:** The first invocation acquired the correct target, demonstrating that initial object access was possible. The next invocation ended without it; later execution selected a distractor and then repeatedly made no target contact. Every recorded VLA invocation ended at `status: cap`, with 40 chunks and 320 applied action steps—not a task-success termination (R0108–R0150, R0164, R0171, R0220, R0227).
+
+**Planner decisions:** The Planner noticed both the failed sponge placement and wrong-object grasp but continued unchanged full-task calls to preserve history (R0325–R0327). That rationale explains its choices; the record does not establish that preserving history actually aided recovery. Later, it did change strategy through navigation, refreshed localization, and direct arm moves, so this was not uninterrupted blind repetition.
+
+**Tool behavior:** `ok: true` on capped skills indicates successful execution of the call, not successful manipulation. Conversely, the explicit navigation and final servo failures are supported by residual distances outside their targets (R0213, R0241).
+
+**Task grading:** All recorded steps retain false values for both objects’ “near sink” and “on counter” predicates. `gripper_far` becomes true again after step 1, but this alone is not placement progress (R0109, R0116, R0242–R0243).
+
+### Plausible mechanisms remain conditional
+
+- **Sponge loss:** An unstable grasp, commanded premature release, or contact-induced loss could explain the transition. Successful initial holding and later floor visibility support loss without placement, but no force data or resolved release event distinguishes these mechanisms.
+- **Wrong-object selection:** The bread was near the targets on the same shelf, making a visual/goal-selection error plausible. However, the Planner correctly recognized the error afterward; persistent failure cannot be attributed solely to its inability to identify objects.
+- **Late reach/alignment difficulty:** The failed approach, brush remaining above the microwave, and unsuccessful shelf-height move are consistent with unfavorable reach geometry or obstruction. Collision, joint limits, control limitations, or coupled base motion remain competing explanations. Visible proximity to the microwave does not prove a collision mechanism.
+- **Destination confusion:** The initial “above the sink” description was wrong, but later sink localization improved without restoring object possession. Initial scene misunderstanding may have contributed, but cannot alone explain the entire trajectory.
+- **Synchronization:** Offline raw results show `vla_desync` around non-VLA operations and false after skill calls (for example R0274, R0278, R0312–R0314). Without its defined semantics or internal history, this is not evidence that stale observations caused failure.
+
+## Final synthesis
+
+The trajectory failed through a sequence of **correct pickup without successful transfer, wrong-object manipulation, empty-handed movement toward the destination, and unsuccessful return-to-source recovery**. The final supported state is a sponge on the floor and a dishbrush still on the upper shelf, with neither required placement achieved.
+
+Narrowly supported avoidance measures are to distinguish detected past grasps from current possession, reassess object identity after wrong-object contact, and require actual approach/reach completion before treating repositioning as successful. The evidence does not justify a specific collision fix, grip-force adjustment, or alternative motion path.

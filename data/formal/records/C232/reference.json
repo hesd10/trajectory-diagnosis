@@ -1,0 +1,170 @@
+{
+  "case_id": "C232",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot transferred the purple can from the fridge to the freezer instead of the steak.",
+      "necessary_components": [
+        "The manipulated object was the purple can on the upper right fridge shelf, not the steak on the shelf below.",
+        "The can moved left into the freezer and remained on its upper shelf after the hand withdrew.",
+        "The steak remained visibly in the fridge during this transfer."
+      ],
+      "auxiliary_evidence": [
+        "Feedback identified the manipulated object as fridge_distractor; its in-place condition became false at step 2.",
+        "Early returns reported grasp_detected but negative terminal grasped and grasp_contact fields; those fields do not negate the visible transport."
+      ],
+      "importance": "This is the central wrong-object substitution: apparent transport progress did not advance the requested steak transfer.",
+      "evidence": [
+        "R0104-R0106: initial can and steak occupy different fridge shelves.",
+        "R0008-R0025, video frames 125-656: approach, can manipulation, leftward transport and withdrawal.",
+        "R0118-R0119: can on the freezer shelf while the steak remains in the fridge.",
+        "R0186 and R0188: distractor identity and change in its placement feedback."
+      ],
+      "time_scope": "Early tool steps 1-2; video approximately 6.25-32.8 seconds, with the resulting arrangement visible afterward. Exact video/tool-step mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The transported can was the task steak.",
+        "Negative terminal grasp flags prove that no object moved.",
+        "The precise grasp mechanics or release instant are established."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "After the wrong-object transfer, the robot closed the fridge door first and then the freezer door, without completing the steak transfer.",
+      "necessary_components": [
+        "Both compartment doors were initially open.",
+        "The right fridge door swung shut before the left freezer door.",
+        "Both doors reached a reported closed state while the requested transfer remained incomplete."
+      ],
+      "auxiliary_evidence": [
+        "At step 3 neither closure condition was yet satisfied; at step 4 both were satisfied.",
+        "The steak remained visible in the fridge until the closing door occluded it."
+      ],
+      "importance": "This establishes the meaningful action order and explains why later recovery required regaining access to the food.",
+      "evidence": [
+        "R0104-R0106 and R0178: initially open compartments.",
+        "R0033-R0040, video 45.3-56.25 seconds: fridge closure while the freezer remains open.",
+        "R0041-R0043, video 57.8-60.9 seconds: subsequent freezer closure.",
+        "R0190 and R0192: closure feedback changes, with item_in_freezer still false."
+      ],
+      "time_scope": "Tool steps 3-4; visible closing sequence approximately 45.3-60.9 video seconds. Exact cross-clock alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Closing both doors completed the task.",
+        "The final hidden steak position is directly visible through the closed door."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "Subsequent handle-area attempts stalled, and the freezer temporarily lost its reported closed status while the fridge remained closed.",
+      "necessary_components": [
+        "This occurred after both doors had first been reported closed.",
+        "The freezer was reported not closed at steps 5-7, while the fridge stayed reported closed.",
+        "The hand repeatedly moved near the handles without recorded steak-transfer progress; inspected images show no substantial access opening."
+      ],
+      "auxiliary_evidence": [
+        "The repeated full-task calls reached their caps and returned no detected object grasp.",
+        "The freezer door appears nearly shut in the inspected views; the feedback change does not establish a wide reopening."
+      ],
+      "importance": "Omitting this would erase a real reversal in closure feedback and make the intervening stalled interaction appear either productive or entirely unchanged.",
+      "evidence": [
+        "R0192 versus R0194, R0196 and R0198: freezer closure condition changes and remains unsatisfied across the subsequent returns.",
+        "R0139-R0141, R0146-R0147 and R0153-R0155: hand near the door handles, with interiors inaccessible in these views.",
+        "R0046-R0058 and R0061, R0064, R0067, R0070, R0073, R0076: repeated near-handle poses in the video samples."
+      ],
+      "time_scope": "Tool steps 5-7. Video samples approximately 65.6-112.45 seconds show the prolonged near-handle phase; exact mapping to individual calls is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The freezer reopened widely enough to retrieve or place food.",
+        "Negative object-grasp feedback proves absence of all door contact."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "A manual repositioning attempt failed: an upward-and-backward command ended with the hand lower, and both doors were again reported closed.",
+      "necessary_components": [
+        "The manual adjustment followed the stalled handle-area attempts.",
+        "The requested motion included raising and retracting the hand.",
+        "The command failed to reach its target, and the returned hand position was lower rather than higher.",
+        "At this return both doors were classified closed, without steak-transfer progress."
+      ],
+      "auxiliary_evidence": [
+        "A back-projection query preceded the adjustment.",
+        "Requested displacement was [0.07,-0.12,0.20]; returned hand height fell from approximately 0.917 to 0.774.",
+        "The reported remaining target distance was approximately 0.362.",
+        "The raw vla_desync flag changed at this return; its implementation meaning and physical relevance are not established here."
+      ],
+      "importance": "This distinguishes an attempted recovery from a successful reposition and preserves the consequential mismatch between commanded and achieved vertical motion.",
+      "evidence": [
+        "R0200: pre-adjustment localization return.",
+        "R0198 and R0202: before/after hand positions, requested displacement, failed motion result and closure feedback.",
+        "R0153-R0155 versus R0160-R0162: hand ends lower near the handles."
+      ],
+      "time_scope": "Tool step 7 to step 8; localization at stream line 466 and adjustment return at line 504. Video correspondence is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The hand successfully rose to the requested approach position.",
+        "A particular collision, joint limit or controller mechanism caused the failed adjustment.",
+        "The vla_desync flag alone establishes the physical failure mechanism."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "Further full-task attempts did not recover the steak transfer, and the execution finished as stuck with both doors closed.",
+      "necessary_components": [
+        "Full-task attempts resumed after the failed manual adjustment.",
+        "The hand changed position, but subsequent returns established no recovered object grasp or completed steak transfer.",
+        "Final feedback reported both doors closed, the steak not in the freezer and the fridge distractor still displaced.",
+        "The execution explicitly finished with status stuck, not success."
+      ],
+      "auxiliary_evidence": [
+        "The final attempts returned capped results rather than task completion.",
+        "The freezer distractor remained reported in place.",
+        "The final environment return reported success false and robocasa_terminated false; the later finish record supplied the execution's stuck status."
+      ],
+      "importance": "This separates unsuccessful recovery and partial door completion from fulfillment of the requested task, while preserving the actual ending.",
+      "evidence": [
+        "R0204 and R0206: resumed commands, changed hand positions, negative grasp feedback and unchanged unsuccessful task state.",
+        "R0167-R0168 and R0174, R0176: later returned views show closed doors and no carried food.",
+        "R0082, R0085, R0088, R0091, R0094, R0097 and R0099: late hand movements around the closed appliance.",
+        "R0209-R0210, status fields only: finish requested and returned stuck."
+      ],
+      "time_scope": "Tool steps 9-10, followed by finish at stream line 641. Late video samples span 121.85-148.4 seconds; exact tool/video mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The steak was successfully placed in the freezer.",
+        "The final concealed steak location is independently verified by final pixels.",
+        "A capped tool return or closed doors alone establishes success."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json read completely; task and timing metadata in the supplied original index.",
+    "Original video-frame pixels R0004-R0058; R0061, R0064, R0067, R0070, R0073, R0076, R0079, R0082, R0085, R0088, R0091, R0094, R0097 and R0099.",
+    "Original state-image pixels R0104-R0106, R0111-R0112, R0118-R0119, R0125, R0132, R0139-R0141, R0146-R0147, R0153-R0155, R0160-R0162, R0167-R0168, R0174 and R0176.",
+    "Raw records inspected through the evidence tool: R0178, R0180, R0182, R0186, R0188, R0190, R0192, R0194, R0196, R0198, R0200, R0202, R0204 and R0206.",
+    "R0209-R0210 inspected for finish/status fields only; their narrative summaries were not used as factual support."
+  ],
+  "limitations": [
+    "Video presentation time, tool steps and stream lines have no exact supplied alignment.",
+    "Images are low-resolution, with substantial arm and door occlusion. The inspected video frames are samples, not an exhaustive frame-by-frame review.",
+    "Continuous depth, contact forces, a precise scene graph and continuous wrist/navigation video are unavailable. Exact contact mechanics, release timing and recovery-failure cause remain unresolved.",
+    "Final steak-transfer failure is established by task feedback; the closed doors prevent direct final visual inspection of the steak.",
+    "Robot-authored interpretations were not treated as independent ground truth."
+  ],
+  "protocol_issues": [
+    "The initial supplied bundle embeds cross-task memory text at R0184 despite the no-memory review restriction. That content was excluded from reference support, and no memory file was accessed."
+  ]
+}

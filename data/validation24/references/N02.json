@@ -1,0 +1,191 @@
+{
+  "case_id": "N02",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot transfers one of the two task ice cubes from the black bowl into the glass, leaving the other cube in the bowl.",
+      "necessary_components": [
+        "The source is the bowl initially containing both task cubes.",
+        "One cube reaches the glass before manipulation of the remaining cube.",
+        "This is partial progress, not completion of both-cube placement."
+      ],
+      "auxiliary_evidence": [
+        "Feedback identifies the first-delivered cube as ice_cube2 and the remaining cube as ice_cube1.",
+        "The first arm call ends capped rather than reporting overall success."
+      ],
+      "importance": "Establishes genuine initial progress and distinguishes the subsequent remaining-cube attempt from a wholly unsuccessful execution.",
+      "evidence": [
+        "R0104-R0106: initial pixels show two cubes in the bowl and the separate glass.",
+        "R0005-R0017: early bowl approach and transport toward the glass.",
+        "R0111-R0113: one cube remains in the bowl; wrist pixels show a cube within the glass.",
+        "R0186, tool_step 1: ice2_in_cup is true, ice1_in_cup and success are false."
+      ],
+      "time_scope": "Early video manipulation cycle, approximately 0-25 seconds; placement feedback at tool_step 1. Exact video-to-tool mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The first placement completes the entire task."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "During the first delivery cycle, the glass changes position toward the tall gray vessel before the robot picks up the remaining cube.",
+      "necessary_components": [
+        "The moving object is the target glass, not an ice cube.",
+        "It moves up and left in agentview, closer to the tall gray vessel relative to the otherwise stable nearby scene.",
+        "The displacement precedes the second bowl pickup."
+      ],
+      "auxiliary_evidence": [
+        "The glass remains upright in the inspected before-and-after views.",
+        "The movement itself is partly hidden by the arm."
+      ],
+      "importance": "The second delivery targets a glass that is no longer at its initial location; omitting this change misrepresents the evolving workspace.",
+      "evidence": [
+        "R0013 versus R0026 and R0030: glass position changes while the bowl and tall vessel provide stable visual landmarks.",
+        "R0106 versus R0120: navigation views corroborate that the glass is subsequently much closer to the tall vessel."
+      ],
+      "time_scope": "Video approximately 10.9-26.7 seconds brackets the partly occluded displacement. Tool_step 0 and 2 images corroborate the changed position without establishing an exact clock join.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A particular collision, grasp, or intentional glass-repositioning action caused the movement."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "MAIN",
+      "core_event": "The remaining cube is lifted from the bowl and brought toward the glass, but ends up outside beside the glass as the arm withdraws empty.",
+      "necessary_components": [
+        "This is the cube remaining after the first successful transfer.",
+        "The robot actually acquires and lifts it from the bowl.",
+        "The subsequent delivery leaves it visibly outside the glass on the adjacent countertop, not in the bowl or successfully contained in the glass.",
+        "The gripper withdraws without retaining that cube."
+      ],
+      "auxiliary_evidence": [
+        "The held object is reported as ice_cube1 at tool_step 2.",
+        "At tool_step 3, grasped is false and ice1_in_cup remains false.",
+        "The loose cube is visible near the front-right side of the glass base."
+      ],
+      "importance": "Identifies the decisive failed transfer while preserving the successful pickup that preceded it.",
+      "evidence": [
+        "R0027-R0035: second bowl approach, removal, and movement toward the glass.",
+        "R0118-R0120 and R0188: empty bowl, cube at the gripper, and positive held-object feedback at tool_step 2.",
+        "Original video frames 855, 865, 875, 885, 895, 905 and 915: cup-area manipulation followed by withdrawal; separation is partly occluded.",
+        "R0125-R0127 and R0154: a cube is visibly outside beside the glass.",
+        "R0190: cube no longer held and second containment not achieved."
+      ],
+      "time_scope": "Tool_steps 2-3; video approximately 27.9-46.1 seconds, with the unsuccessful delivery/separation in the later cup-area portion. Exact release instant and cross-clock mapping are unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The second cube was never picked up.",
+        "A deliberate release, slip, or rim collision is established as the specific failure mechanism."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "Continued full-task arm calls after the missed placement fail to retrieve the loose cube, with the arm remaining withdrawn before re-staging.",
+      "necessary_components": [
+        "These continuation attempts occur after the second cube is left outside and before explicit waypoint recovery.",
+        "Repeated calls produce no detected new grasp and no additional placement progress.",
+        "The loose cube is not recovered during this interval."
+      ],
+      "auxiliary_evidence": [
+        "There are two such continuation calls.",
+        "Both return capped results with no grasp detected; this is not a reported tool-execution error."
+      ],
+      "importance": "Shows a sustained failed continuation phase rather than an immediate stop or immediate effective recovery.",
+      "evidence": [
+        "R0192 and R0194, tool_steps 4-5: unchanged containment feedback and no detected grasp.",
+        "R0132-R0133 and R0139-R0140: withdrawn arm and cube still beside the glass.",
+        "R0043-R0048, R0052, R0056, R0060, R0064, R0068 and R0070: sampled video shows the prolonged withdrawn interval."
+      ],
+      "time_scope": "Tool_steps 4-5, stream_lines 286-319; corresponding visual phase approximately 47-80 seconds, without an exact tool/video join.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "No physical contact of any kind can be proven to have occurred anywhere during these calls."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "After the stall, the robot re-localizes the remaining-cube area and uses explicit waypoint movements to return toward a lower hover near the glass and loose cube.",
+      "necessary_components": [
+        "The recovery is directed toward the remaining cube beside the glass.",
+        "Localization is followed by explicit positional movements rather than merely another uninterrupted task-skill call.",
+        "The arm approaches from its withdrawn position while lowering to an elevated hover.",
+        "This repositioning is not itself a successful cube pickup."
+      ],
+      "auxiliary_evidence": [
+        "Three move_to commands complete successfully.",
+        "The final commanded height is about 0.20 above the queried surface height; exact coordinates and query counts are unnecessary.",
+        "The raw vla_desync flag changes to true during waypoint movement and returns to false after task-skill resumption; its implementation meaning is not established."
+      ],
+      "importance": "Preserves the substantive recovery intervention and distinguishes successful arm repositioning from recovery of the task object.",
+      "evidence": [
+        "R0220: original robot text identifies the intended recovery target as the cube beside the glass.",
+        "R0195-R0196: localization query and returned world points.",
+        "R0198, R0200 and R0202, tool_steps 6-8: successful progressively approaching/lowering movements with unchanged task progress.",
+        "R0146-R0147, R0153-R0154 and R0160-R0161: arm returns toward the glass area; wrist view shows the loose cube outside.",
+        "R0070-R0073: visible return from withdrawal to the cup-area hover."
+      ],
+      "time_scope": "Stream_lines 356-447, tool_steps 6-8; visual approach approximately 80.1-83.75 seconds. Exact cross-clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The waypoint motion grasps the cube.",
+        "The flag change proves a controller-history reset or explains the subsequent failure."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "MAIN",
+      "core_event": "Resuming full-task control after the hover does not recover the second cube; the arm withdraws again and the run ends stuck with only one cube in the glass.",
+      "necessary_components": [
+        "The failed renewed attempts occur after waypoint re-staging.",
+        "The robot withdraws without reacquiring the loose cube and obtains no further placement progress.",
+        "At the final state, the first-delivered cube is in the glass and the remaining cube is still outside beside it.",
+        "Overall success remains false and the execution explicitly finishes with status stuck."
+      ],
+      "auxiliary_evidence": [
+        "Two post-re-staging arm calls report no detected grasp.",
+        "Final feedback identifies ice_cube2 as in the cup and ice_cube1 as not in it.",
+        "The final simulator response has not automatically terminated; the recorded finish action supplies the stuck outcome."
+      ],
+      "importance": "Establishes the failed recovery result, preserved partial achievement, and actual stopping outcome.",
+      "evidence": [
+        "R0073-R0077 and R0080: arm retreats from the re-staged position without a visible transported cube.",
+        "R0204 and R0206, tool_steps 9-10: no detected grasp, unchanged split containment, and success false.",
+        "R0167-R0168, R0174-R0176 and R0099: final views retain the loose cube beside the glass.",
+        "R0209-R0210, stream_line 558: explicit finish action and accepted stuck status; its narrative summary is not used as independent pixel evidence."
+      ],
+      "time_scope": "Tool_steps 9-10 through finish at stream_line 558; video approximately 83.75-115.3 seconds. Exact tool/video mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Both cubes were eventually placed successfully.",
+        "Re-staging produced a successful regrasp."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json read directly; supplied original task, alignment, state, tool-call/result and robot-text records inspected. Historical robot statements were treated as intent or claims, not independent confirmation.",
+    "Raw records checked through read_records: R0186, R0188, R0190, R0192, R0194, R0196, R0198, R0200, R0202, R0204, R0206 and R0210.",
+    "Original state pixels viewed: R0104-R0106, R0111-R0113, R0118-R0120, R0125-R0127, R0132-R0133, R0139-R0140, R0146-R0147, R0153-R0154, R0160-R0161, R0167-R0168 and R0174-R0176.",
+    "Original video-frame pixels viewed: R0004-R0048, R0052, R0056, R0060, R0064, R0068, R0070-R0077, R0080, R0084, R0088, R0092, R0096 and R0099.",
+    "Additional original video frames decoded and viewed: 855, 865, 875, 885, 895, 905 and 915."
+  ],
+  "limitations": [
+    "Video timestamps, tool steps and stream lines remain separate clocks. Video frame zero is not assumed to be the reset state.",
+    "Video was sampled rather than inspected frame by frame. Small transparent objects and arm occlusion limit precise release/contact judgments; continuous depth, contact force and continuous wrist video are unavailable.",
+    "UNRESOLVED: the physical cause of glass displacement and of the second cube ending outside, including the exact separation instant. These causes are not necessary components of the confirmed observable events.",
+    "Containment feedback supports task-state conclusions but is not pixel evidence. No planner knowledge or controller-history mechanism is inferred from offline metadata or the vla_desync flag."
+  ],
+  "protocol_issues": []
+}

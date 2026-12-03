@@ -1,0 +1,188 @@
+{
+  "case_id": "C105",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot lifts the task mug from the counter and transfers it toward the coffee machine, leaving it upright at the right edge of the drip-tray area rather than centered beneath the dispenser.",
+      "necessary_components": [
+        "The transferred object is the same handled mug initially on the counter in front-right of the coffee machine.",
+        "The mug rises and moves toward the machine.",
+        "The gripper withdraws without the mug, which remains upright and laterally offset at the tray's right edge."
+      ],
+      "auxiliary_evidence": [
+        "The first arm call reports grasp detection but no retained grasp at its endpoint.",
+        "Initial mug and tray back-projections provide localization context; their counts and coordinates are not required."
+      ],
+      "importance": "Establishes genuine pickup and transfer progress while distinguishing the resulting placement from the requested dispensing position.",
+      "evidence": [
+        "R0104-R0105: initial mug on the counter, separate from the tray.",
+        "R0008-R0013 and original video frames 100,108,116,124,132,140,148,156,164,172,180,188: lift, transfer and withdrawal.",
+        "R0111 and R0126: upright mug at the right edge of the tray area.",
+        "R0108: first-call grasp detection and endpoint not holding."
+      ],
+      "time_scope": "Video approximately 4.8-10.8 seconds; state comparison tool steps 0-1. Exact video-to-tool mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The mug is entirely outside the tray or definitely supported only by the counter.",
+        "Endpoint grasped=false means no pickup occurred."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "Continued arm attempts stall after the initial transfer and do not correct the mug's placement.",
+      "necessary_components": [
+        "The attempts occur after the mug has been left beside the dispensing position and before manual arm repositioning.",
+        "The empty arm spends a prolonged interval low and away from the mug, then rises toward the machine.",
+        "No successful regrasp or further mug transfer is established; the mug retains its offset position."
+      ],
+      "auxiliary_evidence": [
+        "The two continuation calls end at their execution cap without detected grasps.",
+        "Exact retry count and gripper joint values are supporting details."
+      ],
+      "importance": "Distinguishes sustained failure to progress from an immediately corrected placement or a robot that simply stopped after release.",
+      "evidence": [
+        "R0016,R0018,R0020,R0022,R0024,R0026,R0028,R0030,R0032,R0034: low arm and stationary mug.",
+        "R0036,R0038,R0040,R0042,R0044: arm rises back toward the coffee machine.",
+        "R0118-R0119 and R0125-R0126: continuation endpoints and unchanged mug position.",
+        "R0115,R0122: continuation commands and no detected grasp."
+      ],
+      "time_scope": "Tool steps 2-3. Independently, sampled video shows the low-arm interval around 13-38 seconds and subsequent raising around 38-48 seconds; exact joins are unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Endpoint contact feedback proves there was no transient contact anywhere during either call."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "A deliberate elevated arm approach adjustment fails to restore manipulation; subsequent arm attempts leave the mug unchanged while the robot turns away.",
+      "necessary_components": [
+        "After the stalled continuations, the open gripper is moved closer to the mug while remaining above and short of it.",
+        "Arm execution resumes after that adjustment but does not establish a new grasp or placement correction.",
+        "By the end of this recovery sequence, the robot has turned away from the coffee setup."
+      ],
+      "auxiliary_evidence": [
+        "Wrist-camera localization precedes move_to.",
+        "The movement reaches its commanded pose within about 7 mm.",
+        "vla_desync is true after the manual move and false after resumed arm execution; this establishes flag values, not a causal mechanism."
+      ],
+      "importance": "Preserves the attempted recovery and its unsuccessful outcome, including the worsening orientation that motivates the next adjustment.",
+      "evidence": [
+        "R0183,R0129,R0185: localization, elevated approach command and reached pose.",
+        "R0126,R0132-R0133: mug and gripper before and after the adjustment.",
+        "R0136,R0143: resumed arm calls without detected grasps.",
+        "R0139-R0140,R0146-R0148: unchanged mug and changed robot/view orientation."
+      ],
+      "time_scope": "Tool steps 3-6, with the manual move at step 4; stream lines 275-390. No exact video mapping is asserted.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The manual adjustment physically moved the mug.",
+        "A history reset or desynchronization mechanism caused the subsequent failure."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "A small navigation adjustment turns the robot back toward the coffee setup without correcting the mug.",
+      "necessary_components": [
+        "This base adjustment follows the turn-away during the unsuccessful arm recovery.",
+        "The base translates and reorients toward the coffee setup.",
+        "The mug remains at its existing tray-edge position; this is approach recovery, not object placement."
+      ],
+      "auxiliary_evidence": [
+        "Localization is refreshed before and after navigation.",
+        "Navigation reports about 9 cm of travel and completion within its requested tolerance.",
+        "The navigation endpoint has vla_desync=true."
+      ],
+      "importance": "Shows that the robot attempted to restore its approach before the later departure rather than continuously moving away.",
+      "evidence": [
+        "R0191,R0150,R0193,R0195: localization, navigation command and base change.",
+        "R0146,R0148 compared with R0153,R0155: coffee setup returns more centrally into view while the mug remains offset."
+      ],
+      "time_scope": "Tool steps 6-7; stream lines 427-492. Exact video mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Navigation ok=true means the mug-placement task succeeded."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "The subsequent skill attempts retreat from the coffee setup and ultimately drive away without carrying or correcting the mug.",
+      "necessary_components": [
+        "The departure occurs after the navigation adjustment.",
+        "The robot first backs farther from the setup, then turns and travels substantially away.",
+        "The mug is left at its last observed offset position, with no successful regrasp; the coffee setup eventually leaves the camera view."
+      ],
+      "auxiliary_evidence": [
+        "These commands use rldx_skill rather than the earlier rldx_arm.",
+        "Reported base displacements are approximately 0.35 m and 1.52 m.",
+        "Both calls end at their execution cap without detected grasps."
+      ],
+      "importance": "Captures the decisive deterioration from attempted correction to leaving the work area without the object.",
+      "evidence": [
+        "R0157,R0164,R0199,R0201: later commands, base displacement and no detected grasps.",
+        "R0153 compared with R0160-R0162: robot farther from the coffee setup and mug still there.",
+        "R0086,R0088,R0090,R0092,R0094,R0096,R0098,R0099: increasing separation and eventual departure from the coffee counter.",
+        "R0167-R0169: final views face elsewhere with no mug carried."
+      ],
+      "time_scope": "Tool steps 8-9; independently visible late-video retreat/departure through 113.75 seconds, with the coffee setup still visible at 110.15 seconds. Exact joins are unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The mug's precise final physical state remains directly visible after the coffee setup leaves view."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "MAIN",
+      "core_event": "The execution never receives successful task acceptance and explicitly finishes as stuck.",
+      "necessary_components": [
+        "Recorded task-success feedback remains false, including the final state.",
+        "The execution ends with an explicit stuck finish rather than successful completion."
+      ],
+      "auxiliary_evidence": [
+        "The final state also reports no contact and the gripper far from the object.",
+        "The simulator termination flag remains false at the last state; the later finish record is a separate execution-level stop."
+      ],
+      "importance": "Separates formal outcome and termination from the visible partial transfer and from successful individual tool execution.",
+      "evidence": [
+        "R0103,R0110,R0117,R0124,R0131,R0138,R0145,R0152,R0159,R0166: unsuccessful task checkpoints.",
+        "R0201: final state and simulator termination flag.",
+        "R0204-R0205, stream line 629: finish requested and returned with status stuck."
+      ],
+      "time_scope": "Task-feedback checkpoints at tool steps 0-9; finish at stream line 629 after step 9. No video timestamp is assigned to finish.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Task-success feedback establishes the exact physical reason the placement was rejected."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json, complete text.",
+    "Supplied original task, video/alignment metadata, robot states, commands, feedback and termination records; historical robot narration was not treated as ground truth.",
+    "Tool-read records: R0108,R0115,R0122,R0129,R0136,R0143,R0150,R0157,R0164,R0166,R0173,R0175,R0183,R0185,R0187,R0189,R0191,R0193,R0195,R0199,R0201,R0204,R0205.",
+    "Original state pixels: R0104-R0105,R0111-R0112,R0118-R0119,R0125-R0126,R0132-R0133,R0139-R0140,R0146-R0148,R0153-R0155,R0160-R0162,R0167-R0169.",
+    "Original video-image pixels: R0004-R0016, every even-numbered record from R0018 through R0098, and R0099.",
+    "Additional original video frames: 100,108,116,124,132,140,148,156,164,172,180,188."
+  ],
+  "limitations": [
+    "Video PTS, tool steps and stream/wall time are separate clocks with no exact recorded join.",
+    "UNRESOLVED: the mug's precise support contacts at the tray edge and the physical cause of failed acceptance. Visible offset does not establish that the mug is wholly outside the tray.",
+    "The 256-pixel views include occlusion; sampled video and endpoint feedback cannot exclude every transient contact or identify an exact release instant.",
+    "Continuous depth, force, wrist/nav video and a precise scene graph are unavailable. No simulator model identity beyond the visually tracked task mug is required.",
+    "vla_desync values do not establish implementation semantics or causation. Offline-only information was not assumed to be Planner knowledge."
+  ],
+  "protocol_issues": [
+    "R0197 embeds prior-execution memory in the supplied initial dump despite the case-only/no-memory restriction. That content and recommendations derived from it were excluded from reference reasoning; no linked memory or other execution was accessed."
+  ]
+}

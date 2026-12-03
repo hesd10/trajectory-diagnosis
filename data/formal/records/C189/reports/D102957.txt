@@ -1,0 +1,118 @@
+# C189 trajectory diagnosis
+
+## Task and evidence limits
+
+The task required placing the **container holding the chicken drumstick on the second-highest freezer rack**, then placing the **container holding corn and lime on the highest rack** (R0001). Picking up and transporting the containers was therefore necessary but insufficient.
+
+The evidence includes sampled video frames, tool-step images, robot states, tool feedback, benchmark predicates, and historical Planner commentary. Video seconds and tool steps have **no verified exact correspondence**; they are cited separately below (R0002–R0003). The 256×256 images, occlusion, and missing continuous wrist/depth/contact information limit conclusions about shelf support, collisions, and falling objects. Historical Planner explanations are evidence of its interpretation, not independent confirmation.
+
+## Chronological process and important findings
+
+### 1. Initial identification and successful meat pickup
+
+Both containers initially appear on the counter: the drumstick container near the toaster and the corn-and-lime container farther left. Step-0 images clearly distinguish their contents, and benchmark feedback reports all three food items inside their respective containers, with neither rack requirement satisfied (R0102, R0104–R0106; video R0004, **0.0 s**).
+
+The Planner sampled two image regions using back-projection, then invoked the complete two-part task rather than separate pickup and placement instructions. The back-projections returned valid coordinates, but their semantic identification as the intended containers comes from the images and Planner interpretation—not coordinate validity alone (R0214–R0218, R0258–R0259).
+
+The first VLA execution achieved meaningful progress:
+
+- Video shows the gripper approaching, lifting, and carrying the meat container at approximately **2.4–9.65 s** (R0005–R0008).
+- Step 1 reports contact and a held `meat_tupperware`, with a recorded peak lift of 0.307; its close-up image confirms the drumstick remains inside (R0108–R0109, R0112).
+
+This was a successful pickup, not a completed placement.
+
+### 2. Meat transport includes an extended detour before reaching the freezer
+
+The robot carried the meat container around the kitchen, spending substantial time near the oven/wall corner. Frames at **21.75–41.1 s** repeatedly show that area before the robot turns back through the kitchen at **43.5–58.0 s** (R0013–R0028). This supports a detour or repeated local navigation behavior, although the evidence does not establish whether the robot misidentified the oven as its destination.
+
+At tool steps 2–4, the container remains reported as grasped, with the meat retained and both rack predicates false. Images independently show continued possession and eventual arrival at the open freezer (R0115–R0116, R0122–R0123, R0129–R0134). The Planner repeatedly chose to continue the same full-task skill, explaining that it wanted to preserve motion history; whether that history was actually preserved is not independently established (R0261–R0264).
+
+The freezer interior becomes clearly visible around **60.4 s**. The arm raises the container toward the upper interior at **65.25–67.65 s** (R0029–R0032). Thus, transport eventually reached the intended appliance despite the inefficient route.
+
+### 3. Meat placement fails, followed by departure without recovery
+
+The first major manipulation failure occurs around the meat placement attempt:
+
+- At **67.65 s**, the container is still near the raised gripper.
+- By **70.05–72.5 s**, it is no longer visibly held, and a gray tray-like object appears on the floor at the freezer entrance (R0032–R0034).
+- Step 5 reports an open gripper, no current grasp/contact, and distance from the meat container, while `meat_tupperware_second_rack` remains false (R0135–R0138).
+
+The timing and appearance make the floor object **likely the released meat container**, but the sampled view does not clearly expose its contents or the full fall. The strongest conclusion is that the release did not produce a verified second-highest-rack placement; the video additionally supports a fall or unsupported release near the freezer threshold.
+
+The Planner explicitly recognized the false rack check but continued the full task while the robot moved away (R0265). No subsequent meat regrasp or correction is recorded. The meat-retention predicate remains true through the final state, which distinguishes failure to place the container from evidence of a drumstick spill (R0207).
+
+### 4. Empty-handed wandering, then a useful navigation intervention
+
+After leaving the freezer, the robot travels around the island without a container visibly held, approximately **77.3–113.55 s** (R0036–R0051). Steps 6 and 7 both report no detected grasp/contact and no rack progress (R0143–R0145, R0150–R0152).
+
+The Planner first allowed another continuation, then recognized two calls without progress and intervened (R0266–R0268). It:
+
+1. Back-projected a counter region.
+2. Issued `navigate_to([6.064, -1.18], tol=0.7)`.
+3. Re-localized the vegetable container from the closer view.
+
+The navigation call ended 0.671 m from its requested coordinate, within the specified tolerance; step-8 images show the corn-and-lime container directly ahead (R0232–R0237, R0157, R0160–R0162).
+
+This was a **successful local recovery of approach position**, not recovery of the failed meat placement. The next full-task call grasped the vegetable container despite the first rack requirement still being false (R0164–R0166).
+
+### 5. Vegetable pickup succeeds, but transport again loops through the corner
+
+Video at **120.8–125.65 s** shows the vegetable container being grasped, lifted, and carried away with its contents visible (R0054–R0056). Step 9 reports a held `veg_tupperware` and both vegetables retained (R0164–R0168).
+
+The robot then takes another prolonged route through the oven/wall area, with repeated corner-facing views and departures followed by returns across approximately **135.3–183.65 s** (R0060–R0080). Tool-step images 10–12 corroborate this behavior. Grasp feedback stays positive and both food-retention predicates stay true (R0171–R0189).
+
+The Planner recognized the repeated corner visits and lack of rack progress, but continued the same skill. Eventually the robot left the area and reached the freezer while still holding the container (R0272–R0275; R0192–R0196; video R0081–R0087, **186.05–200.55 s**).
+
+This phase demonstrates preserved grasp and contents during difficult transport, alongside persistent navigation inefficiency.
+
+### 6. Vegetable release occurs below the intended destination
+
+At approximately **202.95–210.2 s**, the robot inserts the vegetable container into the freezer opening. By **212.65–217.45 s**, the gripper withdraws while the container remains at an interior shelf level, with corn and lime visible (R0088–R0094).
+
+Step 14 confirms:
+
+- No current grasp/contact.
+- Both vegetables still inside the container.
+- The highest-rack predicate remains false.
+- The meat’s second-rack predicate also remains false (R0199–R0201).
+
+Step-14 images show the vegetable container below a visible higher shelf and close to the front of the opening (R0202–R0204). This supports **placement below the intended highest rack**, rather than merely uncertainty about whether the robot released it. Exact rack numbering, support depth, and stability cannot be established from these views.
+
+The Planner noticed that the container appeared too low, yet chose another full-task continuation “to allow correction” (R0276). The next observed behavior was not a corrective regrasp.
+
+### 7. Door motion is followed by loss of vegetable containment
+
+The arm moves toward the door area around **217.45–219.9 s**, and the freezer door swings inward by **222.3 s**, largely hiding the interior (R0094–R0096). It remains nearly closed in the final sampled frames (R0097–R0099, **224.7–229.55 s**).
+
+At step 15, both vegetable-retention predicates change from true to false. There is no detected container grasp, and neither rack predicate is satisfied (R0206–R0208). A final downward image shows gray container-like objects at the freezer threshold, but does not clearly identify each one or locate the separated foods (R0210).
+
+The evidence therefore supports **loss of vegetable containment during the final execution, in temporal association with door motion**. The Planner’s stronger account—that door motion spilled the vegetables—is plausible, but the sampled images do not directly show the collision or food trajectories (R0277).
+
+The Planner saved an audit and finished with status `stuck`; these were reporting operations, not additional physical verification (R0252–R0255).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Navigation difficulty was real, but its mechanism is unknown
+
+Repeated oven/corner visits occurred during both transports, while grasps and contents remained intact. This favors a navigation or destination-reaching problem over repeated pickup failure. Possible explanations include local oscillation, obstacle negotiation, or difficulty selecting a route to the freezer. However, eventual arrival at the correct appliance argues against a permanent destination-identification failure. No internal policy state establishes the cause.
+
+### Placement failure is better supported than a grading-only discrepancy
+
+For meat, the apparent tray on the floor and empty-handed departure reinforce the false rack predicate. For vegetables, the visibly lower release position reinforces the false highest-rack predicate. Exact benchmark geometry is unavailable, so insertion depth or boundary criteria might also contribute, but the evidence does not support dismissing both failures as grading artifacts.
+
+Possible meat-failure mechanisms include premature release, inadequate shelf support, or contact during insertion. None is directly resolved. Likewise, door contact could have destabilized the vegetable container, but an already marginal placement followed by sliding or falling remains a competing explanation.
+
+### Planner, tool execution, VLA behavior, and grading differ
+
+- **Planner:** Selected repeated full-task continuations, performed one navigation intervention, recognized unsuccessful rack placement, and eventually stopped.
+- **Tool behavior:** Fourteen `rldx_skill` calls each returned `ok: true` with `status: cap`, 40 chunks, and 320 applied action steps. These are bounded executions, not fourteen successful tasks (R0108–R0206).
+- **Within individual VLA executions:** Pickup, transport, release, and later door motion occurred under the same full-task prompt. The record does not show a separate Planner command specifically requesting the final door closure.
+- **Task grading:** Neither rack predicate is true at any recorded step; overall success remains false. Vegetable containment is additionally lost at the final step.
+
+The offline `vla_desync` flags at initial inspection and after manual navigation do not establish a failure mechanism; subsequent skill results report false, and there is no demonstrated causal connection (R0213, R0235, R0239).
+
+## Final synthesis
+
+This run achieved **both pickups, substantial intact transport, and one effective approach-position recovery**, but failed to establish either required rack placement. The meat was apparently released unsuccessfully near the freezer entrance and never recovered. The vegetable container was released below the highest rack, then lost its contents during the final execution associated with door movement.
+
+The narrowly supported avoidance lesson is to treat **release, correct rack placement, and tool completion as separate conditions**. Here, known placement failures were followed by further whole-task execution rather than verified correction. Checking stable support and the intended rack before advancing—or moving the door—would address the observed failure sequence, though this record does not establish a particular corrective motion or guarantee recovery.

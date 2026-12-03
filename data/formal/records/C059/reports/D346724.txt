@@ -1,0 +1,116 @@
+# C059 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to remove the **syrup bottle and honey bottle from the cabinet and place both next to the mug** (R0001).
+
+The supplied images show an open cabinet above a coffee machine, with an orange mug on the counter below. Inside are a maple-leaf-shaped amber bottle with a gold cap and hanging tag, and a cylindrical container with a gray lid. The leaf-shaped bottle is consistent with syrup; identifying the cylindrical container as honey relies on the task context rather than a readable label. A small tan object behind/right of the syrup bottle is also visible, but its identity is unresolved (R0104–R0106, R0126).
+
+Evidence comprises tool-step states and images, Planner statements, tool results, benchmark predicates, and sampled frames from a 145.2-second agent-view recording. **Video seconds cannot be mapped exactly to tool steps**, and frame zero is not guaranteed to be the reset state (R0002–R0003). There is no continuous wrist/depth/contact evidence or complete object-pose history. Consequently, transient contact, small object movements, and specific collision mechanisms cannot be established.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and localization
+
+At step 0, neither object satisfied the benchmark’s proximity or counter-placement predicates, and task success was false (R0102–R0103). The images show both candidate target containers upright on the cabinet shelf, with the mug below (R0104–R0106).
+
+The Planner inspected the scene, sampled wrist-view points for the bottles and agent-view points for the mug, then concluded that all were within arm reach (R0186–R0191, R0228–R0229). The back-projection tool returned valid coordinates, but **validity establishes a depth sample, not correct object identity or a feasible grasp**. The initial reachability conclusion was therefore an interpretation, not a demonstrated result.
+
+### 2. Two arm-skill executions approached the shelf but did not establish a grasp
+
+Steps 1 and 2 were separate `rldx_arm` executions, each receiving the entire task instruction. Each applied 320 action steps across 40 chunks and ended with `status: "cap"` and `ok: true`. Both reported no detected grasp, no grasp contact, and no identified grasped object; all placement predicates remained false (R0108–R0117).
+
+There was genuine robot motion: the end effector rose from approximately 1.303 m at step 0 to 1.515 m at step 1, while the base moved very little (R0100, R0107). Close-up images show the syrup bottle increasingly prominent, but still supported on the shelf (R0112, R0119). Thus the first call’s `peak_lift: 0.224` is **not evidence that a bottle was lifted**; the returned grasp fields and images do not support that interpretation.
+
+In the video, the arm approaches the bottle region during approximately **0–6.1 seconds**, then repeatedly moves between similar near-shelf poses. This repetition persists through approximately **64.15 seconds**, without visible transport toward the mug (R0004–R0046). These video intervals corroborate repeated approach behavior, but cannot be assigned to individual calls.
+
+The Planner first chose continuation, then acknowledged two calls without contact or placement progress (R0232–R0233).
+
+### 3. First retreat succeeded as a motion, but changing skill mode did not resolve extraction
+
+After additional depth sampling, the Planner commanded a retreat of `[0.15, 0, 0.03]` at step 3. The motion reached within about **4.2 mm** of its commanded endpoint; `gripper_obj_far` became true (R0122–R0123). The bottles remained visibly on the shelf (R0126).
+
+The Planner then switched to `rldx_skill`, described historically as allowing full-body adjustment (R0235). Steps 4 and 5 again used the complete task prompt and each exhausted 40 chunks. Neither returned a grasp or placement progress (R0129–R0138).
+
+At step 4, the gripper ended nearly closed (`gripper_qpos ≈ 0.002`) without detected object contact; at step 5 it ended open (`≈ 0.04`). This demonstrates closure and reopening, **not a successful grasp-and-release sequence** (R0129, R0136). The syrup bottle and neighboring container remained in the cabinet in the returned images (R0133–R0141).
+
+Although the skill interface changed, reported base drift remained about 1 mm per call. Allowing a different skill mode did not produce a meaningful base repositioning here.
+
+### 4. Localization uncertainty prompted a second retreat and a failed navigation attempt
+
+At step 5, four nearby agent-view samples produced substantially different coordinates, with x values ranging from **0.027 to 0.5502 m** (R0205). The Planner attributed this inconsistency to arm occlusion (R0238). Returned images do show substantial robot occlusion in one view, making that explanation plausible, although the precise surfaces sampled are not established (R0141).
+
+At step 6, a second retreat/lowering command, `[0.17, 0, -0.12]`, reached within approximately **8.9 mm** of its endpoint. The bottles became more clearly visible, but placement remained unchanged (R0143–R0148).
+
+New samples clustered at x = 0.027 m (R0209). The Planner revised its earlier assessment from “within reach” to “near the limit” and requested navigation toward `[0.027, -3.325]` with tolerance 0.55 m (R0240, R0210).
+
+**The navigation recovery failed explicitly.** At step 7, the tool reported:
+
+- `ok: false` and `stuck: true`;
+- 300 navigation steps;
+- only about **9.6 mm** movement according to its own movement metric;
+- final target distance **0.722 m**, outside the requested tolerance.
+
+These results establish failure to reach the requested base position, but not the exact obstruction or controller limitation (R0150).
+
+A separate video change occurs around **65.7–68.75 seconds**: the arm lowers/retracts and the cabinet door occupies more of the central sightline. Little visible progress follows through roughly **81 seconds** (R0047–R0057). This supports a changed viewing/access configuration, but does not by itself prove a door collision or establish an exact correspondence with navigation step 7.
+
+### 5. Later executions produced intermittent grasp flags, not verified extraction
+
+After the failed navigation, the Planner sampled the wrist view again and resumed full-task `rldx_skill` calls at steps 8–11 (R0212–R0220).
+
+The two apparent improvements were qualified by conflicting feedback:
+
+| Step | Returned grasp evidence | Subsequent outcome |
+|---|---|---|
+| 8 | `grasp_detected: true`, `grasped: true`, `held_apart: true`; **contact false, object null** | No placement progress; grasp flags false at step 9 |
+| 10 | Same positive flags; **contact false, object null** | No placement progress; grasp flags false at step 11 |
+
+Sources: R0157–R0166, R0171–R0180.
+
+The Planner treated each positive detection as progress and continued the same task (R0243, R0245). That decision followed the returned signal, but **the signal did not establish which object, if any, was securely held**. Images at the positive-detection endpoints still show the syrup bottle in the shelf scene; step 9 clearly shows both containers upright, and step 11 again shows them in the cabinet (R0161, R0168, R0175, R0182).
+
+From approximately **82.5 seconds to the final frame at 145.15 seconds**, the video shows renewed approach/retraction around the cabinet opening, without a visible bottle transfer to the counter (R0058–R0099). The mug remains below the working area.
+
+### 6. Termination reflected persistent failure, not successful completion
+
+At step 11, both objects’ `close` and `on_counter` predicates were false, and overall success was false (R0179–R0180). The final skill execution again ended at its chunk cap without a detected grasp (R0178).
+
+The Planner saved a “stuck” report and explicitly finished with that status (R0222–R0225, R0246). Writing the report and completing `finish` are administrative outcomes, not physical task success or an independent verification stage.
+
+Across the episode there were **eight full-task VLA executions**, two successful endpoint-restaging motions, and one unsuccessful navigation attempt. No separate successful honey-retrieval or placement phase is evidenced.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Repeated approach without stable acquisition is the central failure pattern
+
+The strongest diagnosis is a persistent failure to establish and retain a bottle grasp sufficiently to extract it. Recurrent near-shelf poses, capped executions, unchanged placement predicates, and shelf-supported bottles all support this finding.
+
+If the approach was constrained by reach, geometry, or clearance, repeated similar poses could explain the lack of progress. The Planner’s revised reach assessment and failed navigation are consistent with that possibility. However, no collision or kinematic diagnostics establish whether the limiting factor was the cabinet, door, counter, grasp orientation, or another controller constraint.
+
+### Localization was uncertain, but its causal role is not proven
+
+Large differences among nearby depth samples and visible arm occlusion support concern about mixed-surface sampling (R0205, R0141). Later constant-x samples could represent the intended object surface **or another approximately planar surface**; the records do not identify which.
+
+The Planner changed its reach assessment using these samples, and the subsequent navigation target closely followed their coordinates. Nevertheless, the VLA calls received the unchanged language instruction, not explicit sampled grasp coordinates. Therefore, faulty localization cannot be asserted as the direct cause of the VLA’s repeated approach behavior.
+
+### Positive grasp flags may represent weak/transient acquisition or false detection
+
+Two explanations remain viable:
+
+- A brief or insecure hold occurred and was lost before extraction.
+- Gripper separation or another detection condition produced a positive flag without a target-object grasp.
+
+The combination of `held_apart: true`, absent contact, null object identity, and later negative flags supports caution. The detector implementation and continuous contact history are unavailable, so neither explanation is established. Similarly, `peak_lift` does not identify a lifted object.
+
+### Recovery changed poses, but not the observed task state
+
+The Planner did not merely repeat one command indefinitely: it withdrew the arm twice, changed skill mode, refreshed localization, and attempted navigation. Both retreats executed accurately. Nevertheless, subsequent VLA calls returned to similar shelf approaches, navigation did not reach its target, and no placement predicate became true.
+
+Repeated full-task prompting may have maintained an unsuccessful local behavior pattern, but policy internals and historical-state handling are unknown. The offline `vla_desync` flags do not establish a synchronization fault: they appear after non-VLA actions and clear after subsequent skill calls (R0199–R0203, R0207–R0215).
+
+## Final synthesis
+
+**The robot repeatedly approached the syrup-bottle region but never demonstrated stable extraction or transport of either target to the mug.** Accurate arm retreats provided temporary repositioning; the attempted base recovery failed. Later grasp detections were ambiguous and did not persist or produce placement progress. Final images and benchmark feedback support an unfinished task, with both target containers still in the cabinet.
+
+Narrowly supported avoidance measures are to distinguish **call completion from manipulation success**, require object-specific evidence before treating a grasp flag as extraction progress, and verify the sampled surface and reachable base target before relying on localization for navigation. This record does not justify a particular replacement grasp pose, collision remedy, or guaranteed recovery strategy.

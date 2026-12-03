@@ -1,0 +1,133 @@
+# C180 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to retrieve **the tomato and cream cheese from the fridge, put both into the blender, and turn it on** (R0001).
+
+The supplied evidence contains tool steps 0–9, Planner commentary, tool feedback, endpoint camera images, and sampled frames from a 114.85-second agent-view recording. Video time and tool-step time **cannot be exactly aligned**; the intervals below describe visual phases, not inferred call boundaries (R0002–R0003). The first video frame is not necessarily the reset state.
+
+Continuous wrist views, contact forces, full object poses, and audio are unavailable. Consequently, a visible approach is not proof of contact, a grasp-detection flag is not proof of sustained possession, and an `ok: true` result is not task success. Historical summaries are treated as Planner interpretations, not independent verification.
+
+## Chronological process and findings
+
+### 1. Initial inspection: accessible ingredients, but partly obstructed views
+
+At step 0, the refrigerator is already open. One supplied view clearly shows a red tomato, a small wrapped package behind/left of it, and a separate elongated pale-yellow object to the right (R0104–R0106). The wrapped package is consistent with the subsequently targeted cream cheese; the yellow object should not automatically be identified as that target.
+
+The Planner identified the tomato and cream cheese on the shelf and requested two batches of image-to-world projections. These returned valid points around `[0.638, −3.102, 1.466]` and `[0.478, −3.128, 1.460]` (R0172–R0175, R0208–R0209). These are sampled surface locations, not verified object centers or executable grasp poses.
+
+Both task predicates and overall success initially read false (R0102–R0103). The evidence does not show a refrigerator-opening operation.
+
+### 2. First VLA execution: apparent tomato retrieval, transit, and evidence of failed retention or placement
+
+The Planner submitted the entire task to `rldx_skill`. This first execution applied 320 action steps and ended at its 40-chunk cap. It reported:
+
+- `grasp_detected: true`, with object label `vegetable`;
+- `peak_lift: 0.185`;
+- approximately 1.995 m of base displacement;
+- but **no current grasp/contact at the endpoint**: `grasped: false`, `grasp_contact: false` (R0108).
+
+Visually, the arm moves within the fridge during approximately **0–6 seconds**, withdraws, and the robot travels toward the blender counter during approximately **8–18 seconds** (R0004–R0019). This supports genuine retrieval-related movement and navigation, rather than a completely inactive execution.
+
+However, the endpoint image at **step 1 shows a red tomato-like object below counter height, beside the robot and outside the blender** (R0111). A small red object is also visible near the lower image edge at **19.35 seconds** (R0020). The blender views show the pitcher on its magenta base and its dark lid lying separately on the counter; they do not show the tomato inside (R0112–R0113).
+
+**Finding:** The first execution plausibly lifted and transported the tomato, but did not establish successful placement. The below-counter object is stronger evidence of loss or release outside the blender than the Planner’s wording, which merely said placement was unconfirmed (R0211, R0202–R0204). The evidence does **not** establish the exact release time, whether it slipped or was deliberately released, or where it finally settled.
+
+The task predicates remained false at step 1 (R0109–R0110).
+
+### 3. Return to the fridge, followed by a prolonged distant stall
+
+After localizing the blender, the Planner invoked the same full-task skill again (R0178–R0181). At step 2, the robot had returned toward the fridge, with about 1.386 m of base displacement and no detected grasp (R0114–R0115). Endpoint images show the wrapped package and yellow object still on the shelf (R0118–R0120).
+
+The video independently shows the robot turning away from the blender around **20.55–22.95 seconds**, then remaining at a distance from the open fridge with little visible change through approximately **47.15 seconds** (R0021–R0043).
+
+A third identical skill execution also reached its cap. Its base displacement was only 0.001 m, peak lift was zero, and no grasp was detected (R0121–R0122). The Planner initially interpreted the return as progress toward the second ingredient, then recognized that the robot was stopped too far from the shelf (R0212–R0213).
+
+**Finding:** Returning to the fridge was compatible with the intended next operation, but the subsequent execution did not produce meaningful acquisition progress. Neither ingredient containment nor blender activation was confirmed (R0116–R0117, R0123–R0124).
+
+### 4. Base-position recovery succeeded locally, but did not secure the cream cheese
+
+The Planner reprojected the presumed cream-cheese location and commanded `navigate_to` toward `[0.48, −3.106]`, with a 0.65 m tolerance (R0184–R0186). The navigation tool reported a final distance of 0.6496 m and `ok: true` (R0129).
+
+That is evidence that the requested **navigation tolerance** was met—not that the arm had a feasible grasp. The video shows a clear closer approach around **48.35–50.75 seconds** (R0044–R0046), and step-4 images provide a closer view of the shelf objects (R0132–R0134).
+
+After refreshing the target projection, the Planner ran two more full-task VLA executions:
+
+- **Step 5:** the arm advanced toward the shelf, ending near `[0.574, −2.994, 1.445]`, with an open gripper and no detected grasp (R0135–R0136).
+- **Step 6:** the endpoint remained nearby, with only 0.005 m of base displacement, an open gripper, and again no detected grasp (R0142–R0143).
+
+The video shows substantial arm movement toward the shelf around **53–58 seconds**, followed by mostly small changes through approximately **82 seconds** (R0048–R0072). Endpoint close-ups show the yellow object prominently while the wrapped package is peripheral or partly obstructed by the robot (R0140–R0141, R0147–R0148).
+
+**Finding:** The base intervention corrected the gross stand-off and enabled a closer arm approach. It did not resolve the acquisition failure. The wrapped target was not visibly removed, and both skill calls ended without a confirmed grasp.
+
+### 5. Arm-position recovery reached its target, but subsequent executions stalled again
+
+The Planner next described the approach as stalled beside the cream cheese and selected an open-gripper hover position above its near side (R0217–R0218).
+
+A fresh projection returned a median point near `[0.4614, −3.1398, 1.4609]`. The commanded hover was `[0.541, −3.14, 1.561]`—approximately 8 cm offset in x and 10 cm higher than that sampled point (R0194–R0196). At step 7, `move_to` achieved an endpoint within approximately **1 cm** of the command, with the gripper open (R0149–R0150). The package is clearly visible in the resulting close-up (R0154).
+
+This was a successful local repositioning, **not a grasp**.
+
+The final two full-task executions, steps 8 and 9, lowered the end effector from the hover height to approximately 1.465–1.471 m, but both ended with:
+
+- an open gripper;
+- no detected grasp or grasp contact;
+- very small base displacement;
+- another 40-chunk cap (R0156–R0157, R0163–R0164).
+
+In the video, the arm rises/reconfigures around **83.4 seconds**, makes further adjustments around **91.85–96.65 seconds**, and then remains nearly stationary through **114.8 seconds** (R0073–R0099). The final close-ups still show the wrapped package on the shelf, rather than held between the fingers (R0161, R0168).
+
+**Finding:** The arm recovery changed the pose and improved target visibility, but neither subsequent execution completed acquisition. No later trip carrying cream cheese to the blender is shown.
+
+### 6. Termination and grading
+
+Across the run, the Planner issued **seven executions of the same full-task VLA skill**, interspersed with one explicit base-navigation intervention and one explicit end-effector move. Every VLA execution returned `ok: true` but also `status: cap`, with 320 applied action steps (R0108, R0115, R0122, R0136, R0143, R0157, R0164).
+
+At step 9:
+
+- `objs_inside_blender: false`;
+- `turned_on: false`;
+- overall `success: false` (R0165–R0166).
+
+The aggregate containment predicate does not reveal each ingredient’s location individually. Here, the images additionally support an uncollected cream-cheese package and an earlier tomato outside the blender.
+
+The Planner saved a report and called `finish` with status `stuck` (R0202–R0205). Those administrative calls completed; they did not verify a changed physical outcome.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Tomato transfer: likely loss or misplaced release, mechanism unresolved
+
+A transient successful grasp is supported by the first call’s grasp-detection and lift metrics, the departure from the fridge, and the later tomato-like object near the robot. Sustained retention is contradicted by the endpoint grasp flags and the below-counter object (R0108, R0111).
+
+Possible explanations include slipping during transport, release before reaching a valid insertion pose, or an inadequate initial grasp. A detection error is also possible. The evidence cannot distinguish these mechanisms or establish an exact failure onset.
+
+### Cream-cheese acquisition: distance was a contributor, not a complete explanation
+
+The initial distant stall and improved approach after navigation support the Planner’s distance diagnosis (R0122, R0129, R0043–R0049). But failure persisted after both base and arm repositioning, so gross base distance alone cannot explain the entire late trajectory.
+
+Conditional alternatives include:
+
+- **Grasp-pose or alignment error:** projected surface points and a successful hover do not establish suitable finger placement or orientation.
+- **Perceptual ambiguity or occlusion:** intermediate views emphasized the separate yellow object and obscured the package. However, the package became clearly visible after restaging, and the failure persisted (R0140–R0148, R0154, R0161).
+- **A stalled learned-control sequence:** repeated capped executions produced little motion and no grasp closure. This describes the observed behavior but does not identify an internal policy fault.
+- **Geometric obstruction or contact constraints:** shelf and robot geometry could have limited motion, but there is no force or collision evidence proving a jam.
+
+The open endpoint gripper and repeated no-grasp feedback favor a failure to establish acquisition over repeated successful grasps followed by drops. They do not prove that no incidental contact occurred between endpoints.
+
+### Execution and orchestration must remain separate
+
+The Planner repeatedly chose continuation of the unchanged full-task prompt, then made two targeted recovery interventions. Each VLA call generated its own bounded action segment; the evidence does not expose its internal subgoal sequence or establish whether internal history was preserved exactly as the Planner intended (R0210, R0216, R0220).
+
+The offline `vla_desync` flag appears at initialization and after manual interventions, then is false after subsequent skill calls (R0171, R0187, R0197, R0199). Without defined semantics, it is not evidence that desynchronization caused the failure or that the Planner knew of such a fault.
+
+## Final synthesis and supported follow-up
+
+This run showed **partial early retrieval and navigation, probable tomato loss or release outside the blender, a prolonged distant fridge stall, and persistent cream-cheese acquisition failure despite successful local base and arm repositioning**. Blender activation was never confirmed.
+
+The narrowly supported avoidance lessons are to:
+
+- distinguish transient grasp detection from retained possession and verified placement;
+- check individual ingredient outcomes rather than relying only on an aggregate containment flag;
+- treat repeated capped, no-grasp executions as stalled progress, not successful continuation.
+
+The supplied evidence does not justify a particular corrective grasp pose, force setting, or controller repair. Those mechanisms remain unresolved.

@@ -1,0 +1,107 @@
+# C053 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to put **one bell pepper and one chicken drumstick into each of two tupperware containers**, producing identical lunches (R0001).
+
+The evidence includes sampled video frames, tool-step images, robot/tool telemetry, grading feedback, and historical Planner statements. Video seconds and tool steps have **no established exact correspondence** (R0002–R0003). Below, they are cited separately rather than aligned artificially. The supplied images do not establish precise contact mechanics, object containment predicates, or the mapping of the visible vessels to `tupper0` and `tupper1`.
+
+For visual reference, the counter has a **rectangular vessel beside the stove** and a **rounded vessel beside the toaster**. These descriptions avoid changing “left/right” identities as the robot moves. Historical Planner interpretations and its final audit are evidence of its beliefs—not independent verification.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and first pepper transfer
+
+The initial step-0 views show two peppers and two drumsticks on an open refrigerator shelf (R0104–R0106). The Planner performed several pixel back-projections, acknowledged that the arm obscured one selected location, and started the full-task skill before the containers were visible in its current view (R0223–R0231; R0279–R0280). Valid depth returns established sampled surface coordinates, not necessarily correct object identities.
+
+The first transfer shows normal manipulation progress:
+
+- At approximately **2.55–10.1 s**, the arm reaches into the refrigerator and withdraws, leaving three food items visible (R0005–R0008).
+- At **15.15–20.25 s**, it approaches the rounded vessel, lowers the pepper, and withdraws; one pepper remains visibly inside its rim (R0010–R0012).
+- Independently, tool step 1 reports `vegetable1` grasped with contact, and its wrist image shows the orange/yellow pepper close to the gripper over the rounded vessel (R0108, R0111–R0113). Step 2 reports it no longer grasped and shows three items remaining on the shelf (R0115, R0118–R0120).
+
+This supports an actual pepper pickup, transport, and apparent placement—not merely a successful tool return. Neither lunch being valid at this stage is unsurprising: a single pepper does not complete either lunch (R0109–R0110, R0116–R0117).
+
+### 2. Second pepper goes to the already occupied vessel
+
+The robot returns to the refrigerator and retrieves the red pepper. At **50.6 s**, two drumsticks remain on the shelf while the red pepper is visible by the gripper (R0024). It then approaches the same rounded vessel. At **58.15 s**, both peppers are visibly together there, while the rectangular vessel remains empty (R0025–R0027).
+
+The tool trace separately records `vegetable0` grasped at step 3 and no longer grasped at step 4 (R0122, R0129). Step-5 and step-8 images corroborate the two-pepper grouping (R0139–R0141, R0160–R0162).
+
+**This is the first clearly visible departure from the required one-pepper-per-container allocation.** The second release occurs approximately between **55.65 and 58.15 s**; the sampled frames do not identify its exact instant.
+
+The Planner initially called the placement unconfirmed, later recognized peppers in the nearer vessel, and eventually explicitly described both peppers together with the other vessel empty. Nevertheless, it continued using the unchanged full-task instruction rather than issuing an explicit redistribution action (R0286–R0287, R0292–R0293).
+
+An important discrepancy persists: grading still reports `no_duplicates: true`, despite the apparent visual grouping (for example, R0137 and R0158). Without the grading implementation and precise containment state, this cannot be resolved into either “the images are wrong” or “the checker is defective.”
+
+### 3. Navigation and visibility problems interrupt progress
+
+After the second pepper transfer, the robot moves away from the work area, showing walls and other counter sections before returning. A large gray surface substantially blocks agentview around **80.95–88.5 s**, and again at **96.1 s** (R0036–R0039, R0042). Tool-step images similarly show an obstructed agentview while another view still shows the counter (R0146–R0148). The Planner identified the obstruction as the refrigerator door (R0290); the images support a nearby door/panel obstruction, but do not establish a physical collision.
+
+Steps 5 and 6 report no detected grasp or contact and no valid lunch (R0136–R0145). The Planner recognized this lack of progress and intervened:
+
+1. A bounded `move_base` turn completed at step 7, with a small measured translation (R0150).
+2. It back-projected the nearer vessel from navview and requested navigation to its XY location with a 0.6 m tolerance (R0249–R0251).
+3. Navigation **failed to reach that tolerance**: `ok:false`, final distance about **1.293 m**, after 300 steps. Its `stuck:false` flag does not negate this failure (R0157).
+
+The intervention improved visibility: the step-8 images clearly expose the counter contents (R0160–R0162). It did not correct the allocation or produce a valid lunch. The Planner refreshed vessel locations and resumed the same full-task skill (R0253–R0257; R0292–R0293).
+
+### 4. First drumstick leaves the shelf without a demonstrated placement
+
+At **113.8–134.05 s**, the robot returns to the two drumsticks and makes repeated reaching motions (R0049–R0057). Around **136.55–146.7 s**, a drumstick is visible near and then lower along the arm as the robot withdraws and travels away (R0058–R0062). Its position is not consistent evidence of a stable fingertip grasp throughout that movement.
+
+Tool step 9 reports no grasp. Step 10 reports a detected grasp involving `meat1`, but **no current contact and `grasped:false`** (R0164, R0171). Its images show a drumstick alongside the robot’s arm/body, while the rectangular vessel remains empty and the rounded vessel contains the peppers (R0174–R0176). By step 11, one drumstick remains on the refrigerator shelf (R0181–R0183).
+
+Thus, the first drumstick was displaced from the shelf, but no successful deposit is demonstrated. Its later disappearance from the arm view does **not** locate an exact fall time. Slipping, an unstable pickup, or temporary support against the robot are possible explanations; the evidence does not distinguish them.
+
+### 5. Second drumstick is apparently placed in the rectangular vessel
+
+The remaining drumstick is approached at **169.45–171.95 s**, and the shelf is empty as the robot withdraws at **174.5 s** (R0071–R0073). Step 12 reports `meat0` grasped with contact, supported by a close wrist image (R0185, R0188–R0190).
+
+The video then shows a meaningful partial success:
+
+- At **177.05–182.1 s**, the robot carries the drumstick to the counter and lowers its gripper toward the rectangular vessel (R0074–R0076).
+- At **184.6–187.15 s**, a drumstick is visibly resting in that vessel; both peppers remain in the rounded vessel (R0077–R0078).
+- A drumstick is still visible in the rectangular vessel at **217.5 s** (R0090).
+
+Consequently, the trajectory is **not simply four failed placements**. It includes an apparently retained drumstick placement, but the food categories remain separated rather than forming identical lunches.
+
+A drumstick is also visible on the floor by **189.65 s** and in step-13 images (R0079; R0195–R0197). Its identity is not directly labeled. The earlier unstable carry and the second drumstick’s visible placement make the first-carried drumstick a plausible identity, but that remains an inference. The floor item’s first clear appearance must not be treated as the moment it fell.
+
+### 6. Floor-recovery attempt fails, followed by return to the empty source
+
+At **194.75–209.9 s**, the robot lowers and reorients the arm toward the floor drumstick (R0081–R0087). It then raises the arm, while the item remains on the floor at **212.45–214.95 s** (R0088–R0089).
+
+Step 14 has internally inconclusive grasp feedback: `grasped:true` and `held_apart:true`, but `grasp_contact:false` and `grasp_obj:null` (R0199). The corresponding alternative view still shows the drumstick on the floor (R0204). This is not evidence of successful food recovery.
+
+Steps 15 and 16 report neither detected grasp nor contact (R0206, R0213). The robot moves away and returns to an empty refrigerator shelf, visible at **235.2–240.25 s** and in the final step images (R0097–R0099; R0216–R0218). The Planner then records the run as `stuck` and finishes (R0273–R0276, R0301). Those reporting calls do not constitute a subsequent physical verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Allocation failure and insufficient corrective action
+
+If the two visible vessels are the intended targets, placing both peppers together directly violates the requested distribution. The unchanged full-task skill may have repeatedly selected the same destination without adequately tracking per-container contents. Its internal representation is unavailable, so this mechanism is only a hypothesis.
+
+At the Planner level, the stronger finding is observable: **after recognizing the grouping, it continued the same broad instruction without an explicit allocation correction** (R0292–R0293). Continued execution did later achieve another pickup and apparent placement, so repetition was not wholly unproductive; it nevertheless left the allocation problem unresolved.
+
+### Carry instability is supported; its mechanics are not
+
+For the first drumstick, the combination of an item alongside the arm, absent current grasp contact, and a later floor item supports an unstable transfer interpretation (R0171, R0174; R0079). It does not establish whether the cause was inadequate closure, collision, deliberate release, or slippage during base motion. No force or continuous depth evidence is supplied.
+
+The later drumstick placement is counterevidence to a blanket claim that the robot could not grasp or place drumsticks at all (R0185; R0077–R0078).
+
+### Visibility and navigation contributed, but are not a complete explanation
+
+Occlusion and the failed manual approach plausibly impeded observation and positioning. However, the two-pepper allocation error was already visible before the prolonged obstruction, and clearer views subsequently returned without correcting it (R0027; R0036–R0048). Therefore, the door obstruction alone cannot explain the entire failure.
+
+### Tool execution, physical progress, and grading remain distinct
+
+There were **14 invocations of the same full-task VLA skill**, plus two manual base/navigation commands. Each VLA invocation returned `ok:true` with `status:"cap"`, 40 chunks and 320 applied action steps—not verified task completion (R0108–R0143, R0164–R0213).
+
+Across recorded steps 0–16, neither container ever becomes valid and task success remains false. At the end, both `gripper_far` and `no_duplicates` are true, but both container-valid flags remain false (R0214–R0215). These predicates do not prove that nothing was placed; conversely, apparent placement in an image does not establish benchmark-valid containment.
+
+## Final synthesis
+
+The run made genuine pickup and transport progress, apparently placed **both peppers in one vessel and one drumstick in the other**, and left another drumstick on the floor. An attempted floor recovery did not secure it. Visibility improved after manual intervention, but the food allocation was never corrected, and execution ended at the empty source shelf with neither lunch valid.
+
+The narrowly supported avoidance lessons are to **verify each object-to-container assignment after release**, distinguish current object contact from historical grasp detection, and reassess an unchanged full-task continuation once a specific allocation error or failed recovery is visible. The evidence does not justify a particular grasp-force, trajectory, or collision-avoidance fix.

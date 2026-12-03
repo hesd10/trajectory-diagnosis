@@ -1,0 +1,119 @@
+# C086 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to place **one bun and one sausage from the bowl on each of two plates** (R0001). Initially, the bowl visibly contained two buns and two sausages; all plate counters were zero (R0105–R0106, R0102, step 0).
+
+The evidence includes sampled video frames, tool-step images, robot states, tool feedback, and historical Planner statements. The video lasts 177.4 seconds, but **its exact correspondence to tool steps is unknown**; timestamps below describe visual sequences, not inferred call boundaries (R0002–R0003). Missing continuous wrist views, force measurements, and complete object trajectories limit conclusions about grasp mechanics and the whereabouts of one sausage. Planner explanations are treated as interpretations, not independent verification.
+
+## Chronological process and important findings
+
+### 1. Scene inspection and initial unsuccessful approaches
+
+The Planner inspected the scene, sampled image points through back-projection, and queried a world map. Those tools returned valid coordinates and geometric clusters; they did not independently establish the semantic identity of every sampled object (R0191–R0204). The Planner described one plate at the left edge and the other outside the initial view, then selected the full-task skill so it could reposition (R0241–R0242).
+
+In the video, the gripper repeatedly approaches and withdraws over the bowl during approximately **1.85–24.25 s**, without a visible plate delivery (R0005–R0017). At tool step 1, the skill reports no detected grasp and no current grasp/contact; all plate counters remain zero (R0108–R0110). The returned bowl image still shows all four food items (R0112).
+
+This was motion without achieved task progress, rather than a tool-execution error: the call returned `ok: true`, but also `status: "cap"` after 320 applied action steps (R0108).
+
+### 2. Early sausage interaction, repositioning, and an unresolved missing item
+
+At step 2, the skill reports `grasp_detected: true` for **`sausage1`**, but ends with `grasped: false` and `grasp_contact: false`. Neither plate has any registered food (R0115–R0117). The robot’s base changes substantially, with reported displacement of about 0.735 m, and both plates become visible (R0114–R0115, R0118).
+
+The video likewise shows a change in viewpoint along the counter around **26.15–28.0 s**, revealing an empty white plate and an empty pale-blue plate (R0018–R0019). The Planner then localizes two plate regions and continues the same full-task instruction rather than issuing a separate sausage-placement command (R0209–R0213, R0246–R0247).
+
+**Important unresolved anomaly:** one sausage ceases to be clearly visible in the bowl during the early sequence, around **22.4–24.25 s** (R0016–R0017). Later unobstructed step-4 and step-5 images show only one sausage and one remaining bun in the bowl (R0133, R0140). Since the other bun subsequently reaches a plate, this leaves one sausage’s location unaccounted for.
+
+The step-2 `sausage1` detection makes an unsuccessful sausage handling event plausible, but it does **not** establish that the missing visible sausage is that exact object, or whether it was dropped, displaced elsewhere, or obscured. No supplied image establishes its landing location, and no sausage placement is ever registered.
+
+### 3. One successful bun transfer
+
+The video shows the arm working at the bowl around **33.6–42.95 s**, moving toward the pale-blue plate around **44.8 s**, and lowering a bun at its near edge around **46.65–48.55 s**. By **50.4–52.25 s**, the gripper has withdrawn and the bun remains at the plate (R0022–R0032).
+
+At step 3:
+
+- The skill identifies **`hotdog_bun2`** in its grasp-detection feedback.
+- `buns_in_plate2` increases from zero to one.
+- Both sausage counters and `buns_in_plate1` remain zero.
+- The close view shows an open bun overlapping the pale-blue plate’s near edge (R0122–R0127).
+
+Together, these support a genuine partial success: **one bun was transferred to plate 2**. The two elongated sides visible there are the bun’s halves, not evidence of a bun-and-sausage pair. The placement is near the rim rather than centrally positioned, but the benchmark accepts it and the counter remains one thereafter (R0123, R0130, R0186).
+
+### 4. Return to the bowl and renewed stagnation
+
+The robot returns toward the bowl in the video around **52.25–56.0 s**, then repeats approach/withdrawal motions without another visible delivery (R0032–R0047, through 80.25 s).
+
+At steps 4 and 5, both skill calls report no detected grasp or current contact, while the plate counters remain unchanged (R0129–R0138). Step 4 also reports approximately 0.551 m of base displacement, consistent with substantial repositioning; that metric alone does not indicate unintended drift.
+
+The Planner recognizes two calls without new contact or placements and chooses a manual restaging move (R0250). This is a distinct Planner intervention, not an action autonomously selected inside the VLA skill.
+
+### 5. Manual restaging succeeds geometrically, but not at the task
+
+The Planner back-projects a region it identifies as the visible sausage. The returned median surface point is approximately `[3.858, -3.1324, 0.9717]`; the commanded hover point is `[3.858, -3.132, 1.152]`, roughly 18 cm higher (R0219–R0221, R0251).
+
+At step 6, `move_to` finishes approximately **1.03 cm from its requested target**, with the gripper open (R0143). The images show the hand repositioned over the bowl region, with the sausage and bun visible beneath it (R0146–R0148). No plate counter changes (R0144).
+
+Thus, the manual positioning operation achieved its geometric objective. It did not itself grasp or place food, and it did not demonstrate that the subsequent skill would select the intended sausage.
+
+### 6. Temporary bun grasps fail to become another transfer
+
+After restaging, the Planner resumes the same full-task prompt. The skill instead repeatedly reports interaction with **`hotdog_bun1`**, the remaining bun (R0150, R0157, R0164).
+
+At step 7, a grasp is detected during the call, but no grasp remains at its endpoint. Images show the bun still in the bowl, in a changed orientation (R0150–R0155). At steps 8 and 9, the evidence is stronger:
+
+- `grasp_contact`, `grasped`, and `held_apart` are all true.
+- Close views show the bun immediately in front of the gripper.
+- No additional food is registered on either plate (R0157–R0169).
+
+These are **temporary grasp achievements without destination progress**. Two grasp-positive endpoints do not prove uninterrupted retention between them.
+
+The video’s later portion shows repeated local approach, apparent lift, and return motions around the bowl, rather than another sustained trip to a plate. For example, the bun becomes obscured near the raised hand around **113.9–115.75 s**, is visible near the hand at **117.6 s**, and is back in the bowl by **119.5 s**. Similar patterns recur around **125.1–132.55 s** and onward (R0065–R0075).
+
+At step 10, the skill no longer reports a held object, and images clearly show the bun back in the bowl (R0171–R0176). The Planner calls this a “slip” (R0256), but the evidence establishes **loss or release of the grasp**, not the mechanism. Intentional opening, inadequate retention, or contact with the bowl could each produce such an outcome.
+
+### 7. Continued retries and termination without recovery
+
+Steps 11 and 12 again report detected interaction with `hotdog_bun1`, but no current grasp/contact and no additional placement (R0178–R0187). The final close view still shows one sausage and the remaining bun in the bowl (R0189). Video samples through **177.35 s** continue to show bowl-local manipulation, with the earlier bun still at the pale-blue plate (R0090–R0099).
+
+The Planner stops after **11 full-task skill calls and one manual restage**, writes an audit, and invokes `finish` with status `stuck` (R0235–R0238). These reporting operations are not an additional physical verification stage.
+
+Final recorded grading is:
+
+| Requirement | Registered result |
+|---|---:|
+| Bun on plate 1 | 0 |
+| Sausage on plate 1 | 0 |
+| Bun on plate 2 | 1 |
+| Sausage on plate 2 | 0 |
+
+`gripper_far` is also false, and overall success is false (R0186–R0187). Missing food placements alone already establish task incompletion.
+
+## Explanations, competing evidence, and unresolved issues
+
+### The dominant failure is converting local manipulation into delivery
+
+Repeated bowl-local interactions, temporary bun grasps, and unchanged placement counters support a **persistent failure to advance from acquisition to transport and release at the remaining destination**.
+
+An unstable grasp is one possible contributor. However, a pure “cannot grasp” explanation is insufficient: steps 8 and 9 report active grasps, and one earlier bun transfer succeeded. Conversely, those successes do not establish reliable retention or transport for the differently shaped remaining bun (R0122–R0127, R0157–R0169).
+
+A repeated local behavior within the skill is also plausible, given the recurring approach/lift/return pattern. The record does not expose the policy’s internal state, so a specific control or memory defect cannot be diagnosed.
+
+### Planner persistence did not produce further task progress
+
+The Planner repeatedly chose the unchanged whole-task prompt, explaining that it wanted to preserve grasping progress or an active grasp (R0253–R0257). Continuing after a grasp-positive result was understandable; nevertheless, after the sole bun placement, subsequent calls never improved the plate counts.
+
+The restage improved access enough to precede bun interactions, but **did not recover completion**. It also did not constrain the skill to the sausage the Planner had intended to approach. That is a distinction between Planner intent and skill behavior, not proof that the skill violated its prompt: the full task still required both food types.
+
+### Tool completion is separate from physical and task success
+
+Every recorded VLA invocation ends at its configured cap: 40 chunks, eight actions per chunk, and 320 applied steps, with `ok: true` (R0108–R0185). These results establish execution to a limit, not successful completion.
+
+The cap could have interrupted useful motion, but the evidence does not show a particular failed transfer caused by a boundary. Repeated continuations also failed to deliver another item.
+
+The offline `vla_desync` flag is true initially and after manual motion, then false after subsequent skill calls (R0192, R0222, R0224). Its semantics are unspecified; it does not establish a synchronization fault as the cause, nor should it be assumed to have informed the Planner.
+
+## Final synthesis
+
+This run achieved **one durable, graded bun placement**, then stalled in repeated manipulation of the other bun. A manual hover reposition succeeded geometrically and was followed by temporary grasps, but no further transfer. Separately, one early sausage became unaccounted for without any registered sausage delivery.
+
+The narrow lesson supported here is to distinguish **contact/grasp activity from actual destination progress**. Any follow-up should explicitly account for the missing sausage and assess retention and destination-directed motion, rather than treating additional identical capped calls as demonstrated recovery. The available evidence does not justify a specific grip-force, collision, or controller adjustment.

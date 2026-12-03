@@ -1,0 +1,99 @@
+# Q04 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to put **one sweet potato and one fish into each of two containers** on the counter (R0001). The run achieved two separate partial placements, but neither complete lunch.
+
+This diagnosis uses the supplied video frames, step images, tool results, and historical Planner statements. The video spans 251.45 seconds, but **video seconds cannot be mapped exactly to tool steps** (R0002–R0003). Frame zero is not a verified reset state. Low-resolution images, occlusion, and missing continuous depth/contact measurements limit conclusions about grasp loss, collisions, and precise containment.
+
+“Left” and “right” below describe the counter views; their correspondence to benchmark labels `tupper0` and `tupper1` is unestablished. Tool object names such as `meat0` are distinguished from visually identified food. Historical notes and the final audit are Planner evidence, not independent verification.
+
+## Chronological process and important findings
+
+### 1. Initial refrigerator interaction, followed by an unsuccessful first transfer
+
+The robot initially faced an already-open refrigerator. The arm and refrigerator structure obstructed much of the view; food becomes clearer on the shelf in the early video frames (R0004–R0008, 0–10.6 s). The Planner reported insufficient counter visibility and chose the full-task VLA policy to reposition and find the items rather than first establishing individual object assignments (R0291–R0292; R0237).
+
+At **step 1**, the skill reported a detected grasp associated with `meat0`, but its endpoint had `grasp_contact:false` and `grasped:false`, despite a nearly closed gripper (R0108). Thus the Planner’s subsequent statement that the policy “reported contact” was imprecise: the result supported a grasp-detection event, not a retained endpoint grasp (R0294).
+
+The video shows movement from the refrigerator to the counter around **13.25–21.15 s**, with the gripper approaching the right-hand container. Both containers subsequently appear empty, and a fish is clearly on the floor in front of the cabinets by **23.8 s** (R0009–R0013). Step-2 images independently show the floor fish and apparently empty containers (R0118–R0120).
+
+**Finding:** the first transfer did not produce a visible container placement. A fish ended up on the floor early in the run. The sequence is consistent with loss of the first handled fish, plausibly `meat0`, but the supplied evidence does not establish the exact release/drop instant or conclusively bind that floor object to the simulator ID.
+
+### 2. No-contact continuation and a counter-side repositioning
+
+The Planner recognized the floor fish after step 2 but allowed another unchanged full-task call before restaging (R0295). Steps **2 and 3** both ended without detected grasp/contact or valid lunches (R0115–R0124). The video’s roughly **23.8–52.95 s** segment shows little productive manipulation: the floor fish remains visible while the viewpoint changes gradually (R0013–R0024).
+
+After those calls, the Planner selected pixels described as the fish and a container. Back-projection returned one group near floor height, approximately **z = 0.03–0.05 m**, and another near counter/container height, **z ≈ 0.926 m** (R0243–R0246). These measurements support the height distinction but do not themselves certify semantic identity.
+
+At **step 4**, navigation toward the counter target returned `ok:true`, ending **0.625 m** from the target within the requested **0.65 m** tolerance (R0129). This was successful execution of a navigation criterion, not proof of grasp reachability or lunch progress. The Planner refreshed the container location, then issued the full-task skill again (R0249–R0251).
+
+### 3. Successful fish acquisition and partial placement
+
+At **step 5**, the robot returned to the refrigerator. The delivered images clearly show **two sweet potatoes and one fish** on the shelf (R0139–R0141). This was useful source-object discovery, even though the call ended without a grasp (R0136; Planner interpretation in R0299).
+
+At **step 6**, there is substantially stronger evidence of successful acquisition: the tool reports `meat1` with contact, grasped, and held-apart flags all true, while a close image shows a fish carried in front of the robot. Another fish remains on the floor (R0143, R0146–R0148). The Planner continued the policy without manually interrupting the carry (R0300).
+
+In the video, the robot reaches into the refrigerator around **74.1–79.4 s**, returns to the counter, lowers the gripper into the left container around **87.35 s**, and withdraws, leaving a fish visibly inside by **89.95 s** (R0032–R0038).
+
+At **step 7**, the fish is no longer held, but the returned views emphasize the empty right container and omit most of the left one (R0150, R0153–R0155). The Planner consequently described an uncertain release rather than a confirmed placement (R0301). By **step 9**, the left-container fish is visible in the delivered image (R0167).
+
+**Finding:** the second fish transfer made real progress. Neither lunch becoming valid at step 7 does **not** mean this fish placement failed; a fish-only container still lacks its potato.
+
+### 4. Successful potato transfer, but still no complete lunch
+
+At **step 8**, the refrigerator views show the two potatoes remaining and no shelf fish (R0161–R0162). The policy then acquired `vegetable1`: step 9 reports contact and a retained grasp, with images showing a potato at the right container while the left container holds the fish (R0164, R0167–R0169).
+
+The video shows the refrigerator approach around **113.8–121.75 s**, transport to the counter, and lowering into the right container around **127–129.65 s**. By **132.3 s**, a brown potato-shaped object remains inside that container after withdrawal, while the fish remains in the left container (R0047–R0054).
+
+At **step 10**, the tool reports `vegetable1` no longer grasped, and the right-container potato is visible in the returned image (R0171, R0174). The floor fish is still visible (R0175; also R0055–R0058, 134.95–142.9 s).
+
+**Finding:** the supported partial arrangement is one fish in the left container and one potato in the right. This is not inherently a wrong assignment: either container could still be completed with its missing category. It simply leaves both lunches incomplete.
+
+### 5. Persistent failure to acquire the remaining refrigerator potato
+
+The robot returned to the refrigerator. At **steps 11 and 12**, the remaining potato is clearly visible on the shelf, but both calls end without detected grasp/contact (R0178, R0182–R0185, R0189). The video shows repeated inward reaches and withdrawals around **153.5–177.3 s**, without a visible successful carry away (R0062–R0071).
+
+The Planner then attempted two forms of recovery:
+
+- **Arm restaging, step 13.** Wrist back-projection located selected potato pixels around **[5.961, −3.200, 1.087] m**. The Planner commanded a point 0.10 m above that estimate (R0267–R0269; R0306–R0307). The arm move explicitly failed: `ok:false`, **200 steps**, and **0.282 m** residual position error (R0192). The images show a markedly altered arm pose near the shelf, with the potato still present (R0195–R0197). Video frames around **179.95–190.55 s** likewise show a more extended/reoriented arm, although an exact correspondence to this command is unavailable (R0072–R0076).
+
+- **Policy retries and closer base positioning, steps 14–18.** Steps 14 and 15 returned to less extended poses but still detected no grasp; their images retain the shelf potato (R0199, R0203–R0206, R0210–R0211). After fresh localization, step 16 moved the base about **0.171 m**, reaching **0.548 m** from the target within the requested **0.55 m** tolerance (R0275–R0278). Two further full-task calls still produced no detected grasp/contact. Step 17 ended with the gripper nearly closed, but the potato remained outside it; step 18 ended open, again with the potato visible on the shelf (R0220–R0232).
+
+The video continues to show repetitive shelf-directed motions through **251.4 s**, without another counter delivery (R0077–R0099). The Planner then saved an audit and finished with `stuck` status (R0285–R0288, R0314). That report summarizes this run; it is not a later verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Early fish loss
+
+A weak grasp, slip during transport, premature opening, or an unsuccessful placement approach could each explain the floor fish. The first call’s grasp-detected-but-not-held result and the subsequent floor observation support loss during the early handling sequence (R0108, R0118–R0120).
+
+However, there is no direct contact-force history or sufficiently clear release sequence to select among those mechanisms. Nor can the exact onset be reconstructed from the endpoint flags. Calling it a confirmed collision or deliberate floor release would exceed the evidence.
+
+### Late potato acquisition failure
+
+The repeated approaches, empty closures, and persistent shelf potato establish an acquisition problem—not merely an unreported success. A restricted approach near the shelf/side structure, unfavorable wrist orientation, localization-to-grasp offset, or controller reach/convergence limitation could plausibly contribute.
+
+There is competing evidence against a simple “object unseen” or “base merely too far away” explanation:
+
+- The potato is repeatedly visible in close delivered images.
+- Repeated back-projections remain near the same world location (R0268, R0276, R0280).
+- Moving the base closer does not restore acquisition (R0213, R0220, R0227).
+
+Conversely, valid depth samples do not guarantee a usable grasp center, collision-free approach, or suitable orientation. The failed arm servo establishes failure to reach its requested point, but not why it failed. It also occurred **after** unsuccessful potato attempts had already begun, so it cannot explain their original onset.
+
+### Planner, skill, tool, and grading are separate
+
+The Planner repeatedly chose the same full-task policy, with limited manual restaging. Within each VLA invocation, the policy controlled the detailed reaches, carries, and releases; the record does not expose a fixed object-by-object subgoal plan.
+
+All **15 VLA calls** ended with `ok:true` but `status:"cap"` after **40 chunks / 320 applied action steps** (R0108–R0227, skill-result records). Those flags show bounded calls ran to their cap—not that their physical objectives succeeded. Two navigation calls met distance tolerances; the arm-restaging call explicitly failed.
+
+Benchmark feedback stayed at both containers invalid, `no_duplicates:true`, `gripper_far:true`, and overall success false throughout the recorded steps (R0102–R0229, progress/success records). This is consistent with incomplete contents. It neither disproves the two partial placements nor means the robot never grasped anything.
+
+The raw `vla_desync` flags change after manual operations and return false after subsequent skill calls, but their operational meaning is unspecified. They do not establish a synchronization fault as the cause (R0248, R0252, R0270–R0272, R0278–R0282).
+
+## Final synthesis
+
+The run combined **an early unsuccessful fish transfer, two successful partial placements, and a prolonged unresolved potato-grasp failure**. The floor fish was never visibly recovered. The remaining shelf potato was still present at the final step. Neither lunch became valid, despite productive middle-stage transport and placement.
+
+The narrowly supported avoidance lesson is to distinguish **detected grasp from retained grasp**, and **release from confirmed container placement**, before interpreting progress. After repeated shelf misses, the evidence supports checking actual gripper–potato alignment and approach clearance rather than treating another capped call or successful base-distance adjustment as recovery. It does not support prescribing a specific grasp pose or asserting a particular collision mechanism.

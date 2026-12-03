@@ -1,0 +1,441 @@
+{
+  "case_id": "Q43",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot established a mug grasp at the already-open cabinet shelf above the coffee machine.",
+      "necessary_components": [
+        "The mug initially occupied the shelf, not the machine tray.",
+        "The first arm-skill call acquired the shelf mug.",
+        "The requested sequence was retrieval, placement under the dispenser, then start-button activation."
+      ],
+      "auxiliary_evidence": [
+        "Step 1 reports grasp_contact=true and grasped=true.",
+        "The Planner continued the same full-task instruction after the grasp report."
+      ],
+      "importance": "Establishes the starting relationship and successful acquisition, distinguishing later placement trouble from failed retrieval.",
+      "evidence": [
+        "TASK.json and R0001: requested sequence.",
+        "R0104/R0106, step 0 pixels: mug on an open shelf above the machine.",
+        "R0111/R0112, step 1 pixels, and R0108: shelf grasp.",
+        "R0308, stream line 197, and R0115: continuation after acquisition."
+      ],
+      "time_scope": "Tool steps 0–1, followed by the continuation decision at stream line 197 before step 2; exact video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F01",
+        "F02"
+      ],
+      "unsupported_interpretations": [
+        "The robot opened the cabinet during this execution."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "The robot transported the mug downward to the machine tray area and released it upright before raising the arm toward the controls.",
+      "necessary_components": [
+        "The same mug moved from the shelf to the machine-front tray area.",
+        "Release followed transport, with the arm subsequently above the mug.",
+        "This established delivery to the tray area, not correct under-dispenser alignment."
+      ],
+      "auxiliary_evidence": [
+        "Grasp remained reported at step 2 and was no longer reported at step 3.",
+        "The placement-related contact_check remained false."
+      ],
+      "importance": "Identifies substantial task progress while preserving the distinction between approximate placement and successful alignment.",
+      "evidence": [
+        "R0118/R0119, step 2 pixels: mug at the machine front in the gripper.",
+        "R0115/R0122: grasp-to-release feedback transition.",
+        "R0125/R0127, step 3 pixels: arm above the upright mug.",
+        "R0016/R0018/R0020/R0022–R0024: downward transport and subsequent arm rise in video samples."
+      ],
+      "time_scope": "Tool steps 1–3: transported by step 2 and released by step 3. Independent video samples at 22.95–38.25 seconds support the sequence; release is partly occluded and exact clock alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F03"
+      ],
+      "unsupported_interpretations": [
+        "The mug was correctly centered beneath the dispenser upon release."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "MAIN",
+      "core_event": "Repeated arm-skill continuations near the machine controls ended without reported activation or placement progress.",
+      "necessary_components": [
+        "The robot continued the full-task arm skill after releasing the mug.",
+        "The arm remained around the controls while successive endpoints still reported the machine off and placement unregistered."
+      ],
+      "auxiliary_evidence": [
+        "Steps 4–6 each returned ok=true with status=cap.",
+        "Endpoint contact_check values were false."
+      ],
+      "importance": "Explains the sustained stall that preceded a change of approach; successful tool execution did not mean task success.",
+      "evidence": [
+        "R0129/R0136/R0143: repeated full-task arm calls and capped results.",
+        "R0130/R0137/R0144: unchanged task-progress endpoints.",
+        "R0132/R0139/R0146 pixels: changing arm poses around the machine controls."
+      ],
+      "time_scope": "Tool steps 4–6; endpoint observations do not resolve every intermediate state. Exact video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F04"
+      ],
+      "unsupported_interpretations": [
+        "The robot was completely motionless."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "A back/up retreat cleared the working area, but switching to the broader skill call still did not recover task progress.",
+      "necessary_components": [
+        "The robot first withdrew backward and upward from the machine.",
+        "It then switched from rldx_arm to rldx_skill with the full task instruction.",
+        "The subsequent retries ended without reported mug grasp, machine activation, or placement improvement."
+      ],
+      "auxiliary_evidence": [
+        "Step 7 requested positive-x/up displacement of 0.12/0.08 m and returned ok=true with both distance flags far.",
+        "Steps 8–9 reported only approximately 0.001 m base drift."
+      ],
+      "importance": "Preserves an attempted recovery and its failure rather than portraying the entire stall as unchanged repetition.",
+      "evidence": [
+        "R0150/R0151 and R0153 pixels: retreat and endpoint clearance.",
+        "R0157/R0164: changed skill calls without detected grasp.",
+        "R0158/R0165 and R0160/R0167 pixels: no reported task-progress improvement."
+      ],
+      "time_scope": "Tool steps 7–9, retreat before the skill retries; exact video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F05"
+      ],
+      "unsupported_interpretations": [
+        "Changing skills produced substantial base repositioning."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "The Planner rejected an unreliable front-view button estimate and used navview to select a revised start-button target.",
+      "necessary_components": [
+        "Nominally valid front-view projections disagreed substantially.",
+        "The Planner attributed the unreliable estimate to arm occlusion and changed camera.",
+        "The subsequent button approach used the revised navview target."
+      ],
+      "auxiliary_evidence": [
+        "Front-view samples separated near x=0.406 and x=0.543–0.545 m.",
+        "The selected target was approximately (0.407, -3.173, 1.196).",
+        "Exact sample counts and coordinates verify the localization change but are not required narrative details."
+      ],
+      "importance": "Captures a meaningful perception recovery: numerical validity did not establish that the intended button surface had been sampled.",
+      "evidence": [
+        "R0270/R0271, stream line 541: split front-view projections despite valid returns.",
+        "R0167/R0174 and R0176 pixels: obstructed front view and visible button in navview.",
+        "R0318, line 587: explicit rejection and camera switch.",
+        "R0274/R0275, line 589; R0319, line 625; R0178: revised estimate selected and used."
+      ],
+      "time_scope": "Stream lines 541–625, using projection states 9 and 10, before tool step 11. These are not video seconds.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F06"
+      ],
+      "unsupported_interpretations": [
+        "The exact surface identity of every projection is independently established."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "MAIN",
+      "core_event": "The closed-finger button approach changed machine-on feedback to true despite the motion controller reporting failure.",
+      "necessary_components": [
+        "The gripper closed before approaching the localized start button.",
+        "Machine-on feedback changed from off to on across the approach.",
+        "The same move returned ok=false; motion-target success and task activation therefore differed."
+      ],
+      "auxiliary_evidence": [
+        "The move ended after 200 controller steps with approximately 0.0124 m target error.",
+        "contact_check remained false."
+      ],
+      "importance": "Records the successful activation subgoal without mistaking controller failure for no effect or activation for complete task success.",
+      "evidence": [
+        "R0171/R0172: gripper closure and machine-off endpoint.",
+        "R0178/R0179: failed move result alongside machine-on feedback.",
+        "R0182/R0183 pixels: gripper at the machine's front-button area, not proof of coffee preparation."
+      ],
+      "time_scope": "Between tool-step 10 and step-11 endpoints; exact contact time and video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F07"
+      ],
+      "unsupported_interpretations": [
+        "Coffee was successfully dispensed into the mug.",
+        "The precise instant or force of button contact is known."
+      ]
+    },
+    {
+      "event_id": "K07",
+      "dimension": "LOCAL",
+      "core_event": "The button-approach interval included substantial base displacement and scene reframing, not merely fingertip movement.",
+      "necessary_components": [
+        "The base changed position substantially, predominantly in positive world-x.",
+        "Before/after camera images show changed scene framing.",
+        "This occurred across the move_to call."
+      ],
+      "auxiliary_evidence": [
+        "Base position changed from approximately (0.826, -2.985, 0.702) to (1.093, -3.025, 0.716), about 0.27 m overall."
+      ],
+      "importance": "Prevents a misleading fixed-base account and explains why later views differ substantially from earlier ones.",
+      "evidence": [
+        "R0170/R0177: base poses before and after the approach.",
+        "R0178: operation was move_to.",
+        "R0174/R0181 pixels: substantial reframing.",
+        "R0072–R0077 video samples at 130.0–139.6 seconds: independently visible scene shift."
+      ],
+      "time_scope": "Tool-step 10 endpoint to step-11 endpoint; finer within-call timing unknown. Video observations are independently timed, not exactly aligned to the call.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "S01"
+      ],
+      "unsupported_interpretations": [
+        "A particular collision or controller mechanism caused the displacement.",
+        "The displacement caused the placement failure or was intentional navigation."
+      ]
+    },
+    {
+      "event_id": "K08",
+      "dimension": "MAIN",
+      "core_event": "Post-activation withdrawal and a further sideways/upward move exposed the upright mug left of the dispenser.",
+      "necessary_components": [
+        "The robot withdrew from the button before inspecting placement.",
+        "A further arm move improved visibility after the initial retreat left substantial occlusion.",
+        "The mug opening was visibly left of the dispenser rather than centered beneath it."
+      ],
+      "auxiliary_evidence": [
+        "Step 12 already reported both distance flags far despite continued camera obstruction.",
+        "The machine remained reported on while contact_check remained false."
+      ],
+      "importance": "Identifies the remaining placement problem and the observation change that motivated manual correction.",
+      "evidence": [
+        "R0185/R0186 and R0188/R0190 pixels: withdrawal, clearance feedback, and remaining occlusion.",
+        "R0321, stream line 698: intent to improve the inspection view.",
+        "R0192/R0193 and R0195/R0197 pixels: sideways/upward move and visible left-offset mug."
+      ],
+      "time_scope": "Tool steps 12–13; offset is clearly inspectable at step 13, not necessarily newly created then. Exact video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F08"
+      ],
+      "unsupported_interpretations": [
+        "Pixels establish an exact metric offset or acceptance threshold."
+      ]
+    },
+    {
+      "event_id": "K09",
+      "dimension": "MAIN",
+      "core_event": "The manual attempt to move the mug toward the dispenser reached staging but failed at the lowering and lateral targets, then withdrew without accepted placement.",
+      "necessary_components": [
+        "Correction intent was to approach the mug's left side and move it toward the dispenser.",
+        "Staging succeeded before lowering and lateral-target moves both failed.",
+        "Placement feedback did not improve, and the robot subsequently withdrew."
+      ],
+      "auxiliary_evidence": [
+        "Steps 15–16 each exhausted 60 controller steps.",
+        "Their endpoint errors were approximately 0.042 m and 0.107 m.",
+        "Step 17 withdrawal returned ok=true."
+      ],
+      "importance": "Distinguishes an attempted but unsuccessful placement correction from either a completed mug slide or mere inspection.",
+      "evidence": [
+        "R0323/R0324/R0325, stream lines 778/813/845: intended approach, lowering, and lateral push.",
+        "R0199/R0206/R0213/R0220: staging success, target failures, and withdrawal.",
+        "R0207/R0214/R0221: placement-related feedback remained false.",
+        "R0202/R0209/R0211/R0216/R0218/R0223/R0225 pixels: arm sequence and mug still upright near the tray's left side."
+      ],
+      "time_scope": "Tool steps 14–17, with failures at steps 15–16; exact video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F09"
+      ],
+      "unsupported_interpretations": [
+        "A completed centering slide occurred.",
+        "A specific collision, friction condition, or controller limitation explains the failures; the Planner's obstruction description does not establish the mechanism."
+      ]
+    },
+    {
+      "event_id": "K10",
+      "dimension": "MAIN",
+      "core_event": "The final full-task retries did not reacquire the mug or recover placement; the execution ended with activation achieved but overall success unreported.",
+      "necessary_components": [
+        "Full-task skill retries followed the manual withdrawal.",
+        "Neither retry reported mug grasp or grasp contact.",
+        "The final mug remained upright and offset, while feedback reported the machine on, contact_check false, and success false."
+      ],
+      "auxiliary_evidence": [
+        "Both retries ended with open-gripper feedback near 0.04.",
+        "They returned ok=true with capped execution despite unsuccessful recovery."
+      ],
+      "importance": "Closes the recovery sequence and preserves the partial-success outcome rather than implying eventual completion.",
+      "evidence": [
+        "R0227/R0234: final skill calls without detected grasp.",
+        "R0228/R0235/R0236: final task-progress and success feedback.",
+        "R0230/R0232/R0237/R0239 pixels: arm movement with the mug still upright and offset."
+      ],
+      "time_scope": "Tool steps 18–19, ending at the final recorded state; exact video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F10"
+      ],
+      "unsupported_interpretations": [
+        "The arm made no motion during recovery.",
+        "Final success feedback is itself visual evidence of mug geometry."
+      ]
+    },
+    {
+      "event_id": "K11",
+      "dimension": "BOUNDARY",
+      "core_event": "Offline vla_desync transitions are verified, but their implementation meaning and any physical timing fault remain unresolved.",
+      "necessary_components": [
+        "The flag was set after manual retreats and cleared after the following skill calls.",
+        "These transitions alone establish neither frame-history rebuilding nor image/action timestamp misalignment.",
+        "Offline flag presence does not establish Planner awareness."
+      ],
+      "auxiliary_evidence": [
+        "vla_desync is true at steps 7 and 17, then false at steps 8 and 18.",
+        "The supplied alignment metadata reports no action-frame cursor or per-frame tool identifier."
+      ],
+      "importance": "Prevents a status-field transition from becoming an unsupported implementation claim or causal explanation for failed recovery.",
+      "evidence": [
+        "R0265/R0267, stream lines 431/468: first observed flag transition.",
+        "R0295/R0297, stream lines 887/921: second observed transition.",
+        "R0003: exact video/tool alignment is unknown; it supplies no flag implementation definition."
+      ],
+      "time_scope": "Tool-step transitions 7–8 and 17–18, with the corresponding stream-line pairs above; within-call flag timing unknown.",
+      "assessability": "UNRESOLVED",
+      "old_ids": [
+        "S02"
+      ],
+      "unsupported_interpretations": [
+        "Frame-history invalidation followed by reseeding or rebuilding is established by these records.",
+        "Temporally misaligned images caused the failed placement."
+      ]
+    }
+  ],
+  "old_mapping": [
+    {
+      "old_id": "F01",
+      "action": "MERGE",
+      "new_ids": [
+        "K01"
+      ],
+      "reason": "Initial relationships and task order identify the acquisition episode; separate static-context counting is unnecessary."
+    },
+    {
+      "old_id": "F02",
+      "action": "MERGE",
+      "new_ids": [
+        "K01"
+      ],
+      "reason": "Combine acquisition with its initial context; grasp booleans and continuation wording are supporting evidence."
+    },
+    {
+      "old_id": "F03",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K02"
+      ],
+      "reason": "Retain downward transport, upright release, and arm rise; move raw grasp fields to auxiliary evidence."
+    },
+    {
+      "old_id": "F04",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K03"
+      ],
+      "reason": "Retain repeated non-progress near controls without requiring exact call counts or cap fields."
+    },
+    {
+      "old_id": "F05",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K04"
+      ],
+      "reason": "Preserve retreat, skill switch, and failed recovery; exact displacement and distance flags are auxiliary."
+    },
+    {
+      "old_id": "F06",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K05"
+      ],
+      "reason": "Retain unreliable localization and camera-based recovery; exact counts and coordinates are unnecessary, and surface attribution remains the Planner's interpretation."
+    },
+    {
+      "old_id": "F07",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K06"
+      ],
+      "reason": "Activation despite motion failure is essential contradictory feedback; controller-step count and endpoint error are auxiliary."
+    },
+    {
+      "old_id": "F08",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K08"
+      ],
+      "reason": "Retain improved visibility and left-offset placement; clearance flags do not substitute for unobstructed pixels."
+    },
+    {
+      "old_id": "F09",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K09"
+      ],
+      "reason": "Preserve correction direction, ordered target failures, and withdrawal without requiring exact errors or an obstruction mechanism."
+    },
+    {
+      "old_id": "F10",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K10"
+      ],
+      "reason": "Retain failed reacquisition and terminal partial progress; numeric gripper state is auxiliary."
+    },
+    {
+      "old_id": "S01",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K07"
+      ],
+      "reason": "Substantial base displacement is a distinct local state change; exact pose tuples and causal attribution are not mandatory."
+    },
+    {
+      "old_id": "S02",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K11"
+      ],
+      "reason": "Keep the observed flag transitions and evidence boundary, but remove the unsupported frame-history definition and mark its meaning unresolved."
+    }
+  ],
+  "viewed_evidence": [
+    "Read TASK.json and the supplied original task/alignment records R0001–R0003.",
+    "Inspected supplied robot-state, command/result, task-progress, and success records for tool steps 0–19 within R0100–R0239; particularly R0170/R0177 for base displacement.",
+    "Inspected supplied Planner decision records R0306–R0328 as evidence of decisions and intent, not physical mechanisms.",
+    "Read original projection/flag records R0270/R0271/R0274/R0275/R0318/R0319/R0265/R0267/R0295/R0297 through read_records.",
+    "Viewed original state pixels: R0104,R0106,R0111,R0112,R0118,R0119,R0125,R0127,R0132,R0139,R0146,R0153,R0160,R0167,R0174,R0176,R0181,R0182,R0183,R0188,R0190,R0195,R0197,R0202,R0209,R0211,R0216,R0218,R0223,R0225,R0230,R0232,R0237,R0239.",
+    "Viewed original indexed video pixels: R0004,R0012,R0014,R0016,R0018,R0020,R0022,R0023,R0024,R0030,R0042,R0052,R0062,R0071–R0078,R0080–R0083,R0085,R0088,R0092,R0096,R0099."
+  ],
+  "limitations": [
+    "Video presentation time, tool steps, and stream/wall-clock time are separate domains with unknown exact mapping.",
+    "The reviewed pixels are 256×256 and frequently arm-occluded. Video inspection was sampled, not frame-exhaustive.",
+    "Continuous depth, continuous wrist/navview video, audio, contact force, precise scene geometry, and the original complete subgoal plan are unavailable.",
+    "Task-progress feedback is distinct from pixels. contact_check geometry and acceptance thresholds are not supplied.",
+    "Release timing, exact contact mechanics, reasons for failed manual targets, and causes of base displacement remain unresolved.",
+    "The vla_desync observations do not establish its implementation semantics or Planner visibility.",
+    "Embedded strategy memory and end-of-run narrative summaries were not used as factual support."
+  ],
+  "protocol_issues": []
+}

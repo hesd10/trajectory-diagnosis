@@ -1,0 +1,224 @@
+{
+  "case_id": "C284",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "LOCAL",
+      "core_event": "The controller rejected its initial localization as robot-surface hits and started the task skill instead of moving manually to those points.",
+      "necessary_components": [
+        "The initial samples were intended to localize the blender workspace but were identified as hitting the robot.",
+        "Those samples were rejected for a manual approach.",
+        "The full-task skill was invoked instead."
+      ],
+      "auxiliary_evidence": [
+        "The samples returned valid depth coordinates; numerical validity did not establish correct object identity.",
+        "Exact sample counts and coordinates are not required."
+      ],
+      "importance": "Explains a meaningful localization error and the decision that avoided acting on the wrong target.",
+      "evidence": [
+        "R0104-R0106: original initial views show substantial robot occlusion around the blender.",
+        "R0172-R0173, stream line 86: initial agentview sampling and returned coordinates.",
+        "R0211, stream line 135: explicit rejection of the samples as robot hits.",
+        "R0179, tool step 1: subsequent full-task skill execution."
+      ],
+      "time_scope": "Tool step 0, stream lines 86-178, before the first skill return. Exact video correspondence unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Valid depth returns necessarily localized the intended blender component."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "Initial motions around the blender top did not visibly remove the lid, and ingredient handling proceeded with the lid still covering the jar.",
+      "necessary_components": [
+        "The robot initially works around the blender lid.",
+        "The lid remains visibly on the jar when the robot moves toward the ingredient plate.",
+        "Later onion-placement views and the final views also show the lid covering the jar."
+      ],
+      "auxiliary_evidence": [
+        "No lid-opening progress predicate is supplied.",
+        "The initial skill return reports no held object."
+      ],
+      "importance": "The requested opening prerequisite was not visibly achieved; describing subsequent movements as loading an open blender would misrepresent the execution.",
+      "evidence": [
+        "R0004-R0018, video 0-19 seconds: motions around the lid followed by withdrawal toward the plate, without visible lid removal.",
+        "R0106 and R0120: initial and subsequent navigation views show the black lid on the jar.",
+        "R0134, R0148, R0155, R0162 and R0169: the lid remains visible during ingredient handling, onion transport and the final state."
+      ],
+      "time_scope": "Initial video approximately 0-19 seconds; persistence checked at tool steps 2, 4, 6-9. Exact cross-clock mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The lid was successfully opened before ingredient handling.",
+        "The evidence establishes a particular collision or mechanical obstruction as the cause of failure."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "MAIN",
+      "core_event": "Repeated early pickup approaches at the ingredient plate failed to produce a held ingredient or a transfer.",
+      "necessary_components": [
+        "After the lid-directed phase, the gripper repeatedly approaches and withdraws around the ingredient plate.",
+        "These early attempts end without a held ingredient.",
+        "The tomato, chili pepper and onion remain on the plate before the manual adjustment."
+      ],
+      "auxiliary_evidence": [
+        "The repeated full-task calls return capped execution status rather than task completion.",
+        "Exact call counts and motion magnitudes are not required."
+      ],
+      "importance": "Establishes the prolonged pickup stall that precedes the recovery intervention, rather than suggesting uninterrupted task progress.",
+      "evidence": [
+        "R0020-R0050, inspected even-numbered video records: repeated plate-directed motions during approximately 21.75-62.45 seconds.",
+        "R0119, R0126 and R0133: wrist views show the ingredients remaining on the plate.",
+        "R0181, R0183 and R0185, tool steps 2-4: no detected or retained grasp and no ingredient-placement progress."
+      ],
+      "time_scope": "Tool steps 2-4, before step 5; corresponding visual phase approximately 20-64 video seconds, without an exact tool/video join.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A negative terminal grasp flag proves there was never any incidental contact within a call."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "The controller re-localized the ingredients, raised the open gripper above the tomato, and resumed the full task; the first resumed call still ended without a grasp.",
+      "necessary_components": [
+        "Fresh wrist-image ingredient localization precedes the adjustment.",
+        "The manual adjustment moves the open gripper upward to an approach pose above the tomato.",
+        "The same full-task instruction is resumed afterward.",
+        "The first resumed skill return still has no held ingredient."
+      ],
+      "auxiliary_evidence": [
+        "The commanded approach is approximately 0.18 metres above the sampled tomato surface.",
+        "The move reports reaching its target within approximately one centimetre.",
+        "The recorded vla_desync flag changes from false to true after the manual move and back to false after skill resumption; this does not establish an internal reset mechanism."
+      ],
+      "importance": "Captures the actual recovery intervention and its delayed, rather than immediate, improvement.",
+      "evidence": [
+        "R0133 and R0187-R0191: wrist pixels and ingredient-localization returns.",
+        "R0216-R0218: the controller states the adjustment target and resumes the task.",
+        "R0132, R0139-R0140 and R0195: before/after views and the executed upward move.",
+        "R0147 and R0197, tool step 6: ingredients remain on the plate and the resumed call ends without a grasp."
+      ],
+      "time_scope": "Tool steps 4-6; stream lines 339-409. Exact video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The manual adjustment itself picked up the tomato.",
+        "The intervention is proven to have caused the later onion grasp."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "The robot subsequently grasped the onion, lifted it from the plate and carried it to the blender's upper right side, retaining it through continued placement motions without inserting it.",
+      "necessary_components": [
+        "The transported ingredient is the task onion.",
+        "It moves upward from the ingredient plate toward the blender's upper rim area.",
+        "It remains held through subsequent placement motions rather than being successfully placed inside."
+      ],
+      "auxiliary_evidence": [
+        "Tool feedback explicitly identifies the grasped object as onion at steps 7 and 8.",
+        "The reported peak lift at step 7 is approximately 0.39 metres.",
+        "No exact grasp-onset frame is required because the pickup is partly occluded."
+      ],
+      "importance": "This is the principal successful manipulation milestone and must be distinguished from both the earlier pickup failures and successful ingredient placement.",
+      "evidence": [
+        "Original video frames 1800-1870 at ten-frame intervals: plate departure and upward transport, partly occluded by the arm.",
+        "R0154-R0155: onion near the gripper and blender, with tomato and chili remaining on the plate.",
+        "R0160-R0162: onion retained beside the blender's upper area.",
+        "R0199 and R0201, tool steps 7-8: positive onion grasp feedback while onion placement remains false.",
+        "R0078-R0089, inspected frames: continued onion positioning near the blender top before the later drop."
+      ],
+      "time_scope": "Pickup approximately 89-94 video seconds; upper-blender positioning continues until approximately 115.8 seconds. Held-onion returns occur at tool steps 7-8; exact alignment unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Being near or overlapping the jar rim in projection establishes insertion.",
+        "The onion was securely seated inside the blender."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "MAIN",
+      "core_event": "The onion left the gripper outside the blender, fell down past the counter edge and ended on the floor; the empty gripper then returned toward the ingredient plate.",
+      "necessary_components": [
+        "The dropped object is the previously transported onion.",
+        "Its descent is outside the jar, not a successful release into it.",
+        "It falls below the countertop and is subsequently visible on the floor.",
+        "The arm returns toward the plate without recovering the onion."
+      ],
+      "auxiliary_evidence": [
+        "The floor onion appears near the right edge of the final wrist view.",
+        "Step 9 retains an onion grasp-detection identifier but reports no current grasp or contact; that identifier is not evidence of continued holding."
+      ],
+      "importance": "Identifies the decisive loss of the only transported ingredient and explains why the placement attempt did not advance the task.",
+      "evidence": [
+        "Original video frames 2316-2324, 115.8-116.2 seconds: onion separates and descends along the blender exterior to below the counter edge.",
+        "Frames 2325-2326, 2328, 2330, 2335 and 2340: onion disappears below the visible work surface.",
+        "R0092, R0094, R0096 and R0099: arm returns toward the plate.",
+        "R0168: final wrist pixels show the small brown onion on the floor beyond the counter.",
+        "R0203, tool step 9: current grasp/contact absent and onion placement false."
+      ],
+      "time_scope": "Visible drop approximately 115.8-116.3 video seconds; return toward plate approximately 119-129 seconds. Final state is tool step 9; exact mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The evidence determines whether the loss was an intentional release, slip or collision.",
+        "The onion entered the blender before disappearing.",
+        "The onion was recovered afterward."
+      ]
+    },
+    {
+      "event_id": "K07",
+      "dimension": "MAIN",
+      "core_event": "The controller ended the execution as stuck, with no ingredient placement accepted and the blender still off.",
+      "necessary_components": [
+        "The tomato and chili pepper remain on the ingredient plate.",
+        "Final feedback reports none of the tomato, chili pepper or onion in the blender and reports the blender off.",
+        "The controller finishes as stuck without further recovery, rather than obtaining task success."
+      ],
+      "auxiliary_evidence": [
+        "All recorded task-progress returns remain false.",
+        "The last environment return reports success false and robocasa_terminated false; the subsequent finish call is a controller stop.",
+        "The controller states that it sees no clear bounded recovery; this is its assessment, not proof that recovery is physically impossible."
+      ],
+      "importance": "Separates partial manipulation progress from the actual unsuccessful outcome and distinguishes controller termination from successful task acceptance.",
+      "evidence": [
+        "R0168-R0169: final plate contents and covered blender.",
+        "R0165-R0166 and R0203, tool step 9: final ingredient, power and success feedback.",
+        "R0222, stream line 568: stated decision not to pursue recovery.",
+        "R0206-R0207, stream line 573: finish request and acknowledgement with status stuck."
+      ],
+      "time_scope": "Final tool step 9 followed by stream lines 568-573; final video observation at 129 seconds. Exact cross-clock mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Salsa was made or the task completed successfully.",
+        "A recovery was proven physically impossible.",
+        "Task feedback alone constitutes pixel evidence."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json and the supplied original task, metadata and record payloads.",
+    "Retrieved records: R0172-R0173, R0179, R0181, R0183, R0185, R0187, R0189, R0191, R0193, R0195, R0197, R0199, R0201, R0203, R0206-R0207, R0211, R0216-R0218 and R0222.",
+    "Original state pixels: R0104-R0106, R0111-R0113, R0118-R0120, R0125-R0126, R0132-R0134, R0139-R0140, R0146-R0148, R0153-R0155, R0160-R0162 and R0167-R0169.",
+    "Original video still pixels: R0004-R0018; every even-numbered record from R0020 through R0096; additionally R0069, R0071, R0073, R0087, R0089 and R0099.",
+    "Supplemental original video frames: 1800, 1810, 1820, 1830, 1840, 1850, 1860, 1870, 2285, 2290, 2295, 2300, 2305, 2310, every frame 2315-2326, 2328, 2330, 2335 and 2340."
+  ],
+  "limitations": [
+    "Video, tool-step and stream clocks are not exactly aligned; no alignment was inferred from action counts.",
+    "Images are 256 by 256 and frequently occluded. Selected original frames were inspected, not every video frame.",
+    "Exact contact, release command, floor-contact instant and physical cause of onion loss remain unresolved; the visible external fall and final floor location are supported.",
+    "Continuous depth, audio, contact forces, a precise scene graph and a complete fixed subgoal plan are unavailable.",
+    "Historical controller commentary supports stated intentions and stopping decisions, not independent physical truth. Embedded memory text was not used as review guidance or execution evidence, and no external memory or diagnosis report was accessed.",
+    "The vla_desync flag is not treated as proof of an implementation definition or causal mechanism."
+  ],
+  "protocol_issues": []
+}

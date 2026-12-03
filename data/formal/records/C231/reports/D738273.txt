@@ -1,0 +1,116 @@
+# C231 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move the fish from the fridge onto any freezer shelf, then close both doors (R0001). **The transfer succeeded according to both imagery and task feedback; door closure remained unfinished.**
+
+This diagnosis uses only the supplied records and frames. Video time, tool steps, and wall-clock time are not exactly aligned (R0002–R0003). Video references below therefore describe visual intervals, not exact call boundaries. The first video frame is not guaranteed to be the reset state.
+
+The evidence lacks continuous wrist imagery, contact forces, door-joint trajectories, and precise object geometry. Consequently, it supports a persistent closure-stage stall but not a definitive collision, obstruction, or controller-failure mechanism. Historical Planner explanations and its final report are treated as claims, not independent verification.
+
+## Chronological process and findings
+
+### 1. Initial inspection and localization
+
+At tool step 0, both door-closed predicates were false, the fish was not in the freezer, and both distractor-preservation predicates were true (R0102–R0103). The images show the fish on a shelf in the right-hand compartment, a small yellow object lower down, and an upright blue package on a shelf in the left-hand compartment (R0104–R0106). Combined with the subsequent transfer and task feedback, these support identifying the right compartment as the source fridge and the left as the destination freezer. The exact identities of the blue and yellow objects are not established.
+
+The Planner inspected the scene, requested two batches of back-projected points, and read a historical policy-memory file (R0156–R0163). The point batches returned valid coordinates, but validity alone does not establish that each selected pixel belonged to the intended object or shelf. The Planner interpreted them as fish/freezer localization and judged the fish reachable (R0186–R0187).
+
+The ensuing skill call received the full natural-language task, not those coordinates as explicit arguments (R0164). Thus, the record supports a localization-informed decision to invoke the skill, not a demonstrated coordinate-guided grasp.
+
+### 2. Productive grasp and transfer
+
+The first VLA invocation ended at tool step 1 with:
+
+- `grasp_obj: refrigerated_item`
+- `grasped: true` and `grasp_contact: true`
+- reported `peak_lift: 0.409`
+- `item_in_freezer: false`
+
+These distinguish successful pickup from completed placement (R0108–R0110). The close-up image shows the fish at the gripper near the blue package, supporting the association between `refrigerated_item` and the requested fish (R0111–R0113).
+
+In the video, the arm approaches the right-hand shelf during approximately **0–7.4 s**, then moves upward and left toward the destination shelf during roughly **8.45–20.1 s** (R0004–R0023). Occlusion prevents identifying every grasp/release instant.
+
+The Planner continued the identical full-task skill to preserve the held-object operation (R0188; R0166). At step 2, `item_in_freezer` became true, while the gripper was no longer reported as holding the fish (R0115–R0117). This is consistent with release at the destination, rather than evidence of a failed grasp.
+
+By **21.15 s**, the fish is visibly resting on the left shelf beside the upright blue package, with the gripper withdrawing; the placement remains visible at **22.2–24.3 s** (R0024–R0027). Step-2 images independently show the same arrangement (R0118–R0120).
+
+**Finding:** The early capped calls were productive. Their stopping at a cap did not mean that pickup or transport had failed.
+
+### 3. Transition to door work and sustained lack of progress
+
+Following placement, the Planner explicitly identified both doors as still open and continued the skill with closure as its intended remaining objective (R0189–R0190). However, the actual calls at steps 3 and 4 still used the unchanged full-task prompt—not a separately specified door-closing command (R0168–R0170).
+
+Both invocations returned `ok: true`, but also `status: cap`, with 40 chunks and 320 applied action steps each. Neither changed the recorded closure predicates; the fish and distractor predicates remained satisfied (R0122–R0124; R0129–R0131).
+
+Visually, after about **25.35 s**, the arm is mainly at the lower/right image boundary. The fish stays on its shelf, both compartments remain exposed, and only limited arm or viewpoint changes occur over the following interval (R0028–R0066, **25.35–65.5 s**). This establishes prolonged absence of completed closure, not absolute immobility or absence of all door motion.
+
+The step-2 through step-4 close-up views are dominated by a nearby gray panel and edge, while the wider views continue to show the open appliance (R0119, R0126, R0133; R0118, R0125, R0132). These are consistent with the arm operating very near a door surface, but do not prove a particular contact.
+
+**Location of the anomaly:** It occurs after successful placement, in the subsequent door-interaction phase. The visual plateau is apparent from roughly 25 s onward; the trace establishes repeated nonprogress by steps 3–4. The evidence does not support an exact first instant of failure.
+
+### 4. Bounded recovery attempt that did not reach its target
+
+After two unchanged post-placement calls, the Planner requested points on what it interpreted as the nearby door surface (R0191; R0172–R0173). It then described the gripper as near the fridge door’s outer edge and requested a 12 cm retreat plus a 10 cm lift (R0192).
+
+The actual command was `move_delta([-0.12, 0, 0.1])`. Unlike the VLA calls, it returned **`ok: false`**, after 80 steps, with approximately **0.102 m remaining distance** (R0136; R0174–R0175).
+
+Comparing the recorded end-effector positions before and after the move gives an actual displacement of approximately:
+
+- −2.4 cm in x,
+- −1.9 cm in y,
+- +7.0 cm in z.
+
+Thus, the arm rose substantially but achieved only a small portion of the requested x displacement (R0128, R0135). “Retreat toward the base” was the Planner’s intended interpretation; full clearance was not demonstrated.
+
+The finger joint positions also became markedly asymmetric at this endpoint, unlike the preceding open-gripper state (R0128, R0135). This is an additional anomaly, but without contact or actuator diagnostics it cannot identify its cause.
+
+The Planner correctly acknowledged that the full retreat target had not been reached, then restarted the skill (R0193). Fish placement and both distractor predicates remained true (R0137).
+
+### 5. Resumed skill execution, persistent failure, and termination
+
+Two further unchanged full-task VLA invocations followed at steps 6 and 7. Both exhausted their caps without satisfying either closure predicate (R0143–R0145; R0150–R0152).
+
+The adjusted end-effector height was broadly retained, but the endpoints remained in a similar local region (R0135, R0142, R0149). Close-up views again show a nearby panel dominating the image (R0140, R0147, R0154). In the video, a brief arm excursion is visible around **69.75–72.9 s**, followed by another long period with the fish stationary and the doors visibly open through **100.4 s** (R0070–R0099). Its exact correspondence to the manual adjustment or a particular resumed call is unknown.
+
+The Planner then recorded the partial result and finished as `stuck` (R0180–R0183; R0195). The terminal task feedback was:
+
+| Condition | Final recorded value |
+|---|---|
+| Fish in freezer | True |
+| Fridge closed | False |
+| Freezer closed | False |
+| Both distractors in place | True |
+| Overall success | False |
+
+These are step-7 results, not an independent later verification (R0151–R0152).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most supported interpretation: ineffective local door interaction
+
+The repeated nearby-panel views, similar arm endpoints, incomplete retreat, and unchanged door predicates are consistent with an ineffective local approach to the door. **If** the arm was constrained by contact or unfavorable geometry, that could explain both the limited retreat and recurring stall.
+
+However, no force measurements, collision records, or door angles establish physical jamming. Reachability limits, motion-controller tracking error, or an ineffective VLA action sequence could produce similar observations.
+
+### Policy-level stagnation is also plausible
+
+The same full-task prompt repeatedly produced no further task-state progress after placement. This is consistent with a policy failing to transition effectively into, or execute, the closure phase.
+
+Counterevidence against a general inability to execute the task is the successful grasp and placement under that same prompt. The record does not reveal internal VLA subgoals, so “door-closing attempts” describes Planner intent, not verified behavior throughout each invocation.
+
+### Negative grasp flags do not establish absence of door contact
+
+Later calls report no detected grasp. Those fields concern grasp detection; they do not exclude pushing or incidental panel contact. Conversely, the gray-panel images do not prove useful pushing contact. Neither evidence source establishes the required contact direction or force.
+
+### Caps and synchronization flags are not sufficient causes
+
+All six VLA invocations completed 320 action steps and returned `ok: true` with `status: cap` (R0108, R0115, R0122, R0129, R0143, R0150). This means successful call execution, not task completion. Early capped calls made progress; later ones did not.
+
+Raw records show `vla_desync: true` initially and after the analytic move, but false after VLA calls, including the stalled ones (R0157, R0165–R0179). Without defined flag semantics, synchronization failure cannot be assigned as the cause.
+
+## Final synthesis and narrowly supported follow-up
+
+This was **successful fish transfer followed by persistent failure to complete either door closure**. Placement survived four further VLA calls and one incomplete manual adjustment. The Planner recognized nonprogress, attempted a bounded recovery, acknowledged that recovery’s shortfall, and terminated without falsely claiming overall success.
+
+The strongest supported avoidance lesson is to **not treat a completed call—or an incompletely achieved retreat—as evidence of effective door interaction or a genuinely new approach**. Any further recovery would require confirming actual arm clearance and usable door geometry while preserving the placed fish. The supplied evidence does not justify prescribing a particular push direction, force, or larger motion.

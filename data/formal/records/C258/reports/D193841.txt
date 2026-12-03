@@ -1,0 +1,107 @@
+# C258 trajectory diagnosis
+
+## Task and evidence limits
+
+The requested sequence was **kettle from counter → tray; mug from cabinet → tray; close cabinet doors** (R0001).
+
+The evidence contains tool steps 0–13, Planner commentary, tool feedback, three-view step images, and sampled frames from a 208-second agent-view video. Video seconds and tool steps have **no established exact correspondence**; they are cited separately below. Frame zero is not guaranteed to be the reset state. Missing continuous wrist imagery, contact forces, object poses, and full simulator states limit conclusions about grasp mechanics and collisions (R0002–R0003).
+
+Planner descriptions and the saved “stuck” report are interpretations, not independent physical verification. Likewise, `ok: true` and completed calls do not establish successful manipulation.
+
+## Chronological process and important findings
+
+### 1. Initial inspection established distinct source and destination objects
+
+At step 0:
+
+- A gray mug with a pale interior stood on an open cabinet shelf.
+- A small white kettle stood on the counter in front of a blue-gray countertop oven.
+- The destination tray was the shallow, light-wood rectangle **left of the oven**, not the oven itself.
+- An open cabinet door projected into the foreground and partly obscured the counter (R0104–R0106; video R0004–R0008, 0–8.75 s).
+
+Initial grading reported neither object contacting the tray, cabinet closure false, and overall success false (R0102–R0103).
+
+The Planner inspected the scene and requested several pixel back-projections before manipulation (R0198–R0211). It explicitly recognized that its first kettle sample had hit the robot and sampled again from the wrist view (R0245). This is evidence of a corrected localization concern, but valid back-projected coordinates alone do not establish correct object identification. The resulting manipulation calls contained only the full task text, not those coordinates (R0212 onward).
+
+The Planner also read a stored summary claiming success in four calls for another seed (R0204–R0205). That historical result does not verify this run, and the record does not establish how much it influenced subsequent decisions.
+
+### 2. Initial arm motion produced no placement; the first confirmed grasp was the mug
+
+The first `rldx_arm` call ended without detected grasp contact, with the gripper open and all task conditions still unmet (step 1, R0108–R0113). The early video shows the arm moving away from the cabinet-facing position while the mug remains on its shelf and the kettle remains on the counter (R0005–R0015, approximately 2–24 s).
+
+The second call produced positive grasp/contact feedback for generic object ID `"obj"` and a nearly closed gripper (R0115). Images identify the object at the fingers as the **mug**, not the kettle (R0118–R0120). The video shows approach to the shelf around 26–31 s and the mug moving outward with the hand by approximately 33–35 s (R0016–R0020). By step 3, the shelf is empty and the mug is visible outside the cabinet at the gripper (R0125–R0127).
+
+This was genuine partial progress: acquisition and removal of the mug. It also departed from the requested order, because the kettle had not first been placed on the tray. There is no explicit Planner command to reverse the order; the full instruction remained unchanged. The mug-first behavior therefore occurred within the skill execution, after which the Planner chose to continue it (R0214–R0216, R0248–R0249).
+
+### 3. Sustained mug retention did not develop into tray placement
+
+Across steps 3–9, the tool repeatedly reported grasp contact and `grasped: true`; the mug remained in a similar position relative to the fingers in successive close views (R0122, R0129, R0136, R0143, R0150, R0157, R0164; images R0126, R0133, R0140, R0147, R0154, R0161, R0168).
+
+However, neither tray-contact predicate nor cabinet closure became true at any recorded endpoint in this interval (R0123, R0130, R0137, R0144, R0151, R0158, R0165).
+
+The robot was not completely motionless. Between steps 2 and 9, its end effector moved from approximately `[3.144, −0.350, 1.484]` to `[2.794, −1.531, 1.451]`, with substantial base reorientation but little net change in end-effector height (R0114, R0163). This supports **continued carrying/reorientation without successful placement**, rather than a total actuator freeze.
+
+The video shows the mug moving rightward across the cabinet/oven area around 35–74 s, then leaving the agent-view field (R0020–R0038). From approximately 83–142 s, the projecting cabinet door dominates the foreground, with relatively small visible changes and no observable placement (R0042–R0069). That occlusion prevents agent-view images alone from proving the mug’s condition throughout; the step-specific close views supply the stronger retention evidence.
+
+The Planner repeatedly treated maintained grasp as a reason to preserve the ongoing sequence, even while acknowledging absent tray contact (R0250–R0254). Thus, it recognized noncompletion but continued essentially the same action strategy.
+
+### 4. Full-body execution changed the motion but did not recover task progress
+
+After nine arm calls, the Planner identified limited progress and switched to `rldx_skill`, intending to permit fuller base repositioning while retaining the same task prompt (R0255, R0230).
+
+The first such call, step 10, produced a larger reported base displacement: `base_drift: 0.375`, versus `0.028` in the preceding call. Its `base_clip` field changed from `0.1` to `null` (R0164, R0171). The scene subsequently becomes less dominated by the foreground door and more oriented toward the stove; later video frames show larger arm reorientations rather than a tray-directed lowering and release (R0070–R0099, approximately 144–208 s). These observations are consistent with changed mobility, but are not an exact temporal alignment to step 10.
+
+A significant feedback disagreement emerged:
+
+- **Step 10:** `grasp_detected: true`, but `grasp_contact: false` and `grasped: false` (R0171).
+- **Steps 11–13:** detection, contact, and grasped flags were all false, with no identified grasp object (R0178, R0185, R0192).
+- **Images:** the mug nevertheless remained immediately in front of the fingers through step 13, against changing backgrounds (R0175, R0182, R0189, R0196).
+
+The Planner noticed this mismatch, explicitly acknowledging false contact detection while relying on the mug’s visual position to justify further calls (R0256–R0258). The evidence therefore does **not** support describing the final grasp as unambiguously secure—or asserting that the mug was dropped.
+
+The kettle remains visibly on the counter in late frames, including approximately 190–201 s (R0091–R0096). No kettle transfer is demonstrated.
+
+### 5. Termination recorded persistent noncompletion, not recovered success
+
+All 13 manipulation calls used the unchanged full-task prompt. Each reported 40 chunks of eight action steps, 320 applied steps, `status: "cap"`, and `ok: true`. These are capped executions, not successful subgoal completions (R0108–R0192).
+
+At step 13:
+
+- Both object–tray contact predicates remained false.
+- Cabinet closure remained false.
+- Overall task success remained false.
+- The mug was still visible at the gripper, but grasp/contact feedback remained negative (R0192–R0196).
+
+The Planner then saved an audit and invoked `finish` with status `"stuck"` (R0238–R0241, R0259). That was a reporting/termination decision; it did not cause or verify a physical recovery. No reset or separate manual manipulation appears in the supplied action trace.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Failure to transition from carrying to placing is the clearest process-level finding
+
+The mug was removed, retained near the hand, and repeatedly reoriented without reaching a recorded tray-contact state. This is stronger than a generic “failed task” diagnosis: the principal sustained breakdown was **after mug acquisition and before placement**.
+
+A policy-level failure to select or execute the placement phase is plausible. However, the evidence does not reveal the skill’s internal subgoal state, so it cannot distinguish incorrect destination selection, transport-control difficulty, or failure to initiate lowering/release.
+
+### Base restriction or cabinet geometry may have contributed, but neither is established as the root cause
+
+The open door visibly occupied the workspace and obscured views; the Planner later blamed base-limited progress (R0042–R0069, R0255). If the transport path required additional clearance or mobility, these conditions could have constrained progress.
+
+Counterevidence is important: the mug was successfully extracted, the base did move during arm calls, and allowing fuller motion did not produce placement. No force or collision trace establishes a door collision or mechanical jam. The record supports possible workspace interference, not a confirmed obstruction mechanism.
+
+### The late grasp discrepancy remains unresolved
+
+Continued visual association supports the mug remaining near or moving with the hand. Negative contact feedback supports uncertainty about a conventional active grasp.
+
+Possible explanations include contact-detection limitations, retention through a different contact configuration, or a simulator attachment/state inconsistency. None is verified. A definite drop is also unsupported: no falling mug or separated final resting location is shown. The step-10 disagreement could partly reflect different temporal meanings of “detected” versus current contact, but their precise definitions are unavailable.
+
+### Planner continuation prolonged the unsuccessful pattern
+
+The Planner’s observable strategy was to preserve history and repeat the full task while the mug appeared held, then change tool mode without changing the prompt. This plausibly prolonged the transport/reorientation pattern, but the evidence cannot establish that interrupting or decomposing the task would have succeeded.
+
+The initial raw result’s `vla_desync: true` is not evidence of a persistent synchronization fault: subsequent manipulation results reported false (R0199, R0213–R0237).
+
+## Final synthesis
+
+The run achieved **mug acquisition and cabinet extraction, out of the requested order**, then spent repeated capped executions carrying or reorienting without demonstrated tray placement. Switching from arm-limited to full-body execution changed the motion but did not restore task progress. Late visual retention of the mug conflicted with negative grasp feedback. The kettle remained on the counter when visible, and final grading confirmed neither placement nor cabinet closure.
+
+The narrowly supported avoidance lesson is to distinguish **retention from progress**: repeated grasp-positive or visually held states should not themselves count as advancement toward placement. Likewise, the late image/contact disagreement warranted an explicit “grasp uncertain” assessment rather than a secure-grasp assumption. This record does not support a specific corrective motion or a proven physical root cause.

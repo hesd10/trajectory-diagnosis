@@ -1,0 +1,118 @@
+# Q06 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to pick the cereal from the counter and place it inside the cabinet (R0001). The target is the purple rectangular box visible on the counter, distinct from the brown handled container behind it, the utensil holder to the right, and the green round object already inside the open upper cabinet (R0104–R0106).
+
+The evidence includes sampled video frames, tool-step images, commands, feedback, and historical Planner commentary. Video seconds and tool steps are **not exactly aligned**; the chronology below uses each separately (R0002–R0003). The video’s first frame is not guaranteed to be the reset state. Missing force data, continuous depth, and detailed controller traces limit conclusions about contact, grasp mechanics, and reachability. Planner explanations are evidence of its interpretation, not independently established causes.
+
+## Chronological process and important findings
+
+### 1. Initial grounding and two unsuccessful arm-skill calls
+
+At step 0, the cereal is on the counter below an already-open cabinet. Opening a door was therefore not an evident prerequisite. The Planner sampled pixels attributed to the box and cabinet interior, then judged both targets reachable (R0193–R0196, R0239–R0240). Back-projection returned valid surface coordinates, but those measurements alone did not establish a feasible grasp or placement trajectory.
+
+The Planner issued two `rldx_arm` calls with the complete task instruction, at steps 1 and 2. Each executed 40 chunks of eight action steps and ended with `status: "cap"`, `ok: true`, and no reported grasp or grasp contact. Cabinet inclusion and task success remained false (R0108–R0117).
+
+The video shows repeated lowering, wrist reorientation, and withdrawal around the cereal rather than a stable pickup:
+
+- At approximately **0–14.2 s**, the gripper repeatedly approaches and rises while the box remains on the counter (R0004–R0016).
+- Between **14.2 and 15.35 s**, the box shifts toward the counter’s front edge; it remains counter-supported afterward (R0016–R0018).
+- Through approximately **18.9–31.9 s**, further small arm movements produce no visible sustained hold (R0020–R0031).
+
+The step-1 and step-2 images independently confirm that the cereal was still on the counter after those calls (R0111–R0112, R0118–R0119). Thus, the initial failure was not merely an absent success flag: repeated manipulation failed to establish a secure grasp, while the object’s position became less favorable.
+
+### 2. Accurate approach adjustment, followed by further unsuccessful manipulation
+
+After recognizing two failed attempts, the Planner re-localized the box and commanded an open-gripper pose approximately 16 cm above the sampled top surface (R0201–R0203, R0242–R0243).
+
+This **positioning operation succeeded locally**: at step 3, `move_to` ended about 6 mm from its requested pose, and `gripper_obj_far` became false. The box was still on the counter, however, and no grasp or placement had occurred (R0122–R0127). This is meaningful progress in approach positioning, not task completion.
+
+The Planner then issued two more full-task arm-skill calls, at steps 4 and 5. Both again exhausted their 320-action budgets without a reported grasp. At step 4 the gripper was near the cereal; by step 5 the proximity predicate was false and the box was absent from the counter views (R0129–R0141). The Planner described the step-4 wrist image as close to the cereal and chose to continue, then recognized disappearance after step 5 (R0245–R0246).
+
+The video reveals the important physical deterioration:
+
+- Around **37.85–41.35 s**, the arm moves close over the box, which shifts and rotates toward the front lip; by 41.35 s it is visibly near the edge (R0036–R0039).
+- At **48.45–49.65 s**, the gripper again moves immediately beside the box, which tilts at the edge (R0045–R0046).
+- At **50.85 s**, purple material is visible below the countertop near the lower image boundary; by **52.0 s**, the box is no longer on the counter (R0047–R0048).
+
+These frames support a fall from the counter around **49.65–50.85 s**, without resolving the exact contact or release event. Separately, the tool-step evidence brackets its disappearance between steps 4 and 5. No exact correspondence between that video interval and an internal skill action is available.
+
+The arm continues counter-level approach-and-withdrawal movements after the visible fall, through roughly **65 s**, without retrieving the box (R0048–R0059). This is persistent ineffective execution within the recorded manipulation sequence, not evidence that the Planner had already observed the fall and deliberately ignored it.
+
+### 3. Search and full-body repositioning reveal the fallen cereal
+
+After step 5, the Planner searched the lower scene. A world-map query returned geometric clusters but no identified cereal object; the Planner explicitly remained uncertain about its location (R0209–R0210, R0246–R0247).
+
+A backward base command at step 6 produced approximately **4.8 cm** of displacement. The box remained absent from the supplied views (R0143, R0146–R0148). Sampling the former box area returned points at approximately **z = 0.924 m**, which the Planner interpreted as bare countertop (R0213–R0214, R0248–R0249). This supported searching elsewhere but did not, by itself, locate the box.
+
+The Planner switched from `rldx_arm` to full-body `rldx_skill`:
+
+- **Step 7:** base displacement was reported as **2.171 m**, with no grasp. The returned images show the purple box on the tiled floor (R0150, R0153–R0155).
+- **Step 8:** another full-body call displaced the base approximately **0.53 m** and lowered the arm, but still reported no grasp or grasp contact (R0157, R0160–R0162).
+
+In the video, the view moves away from the original counter around **66.2–78 s**. The box is clearly visible on the floor by **79.2 s**. Subsequent views sweep around the kitchen, sometimes losing and then reacquiring it; by **95.75–98.1 s**, the arm lowers toward its vicinity without a pickup (R0060–R0071, R0072–R0087).
+
+This phase achieved **reacquisition and repositioning**, not recovery of possession. The broad movement was consistent with the Planner’s decision to permit full-body repositioning; the evidence does not establish that every turn or translation was necessary or goal-directed.
+
+### 4. Grounded floor-recovery attempt: navigation and partial descent succeed
+
+The Planner next localized the floor object. Back-projected points clustered near **(4.848, −0.986, 0.116) m**; after navigation, another sample placed its top near **(4.871, −0.970, 0.122) m** (R0219–R0220, R0225–R0226). These measurements are consistent with the visible low-lying purple box, though they describe sampled surfaces rather than a complete object pose.
+
+The Planner judged the box too far away, checked a floor map, and navigated closer (R0251–R0255). At step 9, navigation ended **0.484 m** from the requested planar target, satisfying the configured **0.5 m tolerance** (R0164). This was successful navigation under that tolerance—not confirmation of low-pose arm reachability.
+
+Two open-gripper descents then reached their requested positions:
+
+| Step | Requested height | Reported position error |
+|---|---:|---:|
+| 10 | 0.64 m | 8.9 mm |
+| 11 | 0.38 m | 10.8 mm |
+
+The cereal remained on the floor below the hand, and `gripper_obj_far` remained true (R0171–R0183). The video likewise shows progressive lowering around **100.5–102.85 s**, without securing the box (R0089–R0091). These successful intermediate motions demonstrate partial accessibility, but not accessibility of the final grasp pose.
+
+### 5. Scripted grasp fails before grasp closure; the run ends stuck
+
+At step 12, the Planner requested `scripted_grasp` at the measured box location, with `approach_z: 0.1` and `grasp_z_offset: −0.025` (R0231).
+
+The tool explicitly failed at **`stage: "approach"`** after 200 steps, reporting:
+
+- `ok: false`;
+- final distance approximately **0.537 m**;
+- end-effector position approximately **(5.073, −0.679, 0.626) m**;
+- an open gripper position near **0.0396** (R0185).
+
+Relative to step 11, the hand ended higher and laterally displaced rather than continuing down toward the cereal. The final images place it close to the lower cabinet front while the box remains on the floor (R0188–R0190). Video frames around **104.05–112.3 s** show the same persistent separation and no pickup (R0092–R0099).
+
+The Planner then saved a report and called `finish` with status `stuck` (R0233–R0236, R0259). Those actions recorded its conclusion; they were not a further physical verification stage. Final benchmark feedback remained `obj_inside_cab: false`, `gripper_obj_far: true`, and `success: false` (R0186–R0187).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Why did the counter manipulation fail?
+
+**A poorly aligned or unstable grasp attempt is plausible.** The hand repeatedly approaches the box without maintaining possession, and the box progressively moves toward the edge. If hand–box contact caused those displacements, repeated unsuccessful approaches contributed to the eventual fall.
+
+However, the evidence cannot distinguish a push, glancing collision, momentary pinch followed by slip, or another contact sequence. Skill-end `grasp_contact: false` does not prove that no transient contact occurred anywhere during a call. Conversely, the `peak_lift` values do not establish a cereal lift: no stable carried box is visible, and the metric’s detailed meaning is not supplied (R0108, R0115, R0129, R0136).
+
+The cabinet’s closed-door obstruction is not a supported explanation: it was already open. Nearby objects could have affected approach clearance, but no specific collision with the brown container or utensil holder is established.
+
+### Why did execution continue after the box fell?
+
+Within the video, counter-level motion persists after disappearance. **If the skill failed to update its target or grasp state promptly**, that could explain the repetition. A generic learned motion sequence or failed visual tracking could also fit.
+
+There is no internal VLA trace to decide between these explanations. At the Planner level, the record instead shows a change to search and recovery after the step-5 observation (R0246 onward). It would therefore be incorrect to attribute every subsequent-looking arm motion to a fresh Planner decision.
+
+The recorded `vla_desync` flags also do not establish a causal synchronization fault. Their semantics are unspecified, and they are false at the recorded VLA-call endpoints despite unsuccessful execution (R0198–R0208, R0216–R0218).
+
+### Why did floor recovery fail?
+
+The directly supported failure is **nonconvergence to the scripted approach pose**, before a successful grasp stage. A low-pose kinematic limitation, unfavorable orientation, collision constraint near the cabinet, or controller behavior could explain the hand’s divergence.
+
+There is insufficient evidence to conclude that the cereal was inherently unreachable. Accurate descent to 0.38 m is counterevidence to a blanket inability to lower the arm, but does not establish feasibility near the approximately 0.12 m object top. Likewise, a roughly half-metre planar base offset is not a complete reachability test. The final cabinet proximity suggests a possible constraint, not a proven collision.
+
+## Final synthesis
+
+This was a **failed acquisition followed by unsuccessful floor recovery**, not a failed cabinet release. Four arm-skill calls never established a confirmed secure grasp; the cereal shifted toward the counter edge and fell. Search and two full-body calls reacquired it. Navigation and two intermediate descents worked, but the final scripted grasp failed at its approach stage. No verified transport into the cabinet occurred.
+
+The distinction between layers is decisive: six VLA calls completed their action budgets, several motion tools reached local targets, and the Planner adapted its strategy—but none of those facts constituted successful cereal placement.
+
+Narrowly supported avoidance measures are to reassess grasp and object support after repeated capped attempts or edgeward displacement, and to verify the actual low approach pose before assuming that successful intermediate descents make a floor grasp feasible. The evidence does not justify a specific alternative grasp, controller change, or guaranteed recovery procedure.

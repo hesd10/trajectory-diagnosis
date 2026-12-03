@@ -1,0 +1,463 @@
+## Original stage 1
+{
+  "sensory_input": [
+    {
+      "observation": "Seen at tool_step 0: a stove with a black cooktop, circular cooking-zone markings, a front control row and an oven door. A black pan with a brown handle occupies the apparent front-right cooking area; the robot arm partly obscures it.",
+      "objects_relations": [
+        "Pan lies over the apparent front-right cooktop area; its handle extends diagonally toward the front-left.",
+        "Robot hand is above the cooktop in the overview.",
+        "The task names the front-right burner as the target."
+      ],
+      "refs": ["R0001", "R0104", "R0105", "R0106"],
+      "uncertainty": "The pan obscures the underlying cooking zone. RGB does not establish burner power, exact contact geometry or the target's corresponding knob."
+    },
+    {
+      "observation": "Reported at tool_steps 0–9: every task_progress record has burner_on=true and success=false; the separate success records are also false.",
+      "objects_relations": [
+        "Recorded task feedback never reports the target burner switched off.",
+        "These are benchmark/tool reports, not visually measured burner states."
+      ],
+      "refs": ["R0102", "R0103", "R0109", "R0110", "R0116", "R0117", "R0123", "R0124", "R0130", "R0131", "R0137", "R0138", "R0144", "R0145", "R0151", "R0152", "R0158", "R0159", "R0165", "R0166"],
+      "uncertainty": "These sampled reports do not establish every intervening physical state."
+    },
+    {
+      "observation": "Reported robot states show the end effector moving from approximately [2.971,-0.626,1.272] at step 0 to [3.392,-0.668,0.796] at step 1 and [3.399,-0.667,0.788] at step 2. Seen at steps 1–2: the hand is low near the right side of the control panel; close views show large dials with numerical scales, including 250–400 markings.",
+      "objects_relations": [
+        "Hand is visually adjacent to the right-side panel area.",
+        "The cooktop and pan retain their broad arrangement.",
+        "The large marked controls are visible, but their relationship to the requested burner is not established."
+      ],
+      "refs": ["R0100", "R0101", "R0107", "R0114", "R0111", "R0112", "R0113", "R0118", "R0119", "R0120"],
+      "uncertainty": "Reported robot coordinates are not an object scene graph. Proximity does not establish contact, knob capture or rotation."
+    },
+    {
+      "observation": "Reported localization samples were returned at steps 0, 2 and 6. Step 0 has five valid points around z=0.920; step 2 has four valid points with median [3.3753,-0.6713,0.8024]; step 6 has median [3.0419,-0.6744,0.8095], with one point at [2.8855,-0.9105,1.1065] differing markedly from the other three.",
+      "objects_relations": [
+        "Recorded pixel-to-world samples supplied coordinates for subsequent planning.",
+        "The records do not identify which physical object each sampled pixel belongs to."
+      ],
+      "refs": ["R0174", "R0175", "R0180", "R0181", "R0190", "R0191"],
+      "uncertainty": "These are sparse recorded back-projection outputs, not available continuous depth or validated knob geometry. The divergent step-6 point is retained without assigning a cause."
+    },
+    {
+      "observation": "At step 3, the reported end effector is [3.309,-0.819,0.971], higher than at step 2. The close view now includes the cooktop edge and pan rather than a centered large dial.",
+      "objects_relations": [
+        "The commanded restaging target was [3.299,-0.817,0.968].",
+        "The move reported ok=true and final_dist=0.01095."
+      ],
+      "refs": ["R0121", "R0122", "R0125", "R0126", "R0127", "R0182", "R0183"],
+      "uncertainty": "The motion and changed view support repositioning, but do not certify clearance from every control."
+    },
+    {
+      "observation": "At step 4 the hand is again near the panel's right side; the close view includes large scaled controls. At step 5 the wrist orientation has changed substantially and the close view clearly includes a dial labeled TIME. At step 6 the hand is higher, and the close view looks across the pan and cooktop.",
+      "objects_relations": [
+        "Reported end-effector positions are approximately [3.348,-0.687,0.818], [3.304,-0.669,0.856] and [3.150,-0.706,0.973] at steps 4, 5 and 6.",
+        "Reported gripper qpos changes from approximately 0.036 to 0.002 to 0.001.",
+        "Robot wrist rotation is visible; a corresponding knob rotation is not established."
+      ],
+      "refs": ["R0128", "R0135", "R0142", "R0132", "R0133", "R0134", "R0139", "R0140", "R0141", "R0146", "R0147", "R0148"],
+      "uncertainty": "The TIME label is visible evidence, but does not identify the exact object touched or establish which control operates the target burner."
+    },
+    {
+      "observation": "All seven full-task policy calls report ok=true, status=cap, 40 chunks and 320 applied steps. Step 4 alone reports grasp_detected=true, grasped=true and held_apart=true, while also reporting grasp_contact=false and grasp_obj=null. The other six calls report those grasp flags false.",
+      "objects_relations": [
+        "The positive grasp signal at step 4 reverses to false at step 5.",
+        "No policy result names a grasped object.",
+        "rldx_arm calls report base_clip=0.1; rldx_skill calls report base_clip=null."
+      ],
+      "refs": ["R0108", "R0115", "R0129", "R0136", "R0143", "R0157", "R0164", "R0177", "R0179", "R0185", "R0187", "R0189", "R0195", "R0197"],
+      "uncertainty": "These flags do not prove physical grasp or absence of all contact. Cap and ok are execution feedback, not burner-off satisfaction; each call is a bounded full-task delegation."
+    },
+    {
+      "observation": "At step 7 the close view shows smaller knobs with burner-like pictograms to the left of a central display reading 12:30. The reported end effector is [3.088,-0.793,0.898], with gripper qpos approximately 0.040.",
+      "objects_relations": [
+        "The hand was commanded toward [3.042,-0.804,0.900] with gripper=-1.",
+        "The move reports ok=false after 200 steps, with final_dist=0.04729.",
+        "The control region in view differs from the earlier large-dial close views."
+      ],
+      "refs": ["R0149", "R0150", "R0153", "R0154", "R0155", "R0192", "R0193"],
+      "uncertainty": "The image does not resolve the exact front-right-burner knob or its angular state. The residual is distance to the commanded pose, not proven distance from a knob."
+    },
+    {
+      "observation": "At steps 8–9 the hand is low in front of the panel; close views are dominated by panel surface, a partial knob at the left edge and part of the display above. Reported end-effector positions are approximately [3.106,-0.663,0.735] and [3.102,-0.666,0.739].",
+      "objects_relations": [
+        "Hand appears below much of the visible control row.",
+        "The pan remains on the apparent front-right cooktop area.",
+        "Reported base position changes from [2.976,-0.966,0.728] to [3.009,-0.990,0.723]."
+      ],
+      "refs": ["R0156", "R0163", "R0160", "R0161", "R0162", "R0167", "R0168", "R0169"],
+      "uncertainty": "Exact hand-to-knob separation and contact are unresolved. Neither panel framing nor pan appearance provides a reliable burner-power readout."
+    },
+    {
+      "observation": "Seen in video PTS 0.0–2.6 s: the initially elevated hand moves toward the image's right edge and down toward panel level, exposing more of the cooktop.",
+      "objects_relations": [
+        "Pan and its diagonal handle remain in the same broad cooktop arrangement.",
+        "Robot arm changes its relation to the cooktop and front panel."
+      ],
+      "refs": ["R0004", "R0005", "R0006"],
+      "uncertainty": "This video sequence is not assigned to a tool call or reset state."
+    },
+    {
+      "observation": "Seen in sampled video frames from 3.9–32.45 s: the arm stays low in front of the stove, with the hand near the right edge and small pose changes. The stove and pan arrangement is broadly unchanged.",
+      "objects_relations": [
+        "Hand remains near the panel's image-right region.",
+        "No clear knob-angle transition is resolved."
+      ],
+      "refs": ["R0007", "R0008", "R0009", "R0010", "R0011", "R0012", "R0013", "R0014", "R0015", "R0016", "R0017", "R0018", "R0019", "R0020", "R0021", "R0022", "R0023", "R0024", "R0025", "R0026", "R0027", "R0028", "R0029"],
+      "uncertainty": "Repeated similar sampled frames do not prove continuous immobility or absence of contact."
+    },
+    {
+      "observation": "Seen at 33.75 s: the arm configuration briefly changes, exposing more of the right-side wrist/hand. By 35.05–36.35 s it returns near its earlier low panel posture. From 37.65–59.7 s the hand remains near the panel with minor changes.",
+      "objects_relations": [
+        "Brief arm reconfiguration is followed by a return to a similar panel-adjacent relation.",
+        "Pan placement remains broadly unchanged."
+      ],
+      "refs": ["R0030", "R0031", "R0032", "R0033", "R0034", "R0035", "R0036", "R0037", "R0038", "R0039", "R0040", "R0041", "R0042", "R0043", "R0044", "R0045", "R0046", "R0047", "R0048", "R0049", "R0050"],
+      "uncertainty": "The action boundary is visually inferred; no tool-step alignment is known."
+    },
+    {
+      "observation": "Seen at 61.0–66.2 s: the wrist and fingers change orientation near the panel. At 67.5–70.1 s the hand rises and rotates near the cooktop's front-right edge. At 71.4–76.6 s it lowers again toward and below the front panel.",
+      "objects_relations": [
+        "Hand-to-panel relation changes from low and adjacent to raised, then back downward.",
+        "No object is visibly carried away.",
+        "Pan remains on the cooktop."
+      ],
+      "refs": ["R0051", "R0052", "R0053", "R0054", "R0055", "R0056", "R0057", "R0058", "R0059", "R0060", "R0061", "R0062", "R0063"],
+      "uncertainty": "Visible wrist movement does not demonstrate control rotation; occlusion limits inspection of the fingers."
+    },
+    {
+      "observation": "Seen at 77.85–80.45 s: fingers rise into view closer to the panel's central area. By 81.75 s the hand drops again; at 83.05–93.45 s the arm stays in a similar low posture with small changes.",
+      "objects_relations": [
+        "The hand briefly approaches a more central image region before lowering.",
+        "The stove and pan retain their broad arrangement."
+      ],
+      "refs": ["R0064", "R0065", "R0066", "R0067", "R0068", "R0069", "R0070", "R0071", "R0072", "R0073", "R0074", "R0075", "R0076"],
+      "uncertainty": "Image position alone does not identify a particular burner control."
+    },
+    {
+      "observation": "Seen at 94.75–123.3 s: the arm reconfigures across the lower foreground; the stove gradually shifts left in the image while the hand remains low near the panel. The final sampled frames retain this arrangement.",
+      "objects_relations": [
+        "Viewpoint relative to the stove changes.",
+        "Hand remains in front of the stove without a resolved completed knob turn.",
+        "Pan remains over the apparent front-right cooking area."
+      ],
+      "refs": ["R0077", "R0078", "R0079", "R0080", "R0081", "R0082", "R0083", "R0084", "R0085", "R0086", "R0087", "R0088", "R0089", "R0090", "R0091", "R0092", "R0093", "R0094", "R0095", "R0096", "R0097", "R0098", "R0099"],
+      "uncertainty": "Viewpoint change is visible, but its exact correspondence to reported base motion is unknown."
+    },
+    {
+      "observation": "Recorded context includes a retrieved memory about a different front-center-burner task, runtime synchronization flags and an ending report marked stuck.",
+      "objects_relations": [
+        "The retrieved memory reports prior success elsewhere, not success in this run.",
+        "Raw results report vla_desync=true at steps 0, 3 and 7 and false at policy endpoints; robocasa_terminated=false at all supplied state endpoints.",
+        "The ending report counts seven policy calls, two manual moves and three localization calls."
+      ],
+      "refs": ["R0170", "R0171", "R0172", "R0173", "R0183", "R0193", "R0197", "R0198", "R0199", "R0200", "R0201"],
+      "uncertainty": "Memory strategy notes, synchronization flags and the planner's retrospective labels are recorded context, not independent physical observations or causal diagnoses."
+    }
+  ],
+  "events": [
+    {
+      "description": "The planner announces initial inspection and memory review; step 0 is retrieved and reports the burner on. A memory describing a different front-center-burner run is read.",
+      "native_locator": "stream_lines 21, 44, 47, 49; tool_step 0",
+      "refs": ["R0202", "R0203", "R0170", "R0171", "R0172", "R0173", "R0102"],
+      "uncertainty": "The retrieved memory is historical text, not a current-run plan or validated prediction."
+    },
+    {
+      "description": "The planner proposes grounding stove position from visible pixels before delegation. Five back-projected samples are returned; it then states the stove is within reach and chooses the complete task instruction.",
+      "native_locator": "stream_lines 93, 96, 121; localization at tool_step 0",
+      "refs": ["R0204", "R0174", "R0175", "R0205"],
+      "uncertainty": "Reachability and object assignments are planner interpretations; the samples do not identify a target knob."
+    },
+    {
+      "description": "First rldx_arm full-task delegation runs. The planner waits for the result. It ends at cap with the hand lower near the panel; task feedback still reports burner_on=true.",
+      "native_locator": "stream_lines 150, 160; wall_ms 1795437579130–1795437630033; tool_step 1",
+      "refs": ["R0176", "R0177", "R0206", "R0107", "R0108", "R0109", "R0111", "R0112"],
+      "uncertainty": "Cap is a bounded execution endpoint, not proof that an atomic burner-off skill completed or failed physically."
+    },
+    {
+      "description": "The planner continues the identical instruction, stating an intention to preserve policy history. The second rldx_arm call ends at cap with a similar low panel pose and unchanged reported burner state.",
+      "native_locator": "stream_lines 193, 197; wall_ms 1795437639512–1795437673986; tool_step 2",
+      "refs": ["R0207", "R0178", "R0179", "R0114", "R0115", "R0116", "R0118", "R0119"],
+      "uncertainty": "The reported no-grasp signals do not establish absence of every kind of contact."
+    },
+    {
+      "description": "The planner changes approach: it proposes re-localizing controls and moving back into free space. Four pixel samples near the low hand/control region are back-projected.",
+      "native_locator": "stream_lines 235, 238; localization at tool_step 2",
+      "refs": ["R0208", "R0180", "R0181"],
+      "uncertainty": "The exact sampled objects remain unidentified."
+    },
+    {
+      "description": "First explicit recovery move: the planner requests raising the hand and pulling away from the panel. move_to reaches approximately [3.309,-0.819,0.971], reporting ok=true and a 0.01095 residual.",
+      "native_locator": "stream_lines 276, 279; wall_ms 1795437694565–1795437697270; tool_step 3",
+      "refs": ["R0209", "R0182", "R0183", "R0121", "R0122", "R0125", "R0126"],
+      "uncertainty": "Raised position is reported; complete free-space clearance is not independently established."
+    },
+    {
+      "description": "The planner retries the complete task with base movement available using rldx_skill. The hand returns near the right panel. The call caps and reports a positive grasp signal, but grasp_contact=false and grasp_obj=null; the burner report remains on.",
+      "native_locator": "stream_lines 301, 306; wall_ms 1795437703716–1795437740221; tool_step 4",
+      "refs": ["R0210", "R0184", "R0185", "R0129", "R0130", "R0132", "R0133"],
+      "uncertainty": "The positive signal does not identify a captured knob or prove a physical grasp."
+    },
+    {
+      "description": "Citing the grasp signal, the planner continues the identical task to complete the turn. The next rldx_skill call caps; wrist orientation changes and the close view shows TIME markings. Grasp flags reverse to false while burner_on remains true.",
+      "native_locator": "stream_lines 333, 338; wall_ms 1795437746394–1795437785394; tool_step 5",
+      "refs": ["R0211", "R0186", "R0187", "R0135", "R0136", "R0137", "R0139", "R0140"],
+      "uncertainty": "Wrist rotation and changing grasp flags do not establish a knob turn or release of a particular object."
+    },
+    {
+      "description": "The planner requests another continuous call to finish or correct the turn. The third rldx_skill call caps with the hand higher and the close view directed across the cooktop; burner feedback remains on.",
+      "native_locator": "stream_lines 374, 379; wall_ms 1795437793103–1795437829985; tool_step 6",
+      "refs": ["R0212", "R0188", "R0189", "R0142", "R0143", "R0144", "R0146", "R0147"],
+      "uncertainty": "No completed or corrected control rotation is established."
+    },
+    {
+      "description": "The planner explicitly redirects toward smaller burner-control knobs, citing timer/oven markings in earlier views. Four new pixel samples are returned, including one spatially divergent point.",
+      "native_locator": "stream_lines 416, 419; localization at tool_step 6",
+      "refs": ["R0213", "R0190", "R0191", "R0140"],
+      "uncertainty": "The planner's revised control identification remains a hypothesis; no exact burner-to-knob correspondence is supplied."
+    },
+    {
+      "description": "Second recovery move: the planner requests a position in front of the newly selected control region. move_to with gripper=-1 stops 0.04729 from its target and reports ok=false. The close view now shows smaller controls left of the display.",
+      "native_locator": "stream_lines 449, 452; wall_ms 1795437842403–1795437853291; tool_step 7",
+      "refs": ["R0214", "R0192", "R0193", "R0149", "R0150", "R0153", "R0154"],
+      "uncertainty": "The commanded staging pose was not reached according to tool feedback; physical accessibility of a specific knob is unresolved."
+    },
+    {
+      "description": "The planner notes the staging residual and delegates alignment to rldx_arm. The call caps with the end effector lower, near z=0.735; close imagery shows mostly panel surface. Burner feedback remains on.",
+      "native_locator": "stream_lines 496, 501; wall_ms 1795437858807–1795437896663; tool_step 8",
+      "refs": ["R0215", "R0194", "R0195", "R0156", "R0157", "R0158", "R0160", "R0161"],
+      "uncertainty": "The planner's claim of clear knob visibility is historical interpretation; the endpoint does not verify alignment or contact."
+    },
+    {
+      "description": "The planner continues the same arm-policy instruction once more. The seventh policy call caps with a similar low hand position and another base-pose change; burner_on=true and success=false remain reported.",
+      "native_locator": "stream_lines 534, 538; wall_ms 1795437902803–1795437938722; tool_step 9",
+      "refs": ["R0216", "R0196", "R0197", "R0163", "R0164", "R0165", "R0166", "R0167", "R0168"],
+      "uncertainty": "No later physical state is supplied in the tool-step sequence."
+    },
+    {
+      "description": "The planner declares the run unsuccessful, writes a summary and finishes with status=stuck. The write and finish are acknowledged; the final model-text record is empty.",
+      "native_locator": "stream_lines 585, 588, 590, 594; final recorded text wall_ms 1795437959323",
+      "refs": ["R0217", "R0198", "R0199", "R0200", "R0201", "R0218"],
+      "uncertainty": "The retrospective account of stalling and control identities is not adopted as a physical cause. No additional robot motion or outcome is established by these administrative records."
+    },
+    {
+      "description": "Independent video chronology begins: the elevated hand moves rightward and downward, exposing the pan and cooktop.",
+      "native_locator": "video PTS 0.0–2.6 s; frames 0–52",
+      "refs": ["R0004", "R0005", "R0006"],
+      "uncertainty": "This starts a separate clock sequence, not an event occurring after the finish record. Tool alignment is unknown."
+    },
+    {
+      "description": "Sampled views show a prolonged low, right-panel-adjacent hand posture with minor adjustments.",
+      "native_locator": "video PTS 3.9–32.45 s; frames 78–649",
+      "refs": ["R0007", "R0008", "R0009", "R0010", "R0011", "R0012", "R0013", "R0014", "R0015", "R0016", "R0017", "R0018", "R0019", "R0020", "R0021", "R0022", "R0023", "R0024", "R0025", "R0026", "R0027", "R0028", "R0029"],
+      "uncertainty": "Unobserved movements between supplied frames remain possible."
+    },
+    {
+      "description": "The arm briefly reconfigures, then returns near its earlier panel-adjacent posture.",
+      "native_locator": "video PTS 33.75–36.35 s; frames 675–727",
+      "refs": ["R0030", "R0031", "R0032"],
+      "uncertainty": "This reversal is visually bounded, not assigned to a recovery command."
+    },
+    {
+      "description": "The hand remains near the right panel through repeated similar sampled views, with small pose and framing changes.",
+      "native_locator": "video PTS 37.65–59.7 s; frames 753–1194",
+      "refs": ["R0033", "R0034", "R0035", "R0036", "R0037", "R0038", "R0039", "R0040", "R0041", "R0042", "R0043", "R0044", "R0045", "R0046", "R0047", "R0048", "R0049", "R0050"],
+      "uncertainty": "No reliable knob-angle or power transition is visible."
+    },
+    {
+      "description": "Wrist and finger orientation changes become more pronounced near the panel.",
+      "native_locator": "video PTS 61.0–66.2 s; frames 1220–1324",
+      "refs": ["R0051", "R0052", "R0053", "R0054", "R0055"],
+      "uncertainty": "Hand rotation is observable; object rotation is not established."
+    },
+    {
+      "description": "The hand rises and rotates near the front-right cooktop edge.",
+      "native_locator": "video PTS 67.5–70.1 s; frames 1350–1402",
+      "refs": ["R0056", "R0057", "R0058"],
+      "uncertainty": "Exact clearance from the cooktop and pan is unknown."
+    },
+    {
+      "description": "The hand reverses downward toward and below the control panel.",
+      "native_locator": "video PTS 71.4–76.6 s; frames 1428–1532",
+      "refs": ["R0059", "R0060", "R0061", "R0062", "R0063"],
+      "uncertainty": "No specific control engagement is resolved."
+    },
+    {
+      "description": "Fingers rise closer to the central panel region, then the hand lowers again.",
+      "native_locator": "video PTS 77.85–81.75 s; frames 1557–1635",
+      "refs": ["R0064", "R0065", "R0066", "R0067"],
+      "uncertainty": "The changed image region is not a verified target-knob identity."
+    },
+    {
+      "description": "The hand remains low near the panel with small adjustments.",
+      "native_locator": "video PTS 83.05–93.45 s; frames 1661–1869",
+      "refs": ["R0068", "R0069", "R0070", "R0071", "R0072", "R0073", "R0074", "R0075", "R0076"],
+      "uncertainty": "Repeated samples do not establish uninterrupted stillness."
+    },
+    {
+      "description": "The arm reconfigures across the lower foreground and the stove shifts left in the image. The low hand/panel relation and pan placement persist through the final supplied frame.",
+      "native_locator": "video PTS 94.75–123.3 s; frames 1895–2466; declared video duration 123.35 s",
+      "refs": ["R0077", "R0078", "R0079", "R0080", "R0081", "R0082", "R0083", "R0084", "R0085", "R0086", "R0087", "R0088", "R0089", "R0090", "R0091", "R0092", "R0093", "R0094", "R0095", "R0096", "R0097", "R0098", "R0099", "R0002"],
+      "uncertainty": "The final sampled frame is at 123.3 s, not a newly observed state at 123.35 s. No tool-step alignment is inferred."
+    }
+  ],
+  "subgoals": [
+    {
+      "id": "G01",
+      "goal": "The front-right burner is off after an initial full-task arm-policy attempt.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0205", "R0176"],
+      "end_observation": "Step 1 reports burner_on=true and success=false; the hand is low near the right panel and the call ends at cap.",
+      "end_refs": ["R0108", "R0109", "R0111", "R0112"],
+      "event_indices": [0, 1, 2],
+      "uncertainty": "This is an intended postcondition, not a requirement that one bounded delegation must complete the whole task."
+    },
+    {
+      "id": "G02",
+      "goal": "The front-right burner is off after continuing the same arm-policy instruction.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0207", "R0178"],
+      "end_observation": "Step 2 again reports burner_on=true and success=false, with a similar low hand/panel relation.",
+      "end_refs": ["R0115", "R0116", "R0118", "R0119"],
+      "event_indices": [3],
+      "uncertainty": "The endpoint does not establish a completed knob turn."
+    },
+    {
+      "id": "G03",
+      "goal": "The hand is raised and pulled away from the controls into a staging position for a fresh approach.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0208", "R0209", "R0182"],
+      "end_observation": "Step 3 reports the end effector near the commanded higher pose, with ok=true and residual 0.01095; the close view changes to the cooktop edge and pan.",
+      "end_refs": ["R0121", "R0122", "R0125", "R0126", "R0210"],
+      "event_indices": [4, 5],
+      "uncertainty": "The planner calls the hand clear, but exact physical clearance is unverified."
+    },
+    {
+      "id": "G04",
+      "goal": "The front-right burner is off after retrying the complete task with base movement available.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0210", "R0184"],
+      "end_observation": "Step 4 reports the burner still on. A positive grasp signal appears alongside grasp_contact=false and no identified object; the hand is near the right panel.",
+      "end_refs": ["R0129", "R0130", "R0132", "R0133"],
+      "event_indices": [6],
+      "uncertainty": "The mixed grasp feedback does not prove engagement with the required control."
+    },
+    {
+      "id": "G05",
+      "goal": "The intended control turn is completed and the front-right burner is off.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0211", "R0186"],
+      "end_observation": "Step 5 reports burner_on=true; grasp flags have returned to false. The wrist orientation changes and a TIME dial is visible.",
+      "end_refs": ["R0135", "R0136", "R0137", "R0139", "R0140"],
+      "event_indices": [7],
+      "uncertainty": "The planner's reference to completing a turn does not establish that a turn had physically begun."
+    },
+    {
+      "id": "G06",
+      "goal": "The intended turn is finished or corrected so the front-right burner is off.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0212", "R0188"],
+      "end_observation": "Step 6 reports burner_on=true and success=false, with the hand higher and the close view across the cooktop.",
+      "end_refs": ["R0142", "R0143", "R0144", "R0146", "R0147"],
+      "event_indices": [8],
+      "uncertainty": "Neither correction nor target-control rotation is verified."
+    },
+    {
+      "id": "G07",
+      "goal": "The hand is positioned just in front of the newly selected smaller-control region for another approach.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0213", "R0214", "R0192"],
+      "end_observation": "Step 7 reports a 0.04729 residual and ok=false. Smaller controls and burner-like pictograms are visible left of the display.",
+      "end_refs": ["R0149", "R0150", "R0153", "R0154", "R0215"],
+      "event_indices": [9, 10],
+      "uncertainty": "The staging target was not reached according to feedback; exact target-knob identity and hand-to-knob geometry remain unresolved."
+    },
+    {
+      "id": "G08",
+      "goal": "The hand is aligned with the intended control and the front-right burner is off through the renewed arm-policy attempt.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0215", "R0194"],
+      "end_observation": "Step 8 reports burner_on=true and success=false; the hand is lower and the close view largely contains panel surface.",
+      "end_refs": ["R0156", "R0157", "R0158", "R0160", "R0161"],
+      "event_indices": [11],
+      "uncertainty": "Alignment is an explicit planner intention, not an observed achievement."
+    },
+    {
+      "id": "G09",
+      "goal": "The front-right burner is off after one further continuation of the arm-policy instruction.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0216", "R0196"],
+      "end_observation": "Step 9 still reports burner_on=true and success=false. The hand remains low near the panel; the run is subsequently recorded and finished as stuck.",
+      "end_refs": ["R0164", "R0165", "R0166", "R0167", "R0168", "R0198", "R0201"],
+      "event_indices": [12, 13],
+      "uncertainty": "The final report is not a causal explanation. Independent video events are not assigned to these subgoals because clock alignment is unknown."
+    }
+  ],
+  "recorded_plan": "No fixed complete pre-execution subgoal plan is supplied. Actual recorded sequence: inspect state and locate controls (R0202); check wording and memory (R0203, R0170–R0173); ground stove position with sampled pixels (R0204, R0174–R0175); delegate the complete task to rldx_arm (R0205, R0176), wait (R0206), then continue the same instruction (R0207, R0178). Re-localize and raise/pull back the hand (R0208–R0209, R0180–R0183). Retry with base movement through rldx_skill (R0210, R0184), continue after a reported grasp signal (R0211, R0186), then continue to finish or correct the turn (R0212, R0188). Redirect toward smaller controls and restage (R0213–R0214, R0190–R0193); delegate alignment and the full task to rldx_arm (R0215, R0194), then continue once more (R0216, R0196). Record and finish as stuck (R0217, R0198–R0201); R0218 contains no text. R0173's front-center-burner memory, including its atomic-skill characterization and prior success, is retrieved historical content, not this run's original plan or physical ground truth.",
+  "final_state": "At tool_step 9, feedback reports burner_on=true and success=false (R0165–R0166, R0197). The end effector is reported near [3.102,-0.666,0.739] (R0163); images show the hand low in front of the panel and the pan remaining over the apparent front-right cooking area (R0167–R0169). Independently, the last video frame at PTS 123.3 s retains a low hand/panel relation and the pan on the cooktop (R0099). No visually verified target-knob identity, completed turn or burner-off transition is established. The administrative finish status is stuck (R0200–R0201), not a physical diagnosis.",
+  "limitations": [
+    "Video PTS, tool_step and stream_line/wall time are separate clocks. R0003 provides tool/state joins but explicitly no video mapping; image resemblance is not used to invent alignment.",
+    "R0002 describes 123.35 seconds of 256×256 agentview video at 20 fps; only the supplied sampled frames are inspected here. Frame zero is not certified as the reset state.",
+    "Continuous wrist/navview video, high-resolution history, continuous depth, audio, contact forces and full simulator states are unavailable. Supplied endpoint images and sparse back-projection reports do not replace these modalities.",
+    "The pan occludes the apparent target cooking area. Small markings, partial views and robot occlusion prevent a definitive burner-to-knob mapping, knob-angle history or exact contact geometry.",
+    "Robot poses and back-projected points are reported coordinates, not independently validated object geometry. The identity of sampled surfaces and any grasped object remains unresolved.",
+    "Task-progress feedback, tool execution status, grasp flags, runtime synchronization flags and planner interpretations are kept distinct from visual observations.",
+    "Offline video and raw records were not necessarily available to the historical planner. Retrieved prior-task memory and the final retrospective summary are not independent diagnostic evidence.",
+    "The event array contains a tool/wall chronology followed by an independent video chronology; its indices do not imply a total temporal ordering across those clocks.",
+    "No hidden ground truth or external diagnostic report is supplied. No physical cause is inferred from the reported unsuccessful outcome, and no missing event is invented."
+  ]
+}
+
+## Original stage 2
+{"goal_id":"G01","status":"NO","reason":"At the initial attempt’s step-1 end boundary, task feedback reports burner_on=true and success=false, contradicting the burner-off postcondition. This assessment uses reported state, not the chunk cap or a visually verified burner state.","refs":["R0109","R0108","R0176","R0111","R0112"],"uncertainty":"Control identity, its relationship to the target burner, and interaction geometry remain unresolved. Hand proximity does not establish contact or rotation. The records do not establish a physical cause or the eventual episode outcome."}
+
+## Original stage 3
+{
+  "branch": "EXECUTION",
+  "process_summary": "Step 0 feedback reports the burner on. The planner reviews historical memory from a different burner task, obtains five back-projected samples, interprets the stove as reachable, and delegates the full task to rldx_arm. The initial attempt ends at its execution cap at tool_step 1; feedback still reports burner_on=true and success=false. This is the first verified unsatisfied subgoal boundary.",
+  "diagnosis": "The initial bounded attempt did not achieve the burner-off postcondition according to reported task state. The evidence does not establish why. An incomplete interaction or interaction with an incorrect control remains possible, but neither is demonstrated; the cap itself is not a physical cause.",
+  "claims": [
+    {
+      "statement": "At the initial attempt’s endpoint, task feedback contradicts the intended burner-off postcondition.",
+      "strength": "reported_feedback",
+      "refs": ["R0108", "R0109", "R0111", "R0112"],
+      "counterevidence": "No contradictory endpoint feedback is supplied; the burner state is not independently verified visually.",
+      "uncertainty": "This establishes reported nonachievement at tool_step 1, not the eventual episode outcome."
+    },
+    {
+      "statement": "The planner delegated the complete task after interpreting sparse localization samples as supporting reachability.",
+      "strength": "reported_feedback",
+      "refs": ["R0174", "R0175", "R0205", "R0176"],
+      "counterevidence": "The samples do not identify the target control or validate the planner’s reachability interpretation.",
+      "uncertainty": "Control identity, burner-to-control mapping, and interaction geometry remain unresolved."
+    },
+    {
+      "statement": "The supplied endpoint description places the hand low near the right panel, while the invocation ends at its cap.",
+      "strength": "observation",
+      "refs": ["R0107", "R0108", "R0111", "R0112"],
+      "counterevidence": "Hand proximity does not establish contact or rotation, and an execution endpoint does not establish physical task completion.",
+      "uncertainty": "No successful control manipulation can be established from this description."
+    },
+    {
+      "statement": "Incomplete manipulation or interaction with an incorrect control could explain the unchanged reported burner state.",
+      "strength": "hypothesis",
+      "refs": ["R0175", "R0176", "R0108", "R0109"],
+      "counterevidence": "Neither alternative has direct supporting contact or control-motion evidence; the observed proximity is compatible with multiple interaction histories.",
+      "uncertainty": "These are nonexclusive possibilities, not established causes or an exhaustive explanation."
+    }
+  ],
+  "relevant_native_times": [
+    "tool_step 0: initial state and localization",
+    "stream_lines 21, 44, 47, 49: inspection and memory review",
+    "stream_lines 93, 96, 121: localization and delegation rationale",
+    "stream_lines 150, 160; wall_ms 1795437579130–1795437630033: initial delegation interval",
+    "tool_step 1: selected unsatisfied-subgoal endpoint"
+  ],
+  "unresolved": [
+    "Target control identity, sampled-surface identity, and burner-to-control mapping.",
+    "Whether contact or rotation occurred, and the exact interaction geometry.",
+    "Physical cause of the reported nonachievement.",
+    "Eventual task satisfaction after the selected boundary.",
+    "Video PTS alignment with tool_step and stream/wall chronology; none is established."
+  ]
+}

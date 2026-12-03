@@ -1,0 +1,144 @@
+{
+  "case_id": "C137",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The initial attempts stalled at opening the front drawer rather than progressing to straw retrieval.",
+      "necessary_components": [
+        "The front drawer was initially closed.",
+        "Repeated task attempts brought the gripper toward and around the cabinet exterior without visibly opening the drawer.",
+        "No straw retrieval was observed, and the returned feedback reported no detected grasp."
+      ],
+      "auxiliary_evidence": [
+        "The first two task calls returned cap status rather than task completion.",
+        "The drawer contents and destination glass were not identifiable in these views."
+      ],
+      "importance": "Identifies the first blocked prerequisite and distinguishes unsuccessful drawer access from a later transport or placement failure.",
+      "evidence": [
+        "R0104-R0106: initial camera pixels show the closed cabinet drawers.",
+        "R0111-R0113 and R0118-R0120: camera pixels after the initial attempts show the drawers still closed.",
+        "R0004-R0035, video frames 0-639: repeated exterior reaching without visible drawer opening or straw extraction.",
+        "R0170 and R0172: task commands and returned no-grasp feedback."
+      ],
+      "time_scope": "Tool steps 0-2; stream lines 49-231. Independently inspected early video interval: 0-31.95 seconds. Exact video-to-tool alignment UNKNOWN.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The feedback establishes that absolutely no physical contact occurred at any instant.",
+        "A straw was grasped merely because the arm moved or lifted."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "After the base had moved farther from the drawer, a closer base approach and renewed attempts failed to resolve the opening problem.",
+      "necessary_components": [
+        "The early base motion increased its distance from the localized drawer handle.",
+        "A subsequent navigation action brought the base closer and changed its orientation before task attempts resumed.",
+        "The renewed attempts from this approach still left the drawer visibly closed."
+      ],
+      "auxiliary_evidence": [
+        "Handle localization was refreshed before and after navigation.",
+        "Recorded planar base-to-handle distances were approximately 0.55 metres initially, 0.90 metres after the early attempts, and 0.65 metres after navigation.",
+        "The renewed calls again returned no detected grasp."
+      ],
+      "importance": "Shows an actual corrective intervention and its unsuccessful outcome, rather than portraying the execution as unchanged repetition.",
+      "evidence": [
+        "R0100 with R0168, and R0114 with R0174: base positions and localized handle positions support the initial increase in separation.",
+        "R0176: navigation command and returned base movement toward the localized handle.",
+        "R0118 versus R0125-R0127: original pixels show the changed cabinet viewpoint.",
+        "R0132-R0134 and R0139-R0141: subsequent state images show continued closed-drawer conditions.",
+        "R0180 and R0182: resumed task calls and returned feedback.",
+        "R0035-R0067: video viewpoint changes around 31.95-34 seconds, followed by further unsuccessful exterior arm motions."
+      ],
+      "time_scope": "Distance comparison spans tool steps 0-2; recovery and renewed attempts span steps 3-5, stream lines 266-406. Supporting video observations span approximately 31.95-64.95 seconds; exact cross-clock mapping UNKNOWN.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "An established arm reach limit was the proven physical cause.",
+        "Changing viewpoint alone demonstrates successful drawer access."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "A later gripper approach adjustment followed by near-stationary-base retries also failed; the arm moved away from the handle instead of opening the drawer.",
+      "necessary_components": [
+        "After the unsuccessful closer-base attempts, the gripper was explicitly moved nearer the drawer handle to an approach point short of it.",
+        "Task retries then continued with very little base movement.",
+        "The first such retry ended farther from the handle; the following retry still produced no visible drawer opening or straw retrieval."
+      ],
+      "auxiliary_evidence": [
+        "The approach adjustment used a wrist-camera handle localization.",
+        "The commanded point was approximately six centimetres in front of the measured handle, and move_to reported reaching it.",
+        "The subsequent commands were rldx_arm calls; both returned cap status and no detected grasp.",
+        "The vla_desync field changed after the explicit adjustment and subsequent skill call, but its implementation and causal significance are not established here."
+      ],
+      "importance": "Preserves the second, distinct recovery attempt and the consequential departure from the improved approach position.",
+      "evidence": [
+        "R0140 and R0147: original wrist pixels show the handle before and after the approach adjustment.",
+        "R0184 and R0186: wrist localization, explicit move command, and achieved end-effector position.",
+        "R0146-R0148 versus R0153-R0155: original camera pixels show the gripper moving away while the drawer remains closed.",
+        "R0160-R0162: final state pixels still show no opened drawer or carried straw.",
+        "R0188 and R0190: minimal base drift, end-effector positions, and unsuccessful grasp feedback.",
+        "R0067-R0099, video frames 1299-1959: late arm withdrawal and renewed motions without visible drawer opening."
+      ],
+      "time_scope": "Tool steps 5-8, with intervention and retries at steps 6-8; stream lines 445-558. Independently inspected late video interval: approximately 64.95-97.95 seconds. Exact alignment UNKNOWN.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The explicit approach movement itself grasped the handle.",
+        "A desynchronization mechanism is proven to have caused the failed recovery.",
+        "Near-stationary base motion proves an absolute base lock."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "The execution ended explicitly as stuck, with no accepted straw placement in the dining-counter glass and no task success.",
+      "necessary_components": [
+        "Final task feedback did not register the straw inside the target glass.",
+        "Final success feedback remained negative.",
+        "The execution was explicitly finished with stuck status after the unsuccessful retries."
+      ],
+      "auxiliary_evidence": [
+        "The final gripper_far feedback was true.",
+        "The last environment result had robocasa_terminated false; the subsequent finish record is a separate execution-ending action.",
+        "The inspected video shows no transfer to a dining-counter glass."
+      ],
+      "importance": "Establishes the terminal outcome without confusing successful tool execution, lack of environment termination, or arm motion with task completion.",
+      "evidence": [
+        "R0158-R0159 and R0190: final placement and success feedback are negative.",
+        "R0193-R0194, stream line 611: finish request and returned stuck status.",
+        "R0099, frame 1959 at 97.95 seconds, and R0160-R0162: final pixels remain at the cabinet rather than showing a completed straw delivery."
+      ],
+      "time_scope": "Final tool step 8, followed by finish at stream line 611. Video endpoint is 97.95 seconds in its separate clock; exact mapping UNKNOWN.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The destination glass was visually verified empty.",
+        "Tool ok status or cap status means the task succeeded."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json read completely; supplied original record index inspected.",
+    "Original pixels for all sampled video records R0004-R0099, spanning frames 0-1959.",
+    "All state-image triplets at tool steps 0-8: R0104-R0106, R0111-R0113, R0118-R0120, R0125-R0127, R0132-R0134, R0139-R0141, R0146-R0148, R0153-R0155, R0160-R0162.",
+    "Tool-read records: R0100, R0114, R0158-R0159, R0168, R0170, R0172, R0174, R0176, R0178, R0180, R0182, R0184, R0186, R0188, R0190, R0193-R0194.",
+    "Original video metadata inspected using video_info."
+  ],
+  "limitations": [
+    "Video inspection covered the supplied approximately one-second samples, not every intervening frame. Occlusion and resolution limit transient-contact judgments.",
+    "The straw and destination glass were not identifiable in the inspected views. Their hidden physical states are not independently established by pixels.",
+    "No-grasp feedback does not establish absence of every physical contact. The mechanical cause of failed drawer opening remains unresolved.",
+    "Video presentation time, tool steps, and stream/wall-clock time have no exact recorded alignment.",
+    "Offline-only fields were not treated as automatically known to the Planner. No implementation or causal meaning was inferred from vla_desync."
+  ],
+  "protocol_issues": [
+    "The supplied index embeds historical task-memory content in R0166 despite the restriction on memory use. That content was excluded from the reference basis, and no linked memory file was accessed."
+  ]
+}

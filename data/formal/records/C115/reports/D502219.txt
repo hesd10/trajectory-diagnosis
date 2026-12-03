@@ -1,0 +1,107 @@
+# C115: Dishwasher-opening trajectory diagnosis
+
+## Task and evidence limits
+
+The task was **“Open the dishwasher door”** (R0001). The run ended without demonstrated opening: benchmark success remained false, and the Planner finalized it as `stuck` (R0173, R0211–R0212).
+
+The evidence includes tool calls, endpoint robot states, historically delivered camera images, Planner commentary, and sampled frames from a 108.75-second agent-view recording. **Video seconds cannot be mapped exactly to tool steps**, and video frame zero is not guaranteed to be the reset state (R0002–R0003). The observations below therefore use those timelines separately.
+
+There is no door-joint trajectory, contact-force history, continuous wrist/depth recording, or detailed controller trace. These omissions limit conclusions about brief contact, mechanical obstruction, and why commanded movements failed. Planner statements about handle identity, reachability, and preserved skill history are interpretations—not independent verification.
+
+## Chronological process and important findings
+
+### 1. Initial observation and first two skill executions
+
+At step 0, the robot faced a double sink and surrounding cabinetry. The appliance area to the right was peripheral and partly obscured by the arm; a reliable handle approach was not established in the supplied images (R0104–R0106). The Planner explicitly judged dishwasher visibility insufficient and chose the full-task VLA skill rather than first completing localization (R0215–R0216).
+
+At **step 1**, the skill executed 40 chunks, totaling 320 action steps, and ended with `status: "cap"`. The end effector moved from approximately **z = 1.296 m to 0.741 m**, while the base changed little. Feedback reported no detected grasp/contact or grasped object (R0100, R0107–R0108).
+
+The Planner then repeated the identical instruction, saying it intended to preserve visual history (R0218). At **step 2**, the skill again reached its cap. Its endpoint was close to the previous endpoint, and reported `peak_lift` was only 0.004, versus 0.66 in the first execution; grasp-related fields remained false (R0114–R0115). These metrics do not demonstrate lifting the door or any object.
+
+The video independently shows substantial early arm motion: lowering and reorienting near the cabinet fronts, rising around **11–15 seconds**, then settling low by approximately **16 seconds**. Little visible change follows through roughly **32 seconds** (R0004–R0032). No handle capture or door-opening motion is visible in those samples. This supports an early movement-then-stagnation pattern, without identifying exact skill boundaries.
+
+### 2. Localization and base repositioning
+
+After the two unsuccessful skill calls, the Planner identified a horizontal feature right of the sink as the dishwasher handle and began back-projecting selected pixels (R0219, R0183–R0184). The returned points included a band near **z = 0.842 m** and lower front-surface points.
+
+These were valid geometric returns, but validity alone does not establish that every selected pixel belonged to the intended handle.
+
+Three base-control events followed:
+
+- **Step 3: initial strafe moved opposite the intended correction.** The Planner intended a rightward adjustment, but `lateral: 0.3` produced approximately **−0.047 m in world x**. The Planner recognized the result as leftward and changed strategy (R0122, R0220–R0221). This is a documented mismatch between intended direction and achieved motion, not necessarily a malfunction of the movement tool.
+- **Step 4: navigation accepted proximity without achieving centering.** After obtaining a candidate handle position near **(3.659, −0.626, 0.843)**, the Planner said it would turn toward it while retaining half a metre of approach distance. The actual call supplied only an XY target and `tol: 0.5`. It returned `ok: true`, `steps: 0`, `moved: 0`, and final distance **0.460 m**—already within tolerance (R0188–R0190, R0222). That result does not establish a turn, centering, or manipulation-ready alignment. The Planner acknowledged this limitation (R0223).
+- **Step 5: corrected strafe achieved substantial translation.** A command with `lateral: -1` moved the base approximately **+0.491 m in world x**, placing it farther along the counter toward the selected appliance area (R0136). The returned image shows the sink shifted left and more of the right-hand counter/front area visible (R0139).
+
+There is a reporting discontinuity at step 4: the endpoint base y-coordinate differs from step 3 by approximately **0.098 m**, despite navigation reporting zero movement and zero steps. Its reported start position already incorporates that change. The supplied records do not explain where it occurred (R0121, R0128–R0129).
+
+The video shows a corresponding broad scene change around **32–34 seconds**, followed by a stable right-shifted view (R0032–R0035). This is qualitative agreement, not an exact step-to-time alignment.
+
+### 3. Two more capped skill executions after repositioning
+
+The Planner refreshed the candidate handle location, declared it within reach, and restarted the full-task skill (R0195–R0196, R0225–R0226). Reachability itself was not independently established.
+
+At **steps 6 and 7**, both executions again consumed 40 chunks/320 action steps and ended at the cap. Both reported:
+
+- no detected grasp/contact;
+- no grasped object;
+- gripper position around 0.04;
+- `peak_lift: 0.002`.
+
+The end effector remained near **(3.587, −0.745, 0.740)** across the two endpoints (R0142–R0150). Thus, base repositioning succeeded as motion but did not produce a demonstrated handle approach or opening.
+
+The supplied video frames show a prolonged nearly unchanged arm posture from approximately **34.35 to 66.35 seconds** (R0034–R0062). Step images likewise show the arm obscuring part of the lower-front working area (R0146–R0155). The Planner recognized the near-motionless behavior and proposed an arm restage (R0228).
+
+### 4. Scripted arm restage failed and lowered the end effector
+
+Before restaging, another back-projection returned two points near **z = 0.835–0.839 m**, but a third at **z = 1.093 m**, with a substantially different y-coordinate (R0202). This is evidence of mixed sampled geometry; occlusion or selection of another surface is possible, but its identity is unresolved.
+
+The Planner intended to raise the gripper by 0.20 m and withdraw it by 0.10 m (R0229). At **step 8**, it commanded:
+
+`move_to([3.587, -0.844, 0.94])`
+
+Instead, the tool ended at approximately **(3.196, −0.678, 0.504)** after 200 steps, with `ok: false` and **0.608 m remaining error** (R0156–R0157). Relative to step 7, the end effector moved approximately **0.236 m downward**, contrary to the intended lift.
+
+This is the clearest explicit low-level execution failure in the record. The Planner noticed it and returned control to the VLA skill rather than treating the restage as successful (R0230). The video shows renewed arm movement and folding/lowering beginning around **67.5 seconds**, but does not establish precisely which portion belongs to this command (R0063–R0074).
+
+### 5. Arm-height recovery without task recovery
+
+At **step 9**, the VLA execution raised the end-effector endpoint to approximately **z = 0.968 m**. Step 10 ended near **z = 0.963 m** (R0163, R0170). This demonstrates recovery from the low step-8 endpoint, not recovery of handle engagement.
+
+Both executions again reached their caps and reported no detected grasp/contact or grasped object (R0164, R0171). Video samples from approximately **86–108.7 seconds** show repeated arm excursions and returns, without visible door opening (R0079–R0099). The final wrist images face largely toward flooring and cabinetry rather than showing a captured handle (R0168, R0175).
+
+The Planner then wrote an audit and finalized `stuck` (R0209–R0212). Those actions document termination and reporting, not a separate physical verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most supported interpretation: failure to establish effective handle engagement
+
+Across six executions, the same task prompt remained effective and was not overridden. Every execution reached its configured cap, and none reported grasp engagement (R0108, R0115, R0143, R0150, R0164, R0171). Together with the images, this supports a failure **before any demonstrated controlled door pull**, rather than a confirmed grasp followed by latch or hinge failure.
+
+However, the feedback does not provide a continuous contact history. “No detected grasp/contact” should not be strengthened into proof that no brief incidental contact occurred.
+
+### Localization and positioning may have contributed
+
+The initial peripheral target view, arm occlusion, wrong-direction first strafe, and navigation tolerance explain why some actions did not establish the intended working configuration. Candidate handle coordinates also changed across sampling rounds, and the final batch contained mixed-height geometry (R0184, R0188, R0192, R0196, R0202).
+
+If different parts of the handle—or different surfaces—were sampled, localization could have contributed to poor alignment. But the evidence does not prove misidentification or calibration error. Likewise, the corrected strafe produced real movement, yet no verified collision-free grasp pose followed.
+
+### Stagnation and servo failure have unresolved mechanisms
+
+Repeated near-identical endpoints and prolonged visual stillness are consistent with ineffective skill behavior or a constrained arm configuration. If collision, joint limits, inverse-kinematics difficulty, or a control-frame mismatch were present, they could explain stagnation or the failed restage. None is established by the available data.
+
+Later arm movement and height recovery argue against a completely immobile robot. They do not rule out pose-dependent constraints.
+
+Offline raw records mark `vla_desync: true` initially and after scripted movements, and false after skill executions (for example, R0178, R0186, R0204, R0206). Without defined flag semantics, this pattern does **not** establish synchronization failure as the cause, nor what the Planner knew about it.
+
+### Tool status, Planner decisions, and grading are distinct
+
+- **Planner:** chose six full-task calls in three pairs, intervened with localization/base adjustments and one arm restage, then stopped.
+- **Individual VLA executions:** ran to their action caps; `ok: true` did not mean the door opened.
+- **Movement tools:** achieved base translations, accepted navigation tolerance, and explicitly failed the arm target.
+- **Benchmark:** success was false at every recorded step. Empty task-progress fields were explicitly **unknown**, not quantified zero progress (R0102–R0173).
+
+## Final synthesis
+
+The trajectory progressed through observation, attempted localization, corrected base movement, and eventual arm-height recovery—but **never demonstrated handle engagement or dishwasher opening**. Its defining failures were prolonged ineffective skill execution, a direction error that was corrected, navigation acceptance that did not achieve the intended alignment, and an arm-restage command that moved downward instead of reaching its raised target.
+
+Narrowly supported follow-up would prioritize verifying target identity and grasp-ready alignment, checking achieved motion after repositioning, and distinguishing cap/tolerance completion from physical progress. The evidence does not justify a specific controller repair, a latch diagnosis, or a claim that simply extending the skill would succeed.

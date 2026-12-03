@@ -1,0 +1,161 @@
+{
+  "case_id": "C169",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The initial cabinet reach ends without retrieving the bar.",
+      "necessary_components": [
+        "The task bar starts on the shelf inside the open cabinet, with the digital scale on the counter below.",
+        "The arm reaches into the cabinet and then withdraws.",
+        "The bar remains on the shelf rather than being carried to the scale."
+      ],
+      "auxiliary_evidence": [
+        "The bar is the small horizontal wrapped package, distinct from the taller upright red carton.",
+        "The first arm-skill return reports no detected grasp and no scale-placement progress."
+      ],
+      "importance": "Establishes the source and destination and distinguishes an unsuccessful retrieval attempt from immediate cabinet closure.",
+      "evidence": [
+        "R0104-R0106, tool step 0: open cabinet, shelf bar and empty counter scale.",
+        "R0004-R0019, video frames 0-308: cabinet approach followed by withdrawal.",
+        "R0111 and R0113, tool step 1: cabinet remains open and bar remains on the shelf.",
+        "R0108-R0109: first-call grasp and placement feedback."
+      ],
+      "time_scope": "Initial reach in video approximately 0-15.4 seconds; tool steps 0-1 independently establish the initial and returned states. Exact video/tool-step mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A successful bar pickup followed by a drop is not established."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "The separate upright red carton turns during the initial cabinet interaction.",
+      "necessary_components": [
+        "The changing object is the upright red carton, not the task bar.",
+        "Its orientation changes while the gripper is near it during the first reach.",
+        "It remains inside the cabinet rather than being removed."
+      ],
+      "auxiliary_evidence": [
+        "A broader carton face is exposed afterward.",
+        "The before-and-after navigation views distinguish the carton from the horizontal bar."
+      ],
+      "importance": "Captures a non-target object disturbance and prevents that visible motion from being mistaken for progress on the bar.",
+      "evidence": [
+        "R0106 versus R0113: carton orientation changes between tool steps 0 and 1.",
+        "R0004, R0016-R0017: initial carton appearance and changed appearance after the gripper withdraws.",
+        "Original video frames 195, 205, 215, 225, 235, 245 and 255: nearby gripper motion, partial occlusion and subsequent carton orientation."
+      ],
+      "time_scope": "During the first cabinet reach, bounded by video 0-13.35 seconds and tool snapshots 0-1. The exact turning moment is partly occluded; the clocks are not exactly joined.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The pixels do not establish a secure carton grasp, deliberate target substitution or the exact contact mechanism."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "MAIN",
+      "core_event": "The robot closes the cabinet before retrieving the bar, leaving the bar behind the door.",
+      "necessary_components": [
+        "The previously open cabinet door swings closed during the arm interaction.",
+        "Closure occurs while the task bar is still inside, before any successful scale placement.",
+        "Task feedback accepts cabinet closure."
+      ],
+      "auxiliary_evidence": [
+        "The door initially swings farther outward before moving shut.",
+        "The cabinet-closed feedback changes between tool steps 1 and 2."
+      ],
+      "importance": "This is the principal achieved subgoal, but its order leaves the retrieval task unfinished behind a closed door.",
+      "evidence": [
+        "R0020-R0029, video 16.4-25.65 seconds: door interaction and closing motion.",
+        "R0118 and R0120, tool step 2: closed door with the bar still visible behind it.",
+        "R0109 versus R0116: cabinet closure becomes accepted while scale placement remains unmet."
+      ],
+      "time_scope": "Video door interaction approximately 16.4-25.65 seconds, visibly shut by about 22.55 seconds; feedback transition at tool steps 1-2. Exact cross-clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Cabinet closure alone does not establish completion of the weighing task."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "After further unproductive arm attempts, the robot explicitly raises and retracts the arm, then changes the skill used for subsequent retries.",
+      "necessary_components": [
+        "Further arm-skill attempts after cabinet closure produce no retrieval progress.",
+        "A separate move raises the end effector and retracts it toward the base.",
+        "The repositioning is followed by a switch from the arm skill to the subsequent full-task skill calls, retaining the task instruction."
+      ],
+      "auxiliary_evidence": [
+        "A cabinet back-projection query precedes the repositioning.",
+        "The measured repositioning is approximately 0.10 m upward and 0.20 m baseward.",
+        "The move reports reaching its requested pose.",
+        "The raw vla_desync flag changes from false to true after the move and back to false after the next skill call."
+      ],
+      "importance": "Shows a deliberate recovery intervention rather than an uninterrupted series of identical attempts.",
+      "evidence": [
+        "R0122, R0129 and R0171: repeated arm calls without new task progress.",
+        "R0036-R0066: continued arm motion below the closed cabinet before repositioning.",
+        "R0128, R0135-R0136 and R0175: commanded and achieved upward/baseward displacement.",
+        "R0132 versus R0139: visible pose change.",
+        "R0192-R0194: contemporaneous stated recovery intent, corroborated by the commands.",
+        "R0143, R0150, R0177 and R0179: subsequent rldx_skill calls with the same task instruction."
+      ],
+      "time_scope": "Tool steps 3-7, with the explicit reposition at step 5; stream lines 322-440 establish recovery order. Video shows the corresponding late pose change around 64-66 seconds, but an exact join is unavailable.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The flag changes do not independently establish a history reset or a particular internal recovery mechanism.",
+        "Changing skill calls does not imply substantial base navigation."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "The recovery does not complete retrieval or weighing, and the execution explicitly finishes as stuck.",
+      "necessary_components": [
+        "Late arm motions remain below the closed cabinet without successful bar retrieval or placement.",
+        "At the final state, the bar remains inside the cabinet and the digital scale is empty.",
+        "Final task feedback is unsuccessful and the finish status is stuck."
+      ],
+      "auxiliary_evidence": [
+        "Late skill returns reach their execution caps and report no detected grasp.",
+        "The final environment result is not marked terminated; the explicit finish call records the stop."
+      ],
+      "importance": "Distinguishes partial cabinet success from overall task completion and establishes that the recovery failed.",
+      "evidence": [
+        "R0069-R0099, video 66.65-97.4 seconds: late small arm motions, closed cabinet and empty scale.",
+        "R0146, R0148, R0153 and R0155: late and final camera views, including the bar behind the door.",
+        "R0143, R0150-R0152 and R0179: no detected grasp, unmet scale placement and unsuccessful final feedback.",
+        "R0182-R0183, stream line 494: explicit finish call and returned stuck status."
+      ],
+      "time_scope": "Late video approximately 66.65-97.4 seconds; tool steps 6-7 and subsequent finish at stream line 494. These clocks have no exact mapping.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "No successful weighing or numerical weight reading is established.",
+        "Endpoint grasp feedback does not prove the absence of every transient physical contact."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json, read completely; supplied original task, metadata, state records, calls/results and historical robot messages.",
+    "Original pixels for every indexed video sample R0004-R0099, spanning 0-97.4 seconds.",
+    "Additional original video frames 195, 205, 215, 225, 235, 245 and 255.",
+    "Original state-image pixels R0104-R0106, R0111, R0113, R0118, R0120, R0125, R0127, R0132, R0134, R0139-R0141, R0146, R0148, R0153 and R0155.",
+    "Tool-read records R0108-R0109, R0115-R0116, R0122, R0128-R0129, R0135-R0136, R0143, R0150-R0152, R0171-R0173, R0175, R0177, R0179, R0182-R0183 and R0192-R0194."
+  ],
+  "limitations": [
+    "Video PTS, tool steps and stream/wall time are separate clocks; exact alignment is unknown.",
+    "Review used all indexed video samples plus selected adjacent frames, not every frame of the continuous video.",
+    "Low-resolution views and cabinet/gripper occlusion limit exact contact and motion timing. Continuous depth, contact force and a precise 3D scene graph are unavailable.",
+    "Historical robot summaries establish stated intent or stopping decisions, not independent physical truth. Offline records are not automatically evidence of Planner knowledge.",
+    "No simulation object identifier is required for the visually distinguishable bar and red carton. Internal vla_desync implementation and causal failure mechanism are not established."
+  ],
+  "protocol_issues": []
+}

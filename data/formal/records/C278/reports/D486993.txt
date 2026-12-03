@@ -1,0 +1,129 @@
+# Trajectory diagnosis — C278
+
+## Task and evidence limits
+
+The task was to place **one bun and one sausage from the bowl on each of two plates** (R0001). Initial images show two split buns and two sausages in a brown bowl (R0104–R0106). The grey plate corresponds to benchmark **plate 2**, and the tan plate to **plate 1**, supported by their images and subsequent counter changes (R0109, R0111–R0112, R0179, R0196–R0197).
+
+The supplied evidence includes sampled video frames, step-indexed images, robot/tool feedback, benchmark counters, and historical Planner statements. Important limits:
+
+- Video seconds and tool steps have **no established exact alignment** (R0002–R0003). They are cited separately below.
+- The supplied video images are samples, not continuous contact-level evidence. Depth history, contact forces, and complete object trajectories are unavailable.
+- Planner descriptions are interpretations, not independent verification. Offline fields are not automatically evidence of what the Planner knew.
+- Tool `ok:true` and call completion do **not** establish successful grasping, placement, or task completion.
+
+## Chronological process and findings
+
+### 1. Initial inspection and delegation
+
+The Planner inspected the initial state, sampled image pixels through back-projection, and queried a height-filtered world map (R0219–R0230). These operations returned geometry, but did not independently establish semantic object identities.
+
+The Planner then chose the full-body policy because the bowl was nearby and the plates extended leftward (R0273–R0274). It repeatedly invoked `rldx_skill` with the **unchanged complete task instruction**, rather than recorded object-specific placement commands.
+
+Across this run there were **15 skill invocations**: steps 1–13 and 15–16. Each returned `status:"cap"`, 40 chunks, and 320 applied action steps. Thus, each invocation ended at its execution cap—not at a reported task-success condition (R0108–R0192, R0206, R0213). Multiple grasps and adjustments inside a call belong to the VLA execution; they are not separate documented Planner decisions.
+
+### 2. First bun: successful transfer to the grey plate
+
+In the video samples, the gripper enters the bowl around **2.55–5.10 s**, moves left, lowers over the grey plate around **12.70–15.25 s**, and withdraws, leaving a bun visibly on it by **17.80 s** (R0005–R0011).
+
+Separately, step 1 records:
+
+- `grasp_obj:"hotdog_bun1"` and a detected grasp during the call;
+- no retained grasp at the endpoint;
+- `buns_in_plate2:1`, with the other food counters zero (R0108–R0109).
+
+The endpoint images corroborate the bun on the grey plate (R0111–R0112). This is genuine partial progress, not merely a successful tool return. The Planner recognized that progress and continued the same task prompt (R0276).
+
+### 3. First sausage: repeated bowl approaches, then successful placement
+
+The robot returns to the bowl and makes several approach/retraction movements during approximately **22.90–48.30 s** (R0013–R0023). The sampled images cannot establish the contact result of every attempt.
+
+The step trace provides a clearer progression:
+
+- **Step 2:** no detected grasp and no additional placement (R0115–R0116).
+- **Step 3:** reported contact, grasp, and object identity `sausage1` (R0122); the wrist image shows a sausage close to the gripper (R0126).
+- **Step 4:** no retained grasp, and `sausages_in_plate2` increases to 1 (R0129–R0130).
+
+Video frames show the arm reaching the grey plate around **50.85–53.40 s**, with a sausage visible beside/across the bun by **55.95 s** (R0024–R0026). The sausage need not be neatly assembled inside the bun: the requested relation was placement on the plate, and the benchmark credited it.
+
+The Planner’s continuation decisions here match the measured progression from acquisition to placement (R0277–R0279).
+
+### 4. Second bun: successful acquisition followed by a prolonged placement problem
+
+Further bowl approaches occur during approximately **58.50–83.90 s**. A bun is visibly carried away from the bowl by **86.45–94.10 s**, then lowered toward the tan plate around **96.65 s** (R0027–R0042).
+
+The trace records no grasp at step 5, followed by a contact-supported grasp of `hotdog_bun2` at step 6 (R0136, R0143). Step-6 images show the bun held near the tan plate (R0146–R0147).
+
+The important anomaly is the **release near the plate edge without a credited placement**:
+
+- At **99.20 s**, the bun lies near the tan plate’s front/right edge rather than clearly within it (R0043).
+- From approximately **101.75–167.85 s**, the arm repeatedly lowers, adjusts, lifts slightly, and re-approaches the bun, which remains near that edge in many samples (R0044–R0070).
+- At tool steps **7–10**, `buns_in_plate1` remains zero despite repeated manipulation (R0151, R0158, R0165, R0172).
+
+The grasp feedback is not uniformly strong. Step 8 reports contact and `grasped:true`, but `held_apart:false`; step 10 reports `grasped:true` with **no contact and no identified object** (R0157, R0171). Images nevertheless support continuing bun interaction, including a raised bun at step 10 (R0174–R0175). These fields should not be collapsed into “every retry securely grasped the bun.”
+
+The Planner recognized the uncounted edge placement and deliberately kept calling the same policy to preserve continuity (R0282–R0285). This strategy eventually produced recovery: the bun is visibly on the tan plate with the arm withdrawing around **170.40–172.95 s** (R0071–R0072), and step 11 first records `buns_in_plate1:1` (R0179).
+
+Thus, this phase was a **long but recoverable placement stall**, not permanent loss of the second bun.
+
+### 5. Remaining sausage: transition from bowl to floor
+
+At step 11, the remaining sausage is still visibly in the bowl; the grey plate retains its bun and sausage (R0183). At step 12:
+
+- a sausage is visibly on the floor among the chairs and robot;
+- the bowl appears empty;
+- the plate counters remain unchanged (R0188–R0190, R0186).
+
+This brackets the bowl-to-floor transition **between the step-11 and step-12 observations**. Step 12 reports no detected grasp or grasp contact (R0185), so the evidence does not establish a successful pickup followed by a drop.
+
+The video independently shows the remaining sausage in the bowl around **175.50–183.10 s**, followed by further bowl interaction and withdrawal (R0073–R0079). A sausage is clearly visible on the floor beside the chairs at **211.10 s** (R0087). The sampled frames do not resolve the precise departure, collision, or release event.
+
+The Planner first describes the floor outcome after step 12, initially using the qualified wording “appears to have fallen” (R0287). Its later summaries are more definite, but do not add evidence of the physical mechanism.
+
+### 6. Recovery: localization and navigation succeeded narrowly; retrieval did not
+
+The Planner first tried another unchanged full-task call. Step 13 produced no detected grasp, no placement progress, and substantial base displacement (`base_drift:0.889`) (R0192–R0193).
+
+It then localized the apparent floor sausage:
+
+- At step 13, two sampled points were near floor height, while a third returned a markedly different surface at approximately **z=1.078 m** (R0257–R0258).
+- After navigation, all three refreshed points were consistently near **z=0.046–0.048 m** (R0261–R0262).
+- Step-14 images show the sausage on the floor beside chair legs (R0202–R0204).
+
+The first batch therefore contained mixed-surface sampling; the later batch and images provide stronger support for the floor location. Depth alone does not identify an object as a sausage.
+
+The Planner commanded navigation toward approximately **(3.017, −3.585)** with tolerance **0.6 m**. The navigation tool returned `ok:true` at a final distance of about **0.598 m**, just within that tolerance (R0199, R0259–R0260). This establishes compliance with the navigation criterion—not an arm-reachable, unobstructed floor-grasp configuration. The Planner’s claim that the object was beyond reach before navigation is not independently verified by a supplied reachability calculation (R0289).
+
+Two subsequent skill calls, steps **15–16**, again received only the original full-task prompt (R0263, R0265). Both reported no detected grasp/contact and no additional placement progress (R0206–R0207, R0213–R0214).
+
+Crucially, images show renewed manipulation of the **empty bowl**, not successful floor retrieval (R0209–R0218). Video samples around **221.25–241.60 s** likewise show repeated approaches into/around the empty bowl and final withdrawal with no food visibly held (R0091–R0099). This supports the Planner’s observation that the policy returned to the bowl (R0292), rather than relying solely on that statement.
+
+### 7. Recorded ending and grading
+
+At step 16, benchmark feedback is:
+
+| Placement | Count |
+|---|---:|
+| Bun on plate 1 | 1 |
+| Sausage on plate 1 | 0 |
+| Bun on plate 2 | 1 |
+| Sausage on plate 2 | 1 |
+
+`gripper_far:true` and `success:false` are recorded (R0214–R0215). The remaining deficit is therefore a missing sausage placement, not merely failure to withdraw the gripper.
+
+The Planner saved a summary and finished with status **“stuck”** (R0267–R0270). These are administrative termination actions, not further physical attempts or independent verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+- **Second-bun placement difficulty:** The repeated edge-adjacent placement and zero counter support a positioning/containment problem. If the grasp was unstable or placement estimates were biased, that could explain the repeated small corrections. However, missing force and object-pose histories prevent distinguishing slipping, pushing, imperfect release targeting, or a stricter placement predicate. Eventual success argues against an absolute inability to reach that plate.
+
+- **Sausage loss:** If the gripper or arm disturbed the sausage during the bowl approaches, it could have pushed or knocked it out; alternatively, an insecure transient pickup could have been lost. Neither mechanism is proven. The step-12 absence of detected grasp weighs against claiming a confirmed carried-object drop, but cannot exclude brief unrecorded contact.
+
+- **Failed floor recovery:** The strongest behavioral evidence is a mismatch between **Planner recovery intent** and **VLA action selection**: the Planner localized the floor object, but subsequent skill prompts remained unchanged and execution returned to the empty bowl. A learned preference for the original source location, insufficient floor-recovery capability, obstructed access, or inadequate base positioning could each contribute. The record cannot isolate which was decisive.
+
+- **Synchronization and execution caps:** Offline raw results show `vla_desync:true` initially and after navigation, then false after the subsequent skill calls (R0220, R0260, R0264, R0266). Without its implementation semantics, this does not prove stale perception caused the failure or that a claimed “fresh” policy restart occurred. Likewise, caps segmented execution, but several placements succeeded across capped calls; caps alone do not explain the final failure.
+
+## Final synthesis
+
+The robot achieved three credited placements. It recovered from a prolonged second-bun edge-placement stall, but subsequently lost the remaining sausage from the bowl to the floor. Localization and base repositioning did not translate into floor-directed retrieval: the final two skill calls resumed empty-bowl manipulation and left the last placement incomplete.
+
+The narrowly supported avoidance lesson is to distinguish **activity from progress** and **navigation completion from grasp readiness**. After the floor state became clear, checking whether the next execution actually targeted that object would have exposed the ineffective recovery sooner. The evidence does not justify a specific grasp pose, navigation tolerance, or guaranteed corrective strategy.

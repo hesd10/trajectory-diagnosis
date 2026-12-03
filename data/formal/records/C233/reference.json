@@ -1,0 +1,130 @@
+{
+  "case_id": "C233",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The initial approach reached the front drawer area but failed to open the drawer or establish a reported grasp.",
+      "necessary_components": [
+        "The robot repositioned its base and lowered its hand from above the counter toward the drawer front.",
+        "The early full-task skill executions left the front drawer closed.",
+        "Their returned feedback reported no detected grasp."
+      ],
+      "auxiliary_evidence": [
+        "Two skill calls returned at tool steps 1 and 2, both with status cap.",
+        "Initial handle-localization queries returned valid points; exact coordinates and query counts are not required."
+      ],
+      "importance": "Distinguishes actual approach motion from inactivity and locates the initial failure before straw retrieval.",
+      "evidence": [
+        "R0104-R0106: initial camera views show the closed drawer fronts and elevated arm.",
+        "R0111-R0113 and R0118-R0120: returned views show the hand lowered near the still-closed cabinetry.",
+        "R0149 and R0151: full-task commands, changed robot poses, capped returns and negative grasp feedback.",
+        "Video frames 0, 84, 126, 167, 209 and 251: base/viewpoint change followed by arm lowering toward the drawer area."
+      ],
+      "time_scope": "Tool steps 0-2, stream lines 48-196. Early approach is also visible in video samples from 0-12.55 seconds; exact video-to-tool alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Negative returned grasp feedback proves that no physical contact occurred anywhere during either execution."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "After the unsuccessful initial executions, the robot re-estimated the drawer handle and explicitly shifted its arm rightward and upward before retrying.",
+      "necessary_components": [
+        "The recovery followed the initial unsuccessful drawer approach and preceded the later skill retries.",
+        "Drawer-handle localization was queried again.",
+        "The explicit arm adjustment moved the hand rightward and upward from its left-of-handle position, rather than opening the drawer."
+      ],
+      "auxiliary_evidence": [
+        "The command was move_delta with displacement [0.2,0,0.15]; the returned pose confirms positive horizontal and vertical displacement.",
+        "The base pose remained essentially unchanged.",
+        "The recorded vla_desync flag changed from false at step 2 to true at step 3 and returned to false at step 4; this does not establish an underlying mechanism."
+      ],
+      "importance": "Preserves the meaningful recovery attempt and prevents the run from being described as uninterrupted repetition of the same action.",
+      "evidence": [
+        "R0170-R0171: original execution statements identify the intended handle re-localization and right/up recovery.",
+        "R0153: renewed localization result at step 2.",
+        "R0155: successful explicit displacement and changed end-effector position at step 3.",
+        "R0118 and R0125: before/after pixels show the hand moving rightward and upward while the drawer remains closed."
+      ],
+      "time_scope": "Tool steps 2-3, stream lines 235-270, before the resumed skill at line 301. Exact video mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The adjustment opened the drawer or retrieved the straw.",
+        "The flag transition establishes a particular controller reset, synchronization implementation or physical failure cause."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "MAIN",
+      "core_event": "The resumed skill executions did not recover: further arm and wrist motion remained around the closed drawer without visible straw extraction or transport to the dining counter.",
+      "necessary_components": [
+        "The full-task skill was resumed after the explicit arm adjustment.",
+        "Further arm/wrist excursions occurred around the same drawer area.",
+        "The drawer was still closed in the returned views, with no demonstrated straw retrieval or transport toward the destination."
+      ],
+      "auxiliary_evidence": [
+        "The two later calls returned at steps 4 and 5 with cap status and no detected grasp.",
+        "Late video samples show repeated changes in wrist orientation and arm height rather than a stationary robot."
+      ],
+      "importance": "Shows that the recovery was tested but failed, and that execution never progressed to the straw-delivery phase.",
+      "evidence": [
+        "R0157 and R0159: resumed full-task commands, capped returns and negative grasp feedback.",
+        "R0132-R0134 and R0139-R0141: later returned camera views show changed arm configurations and closed cabinetry.",
+        "Video frames 711, 795, 879, 962, 1046, 1130, 1213, 1297 and 1325: continuing arm/wrist excursions without visible drawer opening or carried straw."
+      ],
+      "time_scope": "Tool steps 4-5, stream lines 301-338. Corroborating late-video samples span 35.55-66.25 seconds; exact correspondence to tool calls is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Arm movement or reported peak_lift demonstrates that the straw was lifted.",
+        "The specific physical reason for the unsuccessful drawer interaction is established."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "The execution explicitly ended as stuck, with straw placement unachieved according to final task feedback.",
+      "necessary_components": [
+        "The controller issued a stuck finish after the unsuccessful retries.",
+        "Final task feedback did not accept the straw as inside the glass cup and reported no success."
+      ],
+      "auxiliary_evidence": [
+        "At step 5, straw_in_glass_cup was false, gripper_far was true and success was false.",
+        "The finish tool acknowledged status stuck.",
+        "The environment had not reported termination in the final state return."
+      ],
+      "importance": "Distinguishes deliberate unsuccessful stopping from successful completion or an unexplained recording cutoff.",
+      "evidence": [
+        "R0159: final task-progress and success feedback.",
+        "R0162-R0163, stream line 385: explicit finish request and acknowledgement with status stuck."
+      ],
+      "time_scope": "Final tool step 5 followed by finish at stream line 385. No exact video alignment is available.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Final task feedback is direct pixel evidence of the straw's precise physical location."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json read completely.",
+    "Original task, metadata, state/action records and execution statements supplied in the record index; embedded strategy-memory claims were not used as reference facts.",
+    "Tool-retrieved raw records: R0147, R0149, R0151, R0153, R0155, R0157, R0159, R0162 and R0163.",
+    "Original state-image pixels: R0104-R0106, R0111-R0113, R0118-R0120, R0125-R0127, R0132-R0134 and R0139-R0141.",
+    "Original video-image pixels: R0004, R0007, R0010, R0013, R0016, R0019, R0022, R0025, R0028, R0031, R0034, R0037, R0040, R0043, R0046, R0049, R0052, R0055, R0058, R0061, R0064, R0067, R0070, R0073, R0076, R0079, R0082, R0085, R0088, R0091, R0094, R0097 and R0099."
+  ],
+  "limitations": [
+    "Video was inspected through distributed original frames, not every frame; intermittent occlusion and 256-by-256 resolution limit contact judgments.",
+    "The straw and destination glass cup were not identifiable in the inspected views. Their precise physical states cannot be inferred solely from task language or endpoint feedback.",
+    "Negative endpoint grasp flags do not establish continuous absence of contact. The physical cause of failed drawer access remains unresolved.",
+    "Video presentation time, tool steps and stream/wall-clock time have no recorded exact mapping; video frame zero is not a guaranteed reset state.",
+    "Continuous depth, force, audio, complete scene state and continuous wrist/navigation video are unavailable. Offline records do not automatically establish Planner knowledge."
+  ],
+  "protocol_issues": []
+}

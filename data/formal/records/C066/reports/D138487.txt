@@ -1,0 +1,135 @@
+# C066 trajectory diagnosis
+
+## Task and evidence limits
+
+The requested sequence was: **move the kettle from the counter onto the tray, move the mug from the cabinet onto the tray, then close the cabinet doors** (R0001).
+
+The evidence includes tool calls, returned robot states and images, benchmark predicates, historical Planner commentary, and sampled frames from a 131.05-second agent-view recording. Video time, tool steps, and wall-clock time have **no established exact correspondence**; the chronology below relates matching phases without assigning exact call boundaries to video seconds (R0002–R0003). The first video frame is not certified as the reset state.
+
+The images support object-motion observations, but not precise contact mechanics. Continuous wrist views, forces, full object trajectories, and detailed scene geometry are unavailable. Historical Planner explanations and its final audit are evidence of its interpretation—not independent confirmation.
+
+## Chronological process and findings
+
+### 1. Initial inspection and localization
+
+The initial images show a gray kettle on the counter, immediately left of a brown rectangular tray; a patterned cream mug sits on an exposed upper cabinet shelf above the sink. The tray is empty, and the cabinet interior is exposed (R0104–R0106; video R0004, 0 seconds). Initial grading reports neither object contacting the destination container, cabinet not closed, and overall success false (R0102–R0103).
+
+The Planner sampled pixels for the kettle, tray, mug, and cabinet area using `back_project_batch`. All queried points returned valid coordinates, but validity establishes a surface-depth return, not correct semantic identification or a usable grasp pose (R0186–R0193; interpretation in R0230).
+
+It also read a saved summary claiming a successful four-call run on seed 0. That document contains no reproducible motion sequence and is not evidence that this run should succeed in four calls (R0194–R0195).
+
+### 2. Two arm-skill calls approached the kettle without securing it
+
+At tool steps **1 and 2**, the Planner submitted the complete task instruction to `rldx_arm`, then repeated it after recognizing the first attempt had not established a grasp (R0196, R0198, R0233).
+
+In the video, the gripper approaches and changes pose around the kettle during approximately **4–16.6 seconds**, then stays nearby with limited further movement through approximately **31.7 seconds**. The kettle remains on the counter beside the tray; no sustained lift or transfer is visible (R0007–R0027). The corresponding step images likewise show the kettle still beside an empty tray (R0111–R0120).
+
+Both calls returned:
+
+- `ok: true`, but `status: "cap"`;
+- 40 chunks and 320 applied action steps;
+- no detected grasp or grasp contact;
+- no placement or cabinet-closure progress (R0108–R0117).
+
+Thus, the calls executed, but the first requested manipulation did not succeed. Although the gripper ended nearly closed, that is not evidence that it enclosed the kettle.
+
+### 3. First manual restaging succeeded geometrically, but the next skill targeted the mug
+
+After two unsuccessful calls, the Planner re-localized the kettle and commanded an open-gripper waypoint approximately 18 cm above the sampled surface (R0200–R0202, R0234–R0235). At **step 3**, `move_to` reached within approximately **7.4 mm** of its commanded position and opened the fingers (R0121–R0122). This was successful waypoint execution, not successful object manipulation.
+
+The Planner then switched to `rldx_skill`, described in its commentary as allowing full-body adjustment (R0204, R0236). At **step 4**, however, the gripper ended around the mug at the upper shelf, rather than completing the kettle placement. The mug is clearly visible between the open fingers in the returned close view (R0132–R0134). In video, the arm rises toward the mug around **45.5–49.7 seconds** (R0037–R0040).
+
+This is a significant sequence deviation: the kettle remained unplaced while execution moved to the second object. The Planner did not explicitly command “skip the kettle”; it continued supplying the full instruction and accepted the mug approach as the next continuation opportunity (R0237).
+
+Step 4 reported no grasp. The only changed benchmark predicate was `gripper_obj_far: false`, consistent with proximity rather than possession; both object-container contacts and cabinet closure remained false (R0129–R0131). The reported `peak_lift: 0.299` cannot establish an object lift: the same result reports no grasp, and the arm itself visibly rose.
+
+### 4. Mug extraction was followed by loss into the sink
+
+At **step 5**, the Planner repeated `rldx_skill` with the unchanged full task (R0206).
+
+The video provides the strongest evidence of the main adverse state change:
+
+- Around **48.25–52.4 seconds**, the gripper surrounds or closely engages the mug at the shelf (R0039–R0042).
+- At **53.8–55.15 seconds**, the mug moves away from its original shelf position alongside the withdrawing gripper (R0043–R0044).
+- By **56.55 seconds**, the mug is no longer visibly carried, and a cream-colored portion appears inside the sink. It remains there in later frames (R0045–R0049).
+
+Step-5 images independently show the shelf now empty, a cream object low in the sink, the kettle still on the counter, and the tray empty (R0139–R0141). Together, the visual continuity strongly supports identifying the sink object as the displaced mug.
+
+Tool feedback is compatible with a transient grasp but does not prove a secure one: `grasp_detected: true`, `grasp_obj: "obj"`, yet `grasped: false`, `grasp_contact: false`, and a nearly closed gripper at the endpoint (R0136). The generic `"obj"` label does not independently identify the mug.
+
+The Planner initially described the mug as *appearing* to have fallen into the sink, then made the stronger assertion in its final audit (R0238, R0224). The images support displacement into the sink; they do not resolve whether the mug slipped from a genuine grasp, was inadequately supported, was released, or was knocked off the shelf during withdrawal.
+
+### 5. Two full-task continuations did not recover the mug or advance another subtask
+
+At **steps 6 and 7**, the Planner continued the same full-task skill, first to allow recovery and then for one additional attempt (R0208–R0211, R0238–R0239).
+
+Both calls reached their 40-chunk limits with no detected grasp or grasp contact and unchanged task predicates (R0143–R0152). Their endpoint positions are close to each other—approximately 13 mm apart—although endpoint similarity does not exclude intervening motion (R0142, R0149).
+
+In the video, the arm retreats largely outside the right side of the view after the mug loss. From approximately **67.55–96.55 seconds**, the visible scene changes little: kettle beside the empty tray, mug low in the sink, cabinet interior exposed (R0053–R0074). This supports persistent nonprogress rather than successful recovery hidden by the final audit.
+
+The Planner explicitly recognized the stall (R0240).
+
+### 6. Second restaging returned near the kettle, but subsequent arm execution moved away again
+
+The Planner sampled the kettle region again and another region it interpreted as the mug in the sink (R0212–R0215, R0241). The latter returned a low surface height near 0.787 m, but without semantic validation that numerical result alone cannot certify a mug location.
+
+It then issued two open-gripper moves at **steps 8 and 9**:
+
+- An intermediate waypoint, reached within **4.7 mm**.
+- A waypoint above the kettle region, reached within **9.5 mm** (R0157, R0164).
+
+The returned wrist image at step 9 clearly contains the kettle and its handle (R0168). These moves successfully changed the approach position; they did not produce a grasp or placement. The video shows a brief return toward the kettle around **97.9–99.3 seconds**, followed by withdrawal again (R0075–R0078).
+
+At **steps 10 and 11**, the Planner resumed `rldx_arm` twice. Both calls again exhausted 40 chunks, ended with open fingers, and reported no detected grasp or contact (R0171, R0178). The Planner recognized after step 10 that the arm had moved away without grasping, but still continued once more (R0243–R0244).
+
+These final calls also reported larger base drift—0.032 m and 0.022 m—than the early arm calls. Robot states confirm base displacement, and the late video view shifts (R0170–R0178; R0084–R0099, 110.3–131 seconds). This is an observed secondary change, not evidence that base drift caused the failed grasping.
+
+### 7. Termination reflected persistent incompletion
+
+At **step 11**, grading still reported:
+
+| Condition | Final value |
+|---|---|
+| First object contacts destination container | False |
+| Second object contacts destination container | False |
+| Cabinet closed | False |
+| Gripper far from objects | True |
+| Overall success | False |
+
+(R0179–R0180.)
+
+The final images agree with the central placement failure: kettle beside the tray, tray empty, and the displaced mug visible low in the sink (R0181–R0183; R0099, 131 seconds). No cabinet-closing operation is identifiable in the supplied trajectory.
+
+The Planner saved an audit and called `finish(status="stuck")` after **eight VLA calls and three manual moves arranged as two restaging attempts** (R0224–R0227). Writing the audit and completing `finish` did not constitute additional physical verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Kettle approach failure
+
+**If grasp alignment or approach orientation was unsuitable**, repeated motion near the kettle followed by empty closure would fit the observations. Position-only restaging changed the hand’s location without explicitly specifying a new orientation, and neither restaging produced a kettle grasp (R0122, R0164, R0108, R0115, R0171).
+
+However, the kettle was visible, the manual waypoints were reachable, and subsequent wrist imagery included its handle. These facts argue against a simple inability to see or reach the general region. They do not establish that a feasible finger placement was achieved. Collision, occlusion, learned-policy behavior, and unsuitable grasp geometry remain unresolved alternatives.
+
+### Mug loss
+
+**If the mug was only weakly secured**, withdrawal could have caused loss of support over the sink. Movement with the gripper and the transient grasp flag support this possibility (R0043–R0045, R0136).
+
+Conversely, brief incidental contact or pushing could produce similar displacement and a transient detection. Missing contact forces and continuous wrist imagery prevent distinguishing these mechanisms. The adverse transition is localized to roughly **55.15–56.55 video seconds**, but the exact release/contact event is not visible.
+
+### Persistent recovery failure
+
+The Planner repeatedly allowed the full-task policy to continue despite unchanged placement predicates. **If the policy could not recover from the displaced-mug scene or an unfavorable hand pose**, this could explain the long nonproductive period and renewed retreat after restaging. This remains a hypothesis about internal behavior, not a demonstrated model-state defect.
+
+All eight VLA calls ended at the execution cap rather than reporting task completion. Budget exhaustion limits what each call could do, but repeated continuations without progress weaken the explanation that the run merely needed one slightly longer uninterrupted call.
+
+The raw records mark `vla_desync: true` initially and after manual moves, then false after VLA calls (R0185, R0203, R0205, R0217–R0223). Without a definition or implementation trace, this cannot establish stale observations or a synchronization fault. Likewise, the Planner’s claim that continuation preserved visual history is not independently verified.
+
+## Final synthesis
+
+This run had **successful observation calls and accurate manual waypoint execution, but no completed task subgoal**. Its principal trajectory was:
+
+**unsuccessful kettle approaches → manual restaging → premature mug approach → mug displacement into the sink → unsuccessful continuations → second restaging → renewed retreat and termination.**
+
+The most consequential physical change was loss of the mug from its accessible shelf location into the sink. Recovery never established another confirmed grasp, neither object reached the tray, and cabinet closure was not achieved.
+
+The narrowly supported avoidance lesson is to distinguish **call completion, proximity, transient grasp detection, and verified placement**. Here, checking those distinctions before accepting continued subtask progression would have exposed the unresolved kettle placement and insecure mug handling. The evidence does not justify prescribing a particular grasp pose, controller adjustment, or synchronization repair.

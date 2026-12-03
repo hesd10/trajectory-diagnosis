@@ -1,0 +1,122 @@
+# C004 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **fully slide the bottom oven rack inward**, not close the oven door (R0001). The images show a wire rack extending from the lower oven cavity above its open, downward-folded door; the robot operates from the oven’s side (R0104–R0106, step 0).
+
+This diagnosis uses only the supplied records and images. Video presentation time, tool steps, and wall-clock time have **no established exact correspondence** (R0002–R0003). Video intervals below therefore describe visible motion without assigning exact tool-call boundaries. The supplied video frames are low-resolution samples; continuous force, depth, wrist imagery, and precise scene geometry are unavailable. Planner statements establish its interpretations and decisions, not necessarily physical facts.
+
+## Chronological process and important findings
+
+### 1. Inspection and initial approach
+
+The Planner inspected step 0 and sampled five image points with `back_project_batch`. The returned points were valid and approximately coplanar at height 0.678–0.681 m; the Planner interpreted them as rack surface points (R0170–R0173, R0206). Valid back-projection alone does not establish object identity.
+
+Initial benchmark feedback identified the target as `rack_level: 0`, with `should_pull: false`, `current_pos: 1.0`, and success false (R0102–R0103). The visible rack was substantially extended (R0104). The Planner estimated that the rack was near the arm’s reach limit and selected the full-task skill, expecting whole-body adjustment (R0207). That reach-limit assessment was not independently verified.
+
+In the video, the gripper descends from beside the oven toward the rack’s front edge over approximately **0–5.4 s** (R0004–R0008). This is a task-directed approach, although exact contact cannot be resolved from the images.
+
+### 2. First skill: meaningful but incomplete inward movement
+
+The first `rldx_skill` call used the requested instruction unchanged. It applied 320 action steps across 40 chunks and returned `ok: true`, but with `status: "cap"`—the configured execution limit was reached (R0108, step 1).
+
+The rack-position measure fell from **1.0 to 0.4817**, while task success remained false (R0102, R0109–R0110). The step-1 image also shows the rack farther inside the cavity than initially (R0111 versus R0104). Independently, video frames around **5.4–13.55 s** show inward rack movement while the gripper stays near its front edge (R0008–R0014).
+
+This was genuine partial progress, not full completion. The returned grasp fields were all negative (R0108), but that does **not** negate a push: inward sliding can occur without a detected grasp, and these fields do not document every transient contact.
+
+The Planner recognized the improvement and chose an identical continuation (R0209).
+
+### 3. Second and third skills: regression, then withdrawal without progress
+
+The second skill ended with `current_pos: 0.5493`, an increase of **0.0676** from step 1—regression on the recorded inward-progress measure. Success remained false (R0116–R0117). The end effector was higher than at step 1, and the reported base drift was 0.136 m (R0107, R0114–R0115).
+
+The Planner described the rack as partly extended and the gripper as still working nearby, then continued again (R0210). Its statement about preserving motion history is not independently established by the supplied execution internals.
+
+The third skill changed the rack measure only from 0.5493 to **0.5489** (R0123). Its endpoint image shows the arm extended away from the rack, and the end-effector position changed substantially while the rack did not (R0121, R0125–R0127).
+
+The video provides a compatible, but not precisely aligned, progression:
+
+- Around **17.6–40.65 s**, the wrist repeatedly changes orientation near and above the oven opening, without a clearly sustained inward slide (R0017–R0034).
+- Around **42–50.1 s**, the hand rises toward the upper opening/control-panel region and then moves leftward away from the rack (R0035–R0041).
+
+Thus, by the third recorded skill endpoint, the principal problem was no longer merely an unfinished push: substantial robot movement was occurring without productive rack movement. Both calls again reached their caps with `ok: true`, not task success (R0115, R0122).
+
+### 4. Arm restaging succeeded geometrically, but manipulation did not recover
+
+The Planner explicitly recognized two calls without net inward progress and an arm displaced from the rack (R0211). It re-localized selected points, interpreted their median as approximately **(0.311, −3.131, 0.680)**, and commanded a bounded movement toward that area (R0180–R0182, R0212).
+
+At step 4, `move_to` reached its requested point within approximately **0.0093 m**, returning `ok: true` after 19 steps (R0129). The rack measure remained exactly **0.5489** (R0130).
+
+This was successful positioning relative to the commanded Cartesian target—not successful rack engagement. The endpoint remained well above and offset from the sampled rack-surface location (R0128, R0181), consistent with an intermediate staging move rather than a completed approach to contact.
+
+Two further full-task skills followed:
+
+| Endpoint | Rack-position measure | Outcome |
+|---|---:|---|
+| Step 5 | 0.5485 | Negligible improvement; arm away from rack |
+| Step 6 | 0.5482 | Negligible improvement; nearly unchanged endpoint pose |
+
+Sources: R0135–R0148. Both calls again ran 320 steps to the cap and reported no detected grasp (R0136, R0143).
+
+The video shows the arm lowering away from the oven around **51.45–54.15 s**, followed by a long interval with little visible change through approximately **81.25 s** (R0042–R0064). This supports persistent inactivity or ineffective motion, without proving that every intervening frame or action was identical.
+
+### 5. Base repositioning stopped short
+
+After the unproductive retries, the Planner sampled the rack again and queried a floor-height map using `z_min: 0` and `z_max: 0.12` (R0188–R0191). It interpreted the map as showing room to approach and commanded navigation toward **(0.31, −3.196)** with a 0.7 m tolerance (R0192, R0215–R0216).
+
+Navigation returned:
+
+- `ok: false`
+- `stuck: true`
+- 300 steps
+- final distance **0.8884 m**, outside the requested tolerance (R0150, step 7).
+
+The base did change position and orientation between recorded endpoints (R0142, R0149). A visible viewpoint change occurs around **82.6–85.3 s**, but cannot be assigned exactly to the navigation call (R0065–R0067).
+
+There is also a measurement-scope discrepancy: navigation’s reported `start_pos` differs from the preceding step-6 base position. Its reported movement of 0.0856 m therefore should not be treated as total displacement between those recorded states (R0142, R0150). The supplied evidence does not explain that difference.
+
+The Planner described an “obstruction,” but the tool directly establishes only a stuck condition and failure to reach tolerance—not the identity or mechanism of an obstruction (R0217 versus R0150).
+
+### 6. Final retries and termination
+
+Following another localization, the Planner made two more identical skill calls (R0194–R0198, R0218–R0219). Rack position changed only from **0.5478 to 0.5475 to 0.5471** across steps 7–9; task success remained false (R0151–R0166).
+
+The final gripper opening decreased to approximately 0.001, but grasp detection remained false (R0163–R0164). Closing the fingers therefore did not establish successful rack engagement.
+
+From approximately **100.2–128.65 s**, the video shows modest arm and wrist movements largely away from the rack, with no clear renewed insertion (R0078–R0099). Final step images still show the rack partly extended and the door open (R0167–R0169).
+
+The Planner saved an audit and finished with status `stuck` (R0200–R0203). Those records document reporting and termination; they are **not an independent later physical verification**.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Productive contact was not sustained or regained
+
+The strongest supported interpretation is that the initial effective interaction was followed by loss of productive rack engagement. Early inward movement, later arm withdrawal, and the nearly constant rack measure support this account (R0109, R0123–R0165; video R0035–R0064).
+
+However, the Planner’s stronger wording—“lost contact”—cannot be given an exact onset. Negative grasp feedback also occurred during the productive first call. Consequently, it cannot distinguish absence of all contact from pushing contact, intermittent contact, or contact that failed to move the rack.
+
+### Reach and configuration may have contributed
+
+If the sampled points correctly represent the rack, the increasing separation and unfavorable arm posture could have made continued pushing difficult. The Planner noticed reach concerns, and later endpoint images clearly show the hand displaced from the target (R0207, R0215; R0125, R0139).
+
+Counterevidence is that the robot initially achieved substantial inward movement from a nearby configuration. There is no supplied reachability analysis, joint-limit report, or collision-force evidence. Reach limitation is therefore plausible, not proven.
+
+### Navigation failure does not identify a collision source
+
+The open door and surrounding cabinetry are possible constraints on a closer approach. A floor-only map would not establish clearance for the full robot and arm at higher elevations (R0190–R0191).
+
+Nevertheless, the evidence does not show which geometry, if any, physically blocked navigation. Controller limitations, configuration constraints, or other navigation behavior remain competing explanations. The rise in recorded base height during the attempt is insufficient to establish climbing or collision (R0142, R0149).
+
+### Regression and synchronization remain unresolved
+
+The step-2 increase in rack position is recorded, but whether it arose from unintended pulling, release-related motion, or another interaction is unresolved. Later changes of only a few ten-thousandths per step are insufficient evidence of useful manipulation (R0116–R0165).
+
+Raw records mark `vla_desync: true` initially and after the direct arm and navigation interventions, but false after the subsequent skill calls (R0171, R0183, R0193, R0185, R0197). Without the flag’s operational definition, these values do not establish a synchronization fault or its causal role.
+
+## Final synthesis
+
+This run achieved **initial partial insertion, then regressed slightly and entered persistent ineffective manipulation**. Arm restaging reached its commanded point but did not restore useful engagement; navigation stopped short; two final retries produced no meaningful recovery.
+
+Seven skill calls each reached their execution cap. Their `ok: true` results describe tool execution, while benchmark success remained false throughout. The lowest **recorded endpoint** rack position was 0.4817; the final value was 0.5471 (R0109, R0165–R0166). No continuous minimum or later success is established.
+
+Narrowly supported avoidance measures are to distinguish capped execution from task completion, require renewed evidence of productive rack movement before repeating prolonged continuations, and avoid treating floor visibility as full-body approach clearance. The record does not justify prescribing a specific grasp, force, or collision-avoidance maneuver.

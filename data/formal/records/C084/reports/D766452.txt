@@ -1,0 +1,116 @@
+# C084 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to retrieve **the onion and cream cheese from the fridge, put both into the blender, and turn it on** (R0001).
+
+The evidence includes sampled video frames, tool-step images and robot states, skill feedback, benchmark predicates, and historical Planner commentary. Video seconds and tool steps have **no established exact correspondence** (R0002–R0003). The chronology below therefore uses them separately.
+
+Object appearance, movement, and placement can be assessed, but grasp forces, precise collision geometry, and some occluded transitions cannot. Historical Planner statements and its saved summary are interpretations—not independent verification. Offline video observations also cannot automatically be attributed to the Planner.
+
+## Chronological process and findings
+
+### 1. Initial scene and task delegation
+
+The fridge was already open in the first supplied image; no opening operation is demonstrated. Step-0 images show a pale rectangular item on the upper shelf and **two distinct rounded objects** below: a larger mottled object consistent with the onion and a smaller brown, spotted object (R0104–R0106). Thus, the lower shelf contained a potential object-selection ambiguity, not just the requested onion.
+
+The Planner identified the upper item as cream cheese and the lower target as onion, sampled several image points through back-projection, and delegated the complete task to `rldx_skill` (R0179–R0187; R0217–R0218). The back-projections returned valid coordinates, but valid geometry does not establish semantic identity or graspability.
+
+Across the run, the Planner issued **nine full-task VLA calls**, all with the same effective prompt, plus one explicit `move_to` recovery. Each VLA call applied 320 action steps and ended with `status: "cap"` and `ok: true`—execution reached its configured limit, not task completion (R0108, R0115, R0122, R0129, R0136, R0143, R0150, R0164, R0171).
+
+### 2. Early onion handling: displacement without confirmed delivery
+
+During approximately **0–15 seconds**, the arm repeatedly approached and withdrew from the lower shelf. By 10.65–13.7 seconds, the small brown object remained clearly visible there, while the larger initial object was no longer visibly in its original position (R0004–R0014).
+
+At **step 1**, feedback recorded a detected grasp of `vegetable` and `peak_lift: 0.197`, but the endpoint had **no grasp contact and no held object** (R0108). Step-1 views likewise showed the smaller brown object still on the shelf and the larger object absent from its original location (R0111–R0113). These observations support an initial manipulation and displacement of the likely onion, not a completed onion transfer.
+
+The Planner described this as an onion grasp-and-lift and continued the full-task skill to preserve progress (R0220). That decision followed a real scene change, but the endpoint did not establish where the onion had gone.
+
+A significant additional observation appears in the video: at **27.45 seconds**, a small mottled object is visible on the floor immediately in front of the fridge; a similar object remains visible on the return at **74.7–76.25 seconds** (R0022, R0053–R0054). Its appearance and location are consistent with the displaced onion. However, the supplied frames do not show an uninterrupted trajectory from shelf to floor. **A dropped onion is therefore strongly suggested, but its identity, exact fall time, and release mechanism remain uncertain.**
+
+### 3. A different object is transported and deposited in the blender
+
+The robot then left the fridge and navigated toward the blender, approximately **27–36.6 seconds** (R0022–R0028).
+
+At **step 2**, tool feedback reported an actively held object labelled **`distr`**, with grasp contact and `grasped: true` (R0115). The wrist image shows a brown, spotted, cookie-like object between the fingers—visually different from the larger mottled object initially on the lower shelf (R0119 versus R0106). The evidence therefore supports transport of a non-target object rather than verified onion transport. Its exact food identity need not be assumed.
+
+The Planner recognized that an object was being carried, localized the blender, and continued without manual intervention while contact remained active (R0191–R0193; R0221–R0222). This was successful transport execution, but the carried identity was not reconciled with the requested ingredient.
+
+At approximately **38.1–41.15 seconds**, the hand moved over the open blender mouth and subsequently withdrew (R0029–R0032). Crucially, the step-3 overhead image shows the brown object **inside the blender jar** (R0127). Step-3 feedback no longer reports an active hold, while retaining `grasp_obj: "distr"` in its detection summary (R0122).
+
+Thus, the Planner’s claim that the carried object had been released into the blender is supported by imagery (R0223), but **this was not evidence of correct ingredient placement**. The required-objects predicate remained false (R0123).
+
+### 4. Lid placement succeeds before the ingredient requirement is met
+
+The robot next manipulated the red circular lid lying to the blender’s right. Around **45.75–59.45 seconds**, the arm approached the lid, lifted it, and brought it over the jar; by **61 seconds**, the lid visibly covered the blender (R0034–R0044). Step-4 images independently support this change (R0132–R0134).
+
+The Planner called the seated lid visible progress and continued the full task (R0224). Physically, that was a successful fixture manipulation. At task level, however, it occurred while **both `objs_inside_blender` and `turned_on` were false** (R0130).
+
+This is a sequencing anomaly: the blender was covered without verified loading of the two requested ingredients. It did not itself demonstrate activation, and the evidence does not establish that lid placement caused the later retrieval failure.
+
+### 5. Return to the fridge and persistent cream-cheese grasp failure
+
+The robot departed the blender area around **65.55 seconds** and returned to the open fridge around **74.7–79.3 seconds** (R0047–R0056). At step 5, the pale rectangular item remained on the upper shelf and the lower shelf appeared empty (R0139–R0141). Robot-state changes also confirm substantial return travel, with reported base displacement of 3.073 during that call (R0135–R0136).
+
+From approximately **82–115.9 seconds**, the arm repeatedly approached the upper-shelf item, adjusted its wrist posture, and withdrew slightly without visibly carrying the item away (R0058–R0080).
+
+At **steps 6 and 7**:
+
+- The cream-cheese-like block remained visible on the shelf in wrist views (R0147, R0154).
+- Both calls reported no detected grasp, no grasp contact, and no held object (R0143, R0150).
+- The base remained nearly stationary, while the arm and gripper changed configuration (R0142, R0149).
+- By step 7 the gripper was nearly closed, but still reported no grasp (R0149–R0150).
+
+This is a sustained local acquisition failure, not a failure to reach the fridge. The Planner first allowed another continuous attempt, then explicitly recognized two unsuccessful attempts and chose to reposition (R0226–R0227).
+
+### 6. Local recovery executes, but does not recover task progress
+
+After step 7, the Planner sampled the item in the wrist view. Back-projection returned a median point near **[4.809, −3.904, 1.410]** (R0203–R0204). It then commanded an open-gripper move to **[4.749, −3.904, 1.510]**, describing this as an upward/forward clearance adjustment (R0205; R0228).
+
+At **step 8**, `move_to` completed within approximately **0.011 m** of the requested position, and the gripper opened (R0157). This establishes successful execution of the commanded repositioning—not successful acquisition. The target remained on the shelf (R0160–R0162), and task predicates remained false (R0158).
+
+The Planner then resumed the unchanged full-task skill twice (R0207, R0209). Both calls again ended capped, with no detected grasp or held object (R0164, R0171). Step-9 and step-10 wrist images still show the pale block on the shelf (R0168, R0175). The late video similarly shows withdrawal and renewed approaches, followed by continued near-target motion through **144.85 seconds**, without a visible successful lift (R0081–R0099).
+
+The attempted recovery therefore changed pose and reopened the fingers, but **did not resolve the acquisition failure**.
+
+### 7. Termination and grading
+
+At the final recorded step, benchmark feedback remained:
+
+- `objs_inside_blender: false`
+- `turned_on: false`
+- `success: false`
+
+(R0172–R0173).
+
+The Planner saved a “stuck” report and called `finish(status="stuck")`; the tool acknowledged that termination (R0211–R0214). These are reporting actions, not a later physical verification stage. No reset appears in the supplied call sequence.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Target loss and wrong-object substitution
+
+The strongest supported account is that the likely onion was displaced early, possibly onto the floor, after which the robot acquired the smaller brown object and deposited it in the blender.
+
+Evidence includes the initial two-object scene, disappearance of the larger object, possible floor object, `vegetable` followed by `distr` feedback, and the brown object visible inside the jar (R0106, R0108, R0113, R0022, R0115, R0119, R0127).
+
+The uncertainty is primarily in the onion’s intervening trajectory. A slip, commanded release, or collision-induced displacement could each explain the loss; none is demonstrated. The floor observation strengthens the loss hypothesis but does not justify an exact onset or mechanism.
+
+### Persistent grasp failure at the upper shelf
+
+If the block’s thin shape and shelf proximity limited finger clearance, or if approach orientation was poorly aligned, those conditions could explain repeated unsuccessful closures. Wrist views show a low-profile object near the fingers, making these plausible hypotheses (R0147, R0154, R0175).
+
+However, no force or detailed collision data distinguish clearance problems from perception error, depth/pose error, or a repetitive VLA action pattern. Reported **“no grasp contact” does not prove there was no contact with the shelf or other geometry**. Conversely, the successful local repositioning and continuing arm motion argue against a general inability to execute motion commands.
+
+### Planner continuation versus skill execution
+
+The Planner did not explicitly command selection of the distractor or premature lid placement. Those operations occurred within the full-task VLA executions. Its contribution was to continue the same broad instruction after displacement, transport, and lid placement, without resolving the carried object’s identity or confirming individual ingredient delivery (R0220–R0224).
+
+Later, it did recognize stagnation and perform a bounded recovery rather than continue indefinitely (R0227–R0231). That recovery was genuinely executed but ineffective.
+
+The offline `vla_desync` flag became true after the manual move and false after subsequent VLA calls (R0206, R0208, R0210). Without a definition or supporting internal evidence, this flag cannot establish that synchronization caused the failure—especially since repeated grasp failures preceded the intervention.
+
+## Final synthesis
+
+This run achieved **navigation, transport and deposition of a non-target object, and visible lid placement**, but never established delivery of either requested ingredient. The likely onion was displaced early and may have remained on the floor. The cream cheese remained on its shelf despite repeated approaches and one successfully executed repositioning. Blender activation was never registered.
+
+The narrowly supported avoidance lesson is to distinguish **scene change from prerequisite completion**: confirm the identity and destination of each ingredient before treating transport or lid placement as task progress. For the repeated shelf failures, the evidence supports reassessing target-relative grasp geometry before further identical retries, but it does **not** support prescribing a particular corrective motion or claiming a proven mechanical root cause.

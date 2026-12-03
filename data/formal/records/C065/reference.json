@@ -1,0 +1,281 @@
+{
+  "case_id": "C065",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot transfers the mug from the open cabinet to the tray first, contrary to the requested kettle-first order.",
+      "necessary_components": [
+        "The handled mug moves from the cabinet shelf down to the tray and is left upright there.",
+        "The kettle remains on the adjacent counter during this transfer."
+      ],
+      "auxiliary_evidence": [
+        "The mug is the tall patterned cup; the kettle is the rounded patterned vessel with a black handle.",
+        "The first object-container contact flag becomes positive at tool step 3."
+      ],
+      "importance": "Establishes the actual first accomplishment and the departure from the requested sequence.",
+      "evidence": [
+        "R0001: requested kettle, mug, then cabinet sequence.",
+        "R0104-R0106: initial cabinet and mug.",
+        "R0111-R0113 and R0118-R0120: mug transported and lowered toward the tray.",
+        "R0125 and R0127: mug remains on the tray after the arm withdraws; kettle is beside it on the counter.",
+        "R0355: step-3 contact progress without overall success.",
+        "R0007-R0016: visual progression from cabinet retrieval to placement."
+      ],
+      "time_scope": "Tool steps 0-3; video approximately 0-44.85 seconds. Exact video-to-tool mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The kettle was placed before the mug.",
+        "The numbered contact fields identify objects solely by their order in the instruction."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "BOUNDARY",
+      "core_event": "The early mug transport is visible despite negative grasp-detection feedback.",
+      "necessary_components": [
+        "Images show the mug at the gripper during transport and lowering.",
+        "Returned feedback at steps 1-2 reports no detected grasp, so those fields cannot establish that no manipulation occurred."
+      ],
+      "auxiliary_evidence": [
+        "The returns contain grasped=false, grasp_detected=false, grasp_contact=false and grasp_obj=null."
+      ],
+      "importance": "Preserves a consequential discrepancy between visual progress and grasp diagnostics.",
+      "evidence": [
+        "R0111-R0112 and R0118-R0119: mug at the gripper above the counter and tray.",
+        "R0351 and R0353: negative grasp diagnostics at the corresponding returned steps."
+      ],
+      "time_scope": "Tool steps 1-2, stream lines 193 and 239; exact video alignment unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Negative grasp flags prove the mug never moved with the gripper.",
+        "The evidence establishes the implementation defect or physical mechanism behind the discrepancy."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "Early cabinet work stalls, prompting an explicit arm retraction before the full-task skill resumes.",
+      "necessary_components": [
+        "After mug placement, the arm remains near an open cabinet door without achieving closure.",
+        "The robot retracts the empty gripper away from the cabinet and then resumes the skill."
+      ],
+      "auxiliary_evidence": [
+        "The retraction command requests 0.20 m in the negative world-y direction.",
+        "The logged vla_desync flag changes around the intervention; its implementation meaning is not established here."
+      ],
+      "importance": "Shows an actual recovery intervention rather than uninterrupted successful door manipulation.",
+      "evidence": [
+        "R0132 and R0139: arm near the still-open door.",
+        "R0130 and R0137: unchanged cabinet and placement progress.",
+        "R0143, R0146 and R0365: commanded and observed retraction.",
+        "R0150 and R0153: subsequent skill resumption."
+      ],
+      "time_scope": "Tool steps 4-7; stream lines 310-473. Exact video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The retraction itself completed cabinet closure.",
+        "The desynchronization flag establishes a physical cause of the stall."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "Cabinet closure proceeds in stages: the right door closes first, followed later by the remaining left door, while kettle placement is still incomplete.",
+      "necessary_components": [
+        "One door reaches the closed position while the other remains open.",
+        "The remaining door subsequently closes, and cabinet-closure feedback becomes positive.",
+        "This occurs after mug placement but before completion of kettle placement."
+      ],
+      "auxiliary_evidence": [
+        "The right door is closed by the step-10 view.",
+        "Cabinet closure first registers at tool step 14."
+      ],
+      "importance": "Identifies the second completed task component and the substantial interval of only partial cabinet closure.",
+      "evidence": [
+        "R0040-R0044 and R0174: right-side closure with the other cabinet side still open.",
+        "R0188 and R0195: remaining open door.",
+        "Video frames 3880-4040: remaining door swings shut.",
+        "R0202, R0204 and R0387: closed cabinet and positive closure feedback, with one placement still incomplete."
+      ],
+      "time_scope": "Right-door closure visible around video 138.3-145.8 seconds; remaining-door closure around 197-201 seconds. Tool-step evidence spans approximately 10-14; exact cross-clock mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Both doors closed together during the initial door attempt.",
+        "Cabinet closure meant the entire task was complete."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "LOCAL",
+      "core_event": "Navigation toward the remaining open door substantially repositions the robot despite returning an unsuccessful navigation result.",
+      "necessary_components": [
+        "The target is the remaining open cabinet door.",
+        "The base moves closer, but the navigation result does not meet its requested stand-off tolerance.",
+        "Execution continues from the closer position rather than treating the result as immobility or termination."
+      ],
+      "auxiliary_evidence": [
+        "The return reports approximately 0.50 m of movement and a final distance of 0.669 m against a 0.65 m tolerance.",
+        "The navigation return has ok=false and stuck=false; the distinction explains why a failed return still supplied useful repositioning."
+      ],
+      "importance": "Distinguishes a partially effective recovery from either a successful navigation command or a robot that failed to move.",
+      "evidence": [
+        "R0379 and R0382: localized door target and navigation command.",
+        "R0383: movement, tolerance miss and unsuccessful return.",
+        "R0188 versus R0195-R0197: changed viewpoint nearer the open door.",
+        "R0386: subsequent skill call from that position."
+      ],
+      "time_scope": "Tool steps 12-14, particularly navigation step 13; stream lines 703-846. Exact video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The unsuccessful navigation return means the base did not move."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "LOCAL",
+      "core_event": "After cabinet closure, the robot reorients toward the kettle and tries arm-focused control and explicit hover staging, but these adjustments do not produce a pickup.",
+      "necessary_components": [
+        "The robot turns and approaches the tray-side counter after further full-task calls make no kettle-placement progress.",
+        "It switches to arm-focused skill calls.",
+        "It subsequently stages the gripper above the kettle, but resumed skill calls move away without transferring it, leading to a scripted-grasp fallback."
+      ],
+      "auxiliary_evidence": [
+        "Current wrist and agent views are used for localization.",
+        "The full task instruction remains the skill prompt.",
+        "Exact query counts, coordinates and repeated-call counts are not required."
+      ],
+      "importance": "Explains the recovery path between completed cabinet work and the later physical kettle-grasp attempts.",
+      "evidence": [
+        "R0206-R0227: continued calls followed by turning and navigation.",
+        "R0223-R0224 and R0230-R0231: restored view of the tray and adjacent kettle.",
+        "R0234, R0241 and R0237-R0244: arm-focused calls without kettle transfer.",
+        "R0248, R0255 and R0258: explicit approach and hover staging.",
+        "R0262, R0269, R0265 and R0272-R0274: subsequent unsuccessful skill attempts and kettle still on the counter.",
+        "R0418: switch to scripted grasp."
+      ],
+      "time_scope": "Tool steps 15-24, followed by the step-25 fallback; stream lines 884-1394. Exact video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Successful positioning commands establish a successful kettle grasp."
+      ]
+    },
+    {
+      "event_id": "K07",
+      "dimension": "LOCAL",
+      "core_event": "The first scripted kettle grasp lifts and moves the kettle toward the tray, but the kettle loses the carry and settles outside the tray before the later release command.",
+      "necessary_components": [
+        "The kettle visibly rises from its counter position and initially follows movement toward the tray.",
+        "It then drops away from the gripper near the tray edge and remains beside the tray.",
+        "A subsequent inward gripper adjustment does not carry the kettle with it; the gripper is then opened."
+      ],
+      "auxiliary_evidence": [
+        "The scripted grasp and movement commands return ok=true.",
+        "Kettle-container contact remains unregistered.",
+        "The first loss is visible between approximately 312.5 and 313.1 video seconds."
+      ],
+      "importance": "Separates genuine temporary pickup progress from successful placement and establishes that loss preceded commanded release.",
+      "evidence": [
+        "R0419 and R0279-R0288: first scripted grasp, visible lift and initial transport.",
+        "Video frames 6240-6262, especially 6250, 6254 and 6258: kettle descends and separates during transport.",
+        "R0293-R0302: gripper continues inward while kettle remains outside the tray.",
+        "R0431 and R0307-R0309: later release without completed kettle placement."
+      ],
+      "time_scope": "Tool steps 25-29; corresponding visual episode approximately video 310-315 seconds. Exact action-frame correspondence unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The first transfer successfully placed the kettle on the tray.",
+        "The release command caused the initially observed loss.",
+        "The exact friction, contact or collision mechanism is known."
+      ]
+    },
+    {
+      "event_id": "K08",
+      "dimension": "LOCAL",
+      "core_event": "A second localized scripted grasp briefly raises the kettle again, but the shorter transfer attempt also fails to maintain the carry.",
+      "necessary_components": [
+        "After the first loss and release, the robot re-localizes and re-grasps the kettle beside the tray.",
+        "The kettle briefly rises again and then descends instead of following the subsequent shorter inward movement.",
+        "It remains outside the tray after this retry."
+      ],
+      "auxiliary_evidence": [
+        "Counter-contaminated localization samples are followed by an agent-view query before the retry.",
+        "The shorter movement command requests a 0.16 m and 0.08 m horizontal offset.",
+        "The scripted-grasp return reports ok=true, which does not establish sustained carrying."
+      ],
+      "importance": "Shows that recovery included a renewed physical grasp attempt, not merely repeated commands, and that the same carry failure recurred.",
+      "evidence": [
+        "R0432-R0437: renewed localization and second scripted grasp.",
+        "Video frames 6434-6454: brief second rise followed by descent.",
+        "R0314-R0316 and R0321-R0323: kettle beside the tray while the gripper advances inward.",
+        "R0318-R0319: shorter movement and still-incomplete placement feedback."
+      ],
+      "time_scope": "Tool steps 30-31; video approximately 316-323 seconds, with the brief rise and descent around 321.9-322.5 seconds. Exact tool-frame mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The second scripted grasp achieved a stable transfer.",
+        "A specific physical cause of the repeated loss is established."
+      ]
+    },
+    {
+      "event_id": "K09",
+      "dimension": "MAIN",
+      "core_event": "Further arm-skill retries do not finish the kettle placement, and the execution ends explicitly stuck with partial task completion.",
+      "necessary_components": [
+        "At the end, the mug remains on the tray and the cabinet doors are closed.",
+        "The kettle remains on the counter beside, rather than placed on, the tray.",
+        "Overall success remains false and the execution is explicitly finished with status stuck."
+      ],
+      "auxiliary_evidence": [
+        "The final environment return does not report environment termination.",
+        "The final progress fields retain one positive object-container contact and one negative contact.",
+        "The terminal self-summary corroborates, but does not substitute for, the final pixels."
+      ],
+      "importance": "Defines the actual endpoint and prevents either total-success or total-failure descriptions from erasing the partial accomplishments.",
+      "evidence": [
+        "R0325 and R0332: final arm-focused retries.",
+        "R0328, R0335 and R0337: final mug, kettle and cabinet arrangement.",
+        "R0093-R0099: late video views preserve the same incomplete placement.",
+        "R0443: final success=false and partial progress.",
+        "R0446-R0447: explicit finish with status stuck."
+      ],
+      "time_scope": "Tool steps 32-33 and finish at stream line 1862; late video approximately 332.65-355.1 seconds. Exact cross-clock mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The entire task succeeded.",
+        "Neither object was placed.",
+        "The simulator automatically terminated successfully."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json read in full; supplied task, alignment, command, robot-state, progress and terminal records inspected.",
+    "Key raw records additionally retrieved: R0351, R0353, R0355, R0365, R0383, R0387, R0419, R0425, R0431, R0437, R0443 and R0447.",
+    "State pixels viewed: R0104-R0106, R0111-R0113, R0118-R0120, R0125, R0127, R0132, R0139, R0146, R0153, R0160, R0174, R0188, R0195, R0197, R0202, R0204, R0216, R0223-R0224, R0230-R0231, R0237, R0244, R0251, R0258 and R0265.",
+    "Late state pixels viewed: R0272-R0274, R0279-R0281, R0286-R0288, R0293-R0295, R0300-R0302, R0307-R0309, R0314-R0316, R0321-R0323, R0328, R0335 and R0337.",
+    "Indexed video pixels viewed: R0004-R0016; every even-numbered record R0018-R0086; R0041, R0043, R0055, R0057, R0059; and R0087-R0099.",
+    "Additional original video frames viewed: 3880-4100 every 20 frames; 6160-6620 every 20 frames; 6242, 6246, 6250, 6254, 6258, 6262, 6434, 6438, 6442, 6446, 6450 and 6454."
+  ],
+  "limitations": [
+    "Video time, tool steps and stream lines have no exact recorded mapping.",
+    "Video inspection used selected original frames and denser transition samples, not every frame.",
+    "Low-resolution views and occlusion limit exact contact and release timing. Visible carry loss is established; its physical cause remains unresolved.",
+    "Continuous depth, contact forces, complete simulator states and continuous wrist/navigation video are unavailable.",
+    "Historical robot narration is evidence of its expressed intent or belief, not independent physical truth. Feedback and visual observations are kept distinct.",
+    "No implementation meaning or causal mechanism is inferred from vla_desync changes."
+  ],
+  "protocol_issues": [
+    "The supplied index embeds prior-execution memory content in R0340-R0341 despite the prohibition on using such memory. That content was excluded from the reference and was not fetched or investigated further."
+  ]
+}

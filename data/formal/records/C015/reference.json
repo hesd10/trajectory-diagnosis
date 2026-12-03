@@ -1,0 +1,155 @@
+{
+  "case_id": "C015",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The kettle starts on the illuminated front-right burner, with its task-associated heat control above the low-heat range.",
+      "necessary_components": [
+        "The task kettle is on the front-right burner.",
+        "Initial task feedback indicates high heat rather than low heat."
+      ],
+      "auxiliary_evidence": [
+        "Initial knob value is 2.4138; the recorded low-heat interval is 0.35–1.3963."
+      ],
+      "importance": "Establishes the relevant kettle, burner and required change.",
+      "evidence": [
+        "R0104–R0105, tool_step 0: agent and wrist pixels show the kettle on the red front-right burner.",
+        "R0102 and R0143: initial knob value exceeds the low-heat upper threshold."
+      ],
+      "time_scope": "Tool_step 0; video frame 0 independently shows the starting arrangement. Exact cross-clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The red burner appearance measures the kettle's actual temperature."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "The robot lowers its gripper toward the stove's front controls and repeatedly repositions there without a reported grasp; the kettle is not visibly relocated.",
+      "necessary_components": [
+        "Movement proceeds from above the cooktop toward the front control area.",
+        "Repeated arm and wrist adjustments occur near the controls.",
+        "Action feedback reports no detected grasp, rather than verified knob engagement.",
+        "The kettle remains on the same burner across the inspected trajectory."
+      ],
+      "auxiliary_evidence": [
+        "Two initial arm calls and two later skill calls each return status cap.",
+        "The action returns report ok=true, which is not task-success feedback."
+      ],
+      "importance": "Distinguishes repeated reaching and repositioning from successful control manipulation or removal of the kettle.",
+      "evidence": [
+        "R0004–R0008, video 0–3.15 seconds: arm descends toward the stove front.",
+        "R0010–R0045 and R0052–R0099, inspected samples: changing arm configurations near the panel while the kettle stays in place.",
+        "R0111–R0112, R0118–R0119, R0132–R0133 and R0139–R0140: corresponding tool-step control-area views.",
+        "R0149, R0151, R0157 and R0159: repeated action returns report no grasp detection or grasp contact."
+      ],
+      "time_scope": "Video observations span 0–74.4 seconds; action-return evidence is at tool_steps 1, 2, 4 and 5. Exact video-to-step mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "No detected grasp proves that no physical contact occurred anywhere.",
+        "Wrist rotation alone proves that a stove knob rotated."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "After the initial ineffective attempts, the robot withdraws the gripper outward and upward, then changes retry mode and approaches the controls again; the withdrawal moves the arm despite reporting an unsuccessful waypoint result.",
+      "necessary_components": [
+        "The recovery follows the initial unsuccessful arm attempts.",
+        "The gripper moves away from the control face and upward.",
+        "The move makes substantial positional progress but reports that the requested waypoint was not successfully reached.",
+        "Renewed attempts follow the withdrawal, switching from arm calls to the general skill-call mode."
+      ],
+      "auxiliary_evidence": [
+        "A fresh back-projection query precedes the withdrawal.",
+        "End-effector height rises from approximately 0.792 to 0.935; final waypoint error is approximately 18 mm.",
+        "The recorded vla_desync flag changes false→true→false across steps 2–4; this does not establish its implementation meaning or a physical failure mechanism.",
+        "The later calls show only small recorded base drift, not a substantial stance relocation."
+      ],
+      "importance": "Preserves the recovery intervention and prevents the move's negative result from being mistaken for no movement or the subsequent retries for an unchanged strategy.",
+      "evidence": [
+        "R0170–R0172: contemporaneous statements identify the intended outward/upward recovery and subsequent retry mode.",
+        "R0151 and R0155: before/after end-effector positions establish movement; move_to returns ok=false.",
+        "R0119 versus R0126: wrist pixels change from a close control-panel view to a withdrawn view with the panel farther away.",
+        "R0157–R0159 and R0132–R0140: subsequent skill calls return to the control area."
+      ],
+      "time_scope": "Recovery at tool_step 3, between initial steps 1–2 and retries 4–5; stream_lines 262–386. Exact video correspondence is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The withdrawal was motionless because ok=false.",
+        "The retry-mode change proves a substantial base repositioning.",
+        "The flag transition proves desynchronization caused the failure."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "Neither the initial attempts nor the recovery and retries produce a measured heat reduction, and the execution explicitly ends stuck.",
+      "necessary_components": [
+        "The task-associated knob has the same high value at every recorded checkpoint, including after recovery.",
+        "Low heat and task success are not achieved in the recorded feedback.",
+        "The execution explicitly finishes with status stuck."
+      ],
+      "auxiliary_evidence": [
+        "The knob value remains 2.4138 at steps 0–5.",
+        "All recorded success values are false.",
+        "The last environment response is not marked terminated; the subsequent finish call ends the execution as stuck."
+      ],
+      "importance": "Establishes the unsuccessful outcome and shows that the recovery did not resolve the task failure.",
+      "evidence": [
+        "R0143, R0149, R0151, R0155, R0157 and R0159: identical knob values and unsuccessful task feedback at every checkpoint.",
+        "R0162–R0163, stream_line 427: explicit finish request and acknowledgement with status stuck."
+      ],
+      "time_scope": "Task feedback at tool_steps 0–5, followed by finish at stream_line 427. No exact video timestamp is assigned to termination.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Successful tool execution means successful heat adjustment.",
+        "Checkpoint feedback establishes a continuously measured thermal history."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "BOUNDARY",
+      "core_event": "The exact contacted control and physical cause of the ineffective adjustment remain unresolved.",
+      "necessary_components": [],
+      "auxiliary_evidence": [
+        "Wrist snapshots show clock-marked and oven-temperature dials near the gripper, but camera framing does not establish which control was physically contacted.",
+        "Negative grasp detection does not distinguish missed alignment, incidental contact or engagement with another surface."
+      ],
+      "importance": "Prevents the observed failure from being converted into an unsupported definitive wrong-knob or contact-mechanism explanation.",
+      "evidence": [
+        "R0112, R0119, R0126, R0133 and R0140: original wrist pixels expose neighboring timer/temperature controls but not an unambiguous target-knob grasp.",
+        "R0149, R0151, R0157 and R0159: negative grasp feedback without a resolved contacted-object identity.",
+        "TASK.json and R0002: contact force and continuous wrist video are unavailable."
+      ],
+      "time_scope": "Manipulation attempts at tool_steps 1–2 and 4–5; continuous contact history is unresolved.",
+      "assessability": "UNRESOLVED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A neighboring oven knob was definitely grasped or turned.",
+        "A specific calibration, collision or synchronization defect is the proven cause."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json; supplied original metadata and textual record payloads, including historical robot statements treated as statements rather than ground truth.",
+    "Tool re-reads: R0143, R0145, R0147, R0149, R0151, R0153, R0155, R0157, R0159, R0162–R0163 and R0170–R0174.",
+    "Original state pixels: R0104–R0106, R0111–R0112, R0118–R0119, R0125–R0126, R0132–R0133 and R0139–R0140.",
+    "Original video-frame pixels at indexes 0, 16, 31, 47, 63, 94, 125, 157, 188, 219, 251, 282, 313, 345, 376, 407, 439, 470, 501, 533, 564, 595, 627, 642, 658, 674, 689, 705, 721, 736, 752, 783, 814, 846, 877, 908, 940, 1002, 1065, 1128, 1190, 1222, 1237, 1253, 1269, 1316, 1378 and 1488."
+  ],
+  "limitations": [
+    "Video PTS, tool steps and stream/wall time are separate clocks with unknown exact alignment.",
+    "Visual conclusions use inspected original snapshots and video samples, not every video frame; the arm also occludes parts of the controls.",
+    "Continuous depth, wrist/nav video, audio, contact force, precise 3D/full simulation state and the original complete subgoal plan are unavailable.",
+    "Task-state feedback establishes checkpoint acceptance state, not pixel evidence of temperature or continuous knob motion.",
+    "Offline reviewer observations do not establish Planner awareness; historical causal summaries are not independent proof."
+  ],
+  "protocol_issues": []
+}

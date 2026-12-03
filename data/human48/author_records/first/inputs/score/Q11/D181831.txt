@@ -1,0 +1,135 @@
+# Q11: Dishwasher-rack trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **fully slide the top dishwasher rack out**, not merely reach or move it (R0001).
+
+The evidence includes tool-step states, returned images, Planner commentary, and sampled frames from a 117.35-second agent-view recording. **Video time cannot be mapped exactly to tool steps**, and the first video frame is not guaranteed to be the reset state (R0002–R0003). Continuous wrist views, contact forces, detailed geometry, and the rack coordinate’s units and endpoint convention are unavailable.
+
+The visible wire structure is consistent with the dishwasher rack, but the images do not independently identify every wire or distinguish the target top rack from all neighboring structure. Planner descriptions and its saved audit are interpretations—not additional physical verification.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and partial localization
+
+At step 0, the robot was close to a countertop, with its end effector at approximately 1.28 m height. Cabinets, a countertop plant, and the robot dominated the view; wire structure was only partly visible below the counter on the right (R0100, R0104–R0106). Task feedback reported `current_pos: 0.5`, `should_pull: true`, and success false (R0102–R0103).
+
+The Planner consulted a stored seed-0 success summary and recipe. Those records described a different historical execution, including a move to `[3.61, -1.66, 0.8]`; they do not establish a valid approach for this run. The current trajectory did not directly replay that recipe (R0200–R0203).
+
+At step 1, a small base turn changed the viewing angle and exposed more wire structure. The command returned `ok: true`, and the base quaternion confirms rotation; the small translation is not itself a failure because this was a turning command (R0107–R0113). The Planner then selected three image pixels and used their back-projected coordinates for an approach target (R0206–R0208, R0254–R0255).
+
+**Visual context:** After a small initial viewpoint change, the sampled video remains almost unchanged from approximately 1.25 to 16.05 seconds (R0005–R0017). This supports an early period of little visible movement, without establishing its exact tool-step boundaries.
+
+### 2. Navigation failed before manipulation began
+
+At step 2, `navigate_to` attempted to approach `[5.603, -1.655]` with a 0.65 m tolerance. It returned:
+
+- `ok: false`, `stuck: true`;
+- 300 applied steps;
+- only about **4.8 mm displacement**;
+- final distance approximately **0.958 m**, outside tolerance.
+
+Rack feedback remained essentially unchanged at 0.4999 (R0115–R0117).
+
+This is the first explicit motion failure in the trace. The Planner recognized it, refreshed localization, and chose the full-body learned skill rather than first achieving a different base position (R0210–R0212, R0256–R0257). The refreshed pixel samples produced points at substantially different depths, already leaving uncertainty about which physical surfaces had been selected (R0211).
+
+### 3. First learned-skill execution: substantial change, but not demonstrated progress toward extension
+
+At step 3, the Planner invoked `rldx_skill` with the complete task instruction. This **single skill invocation** executed 40 chunks of eight actions—320 applied steps—and ended at `status: "cap"`. It returned `ok: true`, but no detected grasp or grasp contact (R0122).
+
+The end effector descended from approximately 1.28 m to 0.61 m, while base drift was only 0.015 m. The wrist image showed nearby rack wires, establishing proximity rather than a confirmed hold (R0114, R0121, R0126). Meanwhile, the rack-related coordinate changed sharply:
+
+**0.4999 → 0.013**, with success still false (R0116, R0123–R0124).
+
+The Planner described this as substantial rack movement and continued the same skill (R0259). Movement is supported by the feedback; **useful outward progress is not established by that description**. If larger coordinate values represent greater extension, this was a substantial inward regression. The coordinate convention is not supplied, so that directional interpretation remains conditional.
+
+**Video evidence:** Around 17.3–24.7 seconds, the arm lowers toward the under-counter wire structure. The visible wire outline changes and becomes increasingly obscured by the arm; around 25.95–37.05 seconds, the hand remains in that confined region (R0018–R0034). These frames support approach and local interaction, but not an identified grasp, exact contact event, or measured pulling direction.
+
+### 4. Three more full-body calls produced a small change, then a plateau
+
+The next three `rldx_skill` calls also used the unchanged task instruction. Each applied 320 steps, exhausted its 40-chunk cap, and reported no detected grasp/contact (R0129, R0136, R0143).
+
+The rack feedback sequence was:
+
+| Tool step | Reported position | Result |
+|---|---:|---|
+| 3 | 0.013 | Large change from initial state |
+| 4 | 0.0759 | Small increase |
+| 5 | 0.0759 | No reported change |
+| 6 | 0.0759 | No reported change |
+
+Success remained false throughout (R0123–R0145).
+
+The Planner initially treated the increase to approximately 0.076 as further fixture movement, then acknowledged a no-progress/no-contact call and allowed one more uninterrupted attempt before changing strategy (R0261, R0263–R0265). Thus, the repetition was deliberate; it was not evidence of four successful pulls.
+
+The wrist views at steps 4–6 show wires mostly along the left side and a broad gray surface occupying much of the image, rather than a clear captured rack member (R0133, R0140, R0147).
+
+**Video evidence:** From roughly 39.5–80.25 seconds, sampled frames show small local hand/arm adjustments near the dishwasher opening, without an obvious sustained outward rack slide (R0036–R0069). Occlusion prevents concluding that no transient contact occurred.
+
+### 5. Arm restaging succeeded geometrically, but did not restore rack progress
+
+After step 6, another back-projection query returned markedly different surface positions: sampled heights ranged from approximately 0.31 to 0.64 m (R0221). The Planner attributed this to wire gaps producing mixed depths and avoided using the points as a precise grasp target (R0266). The depth spread is observed; the wire-gap explanation is plausible but unverified.
+
+At step 7, a manual `move_to` raised the end effector approximately 0.18 m and shifted it about 0.08 m in negative world x. It reached the commanded pose within **2.65 mm**. This was a genuine local positioning success, but rack position remained 0.0759 (R0142, R0149–R0152).
+
+The Planner then switched to two `rldx_arm` calls at steps 8 and 9. Both again:
+
+- applied 320 steps and reached their caps;
+- reported no detected grasp/contact;
+- left the rack coordinate at 0.0759 and success false.
+
+Their reported base drift was only 0.003 and 0.002 m, respectively (R0157–R0166).
+
+At step 9, the finger coordinates became asymmetric, approximately `[0.0114, -0.0400]`, and the wrist view was largely filled by a gray surface (R0163, R0168). This is a relevant configuration anomaly, **not proof of a grasp or a particular collision**.
+
+**Video evidence:** A noticeable hand repositioning appears around 81.5–83.95 seconds, followed by further small movements near the same opening through approximately 113.6 seconds. No fully extended rack is demonstrated (R0070–R0096).
+
+### 6. Final clearance attempts did not recover mobility
+
+At step 10, the Planner opened/retracted the gripper and raised the arm to make room for base turning. The end effector reached its commanded target within **5.18 mm**, while rack feedback remained unchanged (R0170–R0173, R0272–R0273).
+
+The subsequent base actions had different outcomes:
+
+- **Step 11:** The first turn produced a meaningful orientation change, approximately 0.20 radians, with about 1 cm translation (R0170, R0177–R0178).
+- **Step 12:** Repeating the turn produced very little orientation change and only about 0.59 mm translation, despite `ok: true` (R0184–R0185).
+- **Step 13:** A backward command produced only about 0.72 mm translation, again with `ok: true` (R0191–R0192).
+
+A floor-height map query returned zero matched pixels and no clusters. That is **absence of usable map evidence**, not evidence of clear floor space (R0240–R0241). The Planner’s clearance/obscuration explanation remained a hypothesis (R0276–R0277).
+
+Late video frames show a modest viewpoint/arm change around 114.85–117.3 seconds, but no completed outward slide (R0097–R0099).
+
+The final state retained `current_pos: 0.0759`, `should_pull: true`, and success false. The Planner saved an audit and finished as `stuck`; the finish tool echoed that status rather than performing a separate physical verification (R0193–R0194, R0246–R0249).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Ineffective engagement is strongly supported; its exact mechanism is not
+
+All six learned-skill calls returned no detected grasp/contact, and four consecutive learned calls after step 4 produced no coordinate change. Together with the wrist views, this supports failure to establish **effective sustained engagement for extension** (R0122–R0166).
+
+However, these summaries do not prove that every instant was contact-free. The early coordinate changes could reflect pushing, transient hooking, another robot link contacting the fixture, or a limitation of the grasp detector. No force or contact history identifies which mechanism occurred.
+
+### Poor approach geometry or physical clearance may have contributed
+
+The failed navigation, largely unchanged base location, arm working beside the rack, and nearly ineffective final base commands are consistent with a constrained approach (R0115, R0126–R0147, R0185, R0192).
+
+A counter, cabinet, dishwasher component, or another constraint could have blocked motion. **The evidence does not identify a specific blocker.** Controller behavior or other motion constraints remain competing explanations. The successful first turns and accurate manual arm moves also argue against a complete robot-control failure.
+
+### Localization was uncertain, not demonstrably a sensor malfunction
+
+Back-projected pixels were numerically valid but spread across different depths and heights (R0211, R0221, R0235–R0239). Numerical validity does not establish that every point belongs to the top rack. Occlusion, thin wires, background surfaces, and target selection could explain the spread.
+
+The Planner recognized this uncertainty before restaging the arm. There is no sufficient evidence to conclude that it consistently targeted the wrong rack or that depth sensing itself was defective.
+
+### Execution completion was distinct from task achievement
+
+Every learned call returned `ok: true` while reaching its action cap; none established task success. Likewise, the final base commands completed without achieving appreciable displacement. Conversely, the manual arm moves did achieve their positional goals without advancing the rack task.
+
+The raw `vla_desync` flag alternates between manual-state and learned-skill returns, but its meaning is undocumented here. It cannot independently diagnose a synchronization fault or explain the failure (R0209, R0213, R0223, R0225, R0231).
+
+## Final synthesis
+
+This trajectory combined **an unsuccessful base approach, early rack-coordinate changes of uncertain direction, repeated ineffective learned manipulation, and unsuccessful late mobility recovery**. The arm could reposition, but neither restaging nor switching from full-body to arm-focused execution restored rack progress. The plateau began at step 4 and persisted through the final state.
+
+The strongest supported outcome is that **full extension was not achieved according to the recorded grading**, and the images do not contradict that result. The record does not resolve a particular collision, jam, wrong-object grasp, or software fault.
+
+Narrowly supported avoidance lessons are to distinguish coordinate change from verified outward progress, treat repeated capped no-progress calls as failed attempts, and require measured pose change—not `ok: true` alone—before declaring an approach or clearance maneuver effective. No specific new grasp point or escape direction is justified by the supplied geometry.

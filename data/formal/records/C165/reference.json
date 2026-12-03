@@ -1,0 +1,140 @@
+{
+  "case_id": "C165",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The initial repeated full-task attempts stalled at the microwave-opening stage.",
+      "necessary_components": [
+        "The microwave door started closed.",
+        "The gripper approached and lingered beside the door-handle region across repeated attempts.",
+        "No visible door opening occurred before the recovery intervention."
+      ],
+      "auxiliary_evidence": [
+        "Three initial skill calls returned with capped execution status.",
+        "The prolonged near-static interval is especially clear around 22–48 video seconds."
+      ],
+      "importance": "Identifies the failed prerequisite and distinguishes repeated manipulation attempts from successful opening or inactivity.",
+      "evidence": [
+        "R0104: initial closed microwave.",
+        "R0004–R0060, video frames 0–967: approaches, withdrawal and renewed lingering near the handle without visible opening.",
+        "R0111–R0127 state images: closed door at steps 1–3, including wrist views near the lower handle/control-panel region.",
+        "R0154, R0156, R0158: repeated full-task commands and capped returns."
+      ],
+      "time_scope": "Tool steps 0–3; stream lines 54–254. Independently observed pre-recovery video interval approximately 0–48.35 seconds. Exact video/tool-step mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The robot securely grasped the handle.",
+        "The door was mechanically jammed.",
+        "No physical contact occurred anywhere during these attempts."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "BOUNDARY",
+      "core_event": "The first skill return supplied mixed grasp indicators rather than establishing a verified task-object grasp.",
+      "necessary_components": [
+        "The first return reported positive grasp detection.",
+        "That same return reported no grasp contact and identified no grasped object.",
+        "These indicators do not establish that the bowl or microwave handle was successfully held."
+      ],
+      "auxiliary_evidence": [
+        "R0154 contains grasp_detected=true and grasped=true alongside grasp_contact=false and grasp_obj=null.",
+        "The step-1 images show the bowl still outside the microwave."
+      ],
+      "importance": "Without this qualification, the positive grasp signal could be mistaken for meaningful manipulation progress. The opposing feedback meanings matter, not their exact field syntax.",
+      "evidence": [
+        "R0154, stream line 174: simultaneous positive grasp indicators, negative contact indicator and null object identity.",
+        "R0111–R0113: returned views do not establish a held bowl or secure handle grasp."
+      ],
+      "time_scope": "Tool-step-1 return at stream line 174. No exact video timestamp is assigned.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The positive signal proves a bowl pickup.",
+        "The feedback proves a particular sensor malfunction or grasp-detection mechanism."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "An open-gripper upward retreat was executed as recovery, but renewed task attempts returned to the handle region without opening the microwave.",
+      "necessary_components": [
+        "The intervention followed the initial stalled attempts.",
+        "The gripper opened and moved upward and back away from its previous near-handle pose.",
+        "The full-task skill was resumed afterward.",
+        "The renewed attempts again remained near the handle region and did not visibly open the door."
+      ],
+      "auxiliary_evidence": [
+        "Additional localization queries preceded the retreat.",
+        "The move reached its requested pose with approximately 0.002 m reported error.",
+        "Two further skill calls followed the intervention.",
+        "The recorded vla_desync flag changed from false to true at the manual move and back to false after resumed execution; this does not establish its implementation or causal effect."
+      ],
+      "importance": "Shows an actual recovery attempt and its failure, rather than an uninterrupted stall or an unexecuted adjustment plan.",
+      "evidence": [
+        "R0160 and R0162: localization returns before recovery.",
+        "R0158 versus R0164: end-effector elevation increased and the arm retracted toward the base; R0164 records the open-gripper move.",
+        "R0125–R0126 versus R0132–R0133: changed arm pose and clearance from the handle.",
+        "R0060–R0067, frames 967–1088: retreat followed by renewed approach.",
+        "R0068–R0099 and R0139–R0148: subsequent near-handle activity with the door still closed.",
+        "R0166 and R0168: resumed full-task calls."
+      ],
+      "time_scope": "Tool steps 3–6, with recovery at step 4; stream lines 295–432. Video independently shows retreat around 48.35–50.1 seconds and renewed attempts through 82.05 seconds. Exact cross-clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The retreat reset internal motion history.",
+        "A vla_desync flag transition proves the physical cause of the failed recovery."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "The run ended explicitly stuck, with the waffle still in its bowl, the bowl outside the microwave, and the microwave reported off.",
+      "necessary_components": [
+        "The task bowl remained outside the microwave rather than being transferred inside.",
+        "The waffle remained in the bowl.",
+        "All recorded progress checkpoints reported the microwave off and task success unmet.",
+        "The execution explicitly finished with stuck status."
+      ],
+      "auxiliary_evidence": [
+        "The bowl is visibly stationary on the counter beside the microwave when unobscured.",
+        "The final recorded state is step 6.",
+        "The final state still reports robocasa_terminated=false; the subsequent finish call ends the run."
+      ],
+      "importance": "Establishes the unchanged task state and unsuccessful terminal outcome without confusing executed tool calls with task completion.",
+      "evidence": [
+        "R0150, R0154, R0156, R0158, R0164, R0166, R0168: every checkpoint reports waffle_in_bowl=true, bowl_in_microwave=false, microwave_on=false and success=false.",
+        "R0013–R0099 where unobscured, plus R0111, R0132 and R0146: the same bowl and waffle remain on the exterior counter.",
+        "R0171–R0172, stream line 486: explicit finish request and returned stuck status."
+      ],
+      "time_scope": "Task-state checkpoints 0–6 and terminal stream line 486. Visual evidence spans the sampled video through 82.05 seconds; exact correspondence to the finish wall time is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The microwave's off state is established by pixels alone.",
+        "The closed final door demonstrates successful completion of the requested open-load-close sequence."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json, read completely.",
+    "Original video-image pixels R0004–R0099: all supplied samples from frame 0 through frame 1641.",
+    "All three original state-camera images at steps 0–6: R0104–R0106, R0111–R0113, R0118–R0120, R0125–R0127, R0132–R0134, R0139–R0141 and R0146–R0148.",
+    "Raw records retrieved and read: R0150, R0152, R0154, R0156, R0158, R0160, R0162, R0164, R0166, R0168, R0171 and R0172.",
+    "Supplied original record index, task instruction and timing metadata."
+  ],
+  "limitations": [
+    "Video was inspected through all supplied sampled frames, not every intervening frame; arm occlusion intermittently hides the bowl and gripper.",
+    "Exact video, tool-step and wall-clock alignment is unknown; frame zero is not guaranteed to be the reset state.",
+    "Transient physical contact, secure handle grasp and the physical cause of the stall remain UNRESOLVED.",
+    "Microwave power and formal task acceptance rely on recorded feedback, not visual inference.",
+    "Continuous depth, audio, contact forces, precise 3D scene geometry and a fixed complete subgoal plan are unavailable.",
+    "Offline raw fields are not automatically evidence of Planner knowledge. Historical robot summaries were not treated as independent physical verification."
+  ],
+  "protocol_issues": []
+}

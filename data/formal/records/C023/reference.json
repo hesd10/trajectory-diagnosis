@@ -1,0 +1,112 @@
+{
+  "case_id": "C023",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The initial opening attempt lowers the hand well below the oven handle, and continuing the same request does not produce an opening.",
+      "necessary_components": [
+        "The task oven door starts closed and remains visibly closed during this initial phase.",
+        "The hand descends from its raised starting position to well below the handle.",
+        "A continued opening attempt precedes the manual correction but leaves the hand low without demonstrated handle engagement."
+      ],
+      "auxiliary_evidence": [
+        "Both initial skill returns reach their action cap and report no detected grasp.",
+        "Returned end-effector height falls from approximately 1.30 m initially to approximately 0.40–0.42 m.",
+        "Initial handle-position sampling precedes the opening attempts."
+      ],
+      "importance": "Establishes the actual failed behavior that motivates recovery, rather than merely reporting an unsuccessful task.",
+      "evidence": [
+        "R0104, R0111 and R0118: original agentview images at tool steps 0, 1 and 2 show the closed oven and the arm's lower endpoint posture.",
+        "R0004–R0014: video frames 0–142 show the hand descending below the handle and then largely leaving the lower image edge.",
+        "R0016, R0020, R0024, R0028, R0032, R0036, R0040, R0044 and R0048–R0050: later pre-restaging samples show the persistent low posture and closed door.",
+        "R0161 and R0163: successive opening commands, capped returns, low end-effector positions, negative grasp feedback and unsuccessful task feedback."
+      ],
+      "time_scope": "Tool steps 0–2, with opening returns at stream lines 172 and 213. Video shows descent approximately 0–6.4 s and the subsequent low posture through approximately 32.6 s. Exact video-to-tool alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The robot successfully grasped and pulled the oven handle.",
+        "Negative returned grasp flags prove that no transient physical contact occurred anywhere during the attempts."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "Between opening attempts, manual repositioning successfully raises the hand toward the oven to approximately handle height, but stages it with clearance rather than establishing a grasp.",
+      "necessary_components": [
+        "This correction occurs after the initial failed attempts and before the renewed opening attempt.",
+        "Directed manual movements raise the hand from its low position and move it toward the oven.",
+        "The resulting position is approximately at handle height but remains separated from the handle; this is repositioning, not an achieved opening."
+      ],
+      "auxiliary_evidence": [
+        "A renewed position query precedes the correction.",
+        "Three move_to returns report successful positioning, with successive end-effector heights approximately 0.69, 0.95 and 1.18 m.",
+        "The first corrective move opens the gripper.",
+        "The final end-effector position remains offset from the sampled handle position."
+      ],
+      "importance": "Shows that a meaningful corrective action actually changed the robot's posture, allowing the later failure to be distinguished from simply repeating the original low pose.",
+      "evidence": [
+        "R0165: renewed position samples return heights near 1.18 m.",
+        "R0167, R0169 and R0171: manual movement commands and returned positions establish the progressive rise and movement toward the sampled target while retaining separation.",
+        "R0125, R0132 and R0139: original agentview images show the staged upward repositioning with the oven still closed.",
+        "R0126, R0133 and R0140: corresponding wrist views do not demonstrate a handle grasp.",
+        "R0050–R0054: video frames 652–709 show the arm rising from the low posture to the oven-handle region."
+      ],
+      "time_scope": "Position query at stream line 250, followed by tool steps 3–5 at lines 289–350. The visible rising phase is approximately 32.6–35.45 video seconds; exact correspondence to individual tool calls is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Reaching approximately handle height establishes contact or a successful handle grasp.",
+        "The manual repositioning itself opens the oven."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "MAIN",
+      "core_event": "Renewed opening control undoes the raised staging by lowering the hand again; continuation does not recover, and the execution ends stuck with the oven closed.",
+      "necessary_components": [
+        "The downward behavior recurs after the successful upward restaging.",
+        "The hand returns well below the oven handle and remains low through the subsequent continuation.",
+        "The oven is visibly closed at the final observation.",
+        "Task success is not reported, and the execution explicitly finishes with stuck status."
+      ],
+      "auxiliary_evidence": [
+        "Both later skill returns again reach their action cap and report no detected grasp.",
+        "Returned end-effector heights are approximately 0.40 m.",
+        "The skill calls report successful tool execution, which is distinct from task completion."
+      ],
+      "importance": "Captures the failed recovery and terminal outcome: the robot could reposition upward, but renewed opening attempts reproduced the same ineffective behavior.",
+      "evidence": [
+        "R0054–R0060: video frames 709–794 show the raised hand descending again and disappearing below the lower image edge.",
+        "R0064, R0068, R0072, R0076, R0080, R0084, R0088, R0092 and R0096–R0099: later samples retain the low posture and closed oven, including the final frame.",
+        "R0146 and R0153: original agentview images at tool steps 6 and 7 show the closed oven and low arm posture.",
+        "R0173 and R0175: renewed opening calls return capped status, low end-effector positions, negative grasp feedback and success=false.",
+        "R0178–R0179: finish command and acknowledgment explicitly record stuck status."
+      ],
+      "time_scope": "Tool steps 6–7 at stream lines 385 and 424, followed by finish at line 470. Video recurrence is approximately 35.45–39.7 s, with the low posture and closed door observed through 67.35 s. Exact cross-clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The successful tool returns mean the oven-opening task succeeded.",
+        "The observed failure establishes a jammed door, a particular controller defect or another specific physical cause."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json read in full; supplied original record index and textual payloads inspected.",
+    "Focused read_records inspection: R0159, R0161, R0163, R0165, R0167, R0169, R0171, R0173, R0175, R0178 and R0179.",
+    "Original state-image pixels: R0104–R0106, R0111–R0113, R0118–R0120, R0125–R0127, R0132–R0133, R0139–R0141, R0146–R0147 and R0153–R0154.",
+    "Original video-frame pixels: R0004–R0014, R0016, R0020, R0024, R0028, R0032, R0036, R0040, R0044, R0048–R0060, R0064, R0068, R0072, R0076, R0080, R0084, R0088, R0092 and R0096–R0099."
+  ],
+  "limitations": [
+    "Video presentation time, tool steps and stream/wall-clock time are separate. No exact alignment is recorded, and video frame zero is not certified as the reset state.",
+    "Visual conclusions use inspected 256×256 frames and endpoint camera views. Occlusion, sampling, missing continuous depth and missing contact-force evidence prevent proving uninterrupted absence of physical contact.",
+    "Empty task_progress fields mean progress is unspecified, not numerically zero. Final closed-door observations and unsuccessful task feedback are separate evidence layers.",
+    "Recorded vla_desync changes do not establish their implementation meaning, a controller-history reset or the cause of the repeated downward behavior. The underlying mechanism remains unresolved.",
+    "Historical robot commentary and terminal summaries were treated as execution records, not independent proof of their physical explanations."
+  ],
+  "protocol_issues": []
+}

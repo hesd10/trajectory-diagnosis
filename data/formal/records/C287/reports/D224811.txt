@@ -1,0 +1,124 @@
+# C287 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **pick up the utensils and place them into the open drawer** (R0001). Initial close-up imagery shows a black-handled wire whisk and a long wooden utensil resting on an upper wooden shelf, beside a capped bottle. A knife block sits on the counter below; it is not established as a task target (R0104–R0106, step 0). The intended drawer’s interior is not clearly exposed in the supplied views, so its geometry and accessibility cannot be independently established.
+
+The evidence includes sampled video frames spanning 0–107.4 seconds, tool-step states 0–8, tool results, and historical Planner commentary. **Video time cannot be exactly aligned with tool steps** (R0002–R0003). Continuous wrist imagery, contact forces, full scene geometry, and internal VLA actions are unavailable. Consequently, endpoint “no grasp” feedback supports failure to establish a confirmed grasp, but does not prove that no fleeting contact occurred anywhere within a call.
+
+Historical Planner statements and its saved audit are interpretations—not independent verification.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and localization
+
+The Planner inspected the starting state and identified the whisk and wooden utensil as targets (R0163; R0203). Both were visibly on the shelf, with the bottle between or adjacent to them (R0106, step 0).
+
+Several pixel back-projections returned valid depth coordinates (R0165–R0172). However, “valid” establishes a depth return, not that the selected pixel belongs to the intended utensil or drawer. The initial samples included substantially different depths and heights; they do not independently define a verified drawer interior.
+
+The Planner considered the utensils reachable and the drawer partly occluded, then selected the full-task skill (R0204; R0173). Reachability was an initial judgment, later challenged by the scripted approach failure.
+
+### 2. First two VLA calls: approach without confirmed acquisition
+
+At **step 1**, `rldx_skill` executed the complete task instruction for 40 chunks/320 action steps and stopped at its cap. It returned `ok: true`, but all grasp indicators were false, `grasp_obj` was null, and the gripper remained open at approximately 0.04 (R0108). The close-up showed the whisk handle near the gripper view, still resting on the shelf (R0112).
+
+This was useful approach progress, not object acquisition. The Planner described reaching the handle and continued the identical prompt to preserve the approach history (R0206).
+
+At **step 2**, the continuation again reached the cap with no detected grasp or placement (R0115–R0117). The arm endpoint was farther back, and both utensils remained visible on the shelf (R0118–R0120). Thus, the first continuation did not convert proximity into a grasp.
+
+The video independently shows an initial advance toward the shelf at approximately **0–4.5 s**, followed by a prolonged near-stationary pose through approximately **29.4 s**, without visible utensil transport (R0004–R0030). A withdrawal and renewed movement follow around **30.5–33.9 s** (R0031–R0034). These are visual phases, not exact boundaries of the two calls.
+
+### 3. Successful staging movement, followed by another stalled VLA pair
+
+After two unsuccessful calls, the Planner re-localized the whisk handle (R0207–R0208). Back-projection gave a median near **[0.746, −0.321, 1.442]** (R0178). It then commanded an open-gripper staging position above and offset from that point.
+
+At **step 3**, `move_to` reached its requested staging position with a reported final error of approximately **8.4 mm** in 16 steps (R0122). The close-up placed the whisk near the center of view (R0126). This is a genuine positioning success, but neither a grasp nor placement: the task predicates remained false for utensil insertion and overall success (R0123–R0124).
+
+The Planner restarted the full-task skill and allowed another identical continuation (R0209–R0211):
+
+- **Step 4:** 320 action steps, cap reached, no detected grasp, open gripper (R0129).
+- **Step 5:** the same outcome after another 320 action steps (R0136).
+
+Close-ups at both endpoints show the whisk still on the shelf, with its handle ahead of the open fingers; the wooden utensil and bottle also remain present (R0133–R0134, R0140–R0141). The end effector descended from the staging height, but this did not establish the required object–gripper relationship.
+
+Correspondingly, the video shows repeated advance/withdrawal movements and renewed holds around **35–65.6 s**, rather than a lift-and-carry sequence. Particularly stable intervals occur around **38.5–43 s**, **47.5–52 s**, and **58.8–65.6 s** (R0035–R0062). No clear shelf-to-drawer transfer is visible.
+
+### 4. Scripted fallback fails before completing its approach
+
+The Planner next refined the handle location using wrist-camera back-projection. Its median was approximately **[0.7481, −0.3247, 1.4365]** (R0185–R0186), close to the earlier localization. It requested a `scripted_grasp` at the rounded position with a −0.008 vertical offset (R0187).
+
+At **step 6**, this fallback returned:
+
+- `ok: false`;
+- failure stage: **`approach`**;
+- 200 executed steps;
+- reported `final_dist` approximately **0.0735**;
+- gripper still open, approximately 0.0399 (R0143).
+
+This is a distinct, explicitly reported approach-control failure—not evidence of a completed grasp that subsequently slipped. The internal approach waypoint is not supplied, so its reported distance should not be treated as the exact distance to the requested object point.
+
+The robot also changed configuration substantially: between steps 5 and 6 its base shifted approximately **6.1 cm**, and its orientation changed (R0135, R0142). The utensils remained on the shelf (R0147–R0148).
+
+The video shows a conspicuous upright arm reconfiguration and gradual viewpoint change around **66.7–75.8 s** (R0063–R0071). This broadly agrees with a major pose change, but cannot be assigned exactly to the scripted call.
+
+### 5. Re-localization and arm-focused retry do not recover acquisition
+
+The Planner interpreted the fallback failure as suggesting stance-limited access, then re-localized and considered a forward adjustment (R0213). The subsequent wrist estimate remained near the earlier handle coordinates (R0190).
+
+A navigation-map query restricted to heights 0–0.12 returned no clusters (R0191–R0192). The Planner therefore declined an unverified forward move and chose `rldx_arm`, describing the base as clamped (R0214). The empty query supports lack of usable mapped evidence in that query—not proof that no traversable floor existed.
+
+At **step 7**, the arm-focused call again ran to its cap without a detected grasp. The end effector withdrew substantially, ending at height approximately 1.220, while the utensils remained on the shelf (R0149–R0155).
+
+The Planner allowed one final continuation (R0215). At **step 8**, the arm rose again but still returned no detected grasp or placement (R0156–R0159). Final imagery shows **both utensils still on the source shelf** (R0162).
+
+Importantly, “base clamped” did not mean physically stationary: the arm-call results reported `base_clip: 0.1` with base drift of **0.051** and **0.010**, respectively (R0150, R0157).
+
+The video shows withdrawal around **76.9–82.6 s**, a prolonged lower pose, and a final rise toward the shelf around **103–107.4 s**. The whisk and wooden utensil remain visible on the shelf when unobstructed (R0072–R0099).
+
+### 6. Termination and grading
+
+The Planner saved an audit and ended the run as **stuck** (R0197–R0200). The recorded action sequence comprises four `rldx_skill` calls, two `rldx_arm` calls, one staging move, and one scripted grasp.
+
+Across all recorded endpoints, `utensil_in_drawer` and overall `success` remained false. At the final step, `gripper_far` was true, but this did not compensate for the missing placement condition (R0158–R0159).
+
+The audit write and `finish` completion are administrative outcomes, not additional physical verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Strongest supported diagnosis: persistent failure to acquire the utensil
+
+The process repeatedly reached or approached the whisk region but failed to transition into a confirmed closed grasp and lift. This conclusion combines open-gripper endpoint states, consistently negative grasp feedback, and repeated images of the whisk remaining on the shelf (R0108, R0115, R0129, R0136, R0150, R0157; R0112–R0162).
+
+The record does **not** support diagnosing a drop, failed drawer insertion, or release error: no established carrying phase precedes the failure.
+
+### Access or approach constraints are plausible, but not proven
+
+If the required gripper orientation or approach path was constrained by stance, shelf geometry, or robot kinematics, that could explain both repeated near-target stalls and the scripted approach failure. The failed approach and accompanying base/configuration change support investigating this possibility (R0142–R0143).
+
+Counterevidence limits a stronger claim: the staging move succeeded, and the robot repeatedly approached the target region (R0122, R0126). That demonstrates access to a nearby pose—not necessarily to a feasible grasp pose. No joint-limit, collision, or force evidence identifies the actual constraint.
+
+### Localization error remains possible
+
+Thin handles and low-resolution depth selection could yield a valid point on an unintended surface or an unsuitable grasp location. However, the repeated agentview and wrist estimates agree reasonably well, and the whisk is clearly recognizable in the close-ups (R0178, R0186, R0190; R0126, R0140). Gross object misidentification is therefore less supported than a finer grasp-position, orientation, or approach problem.
+
+### VLA stalling is observable; its internal cause is unknown
+
+Each individual VLA invocation consumed its configured 40-chunk limit. The plateaus and repeated open-gripper endpoints are consistent with a policy failing to progress from approach to grasp. They do not establish whether the underlying cause was perception, action selection, constrained motion, or another implementation detail.
+
+Likewise:
+
+- `ok: true` means those calls executed, not that the task succeeded.
+- `peak_lift`, including 0.248 on the final call, does not establish a utensil lift when no object is identified as held (R0157).
+- Offline `vla_desync` flags do not establish a causal synchronization defect; they were true at initialization and after analytic actions, but false after the VLA calls (R0164, R0180, R0188, R0196).
+
+### Planner recovery was varied, but did not resolve the bottleneck
+
+The Planner did not repeat one unchanged command indefinitely: it tried continuation, re-localization, staging, scripted grasping, and arm-focused control. Nevertheless, each recovery returned to an unresolved acquisition problem. The later continuations lacked confirmed object progress, and the wooden utensil never received a separately established acquisition attempt.
+
+Drawer occlusion remained a destination-planning limitation, but the evidence does not show that it caused the earlier grasp failure.
+
+## Final synthesis
+
+**This was an acquisition-stage stall, not a demonstrated transport or placement failure.** The robot approached the whisk repeatedly, successfully reached one staging pose, then failed a scripted approach and withdrew during subsequent retries. Neither utensil was demonstrably acquired or transferred; final imagery and task grading agree on persistent non-completion.
+
+The narrowly supported follow-up is to distinguish **grasp-point/orientation error from approach feasibility or control failure**, rather than simply extending identical capped calls. The evidence does not justify a specific base movement, downward correction, or collision explanation. Successful positioning and completed tool calls should remain separate from verified grasp and drawer-placement progress.

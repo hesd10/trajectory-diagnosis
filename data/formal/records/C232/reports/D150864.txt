@@ -1,0 +1,136 @@
+# C232 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move the **steak from the fridge onto any freezer shelf**, then close both doors (R0001). The observed outcome was **a different object transferred, followed by door closure and unsuccessful recovery**.
+
+The evidence includes sampled video frames, step-linked camera images, robot/tool records, task predicates, and historical Planner commentary. Video seconds and tool steps have **no established exact correspondence**; they are cited separately below (R0002–R0003). Frame zero is not guaranteed to be the reset state. Missing continuous depth, contact forces, high-resolution views, and internal policy state limit explanations of grasp mechanics and later stalls. Planner statements and its final audit are interpretations, not independent verification.
+
+## Chronological process and important findings
+
+### 1. Initial inspection distinguished the steak from nearby objects
+
+At step 0, both compartments were open. The images show:
+
+- A thin red steak on the right-hand fridge shelf.
+- A purple cylindrical container on the shelf above it.
+- A silver bottle-shaped object on a left-hand freezer shelf.
+
+The initial task feedback classified both distractors as in place and the target as not in the freezer (R0102, R0104–R0106). The video likewise shows this arrangement at approximately 0–4.7 seconds (R0004–R0007).
+
+The Planner identified the steak and queried back-projections for intended steak and freezer-shelf locations. Both queries returned valid coordinates, but valid depth points alone do not establish semantic identity or grasp feasibility (R0179–R0182, R0213–R0214). It then invoked the full-task VLA skill. The recorded skill arguments contained the task sentence, **not explicit target coordinates or an object-specific corrective instruction** (R0185).
+
+Thus, there is evidence of reasonable initial inspection, but not evidence that the Planner’s localization constrained the skill’s subsequent object selection.
+
+### 2. Early manipulation engaged the purple distractor rather than the steak
+
+The arm approached the upper-right shelf, near the purple container, around 6.25 seconds. Subsequent frames show repeated local movements there; by 10.95–18.75 seconds, the purple object is displaced or associated with the gripper while the steak remains below (R0008–R0016). Occlusion prevents assigning an exact first secure-grasp instant.
+
+At tool step 1:
+
+- `grasp_detected` was true.
+- `grasp_obj` was `fridge_distractor`.
+- Terminal `grasp_contact` and `grasped` were false.
+- The distractor-in-place predicate remained true, and no target-placement progress was recorded (R0108–R0109).
+
+The close-up image shows the purple container lying sideways near the gripper (R0112). This supports engagement with the wrong object, but not a continuously maintained grasp throughout the call.
+
+The Planner described upper-shelf contact and chose to preserve the skill’s history by repeating the same full-task call (R0216, R0187). This was a Planner continuation decision; the particular arm and object movements were produced within the VLA execution.
+
+### 3. The wrong-object transfer became physically clear
+
+At approximately 20.3–23.45 seconds, the purple container travels leftward with the gripper across the compartment divider. By 31.25–32.8 seconds, it lies on the upper-left shelf as the gripper withdraws (R0017–R0025). The steak remains visibly on the right shelf.
+
+Step 2 images independently show the purple object on the left and the steak still on the right (R0118–R0120). Correspondingly:
+
+- `fridge_distractor_in_place` changed from true at step 1 to false at step 2.
+- `item_in_freezer` remained false.
+- The skill again reported detected engagement with `fridge_distractor`, but no terminal held object (R0115–R0116).
+
+Together, the images and feedback strongly support **transfer and release of the fridge distractor onto a freezer shelf**, rather than a failed steak grasp or a steak dropped during transport. The silver freezer object remained visibly on its shelf, and its preservation predicate stayed true.
+
+The Planner explicitly recognized the wrong-object transfer, yet continued the unchanged task prompt in the hope of correction (R0217, R0189). The error therefore was not merely discovered retrospectively.
+
+### 4. Door closure proceeded without the required steak transfer
+
+Following withdrawal, the steak and misplaced purple container remain visible in their respective compartments through approximately 45.3 seconds (R0026–R0033). The robot then interacts with the right door; it swings toward closure around 46.85–51.55 seconds. The left door subsequently closes around 57.8–59.35 seconds (R0034–R0042).
+
+The tool-step sequence supports the same broad progression:
+
+- **Step 3:** both closure predicates still false; the right door is partly swung inward (R0123, R0125–R0127).
+- **Step 4:** both closure predicates true, but the steak-placement predicate remains false and the fridge distractor remains displaced (R0130–R0132).
+
+This was genuine fixture progress toward one part of the requested end state, but **closure happened before the necessary object transfer**. It also hid the unresolved objects behind the doors.
+
+The Planner continued the door interaction at step 3 and, after step 4, acknowledged that both doors were closed without the steak transfer. It again invoked the same skill, now hoping it would reopen the fridge (R0218–R0219, R0191–R0193). No explicit door-only command appears; the closure behavior occurred within repeated full-task VLA calls.
+
+### 5. Further calls stalled near the handles
+
+At step 5, the freezer-closed predicate reverted to false while the fridge remained closed. The Planner interpreted this as a slight freezer reopening (R0137, R0220). Steps 6 and 7 retained that same task state, with no detected object grasp and very small reported base drift—0.004 and 0.001 respectively (R0143–R0151).
+
+The video shows a prolonged interval of small wrist/gripper movements near the lower handle region, roughly 65.6–112.45 seconds, without substantial access to either compartment (R0046–R0076). The doors look nearly closed in these low-resolution views. That does not contradict the freezer predicate: a small angular gap or closure-threshold crossing could be visually subtle. The supplied evidence does not establish its magnitude or exact onset.
+
+The Planner initially allowed the fixture interaction to continue, then recognized no visible progress, permitted one additional repeat, and finally declared two calls stalled (R0220–R0222). These later calls differ from early productive manipulation: they produced neither target transport nor meaningful renewed access.
+
+### 6. The manual recovery motion failed to achieve its requested displacement
+
+After step 7, the Planner back-projected points it interpreted as the fridge handle and proposed retracting and raising the hand (R0199–R0200, R0222–R0223). It issued:
+
+`move_delta: [0.07, -0.12, 0.20]`
+
+The call returned `ok: false` after 80 steps, with a final target distance of approximately **0.362 m** (R0157). The recorded end-effector height actually fell from about **0.917 m to 0.774 m**, rather than achieving the requested upward displacement (R0149, R0156). Both doors were classified closed afterward (R0158).
+
+This establishes failure of the requested repositioning—not successful “free-space” restaging. The Planner itself acknowledged the failure (R0224). The simultaneous freezer-closure change does not prove whether the hand pushed it shut, the door settled, or another interaction occurred.
+
+The raw result also marks `vla_desync: true` after this manual action, returning to false after the next skill call. Without documented flag semantics, it is not evidence of a sensor or controller malfunction (R0202, R0204).
+
+### 7. Two final skill calls did not recover access or transfer the steak
+
+The Planner requested a “fresh” full-body attempt and then one continuation, both using the original task prompt (R0224–R0225, R0203, R0205). Steps 9 and 10 show hand repositioning but no detected object grasp or task-predicate improvement (R0164–R0173).
+
+Later video frames show broader arm withdrawals and returns toward the handles, approximately 118.7–148.4 seconds, without a substantial door opening or visible payload (R0080–R0099).
+
+The final recorded state was:
+
+| Condition | Final feedback |
+|---|---|
+| Steak in freezer | False |
+| Fridge closed | True |
+| Freezer closed | True |
+| Fridge distractor in place | False |
+| Freezer distractor in place | True |
+| Task success | False |
+
+These are step-10 benchmark results, not merely the Planner’s summary (R0172–R0173). The Planner subsequently saved an audit and finished with status `stuck` (R0207–R0210). Those reporting operations added no physical verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Wrong-object selection is established; its internal cause is not
+
+The strongest diagnosis is **incorrect object selection during VLA manipulation**: the skill engaged the upper purple container and transported it to the destination while leaving the steak visible below.
+
+If the skill failed to ground “steak” to the correct visual object, semantic confusion could explain this. Alternatively, the upper container may have attracted a learned or more accessible grasp behavior. The record cannot distinguish these mechanisms. Counterevidence to a general Planner identification failure is that the Planner initially identified the steak correctly and later explicitly recognized the distractor transfer (R0213, R0217).
+
+### Continuing after recognition failed to correct the task sequence
+
+The Planner knowingly continued after the wrong-object placement. The skill then executed door closure rather than correcting the transfer. This is consistent with a policy advancing through a transfer-and-close sequence despite selecting the wrong payload, but there is no internal phase trace proving that mechanism.
+
+Continuation was not wholly motionless or arbitrary: it produced door movement and later a small freezer-state change. Nevertheless, those changes did not resolve the failed prerequisite, and the subsequent repeats exhausted their budgets without target progress.
+
+### The late stall may involve geometry or contact, but no specific mechanism is proven
+
+The near-door posture, small repeated motions, and failed manual displacement are compatible with an obstructed approach, unsuitable arm configuration, ineffective handle engagement, or controller tracking difficulty. Missing force and continuous 3D evidence prevents choosing among them. Reported base displacement during earlier closure calls is real, but cannot by itself be labeled unintended drift or the cause of failure (R0122, R0129).
+
+False grasp-contact flags also do **not** establish absence of all door contact: visible door motion occurred during calls with those flags false.
+
+### Tool completion and task success remained separate
+
+There were nine invocations of the same VLA skill and one manual motion. Each VLA call returned `ok: true` but `status: cap`, after 40 chunks and 320 applied action steps; none returned task success. These results establish execution to the call limit, not successful manipulation. Likewise, `peak_lift` does not identify a lifted steak, particularly when detected grasp identity was a distractor or absent (R0108–R0171).
+
+After closure, the steak’s exact final pose is occluded. Its last clear observation is inside the fridge; final feedback establishes only that it was **not in the freezer**.
+
+## Final synthesis
+
+The robot successfully moved an object between compartments and closed both doors, but moved the **purple fridge distractor instead of the steak**. The Planner recognized that error, continued unchanged full-task calls, and obtained premature closure rather than correction. Later handle-level repetitions, one unsuccessful manual repositioning, and two further skill calls did not restore productive access.
+
+Narrowly supported avoidance measures are to verify **payload identity before transport** and **target placement before closure**, and to reassess repeated calls once they stop changing the unresolved task conditions. This record does not support prescribing a particular recovery pose or motion, nor claiming that such changes would necessarily have succeeded.

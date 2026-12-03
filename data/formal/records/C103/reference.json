@@ -1,0 +1,228 @@
+{
+  "case_id": "C103",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The initial arm-only attempts repeatedly approached the toaster oven's front-right controls, reoriented the gripper, withdrew to the right, and approached again without recorded task completion.",
+      "necessary_components": [
+        "The intended task was setting the toaster oven timer.",
+        "Visible interaction was concentrated around the oven's front-right control bank.",
+        "Approach and wrist reorientation were followed by withdrawal and renewed approach.",
+        "The initial arm-only phase did not receive success feedback."
+      ],
+      "auxiliary_evidence": [
+        "Initial depth queries sampled the oven and control area.",
+        "Three rldx_arm calls returned capped results."
+      ],
+      "importance": "Establishes the actual manipulation effort and its lack of accepted progress, rather than suggesting that the robot never reached the appliance.",
+      "evidence": [
+        "R0001: timer-setting task.",
+        "R0104-R0127 state images: initial configuration, proximity to controls, withdrawal, and renewed approach.",
+        "R0004-R0038, video frames 0-948: early approach, wrist reorientation, withdrawal, and return.",
+        "R0173, R0175: initial depth returns.",
+        "R0177, R0179, R0181: arm-only commands and unsuccessful checkpoints."
+      ],
+      "time_scope": "Tool steps 0-3, streams 56-234. Separately, early visual sequence approximately 0-47.4 video seconds; exact cross-clock mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Visible wrist rotation proves that the timer knob rotated."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "BOUNDARY",
+      "core_event": "The first attempt produced an engagement report that did not establish a verified timer grasp; subsequent arm attempts no longer reported engagement.",
+      "necessary_components": [
+        "The first result reported a detected grasp or engagement.",
+        "That same result reported no grasp contact and identified no grasped object.",
+        "Later arm results reported no grasp.",
+        "These reports do not establish a secure grasp of the task's timer."
+      ],
+      "auxiliary_evidence": [
+        "R0177 records grasp_detected=true and grasped=true alongside grasp_contact=false and grasp_obj=null.",
+        "R0206 shows that the executing robot interpreted the first result as engagement and continued."
+      ],
+      "importance": "Preserves the consequential mixed feedback without converting it into either proven timer manipulation or proven absence of all contact.",
+      "evidence": [
+        "R0177: mixed first-attempt grasp feedback.",
+        "R0179 and R0181: subsequent negative grasp reports.",
+        "R0111-R0113: gripper close to the control panel, with restricted wrist visibility.",
+        "R0206: contemporaneous interpretation and continuation decision."
+      ],
+      "time_scope": "Tool steps 1-3; first result at stream 151 and interpretation at stream 189. Exact video alignment unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The robot securely grasped the timer.",
+        "The mixed fields prove a particular sensor or controller fault."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "The first explicit staging recovery failed to move the gripper to the requested approach position in front of the controls.",
+      "necessary_components": [
+        "After the initial arm attempts, the control area was re-localized.",
+        "A move intended to open and stage the gripper in front of that area was commanded.",
+        "The move failed to reach its target, leaving the gripper close to the oven."
+      ],
+      "auxiliary_evidence": [
+        "The requested staging point was approximately 15 cm in front of the localized area.",
+        "The returned positional miss was approximately 0.147 m after 200 steps.",
+        "vla_desync changed to true in the move result; this does not establish its cause."
+      ],
+      "importance": "Identifies a failed recovery intervention rather than treating the entire execution as uninterrupted skill repetition.",
+      "evidence": [
+        "R0183: renewed agentview localization.",
+        "R0208-R0209: stated recovery intent.",
+        "R0185: staging command and failed move result.",
+        "R0125-R0126 compared with R0132-R0134: gripper remains near the control region."
+      ],
+      "time_scope": "Re-localization at stream 273 through tool step 4, stream 321; before the next skill call at stream 368. Exact video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A collision, mechanical jam, or unreachable target is the established cause."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "The robot switched to the full-body skill for recovery, but renewed motion around the controls still produced no accepted completion.",
+      "necessary_components": [
+        "The execution changed from the arm-only skill to the full-body skill while retaining the timer-setting task.",
+        "The arm cleared the oven and subsequently returned near its right-side control area.",
+        "The resumed attempts ended without reported grasp contact or task success."
+      ],
+      "auxiliary_evidence": [
+        "Two rldx_skill calls occurred before the next staging intervention.",
+        "Both returned capped results.",
+        "The recorded base position changed little during these calls."
+      ],
+      "importance": "Captures the change in recovery strategy and distinguishes renewed physical motion from successful task progress.",
+      "evidence": [
+        "R0210: stated switch to a skill able to adjust both base and arm.",
+        "R0187 and R0189: changed action type, unchanged task, capped results, and unsuccessful feedback.",
+        "R0139-R0148: arm clear of the oven and then back near the controls.",
+        "R0047-R0068, video frames 1199-1784: renewed approach, withdrawal, and return."
+      ],
+      "time_scope": "Tool steps 5-6, streams 368-407. Separate visual sequence approximately 59.95-89.2 seconds; exact tool/video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Negative endpoint contact reports prove that no contact occurred anywhere within either call."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "LOCAL",
+      "core_event": "A second staging recovery, based on wrist-view localization, also missed its target and displaced the base backward while leaving the gripper above the requested control-level approach.",
+      "necessary_components": [
+        "The controls were re-localized using the wrist view before the second staging move.",
+        "The requested motion was a lowered approach in front of the controls.",
+        "The move failed.",
+        "The base moved backward away from the counter, and the gripper ended substantially above the requested approach height."
+      ],
+      "auxiliary_evidence": [
+        "The requested stand-off was approximately 12 cm.",
+        "The base shifted approximately 0.30 m backward.",
+        "The returned miss was approximately 0.361 m; requested and returned heights were approximately 1.093 m and 1.318 m.",
+        "The move result recorded vla_desync=true."
+      ],
+      "importance": "This recovery changed the robot's working geometry adversely, explaining why the final attempts began from a different pose.",
+      "evidence": [
+        "R0191 and R0147: wrist localization and its original image.",
+        "R0213: intended lowered approach.",
+        "R0189 compared with R0193: base displacement, requested position, actual endpoint, and failure.",
+        "R0146-R0148 compared with R0153-R0155: wider counter view and high gripper pose after the move.",
+        "R0068-R0076, video frames 1784-2007: retreating viewpoint and arm reconfiguration."
+      ],
+      "time_scope": "Tool step 6 to step 7, localization stream 444 and move stream 476. Separate visual transition approximately 89.2-100.35 seconds; exact alignment unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The backward displacement was a separately commanded navigation maneuver.",
+        "The desynchronization flag establishes the physical cause of the displacement."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "MAIN",
+      "core_event": "Final full-body recovery attempts moved the arm away to the right and then into a high pose, but the execution ended explicitly stuck rather than successful.",
+      "necessary_components": [
+        "Further full-task skill attempts followed the second staging failure.",
+        "The late trajectory included withdrawal to the right and ended with the gripper raised above the control region.",
+        "No recorded checkpoint reported task success, including the final state.",
+        "The execution explicitly finished with status stuck."
+      ],
+      "auxiliary_evidence": [
+        "The last two skill results were capped and reported no grasp contact.",
+        "The final simulator termination field was false; the explicit finish call supplied the stuck outcome.",
+        "The base remained near its displaced position."
+      ],
+      "importance": "Preserves both the unsuccessful final recovery and the actual stopping outcome, without mistaking a completed tool call for task completion.",
+      "evidence": [
+        "R0195 and R0197: continued task commands, final endpoint states, and unsuccessful results.",
+        "R0160-R0169: rightward withdrawal followed by the final raised-arm configuration.",
+        "R0077-R0099, video frames 2035-2648: late motion and final pose.",
+        "R0171, R0177, R0179, R0181, R0185, R0187, R0189, R0193, R0195, R0197: success remains false at every recorded state.",
+        "R0200-R0201, stream 588: explicit finish with status stuck."
+      ],
+      "time_scope": "Tool steps 8-9 and finish at stream 588. Separate late visual interval approximately 101.75-132.4 seconds; exact cross-clock mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The task completed because the skill returned ok=true.",
+        "The simulator automatically terminated the episode successfully."
+      ]
+    },
+    {
+      "event_id": "K07",
+      "dimension": "BOUNDARY",
+      "core_event": "The exact physical timer actuation and powered-on state cannot be resolved independently from the available pixels and feedback.",
+      "necessary_components": [
+        "Near-control motion is observable, but a timer-specific angular change is not reliably established.",
+        "Unsuccessful acceptance feedback does not prove that every knob remained physically unchanged.",
+        "The precise contact mechanism and physical reason for noncompletion remain unknown."
+      ],
+      "auxiliary_evidence": [
+        "The gripper repeatedly occludes the controls.",
+        "Wrist snapshots offer additional views but not a continuous, readable timer trajectory."
+      ],
+      "importance": "Prevents the confirmed unsuccessful outcome from becoming an unsupported claim about exact knob motion, contact, or failure cause.",
+      "evidence": [
+        "R0004-R0099: inspected agentview samples show the motion but do not resolve a continuous timer-angle trajectory.",
+        "R0105, R0112, R0119, R0126, R0133, R0140, R0147, R0154, R0161, R0168: inspected wrist snapshots and visibility limits.",
+        "R0177-R0197 relevant action results: engagement and success feedback, not timer-angle measurements."
+      ],
+      "time_scope": "Entire execution, tool steps 0-9 and video 0-132.4 seconds; exact mapping unknown.",
+      "assessability": "UNRESOLVED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The timer certainly never moved.",
+        "The oven was visibly proven on.",
+        "A specific grasp, collision, localization, or synchronization failure is the established physical cause."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json, entire file; R0001-R0003 and original video metadata.",
+    "All 96 original sampled video images R0004-R0099, spanning frames 0-2648.",
+    "All 30 state images: R0104-R0106, R0111-R0113, R0118-R0120, R0125-R0127, R0132-R0134, R0139-R0141, R0146-R0148, R0153-R0155, R0160-R0162, R0167-R0169.",
+    "Original raw-result tool reads: R0171, R0173, R0175, R0177, R0179, R0181, R0183, R0185, R0187, R0189, R0191, R0193, R0195, R0197.",
+    "Termination records R0200-R0201 and contemporaneous intent text R0206, R0208-R0210, R0213; supplied state, command, and runtime-text records were also inspected."
+  ],
+  "limitations": [
+    "The inspected video evidence consists of sampled original frames, not every frame; brief intervening events cannot be excluded.",
+    "Images are 256 by 256 pixels, with control-panel occlusion and no continuous wrist or navigation-camera video.",
+    "Continuous depth, audio, contact force, a precise 3D scene graph, and full simulation states are unavailable.",
+    "Video presentation time, tool steps, and stream/wall-clock time are distinct; exact alignment is unknown.",
+    "Runtime commentary supports intent and decisions, not independent proof of timer engagement. Offline fields are not automatically Planner knowledge.",
+    "Logged vla_desync changes do not establish an implementation definition or a causal physical mechanism."
+  ],
+  "protocol_issues": []
+}

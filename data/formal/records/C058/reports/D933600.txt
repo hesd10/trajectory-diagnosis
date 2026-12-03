@@ -1,0 +1,125 @@
+# C058: Lettuce-washing trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **wash the lettuce in the sink by running water over it** (R0001). The robot activated the faucet, transported a lettuce-filled colander into the sink, and obtained partial washing credit. It then failed to restore productive positioning after releasing the container beside the stream.
+
+This diagnosis uses only the supplied images, tool records, state feedback, and historical Planner text. Important limitations:
+
+- Video seconds and tool steps have **no established exact correspondence**; they are cited separately (R0002–R0003).
+- The supplied video frames are sampled, low-resolution views. Contact forces, continuous depth, and complete object trajectories are unavailable.
+- `washed_time` is a benchmark counter with unspecified units and acceptance threshold—not necessarily elapsed seconds.
+- Historical strategy notes and Planner explanations are evidence of decisions or beliefs, not verified physical causes. Offline-only fields are not assumed to have been Planner-visible.
+
+## Chronological process and findings
+
+### 1. Initial inspection and faucet activation
+
+At step 0, the robot faced a double-basin sink with its arm near the faucet. The initial views did not clearly expose the lettuce; the Planner explicitly reported that limitation and localized the basin and faucet before issuing the full-task instruction (R0104–R0106; R0248–R0249; R0202–R0205).
+
+The Planner also read a strategy note advocating a separate faucet instruction followed by the composite wash skill. In this run, however, it issued the composite instruction directly; no separate faucet-action call is recorded (R0200–R0201, R0206). That difference is not itself evidence of failure.
+
+**Observed progress:** the arm approached the faucet during approximately 3.55–10.7 s, and a blue water stream is clearly visible by 12.5 s (R0006–R0011). Step-1 images independently confirm running water (R0111–R0113).
+
+The first VLA invocation ended with `ok: true`, but also `status: cap`, 320 applied action steps, no detected grasp, and `washed_time: 0` (R0108–R0110). Thus, it achieved a useful prerequisite—not the washing task.
+
+### 2. Container acquisition and transport
+
+The Planner recognized the running faucet and continued the identical task instruction to preserve skill history (R0251; R0208).
+
+In the video, the arm reaches leftward around 17.85–25.0 s. By 26.8 s, it carries a perforated gray colander containing green lettuce; it then moves the assembly over the sink toward the stream through approximately 32.15 s (R0014–R0022).
+
+Step-2 feedback identifies the grasped object as **`lettuce_container`**, with grasp contact and `grasped: true` (R0115). The images support that identity: the robot is manipulating the container, while the lettuce remains inside it (R0118–R0120). There is no evidence that the robot separately grasped the lettuce.
+
+This call again reached its execution cap. Washing credit was still zero at its endpoint (R0115–R0117). The successful acquisition therefore did not yet establish sufficient water exposure. The Planner localized the visible contents and continued without an intervening manual motion (R0210–R0212; R0252–R0253).
+
+### 3. Partial washing, followed by release beside the stream
+
+The next invocation produced the only recorded increase in washing credit: **0 → 17 at step 3**. Success remained false (R0123–R0124).
+
+The associated physical sequence is visible in the sampled video:
+
+- Around **33.9–37.5 s**, the container is held close to the running stream while the arm changes its position and orientation (R0023–R0025).
+- By **39.3 s**, the colander is down in the right basin and the gripper has separated from it. The visible stream falls to the container’s left rather than centrally onto the lettuce (R0026).
+- At **41.05–46.4 s**, the container remains there while the arm stays above and to its right (R0027–R0030).
+
+Step-3 feedback likewise reports a previously detected container grasp but no current grasp contact and `grasped: false`; its endpoint images show the released container beside the stream (R0122, R0125–R0127).
+
+These observations support **partial water exposure followed by loss of effective stream alignment**. They do not establish whether the release was an intended placement, an unintended opening, or a slip. Nor can the exact counter-increment interval be assigned to particular video frames.
+
+### 4. Continued execution without renewed contact or washing
+
+After seeing the counter rise, the Planner continued the same task instruction. Following one nonproductive call, it recognized that the container was resting beside the stream and allowed one further continuation (R0254–R0255).
+
+Both calls, steps 4 and 5, reached their caps with no detected grasp/contact and no additional washing credit (R0129–R0138). Their endpoint images show the container still in the basin while the arm operates nearer the faucet (R0132–R0141).
+
+The video shows a corresponding prolonged nonproductive configuration: from roughly **50–80 s**, there are small arm adjustments near the faucet, but no visible container relocation into the stream (R0032–R0049). This is not simply a failure label: the essential object–water relation remains unchanged despite continued execution.
+
+Importantly, the plateau began **before any manual recovery motion**.
+
+### 5. First localized repositioning: endpoint reached, task not recovered
+
+After two calls without contact or progress, the Planner localized the lettuce near `[0.310, −2.029, 0.819]` and commanded the open gripper approximately 20 cm above it (R0218–R0220; R0256–R0257).
+
+At step 6, `move_to` reached its requested endpoint within approximately **3.2 mm**, returning `ok: true` (R0143). This establishes successful end-effector repositioning only. It neither grasped nor moved the colander, and washing credit remained 17 (R0144; R0146–R0148).
+
+The Planner then restarted and continued the full-task skill. Steps 7 and 8 again capped without detected grasp/contact or counter growth (R0150–R0159). Their endpoint images show the arm back near the faucet and the lettuce-containing colander still in the basin (R0153–R0162).
+
+### 6. Closer repositioning and arm-only attempts
+
+The Planner next localized the container region again and requested an approach about 12 cm above the lettuce (R0226–R0230; R0260–R0261).
+
+The step-9 move succeeded geometrically, with approximately **4.6 mm** endpoint error. A close camera view clearly showed the lettuce inside the perforated container (R0164, R0168). Nevertheless, the counter remained unchanged (R0165).
+
+The Planner switched to `rldx_arm`, retaining the complete wash instruction, and allowed two invocations (R0232–R0235; R0262–R0264). Both capped without grasp/contact or further washing credit (R0171–R0180). Although called “arm-only,” their feedback still reported small base drift; the record does not establish a perfectly fixed base.
+
+The video shows an approach toward the colander around **117.85 s**, followed by withdrawal and a return to the faucet-side configuration around **123.2–128.55 s** (R0070–R0076). There is no visible successful regrasp or container repositioning. Exact assignment of those frames to a specific call remains unknown.
+
+### 7. Scripted grasp and clearance recovery both fail
+
+After another localization, the Planner commanded a scripted grasp at approximately `[0.305, −2.019, 0.817]` (R0236–R0238).
+
+This attempt failed at the **approach stage**, not at a demonstrated grasp closure: step 12 returned `ok: false`, 200 steps, approximately **0.191 m** reported residual distance, and an open gripper (R0185). The statement that the lettuce was “accessible” was a Planner judgment, not an established reachability result (R0265).
+
+The Planner then hypothesized a constraint near the faucet and requested an approximately 20 cm upward clearance move (R0266; R0240). Step 13 also failed after 200 steps, with approximately **0.141 m** residual error (R0192). End-effector height increased by only about 6 cm between the recorded endpoints (R0184, R0191), so there was some motion but not the commanded clearance.
+
+Final images show the colander still in the right basin, the arm near the faucet, and water still running (R0195–R0197; R0099 at 169.6 s). The counter remained 17 and success false. The Planner saved its report and explicitly finished with status `stuck`; this was not an automatic success termination (R0193–R0194; R0242–R0245).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most strongly supported: effective water alignment was not maintained
+
+The container’s release beside the visible stream, the subsequent stable placement, and the persistent counter plateau jointly support this explanation (R0026–R0030; R0123–R0138).
+
+A permanently inactive faucet is a poor competing explanation: running water is visible early, during the plateau, and at the end. However, the images do not measure exact water–lettuce intersection or reveal the benchmark’s exposure rule.
+
+### Repeated faucet-side behavior prevented recovery
+
+After successful manual staging, later VLA calls returned to similar faucet-side configurations without reacquiring the container (R0143–R0159; R0164–R0180). This is consistent with a policy repeatedly selecting an unproductive behavior.
+
+Possible mechanisms include ambiguous visual input, failure to recognize the current subtask, or difficulty generating a feasible regrasp. The record cannot distinguish them. Close views at some endpoints emphasize faucet/sink geometry rather than the lettuce, but this does not establish what all policy inputs contained or prove a perception failure.
+
+### Physical constraint is plausible, not demonstrated
+
+The failed scripted approach and failed upward clearance move support a genuine late-stage motion difficulty (R0185, R0192). Collision, kinematic limitations, unfavorable orientation, or controller convergence problems are competing possibilities.
+
+The Planner’s specific “constrained near the faucet” explanation remains conditional (R0266). There are no force or collision records proving a jam. Earlier successful approach moves also argue against claiming that the entire basin region was always unreachable.
+
+### Manual interruption cannot explain the original stall
+
+Offline raw results mark `vla_desync: true` after manual moves and false after subsequent VLA calls (R0221, R0223, R0231, R0233). Those flags could be relevant to later continuity, but their operational meaning is not supplied. More importantly, the counter had already stopped increasing during uninterrupted continuations at steps 4–5 (R0215–R0217).
+
+### Tool completion and task completion were distinct throughout
+
+Each of the nine VLA invocations exhausted the same 40-chunk/320-action-step allowance. `ok: true` did not mean washing succeeded. Likewise:
+
+- The two successful staging moves proved endpoint arrival, not grasp feasibility.
+- `peak_lift` values did not independently prove object lifting.
+- The final scripted grasp failed before completing its approach.
+- The strategy note’s claimed successful counter value of 28 is not a verified acceptance threshold for this run (R0201).
+
+## Final synthesis
+
+This run achieved **faucet activation, container acquisition, transport, and partial washing credit**. The decisive deterioration was the transition from holding the colander near the stream to leaving it beside the stream. Subsequent VLA continuations did not reacquire or realign it; two geometrically successful staging moves did not change that outcome. Later scripted recovery also encountered unresolved motion failure.
+
+The narrowly supported avoidance lesson is to treat **stream alignment, sustained washing-credit growth, and actual reacquisition** as separate postconditions—not infer them from running water, successful movement calls, or capped skill completion. The evidence supports reassessing stalled behavior rather than indefinitely repeating it, but it does not establish a specific alternative grasp, waypoint, or controller change that would have succeeded.

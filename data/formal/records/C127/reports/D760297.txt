@@ -1,0 +1,113 @@
+# C127 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **preheat the oven by turning its temperature knob**; no target temperature was specified (R0001). The scene shows two knobs flanking a central control area above a closed oven door, with another dark appliance window above it (R0104). The Planner subsequently targeted the **right-hand knob**. Its numbered surround is visible in wrist images, supporting—but not independently proving—its identification as the temperature control (R0126, R0147).
+
+The evidence includes tool-step states, historical Planner statements, tool results, and sampled frames spanning 0–98.8 seconds. **Video seconds cannot be mapped exactly to tool steps**, and frame zero is not guaranteed to be the reset state (R0002–R0003). Continuous wrist imagery, contact forces, knob-joint measurements, and heating-state measurements are unavailable. Consequently, the record can establish unsuccessful graded execution and repeated poor hand–control alignment more firmly than it can establish that absolutely no contact or knob motion occurred.
+
+## Chronological process and important findings
+
+### 1. Inspection and localization: tool step 0
+
+The Planner inspected the environment and identified two controls before selecting an arm-only skill (R0163, R0193–R0196). Two back-projection queries returned valid point clusters with medians approximately:
+
+- `(5.285, −2.676, 1.283)`
+- `(5.289, −3.195, 1.276)`
+
+These are geometric tool outputs, not semantic confirmation of either knob’s function (R0165–R0168). The Planner asserted that both were reachable, but no independent reachability test is recorded (R0196).
+
+This was reasonable preparatory progress: the controls were visible and localization returned usable coordinates. It was not yet evidence of manipulation.
+
+### 2. First arm-only attempt and continuation: steps 1–2
+
+The Planner invoked `rldx_arm` twice with the unchanged complete task instruction, explicitly describing the second call as a continuation intended to preserve skill history (R0169, R0171, R0197). Preservation of that history is a Planner claim; the supplied records do not expose the skill’s internal memory.
+
+Each individual VLA invocation:
+
+- applied 320 action steps across 40 chunks;
+- reached `status: "cap"`;
+- returned `ok: true`;
+- reported no detected grasp/contact and no grasped object;
+- ended with benchmark `success: false` (R0108, R0110, R0115, R0117).
+
+The hand finished at heights of approximately **0.957 m and 1.009 m**, substantially below the localized control height of about 1.277 m. Endpoint images likewise show the hand below/right of the controls, while the wrist views show oven or cabinet surfaces rather than a centered knob (R0107, R0111–R0112, R0114, R0118–R0119).
+
+**Separate video evidence:** at 0–3.1 seconds the hand moves from panel height toward the right and downward (R0004–R0007). Across roughly 5.2–30.15 seconds it remains predominantly below/right of the panel, with changing wrist poses and extended intervals of little visible movement (R0009–R0033). This supports the same broad failure pattern, without assigning those frames to exact calls.
+
+### 3. First manual repositioning: step 3
+
+After recognizing that the hand was below the panel, the Planner re-localized its chosen right knob. The returned median, `(5.2852, −3.1954, 1.2772)`, closely matched the earlier estimate (R0173–R0174, R0198).
+
+It then commanded an open-hand `move_to` approximately 12 cm away in the negative-x direction, describing that offset as a free-space position toward the robot (R0175, R0199). The hand reached the requested position within about **3.9 mm**, and the gripper opened (R0121–R0122).
+
+This was a genuine **positioning recovery**: the wrist image clearly shows the knob and its surrounding markings, corroborating the Planner’s observation that the control was visible again (R0126, R0200). However, positional accuracy and visual access do not demonstrate a suitable grasp orientation or contact-ready pose. The claimed collision-free clearance is not independently measured.
+
+In the video, the hand rises toward the right control around 31.2–33.3 seconds and remains beside it through approximately 39.5 seconds (R0034–R0042). These frames show renewed proximity, not a confirmed grasp or turn.
+
+### 4. Arm-only retry and continuation: steps 4–5
+
+The Planner restarted the full-task arm skill, then continued it once more after observing movement away from the knob (R0177, R0179, R0200–R0201). Both calls again exhausted 40 chunks/320 action steps with no reported grasp/contact and `success: false` (R0129, R0131, R0136, R0138).
+
+The restored pose did not persist:
+
+- At step 4, the hand ended near `(5.264, −3.394, 1.104)`.
+- At step 5, it ended near `(5.122, −3.459, 1.071)`.
+
+Both positions were lower and laterally displaced from the localized control. Wrist views now faced blue cabinetry rather than the knob (R0128, R0133, R0135, R0140).
+
+The video independently shows the hand withdrawing rightward/downward around 40.55–43.7 seconds, followed by a long interval largely at or outside the right edge of the image through approximately 65.5 seconds (R0043–R0067). Limited visible movement is not proof that no controller actions were being applied.
+
+### 5. Second repositioning and full-body trials: steps 6–8
+
+The Planner re-localized the same control region, obtaining another similar median, `(5.2863, −3.1944, 1.2738)` (R0181–R0182). It then deliberately staged the open hand lower and offset from the first position, commanding `(5.166, −3.244, 1.224)` (R0183, R0202–R0203).
+
+The move ended about **11.9 mm** from its requested position. The knob was again clearly present in the wrist view (R0142–R0143, R0147). Thus, the second intervention also restored visual access, without establishing contact.
+
+The Planner next switched to `rldx_skill`, intending to permit base adjustment, and continued that mode once (R0185, R0187, R0204–R0205). Unlike the arm-only results, these calls reported `base_clip: null`; nevertheless, reported base drift remained small, **0.006 m and 0.003 m**. Neither call produced graded success or detected grasp/contact, and both again reached the action cap (R0150, R0152, R0157, R0159).
+
+At step 7, the knob was only partly visible at the wrist image’s upper-right edge; by step 8, the wrist view showed lower appliance/cabinet surfaces. The hand’s final height was approximately **1.042 m**, again below the control (R0154, R0156, R0161).
+
+In the video, renewed proximity occurs around 66.55–70.7 seconds, followed by repeated movements beside/below the panel through 98.8 seconds. No sustained knob-enclosing grasp or clear rotation is resolved in the supplied frames (R0068–R0099).
+
+### 6. Termination and grading
+
+The Planner saved a report and finished with status `stuck`, accurately counting **six skill calls and two manual repositionings** (R0189–R0192, R0206). The write confirmation establishes that the report was saved—not that its causal interpretation was independently verified.
+
+Benchmark success was false at every recorded step. Task progress remained **unknown**, because the progress field was empty; that is not a measured zero-progress trajectory (R0102–R0103, R0158–R0159). No later verification is supplied.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Strongest supported account: failure to convert proximity into manipulation
+
+The repeated pattern is **approach or manual restoration near the control, followed by skill motion below/beside it**, without a confirmed turn. Both manual moves achieved their requested positions and restored knob visibility, but subsequent VLA execution lost that favorable relationship (R0122, R0126, R0129; R0143, R0147, R0150).
+
+This supports a difficulty in visual targeting, approach-pose selection, or manipulation control. It does **not** identify which internal mechanism failed.
+
+### Localization or target-identity error remains possible
+
+Repeated coordinate estimates were consistent, and the resulting wrist views contained the intended physical knob. This weighs against a large, unstable localization error (R0168, R0174, R0182, R0126, R0147).
+
+However, consistency cannot exclude systematic projection error, an unsuitable offset, or semantic misidentification of the temperature control. The manual commands specified position and gripper state, not an explicit knob-aligned orientation (R0175, R0183). Visibility alone therefore does not establish a usable turning pose.
+
+### Reach, stance, or orientation constraints are not resolved
+
+Successful nearby positioning argues against a simple inability to reach the control region. Full-body execution also failed, which weakens—but does not eliminate—the explanation that arm-only base restrictions were decisive. The small actual base adjustments mean that switching modes did not constitute a strong test of a substantially different stance (R0122, R0143, R0150, R0157).
+
+### Contact and knob-state evidence are limited
+
+All six calls reported false grasp/contact fields, but their coverage for an attached rotary control is unspecified. They should not be expanded into proof of zero physical touch throughout execution. Conversely, close-looking video frames do not prove contact.
+
+The knob appears at different image angles in the two close wrist views, but the camera viewpoint also changes substantially; that difference is not reliable evidence of knob rotation (R0126, R0147). No measured rotation, temperature setting, or heater activation is provided.
+
+### No demonstrated infrastructure failure
+
+The tools returned normally, applied actions, and the manual moves reached their targets. Thus, `ok: true` signifies operational completion, not task success. The repeated `cap` results identify bounded executions that ended without reported success, not transport failures.
+
+Offline raw records contain `vla_desync: true` initially and after manual moves, followed by `false` after skill calls (R0164, R0176, R0178, R0184, R0186). Without flag semantics, this cannot establish stale observations or a synchronization fault, nor should it be assumed to have informed the Planner.
+
+## Final synthesis
+
+**This was a persistent failure to establish effective knob manipulation, despite two successful positional recoveries.** The Planner recognized unsuccessful execution, restored proximity twice, changed execution mode, and ultimately stopped rather than claiming success. Neither recovery produced a verified turn or successful task grade.
+
+Narrowly supported follow-up would distinguish **correct-control identity, knob-relative hand orientation/contact, and actual knob-angle change** before treating another completed skill call as progress. The evidence does not justify a particular rotation direction, force adjustment, calibration repair, or claim that simply extending execution would succeed.

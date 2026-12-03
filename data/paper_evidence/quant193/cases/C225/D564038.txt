@@ -1,0 +1,1673 @@
+{
+  "L1": {
+    "case_key": "2daa2d0f8fc7b054f6dfe6c81f0d8332371d822923317dd87302a8bc833a5dae",
+    "stage": "L1",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "R0001 requires moving both the cup and bowl from the counter into the dishwasher and closing its door. The scene contains a wooden counter with a dark sink, a dishwasher to its right with an exposed wire rack and open door, and a mobile manipulator that initially occludes much of the right counter. Initial benchmark feedback reports neither accepted dish placement nor door closure (R0102–R0103). Correct placement and overall success are assessed using the delivered benchmark feedback, not inferred from tool completion or pixels alone. The task-memory text in R0208 is only what the historical Planner received; its different cup-to-cabinet example establishes no facts about this execution.",
+    "objects": [
+      "CUP: white/light-colored cup with a pink-red interior, initially at the right counter-edge region, subsequently on the dishwasher rack; its handle and exact initial support are partly occluded.",
+      "BOWL: brown, wood-patterned bowl, visible on the far-right counter before transfer and later beside CUP on the wire rack.",
+      "DISHWASHER: gray appliance beneath/right of the counter; its open cavity and wire rack are the loading target.",
+      "DOOR: gray dishwasher door/panel with a long black exterior handle and dark control strip; distinct from the wire rack. Its exact hinge angle is not recorded.",
+      "RACK: silver wire dish rack visible in the dishwasher opening, supporting the two dishes after loading; precise extension depth is not measured.",
+      "ROBOT: white articulated arm, dark joints and two-finger gripper on a mobile base; the wrist camera moves with the arm.",
+      "COUNTER/SINK: wooden work surface, dark sink and faucet; stationary scene landmarks useful for recognizing viewpoint changes."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "The robot starts beside the counter and already-open dishwasher. The brown bowl is partly visible on the right counter; the arm obscures the cup region. The exposed rack is below the counter. Initial dish-placement, door-closed and success feedback are false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0004",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0102",
+          "R0103"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The first video frame is not guaranteed to be the reset state (R0002). The cup's initial position is not fully visible.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 0
+          },
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "Before manipulation, the Planner reads task-specific historical memory, explicitly recognizes the live two-dish/door task, queries a counter-height world map and back-projects image pixels near the visible rack region. It then delegates the full task to rldx_skill rather than issuing an object-specific manual pickup.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0207",
+          "R0208",
+          "R0209",
+          "R0210",
+          "R0211",
+          "R0212",
+          "R0251",
+          "R0252",
+          "R0213"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Map clusters and projected pixels are not independently identified dish poses. The historical memory's other-task example is not evidence of current physical state.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 54,
+            "end": 160
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "CUP moves from the right counter-edge region down to the dishwasher rack. The video shows the cup near the gripper at 4.05 s, later descending beside the rack at 16.10–20.15 s, and remaining there as the arm rises by 22.15–24.20 s. Independently, tool step 1 shows CUP close to the wrist and rack while BOWL is still on the counter; its skill reports grasped=true but grasp_contact=false and no identified grasp object. This is a visible cup transfer and rack endpoint, not proof of uninterrupted secure possession.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0006",
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0111",
+          "R0112",
+          "R0108",
+          "R0109"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Pickup clearance, portions of transport, exact release instant and finger contact are obscured or between samples. Step 1 is not precisely aligned to any video second; its placement checks are still false.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 4.05,
+            "end": 24.2
+          },
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 1
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "After CUP reaches the rack, BOWL leaves its earlier counter position and appears down in the rack region at 30.20 s. Its orientation changes during the lowering episode around 30.20–34.25 s; both dishes then remain beside one another on the rack as the arm separates upward by 36.25–38.30 s. At tool step 2 the wrist view shows the brown bowl immediately by the gripper in the rack, and feedback reports grasp_contact=true, grasped=true, grasp_obj=dish1; accepted dish placement is not yet reported at that step.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0014",
+          "R0016",
+          "R0018",
+          "R0019",
+          "R0020",
+          "R0021",
+          "R0022",
+          "R0023",
+          "R0118",
+          "R0119",
+          "R0115",
+          "R0116"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The bowl pickup and continuous grasp-supported path are partly occluded. dish1 is a tool label, not an explicitly delivered identity mapping. Exact release and rack contact geometry remain unknown.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 20.15,
+            "end": 38.3
+          },
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 2
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "At tool step 3 both dishes are visible on the rack with the arm above/away from them. Feedback first changes to check1=true, check2=true and are_dishes_correctly_placed=true; grasped and grasp_contact are false. The door is still not closed and success remains false. The Planner recognizes that only closure remains and continues the unchanged full-task skill.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0125",
+          "R0126",
+          "R0122",
+          "R0123",
+          "R0124",
+          "R0255",
+          "R0219"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The benchmark field all_checks_passed=true does not include successful door closure here, as shown by the simultaneous false door/success fields. Exact dish orientations are only coarsely visible.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 244,
+            "end": 279
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "After loading, the arm makes further motions above the rack/right counter and then lowers out of the upper-right scene around 60.45–64.45 s; the dishes remain on the rack. Independently, tool step 4 ends with the gripper open and the wrist looking across the loaded rack and open door. The Planner describes movement toward the door area. This is the transition from loading to closure attempts, with no loss of accepted dish placement.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0023",
+          "R0025",
+          "R0027",
+          "R0029",
+          "R0031",
+          "R0034",
+          "R0035",
+          "R0036",
+          "R0132",
+          "R0133",
+          "R0129",
+          "R0130",
+          "R0256"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The exact arm-door contact during the transition is not visible. The video interval and tool-step observation are independent descriptions, not a synchronization claim.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 38.3,
+            "end": 64.45
+          },
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 312,
+            "end": 312
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "The next skill endpoint, step 5, places the wrist camera very close to the gray door panel and black handle; the arm endpoint is lower than at step 4. The Planner interprets this view as the door lifting toward the gripper and continues. The benchmark still reports the door not closed and the dishes correctly placed. The close panel view and Planner interpretation are established; a specific physical door lift is not established.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0135",
+          "R0128",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0136",
+          "R0137",
+          "R0257"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Wrist orientation and base/viewpoint also change. The panel's image size/orientation alone cannot separate door rotation from camera motion; no grasp contact is reported, but that is not a general no-contact guarantee.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 350,
+            "end": 350
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "On the following skill call, the arm changes pose away from the close-panel view: its endpoint rises from about z=0.702 at step 5 to z=0.950 at step 6, and the wrist now looks toward the wall/underside of the counter rather than at the nearby handle. The loaded rack remains visible in the other views. The door remains not closed in feedback, and the Planner elects another attempt.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0135",
+          "R0142",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0143",
+          "R0144",
+          "R0258"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This establishes an arm/view withdrawal or reorientation, not a quantified door-angle regression or proof of a previous lift.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 392,
+            "end": 392
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "At step 7 the arm returns to a different lower pose and the wrist again faces the open dishwasher, panel and two loaded dishes. The skill reports no detected grasp/contact, placement stays accepted, and closure is still false. The Planner stops simply continuing the skill and chooses to re-localize and restage.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0142",
+          "R0149",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0150",
+          "R0151",
+          "R0259"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "No continuous wrist sequence shows the exact approach or any fleeting panel contact. The open endpoint is clear.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 432,
+            "end": 432
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "The Planner back-projects visible door-panel pixels at step 7, then commands a 0.10 m upward move_delta to clear the approach. Step 8 actually raises the end effector about 0.095 m, from z=0.830 to z=0.924, with the gripper open. The command returns ok=false and final_dist about 0.0205 m, despite substantial upward motion. The open door and loaded dishes remain visible and placement checks remain true; the Planner retries the full task from this raised pose.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0227",
+          "R0228",
+          "R0260",
+          "R0149",
+          "R0156",
+          "R0157",
+          "R0160",
+          "R0161",
+          "R0158",
+          "R0261"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This was a partially achieved restaging command, not a completed closure or an absence of movement. Pixel depth does not establish a graspable handle pose.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 435,
+            "end": 504
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "The resumed skill lowers the arm back toward the door-facing region at step 9 (z about 0.802), undoing the upward restaging in endpoint height; the next skill ends at a similar pose at step 10 (z about 0.811). Both wrist views show the panel still open and the dishes on the rack. Both calls reach their execution caps without accepted closure. The Planner first continues for a possible push, then treats the repeated endpoint as stalled.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0156",
+          "R0163",
+          "R0170",
+          "R0164",
+          "R0171",
+          "R0168",
+          "R0175",
+          "R0165",
+          "R0172",
+          "R0262",
+          "R0263"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The endpoint return is observed; a useful push or complete absence of panel contact is not established. Dish placement does not regress in the delivered feedback.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 8,
+            "end": 10
+          },
+          {
+            "domain": "stream_line",
+            "start": 509,
+            "end": 582
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "The Planner attempts a base adjustment using move_base with lateral=0.25 for 20 steps. Step 11 reports ok=true but only about 0.0092 m of actual base displacement, with nearly unchanged end-effector position and similar open-door view. The Planner notices the small movement and requests fresh wrist-pixel localization rather than assuming a large improvement in reach.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0170",
+          "R0177",
+          "R0178",
+          "R0181",
+          "R0182",
+          "R0179",
+          "R0263",
+          "R0264",
+          "R0237"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The lateral command parameter is not treated as a promised 0.25 m displacement. No physical reason for the small movement is established.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 10,
+            "end": 11
+          },
+          {
+            "domain": "stream_line",
+            "start": 582,
+            "end": 623
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "Using renewed step-11 wrist back-projection, the Planner commands move_to [2.096,-1.453,0.767] to stage above/in front of the visible panel. Step 12 actually changes the arm pose and brings the panel/handle close in the wrist view, but ends at [2.0503,-1.4251,0.7786], about 0.0548 m short of the requested target, returning ok=false after 200 steps. The door remains open and dish placement remains accepted. The Planner explicitly acknowledges stopping short and resumes the skill to refine contact.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0237",
+          "R0238",
+          "R0265",
+          "R0177",
+          "R0184",
+          "R0185",
+          "R0188",
+          "R0189",
+          "R0186",
+          "R0266"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The close handle view establishes proximity, not secure contact, collision, or the cause of servo shortfall. The projected panel samples are not an exact handle/contact geometry model.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 11,
+            "end": 12
+          },
+          {
+            "domain": "stream_line",
+            "start": 623,
+            "end": 699
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "The resumed skill moves away from the close-handle staging: by step 13 the end effector has shifted to [2.1157,-1.2414,0.8591], and the wrist sees the loaded rack and open panel from farther back rather than the step-12 close-up. The Planner describes withdrawal from the handle. Placement remains accepted, closure remains false, and the Planner issues one final full-task call.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0184",
+          "R0191",
+          "R0189",
+          "R0196",
+          "R0192",
+          "R0193",
+          "R0267",
+          "R0243"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Withdrawal from the staged close view is supported; its precise physical cause and any intervening contact remain unknown.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 12,
+            "end": 13
+          },
+          {
+            "domain": "stream_line",
+            "start": 704,
+            "end": 741
+          }
+        ]
+      },
+      {
+        "event_id": "E15",
+        "statement": "The final skill ends at step 14 near the step-13 arm pose with an open gripper. Both dishes remain on the rack, the dishwasher cavity and open door remain visible, and the benchmark again reports correct placement but is_dishwasher_closed=false and success=false. Late video samples likewise retain the loaded rack and largely repetitive arm posture, without a demonstrated closed-door endpoint.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0191",
+          "R0198",
+          "R0199",
+          "R0202",
+          "R0203",
+          "R0204",
+          "R0200",
+          "R0201",
+          "R0084",
+          "R0090",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The exact final hinge angle and intervening micro-motions are unknown. The observed open endpoint and failed overall result are not uncertain.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 13,
+            "end": 14
+          },
+          {
+            "domain": "video_seconds",
+            "start": 161.2,
+            "end": 191.4
+          }
+        ]
+      },
+      {
+        "event_id": "E16",
+        "statement": "The historical execution records its terminal status as stuck and finishes without claiming overall success. Its audit states 11 full-task skill calls and three manual commands; the delivered sequence supports those counts. The retained accomplishment is loading both dishes, while door closure is unfinished.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0245",
+          "R0247",
+          "R0248",
+          "R0268",
+          "R0200",
+          "R0201"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The audit is a historical report, not an independent physical sensor; the endpoint images and benchmark feedback independently support its principal outcome.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 777,
+            "end": 782
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "Initial scene, task and historical context (E01–E02)",
+        "finding": "Compared initial agent, wrist and navigation views with early video neighbors. The open rack and partial brown bowl are visible; arm occlusion prevents complete initial cup localization. The Planner distinguishes the live task from the historical memory and performs current-scene queries.",
+        "evidence_refs": [
+          "R0004",
+          "R0006",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0208",
+          "R0251",
+          "R0210",
+          "R0212"
+        ],
+        "remaining_gap": "Exact initial cup support/contact and object-localized 3D poses are unavailable; memory is not a substitute."
+      },
+      {
+        "scope": "Cup transfer (E03)",
+        "finding": "Compared the early counter approach, rack descent and subsequent raised-arm samples, and the step-1 wrist view. The white/red cup changes from counter-edge/gripper vicinity to the rack and stays when the arm rises. This is not merely a camera-induced apparent transfer.",
+        "evidence_refs": [
+          "R0006",
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0112",
+          "R0108"
+        ],
+        "remaining_gap": "Q001: approximately two-second sampling, right-boundary cropping and arm occlusion hide portions of pickup, support and release; no denser evidence is available."
+      },
+      {
+        "scope": "Bowl transfer and placement acceptance (E04–E05)",
+        "finding": "The bowl is separately visible on the counter before appearing low in the rack, reorienting and remaining beside CUP after arm separation. The step-2 wrist view supplements the wide view; step-3 images and benchmark feedback establish the loaded endpoint and accepted placement. No observed dish-loss episode follows.",
+        "evidence_refs": [
+          "R0014",
+          "R0019",
+          "R0020",
+          "R0021",
+          "R0022",
+          "R0119",
+          "R0115",
+          "R0125",
+          "R0123",
+          "R0133"
+        ],
+        "remaining_gap": "Q001: full bowl pickup path, exact release time, detailed rack support and the explicit dish1-to-alias mapping are not delivered."
+      },
+      {
+        "scope": "Loading-to-door transition (E06)",
+        "finding": "Reviewed the intervening above-rack arm postures and the lowering around 60.45–64.45 s, not just loading and final endpoints. Step 4 supplies an independent open-dishwasher wrist view with both dishes present.",
+        "evidence_refs": [
+          "R0023",
+          "R0025",
+          "R0027",
+          "R0029",
+          "R0031",
+          "R0034",
+          "R0035",
+          "R0036",
+          "R0133",
+          "R0130"
+        ],
+        "remaining_gap": "Contact during the low/right-of-frame approach and exact video/tool synchronization are unavailable."
+      },
+      {
+        "scope": "Close-panel excursion, withdrawal and return (E07–E09)",
+        "finding": "Inspected neighboring step-4 through step-7 views and robot poses. Step 5 is a close panel/handle view; step 6 looks away beneath the counter/wall; step 7 returns to an open-door view. Navigation and agent views also change, so the Planner's claimed door lift is not promoted to a measured physical lift/regression.",
+        "evidence_refs": [
+          "R0133",
+          "R0140",
+          "R0141",
+          "R0147",
+          "R0148",
+          "R0154",
+          "R0135",
+          "R0142",
+          "R0149",
+          "R0257"
+        ],
+        "remaining_gap": "Q002: neither a definite lift-and-fall nor no door motion is established. Additional event-scale views/door states are unavailable."
+      },
+      {
+        "scope": "First localization/restaging and return on retries (E10–E11)",
+        "finding": "Wrist back-projection precedes a substantial upward arm move despite ok=false. The next skill returns lower and the following call ends similarly, with open-door images and retained dish placement. This preserves the recovery and its reversal rather than treating all calls as one undifferentiated attempt.",
+        "evidence_refs": [
+          "R0228",
+          "R0157",
+          "R0156",
+          "R0161",
+          "R0163",
+          "R0168",
+          "R0170",
+          "R0175",
+          "R0165",
+          "R0172"
+        ],
+        "remaining_gap": "Q003: transient panel motion or contact between these endpoints cannot be characterized."
+      },
+      {
+        "scope": "Base adjustment, renewed localization and second arm restaging (E12–E13)",
+        "finding": "Actual base displacement is less than one centimeter. Updated wrist localization is followed by a changed arm pose near the handle, but the servo stops short. Tool success on the base move and failure on move_to are separated from both actual motion and task outcome.",
+        "evidence_refs": [
+          "R0178",
+          "R0182",
+          "R0238",
+          "R0185",
+          "R0189",
+          "R0186",
+          "R0264",
+          "R0266"
+        ],
+        "remaining_gap": "Q003: the small base movement and arm target shortfall have no established physical cause in the available evidence."
+      },
+      {
+        "scope": "Withdrawal after close staging, last retry and terminal state (E14–E16)",
+        "finding": "Compared step-12, step-13 and step-14 wrist views and poses. The robot leaves the close-handle staging and ends near the later pose after another skill call. The loaded rack persists, closure remains false, and the execution explicitly finishes stuck.",
+        "evidence_refs": [
+          "R0189",
+          "R0196",
+          "R0203",
+          "R0184",
+          "R0191",
+          "R0198",
+          "R0200",
+          "R0201",
+          "R0248"
+        ],
+        "remaining_gap": "Q003: no continuous record establishes contact or transient motion within the final calls. Final failure to close is established."
+      },
+      {
+        "scope": "Whole-video visibility and apparent scene drift",
+        "finding": "Reviewed all supplied video neighbors through 191.40 s. Early object transfers are visible relative to the counter/rack. Later frames largely retain the loaded-rack relationship; the sink, counter and plant shift together during viewpoint changes, so their screen displacement is not attributed to dish motion. The wrist endpoints are more informative about the closure approaches than the heavily occluded late agent view.",
+        "evidence_refs": [
+          "R0035",
+          "R0039",
+          "R0044",
+          "R0049",
+          "R0054",
+          "R0064",
+          "R0074",
+          "R0084",
+          "R0099",
+          "R0002",
+          "R0003"
+        ],
+        "remaining_gap": "The fixed package has sparse video samples, no continuous alternate views and no exact video-to-tool mapping. Repeating these same frames would not densify the evidence."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "The task was to load two distinct dishes and then close the dishwasher, not merely to move an object or complete a skill call (R0001). Initially the robot faced a wooden sink counter with the dishwasher already open to the right; the arm obscured part of the work area (E01). The Planner read historical task memory but explicitly recognized the actual two-dish task, queried the current scene, and began an unchanged full-task skill (E02). The memory's different example is contextual evidence only.\n\nLoading made real progress. The white cup with red interior moved from the counter-edge region toward and down into the rack, and remained there after the arm rose (E03; R0006, R0012–R0016). The brown bowl was still on the counter during the cup episode, then appeared in the rack region, changed orientation while lowering, and remained beside the cup as the arm separated (E04; R0014, R0019–R0023). The step-1 wrist view shows the cup beside the rack; the step-2 wrist view shows the brown bowl by the gripper. The latter step reports contact with dish1, but that label is not independently mapped to an alias and the former step's grasp flags do not establish contact. These local uncertainties concern support and release details, not whether both dishes reached the rack. At step 3 the images show both dishes loaded and the benchmark first accepts both placements, while still reporting the door open and success false (E05; R0123–R0125). Acceptance remains true at every delivered later step.\n\nClosure is a separate, unsuccessful phase. The arm continued moving above the rack and then lowered toward the door area (E06). At step 5 the panel and handle filled the wrist view, which the Planner interpreted as lifting progress (E07). However, the camera and robot pose also changed; the supplied observations do not independently establish a physical door lift or later fall. What is established is the following sequence: a close-panel endpoint at step 5, an elevated/reoriented arm and wall/underside wrist view at step 6, and renewed open-door viewing at step 7 (E08–E09). Thus the consequential excursion, withdrawal and return are retained without inventing a door-angle regression.\n\nThe Planner then attempted recovery rather than only repeating one action. It localized panel pixels and commanded a 10 cm upward restaging; the arm actually rose about 9.5 cm even though the servo returned ok=false (E10). The next full-task call returned to a lower door-facing pose, and another call ended similarly without closure (E11). A requested base adjustment then produced only about 9 mm of translation, a limitation the Planner recognized (E12). It re-localized using the updated wrist image and commanded a new near-panel staging pose. That move changed the arm configuration and brought the handle close in view, but stopped approximately 5.5 cm short of its target (E13). The next skill withdrew from this close staging to a more distant open-door view, and the final skill ended near that later pose (E14–E15). These are distinct recovery attempts and returns, not evidence that the door was never approached.\n\nAcross the record there are 11 full-task skill calls, each returning ok=true with status=cap after 40 chunks/320 applied steps, plus the three manual motion commands. Those capped executions are not physical task completion. Similarly, absence of reported grasp_contact during closure does not exclude all pushing or incidental door contact. The final wrist and agent views retain both dishes on the rack and an open dishwasher; step 14 reports accepted dish placement but door closure and overall success false (R0200–R0203). The run then explicitly finishes stuck (E16; R0247–R0248). The established outcome is successful loading according to benchmark feedback and visible rack endpoints, followed by failure to complete door closure despite repeated approaches and bounded restaging. No physical failure mechanism is selected at L1.\n\nVideo seconds, tool steps and stream lines remain separate throughout. Similar-looking frames are not used as a synchronization source. All useful supplied neighboring frames and multiple views were inspected; no supplementary evidence was requested because the remaining needs require unavailable temporal density, contact information or door state, rather than a reread of the same package. Q001–Q003 retain these specific gaps.",
+    "coverage_gaps": [
+      "Q001 (unknown): Exact pickup clearance, uninterrupted gripper support and release instants for CUP and BOWL are obscured or between video samples; the visible transfers and rack endpoints remain established.",
+      "Q001 (unknown): The tool label dish1 is not explicitly joined to a visual object alias. Its reported grasp/contact is retained as feedback rather than converted into an unconditional identity-specific possession claim.",
+      "Q002 (unknown): The historical claim of door lifting at step 5 cannot be distinguished from wrist-camera/robot motion using the fixed observations. A lift-and-fall episode is not established, but the later open endpoints are established.",
+      "Q003 (unknown): Door contact, force, exact hinge motion and possible short-lived progress inside each closure call are unavailable. No supported physical explanation for the closure failure, small base displacement or servo shortfall is selected.",
+      "R0002–R0003 provide no exact mapping from video PTS to tool steps or stream lines. Ranges in different domains describe their own observations, not a computed conversion.",
+      "The delivered video is sampled at roughly two-second intervals and the supplied step images are endpoints. Additional frames, crops, views, state records and temporal densification are unavailable under fixed access; no unproductive rereads were made.",
+      "Continuous depth, audio, contact force, precise 3D object/support geometry, full simulator state, continuous wrist/navigation video and an original complete subgoal plan are absent. The record establishes commands and Planner commentary, not the VLA's internal decisions."
+    ]
+  },
+  "L2": {
+    "case_key": "2daa2d0f8fc7b054f6dfe6c81f0d8332371d822923317dd87302a8bc833a5dae",
+    "stage": "L2",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "R0001 requires moving both the cup and bowl from the counter into the dishwasher and closing its door. The scene contains a wooden counter with a dark sink, a dishwasher to its right with an exposed wire rack and open door, and a mobile manipulator that initially occludes much of the right counter. Initial benchmark feedback reports neither accepted dish placement nor door closure (R0102–R0103). Correct placement and overall success are assessed using the delivered benchmark feedback, not inferred from tool completion or pixels alone. The task-memory text in R0208 is only what the historical Planner received; its different cup-to-cabinet example establishes no facts about this execution.",
+    "objects": [
+      "CUP: white/light-colored cup with a pink-red interior, initially at the right counter-edge region, subsequently on the dishwasher rack; its handle and exact initial support are partly occluded.",
+      "BOWL: brown, wood-patterned bowl, visible on the far-right counter before transfer and later beside CUP on the wire rack.",
+      "DISHWASHER: gray appliance beneath/right of the counter; its open cavity and wire rack are the loading target.",
+      "DOOR: gray dishwasher door/panel with a long black exterior handle and dark control strip; distinct from the wire rack. Its exact hinge angle is not recorded.",
+      "RACK: silver wire dish rack visible in the dishwasher opening, supporting the two dishes after loading; precise extension depth is not measured.",
+      "ROBOT: white articulated arm, dark joints and two-finger gripper on a mobile base; the wrist camera moves with the arm.",
+      "COUNTER/SINK: wooden work surface, dark sink and faucet; stationary scene landmarks useful for recognizing viewpoint changes."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "The robot starts beside the counter and already-open dishwasher. The brown bowl is partly visible on the right counter; the arm obscures the cup region. The exposed rack is below the counter. Initial dish-placement, door-closed and success feedback are false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0004",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0102",
+          "R0103"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The first video frame is not guaranteed to be the reset state (R0002). The cup's initial position is not fully visible.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 0
+          },
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "Before manipulation, the Planner reads task-specific historical memory, explicitly recognizes the live two-dish/door task, queries a counter-height world map and back-projects image pixels near the visible rack region. It then delegates the full task to rldx_skill rather than issuing an object-specific manual pickup.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0207",
+          "R0208",
+          "R0209",
+          "R0210",
+          "R0211",
+          "R0212",
+          "R0251",
+          "R0252",
+          "R0213"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Map clusters and projected pixels are not independently identified dish poses. The historical memory's other-task example is not evidence of current physical state.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 54,
+            "end": 160
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "CUP moves from the right counter-edge region down to the dishwasher rack. The video shows the cup near the gripper at 4.05 s, later descending beside the rack at 16.10–20.15 s, and remaining there as the arm rises by 22.15–24.20 s. Independently, tool step 1 shows CUP close to the wrist and rack while BOWL is still on the counter; its skill reports grasped=true but grasp_contact=false and no identified grasp object. This is a visible cup transfer and rack endpoint, not proof of uninterrupted secure possession.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0006",
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0111",
+          "R0112",
+          "R0108",
+          "R0109"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Pickup clearance, portions of transport, exact release instant and finger contact are obscured or between samples. Step 1 is not precisely aligned to any video second; its placement checks are still false.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 4.05,
+            "end": 24.2
+          },
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 1
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "After CUP reaches the rack, BOWL leaves its earlier counter position and appears down in the rack region at 30.20 s. Its orientation changes during the lowering episode around 30.20–34.25 s; both dishes then remain beside one another on the rack as the arm separates upward by 36.25–38.30 s. At tool step 2 the wrist view shows the brown bowl immediately by the gripper in the rack, and feedback reports grasp_contact=true, grasped=true, grasp_obj=dish1; accepted dish placement is not yet reported at that step.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0014",
+          "R0016",
+          "R0018",
+          "R0019",
+          "R0020",
+          "R0021",
+          "R0022",
+          "R0023",
+          "R0118",
+          "R0119",
+          "R0115",
+          "R0116"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The bowl pickup and continuous grasp-supported path are partly occluded. dish1 is a tool label, not an explicitly delivered identity mapping. Exact release and rack contact geometry remain unknown.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 20.15,
+            "end": 38.3
+          },
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 2
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "At tool step 3 both dishes are visible on the rack with the arm above/away from them. Feedback first changes to check1=true, check2=true and are_dishes_correctly_placed=true; grasped and grasp_contact are false. The door is still not closed and success remains false. The Planner recognizes that only closure remains and continues the unchanged full-task skill.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0125",
+          "R0126",
+          "R0122",
+          "R0123",
+          "R0124",
+          "R0255",
+          "R0219"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The benchmark field all_checks_passed=true is not equivalent to whole-task success: it coexists here with is_dishwasher_closed=false and success=false. Its full predicate definition is not delivered. Exact dish orientations are only coarsely visible.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 244,
+            "end": 279
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "After loading, the arm makes further motions above the rack/right counter and then lowers out of the upper-right scene around 60.45–64.45 s; the dishes remain on the rack. Independently, tool step 4 ends with the gripper open and the wrist looking across the loaded rack and open door. The Planner describes movement toward the door area. This is the transition from loading to closure attempts, with no loss of accepted dish placement.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0023",
+          "R0025",
+          "R0027",
+          "R0029",
+          "R0031",
+          "R0034",
+          "R0035",
+          "R0036",
+          "R0132",
+          "R0133",
+          "R0129",
+          "R0130",
+          "R0256"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The exact arm-door contact during the transition is not visible. The video interval and tool-step observation are independent descriptions, not a synchronization claim.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 38.3,
+            "end": 64.45
+          },
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 312,
+            "end": 312
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "The next skill endpoint, step 5, places the wrist camera very close to the gray door panel and black handle; the arm endpoint is lower than at step 4. The Planner interprets this view as the door lifting toward the gripper and continues. The benchmark still reports the door not closed and the dishes correctly placed. The close panel view and Planner interpretation are established; a specific physical door lift is not established.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0135",
+          "R0128",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0136",
+          "R0137",
+          "R0257"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Wrist orientation and base/viewpoint also change. The panel's image size/orientation alone cannot separate door rotation from camera motion; no grasp contact is reported, but that is not a general no-contact guarantee.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 350,
+            "end": 350
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "On the following skill call, the arm changes pose away from the close-panel view: its endpoint rises from about z=0.702 at step 5 to z=0.950 at step 6, and the wrist now looks toward the wall/underside of the counter rather than at the nearby handle. The loaded rack remains visible in the other views. The door remains not closed in feedback, and the Planner elects another attempt.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0135",
+          "R0142",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0143",
+          "R0144",
+          "R0258"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This establishes an arm/view withdrawal or reorientation, not a quantified door-angle regression or proof of a previous lift.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 392,
+            "end": 392
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "At step 7 the arm returns to a different lower pose and the wrist again faces the open dishwasher, panel and two loaded dishes. The skill reports grasp_detected=false, grasped=false and grasp_contact=false; placement stays accepted and closure is still false. The Planner stops simply continuing the skill and chooses to re-localize and restage.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0142",
+          "R0149",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0150",
+          "R0151",
+          "R0259"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The negative flags concern reported grasp detection/contact, not all possible arm-door or pushing contacts. No continuous wrist sequence shows the exact approach or fleeting panel interaction. The open endpoint is clear.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 432,
+            "end": 432
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "The Planner back-projects visible door-panel pixels at step 7, then commands a 0.10 m upward move_delta to clear the approach. Step 8 actually raises the end effector about 0.095 m, from z=0.830 to z=0.924, with the gripper open. The command returns ok=false and final_dist about 0.0205 m, despite substantial upward motion. The open door and loaded dishes remain visible and placement checks remain true; the Planner retries the full task from this raised pose.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0227",
+          "R0228",
+          "R0260",
+          "R0149",
+          "R0156",
+          "R0157",
+          "R0160",
+          "R0161",
+          "R0158",
+          "R0261"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This was a partially achieved restaging command, not a completed closure or an absence of movement. Pixel depth does not establish a graspable handle pose.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 435,
+            "end": 504
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "The resumed skill lowers the arm back toward the door-facing region at step 9 (z about 0.802), undoing the upward restaging in endpoint height; the next skill ends at a similar pose at step 10 (z about 0.811). Both wrist views show the panel still open and the dishes on the rack. Both calls reach their execution caps without accepted closure. The Planner first continues for a possible push, then treats the repeated endpoint as stalled.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0156",
+          "R0163",
+          "R0170",
+          "R0164",
+          "R0171",
+          "R0168",
+          "R0175",
+          "R0165",
+          "R0172",
+          "R0262",
+          "R0263"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The endpoint return is observed; a useful push or complete absence of panel contact is not established. Dish placement does not regress in the delivered feedback.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 8,
+            "end": 10
+          },
+          {
+            "domain": "stream_line",
+            "start": 509,
+            "end": 582
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "The Planner attempts a base adjustment using move_base with lateral=0.25 for 20 steps. Step 11 reports ok=true but only about 0.0092 m of actual base displacement, with nearly unchanged end-effector position and similar open-door view. The Planner notices the small movement and requests fresh wrist-pixel localization rather than assuming a large improvement in reach.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0170",
+          "R0177",
+          "R0178",
+          "R0181",
+          "R0182",
+          "R0179",
+          "R0263",
+          "R0264",
+          "R0237"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The lateral command parameter is not treated as a promised 0.25 m displacement. No physical reason for the small movement is established.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 10,
+            "end": 11
+          },
+          {
+            "domain": "stream_line",
+            "start": 582,
+            "end": 623
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "Using renewed step-11 wrist back-projection, the Planner commands move_to [2.096,-1.453,0.767] to stage above/in front of the visible panel. Step 12 actually changes the arm pose and brings the panel/handle close in the wrist view, but ends at [2.0503,-1.4251,0.7786], about 0.0548 m short of the requested target, returning ok=false after 200 steps. The door remains open and dish placement remains accepted. The Planner explicitly acknowledges stopping short and resumes the skill to refine contact.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0237",
+          "R0238",
+          "R0265",
+          "R0177",
+          "R0184",
+          "R0185",
+          "R0188",
+          "R0189",
+          "R0186",
+          "R0266"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The close handle view establishes proximity, not secure contact, collision, or the cause of servo shortfall. The projected panel samples are not an exact handle/contact geometry model.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 11,
+            "end": 12
+          },
+          {
+            "domain": "stream_line",
+            "start": 623,
+            "end": 699
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "The resumed skill leaves the step-12 close-handle staging: by step 13 the end effector has shifted from [2.0503,-1.4251,0.7786] to [2.1157,-1.2414,0.8591], and the wrist view changes from a handle/panel close-up to a wider view of the loaded rack and open panel. The Planner describes this as withdrawal from the handle. Placement remains accepted, closure remains false, and the Planner issues one final full-task call.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0184",
+          "R0191",
+          "R0189",
+          "R0196",
+          "R0192",
+          "R0193",
+          "R0267",
+          "R0243"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The arm relocation and departure from the close-handle view are observed. A measured increase in gripper-to-handle distance is not supplied: wrist rotation also changes the view. The Planner's withdrawal interpretation is retained as historical text, not a quantified separation or an established causal explanation.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 12,
+            "end": 13
+          },
+          {
+            "domain": "stream_line",
+            "start": 704,
+            "end": 741
+          }
+        ]
+      },
+      {
+        "event_id": "E15",
+        "statement": "The final skill ends at step 14 near the step-13 arm pose with an open gripper. Both dishes remain on the rack, the dishwasher cavity and open door remain visible, and the benchmark again reports correct placement but is_dishwasher_closed=false and success=false. Late video samples likewise retain the loaded rack and largely repetitive arm posture, without a demonstrated closed-door endpoint.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0191",
+          "R0198",
+          "R0199",
+          "R0202",
+          "R0203",
+          "R0204",
+          "R0200",
+          "R0201",
+          "R0084",
+          "R0090",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The exact final hinge angle and intervening micro-motions are unknown. The observed open endpoint and failed overall result are not uncertain.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 13,
+            "end": 14
+          },
+          {
+            "domain": "video_seconds",
+            "start": 161.2,
+            "end": 191.4
+          }
+        ]
+      },
+      {
+        "event_id": "E16",
+        "statement": "The historical execution records its terminal status as stuck and finishes without claiming overall success. Its audit states 11 full-task skill calls and three manual commands; the delivered sequence supports those counts. The retained accomplishment is loading both dishes, while door closure is unfinished.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0245",
+          "R0247",
+          "R0248",
+          "R0268",
+          "R0200",
+          "R0201"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The audit is a historical report, not an independent physical sensor; the endpoint images and benchmark feedback independently support its principal outcome.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 777,
+            "end": 782
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "E01–E02: initial task, fixtures and localization",
+        "finding": "Reviewed the initial views, early video neighbors, task instruction and original localization records. The dishwasher is already open, the bowl is partly visible on the right counter, and the cup region is occluded. The Planner explicitly follows the live two-dish task rather than the different example in historical memory, then delegates the unchanged full task.",
+        "evidence_refs": [
+          "R0001",
+          "R0004",
+          "R0006",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0208",
+          "R0210",
+          "R0212",
+          "R0251",
+          "R0252",
+          "R0213"
+        ],
+        "remaining_gap": "The initial cup support and an object-specific 3D localization are not fully observed. Historical memory is evidence of received context only."
+      },
+      {
+        "scope": "E03: cup approach, rack descent and separation",
+        "finding": "Existing video neighbors distinguish the white/red-interior cup near the right counter/gripper, its later descent into the rack region, and its retention there as the arm rises. The step-1 wrist image independently shows the cup next to the rack and the brown bowl still on the counter. These establish a real transfer and rack endpoint despite ambiguous step-1 grasp flags.",
+        "evidence_refs": [
+          "R0006",
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0111",
+          "R0112",
+          "R0108"
+        ],
+        "remaining_gap": "Q001 remains unknown for exact pickup clearance, continuous gripper support and release instant. The video and step-1 view have no precise synchronization."
+      },
+      {
+        "scope": "E04–E05: bowl transfer, reorientation and first accepted loading endpoint",
+        "finding": "Compared bowl-on-counter observations, the low bowl appearance at 30.20 s, its changed orientation at 32.25–34.25 s and the subsequent raised-arm frames. The bowl and cup remain beside each other on the wire rack. Step 2 supplies a close bowl/gripper view and dish1 grasp-contact feedback; step 3 shows separation and first accepted placement. The latter acceptance is benchmark evidence, not a visual inference.",
+        "evidence_refs": [
+          "R0014",
+          "R0016",
+          "R0019",
+          "R0020",
+          "R0021",
+          "R0022",
+          "R0023",
+          "R0119",
+          "R0115",
+          "R0125",
+          "R0122",
+          "R0123",
+          "R0124"
+        ],
+        "remaining_gap": "Q001: the bowl's complete pickup path, release instant, detailed support geometry and explicit dish1 identity mapping remain unavailable. No sampled dish-placement regression follows."
+      },
+      {
+        "scope": "E06: transition after loading",
+        "finding": "Reviewed the successive arm postures above the loaded rack/right counter before the lowering around 60.45–64.45 s, rather than jumping directly from loading to failure. Step 4 independently shows an open gripper and a wrist view across the loaded rack and open door. Both dish positions remain in the rack region.",
+        "evidence_refs": [
+          "R0023",
+          "R0025",
+          "R0027",
+          "R0029",
+          "R0031",
+          "R0034",
+          "R0035",
+          "R0036",
+          "R0132",
+          "R0133",
+          "R0129",
+          "R0130",
+          "R0256"
+        ],
+        "remaining_gap": "The low/right-of-frame arm-door approach is occluded. Incidental motions in the sampled above-rack sequence do not establish separate contact or loading-failure episodes."
+      },
+      {
+        "scope": "E07–E09: close-panel excursion, change away and renewed approach",
+        "finding": "The step-5 wrist close-up is checked against step-4 and step-6/7 views, robot positions/orientations and the independently moving scene framing. The local sequence is a close panel/handle view, an elevated/reoriented arm viewing the wall/underside, then a lower pose viewing the open appliance again. The Planner's step-5 lift interpretation is documented but is not a measured door rotation.",
+        "evidence_refs": [
+          "R0133",
+          "R0140",
+          "R0141",
+          "R0147",
+          "R0148",
+          "R0154",
+          "R0128",
+          "R0135",
+          "R0142",
+          "R0149",
+          "R0137",
+          "R0144",
+          "R0151",
+          "R0257"
+        ],
+        "remaining_gap": "Q002: door lifting and any subsequent fall cannot be distinguished from camera motion. Q003: grasp-contact flags do not establish that no door contact occurred. The later open endpoints remain certain."
+      },
+      {
+        "scope": "E10–E11: first localization and arm restaging, then return",
+        "finding": "The wrist-pixel query precedes the upward move. Robot states verify about 9.5 cm actual rise despite ok=false. On the next skill call the endpoint falls to z≈0.802, followed by a similar endpoint at z≈0.811. Door views remain open and loading remains accepted. The return from the raised staging and the next similar attempt are preserved as ordered subepisodes.",
+        "evidence_refs": [
+          "R0228",
+          "R0149",
+          "R0156",
+          "R0157",
+          "R0161",
+          "R0163",
+          "R0170",
+          "R0168",
+          "R0175",
+          "R0165",
+          "R0172",
+          "R0261",
+          "R0262",
+          "R0263"
+        ],
+        "remaining_gap": "Q003: exact contact and transient panel motion inside these capped calls cannot be recovered from the supplied endpoints."
+      },
+      {
+        "scope": "E12: small actual base movement and renewed localization",
+        "finding": "Compared the base and end-effector positions before and after move_base, as well as the wrist images. The command succeeds at tool level but produces only about 9 mm translation; the arm pose and open-door relation change little. The Planner notices this and obtains new panel-pixel coordinates.",
+        "evidence_refs": [
+          "R0170",
+          "R0177",
+          "R0178",
+          "R0175",
+          "R0182",
+          "R0264",
+          "R0237",
+          "R0238"
+        ],
+        "remaining_gap": "The command's lateral parameter is not a guaranteed displacement. The physical reason for the small movement is not recorded."
+      },
+      {
+        "scope": "E13–E14: renewed near-handle staging and subsequent departure",
+        "finding": "The updated panel localization precedes a move_to that changes arm position/orientation and creates a close handle view, but ends 5.48 cm from its target. After the next skill, the arm relocates and the wrist shows a wider open-appliance view. The Planner calls this withdrawal. The L2 revision retains these changes without treating the wider image as a measured gripper-to-handle separation.",
+        "evidence_refs": [
+          "R0238",
+          "R0184",
+          "R0185",
+          "R0189",
+          "R0191",
+          "R0196",
+          "R0186",
+          "R0193",
+          "R0265",
+          "R0266",
+          "R0267"
+        ],
+        "remaining_gap": "Q003: exact handle distance, intervening contact and the reason for target shortfall or departure remain unknown; neither a collision nor secure engagement is established."
+      },
+      {
+        "scope": "E15–E16: final retry, preserved loading and termination",
+        "finding": "The final arm endpoint remains near the preceding one. Final wrist and agent views show the cup and bowl on the rack and an open dishwasher; final benchmark feedback retains accepted placement but rejects closure and overall success. The recorded finish is stuck, consistent with those original observations.",
+        "evidence_refs": [
+          "R0191",
+          "R0198",
+          "R0202",
+          "R0203",
+          "R0204",
+          "R0200",
+          "R0201",
+          "R0245",
+          "R0247",
+          "R0248"
+        ],
+        "remaining_gap": "Exact final door angle and within-call micro-motions are unavailable. This does not weaken the observed open endpoint or unsuccessful whole-task result."
+      },
+      {
+        "scope": "Whole-process coverage, viewpoint changes and existing questions",
+        "finding": "All E01–E16 events remain in the integrated timeline. Neither dish transfer, the first accepted loading endpoint, the step-5/6/7 excursion, either arm restaging, the intervening return, the base adjustment, renewed localization, departure from close staging nor the final open-door result is omitted. Late video neighbors show retained rack loading and largely repetitive arm posture; shared sink/counter/plant screen shifts indicate viewpoint change rather than evidence of independent dish displacement. There were no supplementary evidence requests or returned evidence IDs to integrate; Q001–Q003 were reviewed against the original fixed package.",
+        "evidence_refs": [
+          "R0035",
+          "R0039",
+          "R0044",
+          "R0049",
+          "R0054",
+          "R0064",
+          "R0074",
+          "R0084",
+          "R0099",
+          "R0002",
+          "R0003"
+        ],
+        "remaining_gap": "Approximately two-second video sampling, endpoint-only alternate views and missing synchronization prevent finer ordering of hidden contacts. Fixed access cannot add temporal density; rereading identical observations would not resolve these gaps."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "## Integrated outcome\nThe robot transferred CUP (white exterior, pink-red interior) and BOWL (brown, wood-patterned) from the right counter region to the dishwasher's wire rack. Correct placement was first accepted by the benchmark at tool step 3 and remained accepted at every delivered later step. Door closure was not achieved: the final images show the open appliance, step 14 reports is_dishwasher_closed=false and success=false, and the execution finishes stuck. This is partial task completion, not a total failure to load and not overall success (E01–E16; R0123, R0200–R0203, R0248).\n\n## Preparation and ordered loading\nE01 establishes the initial relation: the robot is beside the sink counter, the dishwasher and rack are already exposed, and the arm obscures part of the right work surface. The brown bowl is partly visible on the counter; the cup's exact initial support is not fully exposed. Initial benchmark placement and closure checks are false (R0102–R0106).\n\nIn E02, the Planner reads historical task memory and obtains current scene mapping/back-projections before invoking the full task. Its message explicitly identifies the live requirement to load both dishes and close the door. The different cup-to-cabinet example in the memory is not a current object fact or a substitute task (R0208, R0251–R0252, R0213).\n\nThe visual sequence distinguishes two transfers rather than one unspecified dish-handling phase. In E03, CUP is near the gripper at the counter edge at 4.05 video seconds, appears lower beside the rack during 16.10–20.15 seconds, and remains on the rack while the arm rises by 22.15–24.20 seconds (R0006, R0012–R0016). Independently, the step-1 wrist image shows CUP beside the rack and BOWL still on the counter. Step-1 feedback says grasped=true but grasp_contact=false and grasp_obj=null, so it cannot by itself establish secure possession of an identified object (R0112, R0108). The counter-to-rack change and subsequent rack endpoint are observed; the full pickup clearance, transport support and release instant remain partly hidden.\n\nE04 then tracks BOWL from the counter to a low rack-region appearance at 30.20 video seconds. It changes orientation during the 30.20–34.25-second lowering episode and remains beside CUP as the arm separates upward by 36.25–38.30 seconds (R0014, R0019–R0023). At tool step 2, the wrist shows the brown bowl by the gripper in the rack area, and feedback reports grasp contact with dish1; however, that tool label is not explicitly mapped to the visual alias, and placement checks are still false (R0119, R0115–R0116). These are complementary observations in separate time domains, not an exact video/tool join.\n\nE05 is the first accepted loading endpoint: at step 3 the dishes are on the rack while the arm has moved above/away, current grasp/contact flags are false, and both dish checks become true. The Planner receives this progress and continues because closure remains unfinished (R0122–R0126, R0255). The simultaneous all_checks_passed=true, is_dishwasher_closed=false and success=false mean that all_checks_passed must not be read as whole-task completion; the full predicate definition is not supplied.\n\n## Closure phase: excursion, return and first recovery\nE06 preserves the transition after loading. The video shows further arm movements above the loaded rack/right counter and then lowering around 60.45–64.45 seconds, with both dishes retained. Independently, step 4 ends with an open gripper and a wrist view across the loaded rack and open door; the Planner describes movement toward the door area (R0034–R0036, R0133, R0256).\n\nThe subsequent calls have distinguishable local outcomes. E07, step 5, ends with the panel and black handle very close in the wrist view and a lower arm endpoint. The Planner interprets this as door lifting and allows continuation (R0140, R0135, R0257). This historical interpretation is not promoted to a measured lift: wrist orientation, robot pose and scene framing also change. E08, step 6, raises/reorients the arm, changing from z≈0.702 to z≈0.950 and from the close-panel image to a wall/underside view (R0135, R0142, R0147). E09, step 7, returns to a lower pose with the wrist facing the open appliance and both dishes again (R0149, R0154). All three endpoints retain accepted dish placement and lack accepted closure. Thus an arm/view excursion and return are established; a specific door lift-and-fall regression is not.\n\nThe Planner next changes its recovery strategy. In E10 it re-localizes panel pixels from the wrist view, then commands a 0.10 m upward move_delta. The actual end-effector rise is about 0.095 m, even though the command returns ok=false with a residual distance of about 0.0205 m. The gripper stays open and loading remains accepted (R0228, R0149, R0156–R0158). This was a real, partially achieved restaging movement, not no movement and not task success.\n\nE11 records what happens after this recovery: the resumed full-task skill returns the arm to a lower, door-facing endpoint at step 9, z≈0.802, and the next call ends similarly at step 10, z≈0.811 (R0163, R0170). The wrist images still show an open panel and loaded rack. The Planner first continues in hope of a useful push, then describes the repeated pose as stalled (R0168, R0175, R0262–R0263). This is the observed reversal of the upward staging in endpoint height; there is no new accepted closure or sampled dish-placement loss.\n\n## Second recovery, renewed localization and final departure\nE12 is a separate base-level adjustment. A move_base command with lateral=0.25 for 20 steps returns ok=true but reports only approximately 0.0092 m of actual translation. The end-effector pose and open-door view change little. The Planner notices the limited displacement and requests updated wrist localization rather than assuming that reach has improved substantially (R0178, R0182, R0264, R0237). The command parameter is not treated as a promised 25 cm displacement.\n\nIn E13, the new panel-pixel coordinates are followed by move_to [2.096,-1.453,0.767]. The arm actually relocates to [2.0503,-1.4251,0.7786], and the wrist view becomes a panel/handle close-up, but the servo returns ok=false after 200 steps with final_dist≈0.0548 m. The Planner explicitly acknowledges the shortfall and resumes the skill to refine contact (R0238, R0184–R0185, R0189, R0266). Proximity is visible; secure engagement, collision and the physical reason for stopping short are not established.\n\nE14 retains the subsequent consequential departure from this staging. Step 13 ends at [2.1157,-1.2414,0.8591], with a wider wrist view of the rack and open panel rather than the close handle view. The Planner calls this withdrawal and issues one final full-task call (R0191, R0196, R0267). L2 explicitly narrows L1's 'farther back' phrasing: the measured arm relocation and view change are established, but wrist rotation means that image scale alone is not a measured increase in distance to the handle. No grasp loss, door collision or internal controller reason is inferred.\n\nIn E15, the last call ends near the step-13 arm pose with an open gripper. Both dishes remain on the rack, the dishwasher is visibly open, and the benchmark continues to accept loading but not closure or overall success (R0198–R0204). E16 records the subsequent stuck finish, not a successful completion declaration (R0247–R0248).\n\n## Execution, visibility and remaining limits\nThe sequence contains 11 unchanged full-task rldx_skill calls: steps 1–7, 9–10 and 13–14. Each reaches status=cap after 40 chunks/320 applied steps and reports ok=true. Three manual motions intervene at steps 8, 11 and 12. Their concrete physical effects and shortfalls are described above; neither a capped skill's ok flag nor the base move's ok flag establishes door closure. Conversely, the two arm commands' ok=false flags do not erase their observed movements. Negative grasp_contact/grasped flags are not a record of every pushing or incidental door contact.\n\nThe complete timeline retains every draft event E01–E16. Revisions are limited to E05's benchmark interpretation, E09's precise contact-flag scope and E14's spatial qualification; no transfer, recovery or final relation is removed. The established loading accomplishment remains definite, as does the unfinished open-door endpoint. Q001 leaves only transfer-support/release details unknown; Q002 concerns the unestablished physical lift/regression behind the Planner's step-5 interpretation; Q003 concerns hidden contacts and local door motion during unsuccessful closure attempts.\n\nAll meaningful phases were reviewed using the supplied neighboring video frames, endpoint views and original records. Late shared shifts of the sink, counter and plant are treated as viewpoint changes, not independent dish displacement. Video seconds, tool steps and stream lines are not numerically converted into one another (R0002–R0003). No new evidence was requested or returned in this fixed-access review, so query_updates is empty; rereading the same sparse images would not supply the missing event-scale observations. No physical mechanism for closure failure is selected at L2.",
+    "coverage_gaps": [
+      "Q001 (unknown): Exact pickup clearance, uninterrupted gripper support and release instants for CUP and BOWL are obscured or between video samples; the visible transfers and rack endpoints remain established.",
+      "Q001 (unknown): The tool label dish1 is not explicitly joined to a visual object alias. Its reported grasp/contact is retained as feedback rather than converted into an unconditional identity-specific possession claim.",
+      "Q002 (unknown): The historical claim of door lifting at step 5 cannot be distinguished from wrist-camera/robot motion using the fixed observations. A lift-and-fall episode is not established, but the later open endpoints are established.",
+      "Q003 (unknown): Door contact, force, exact hinge motion and possible short-lived progress inside each closure call are unavailable. No supported physical explanation for the closure failure, small base displacement or servo shortfall is selected.",
+      "R0002–R0003 provide no exact mapping from video PTS to tool steps or stream lines. Ranges in different domains describe their own observations, not a computed conversion.",
+      "The delivered video is sampled at roughly two-second intervals and the supplied step images are endpoints. Additional frames, crops, views, state records and temporal densification are unavailable under fixed access; no unproductive rereads were made.",
+      "Continuous depth, audio, contact force, precise 3D object/support geometry, full simulator state, continuous wrist/navigation video and an original complete subgoal plan are absent. The record establishes commands and Planner commentary, not the VLA's internal decisions."
+    ],
+    "revisions": [
+      {
+        "event_id": "E05",
+        "action": "revise",
+        "reason": "Clarify the feedback interpretation without claiming an undocumented definition of all_checks_passed. The observed first accepted loading endpoint is unchanged.",
+        "evidence_refs": [
+          "R0123",
+          "R0124"
+        ]
+      },
+      {
+        "event_id": "E09",
+        "action": "revise",
+        "reason": "Replace the abbreviated no detected grasp/contact wording with the exact scope of the reported fields. This does not retract the return to the open-door view or establish absence of all contact.",
+        "evidence_refs": [
+          "R0150",
+          "R0154",
+          "R0151",
+          "R0259"
+        ]
+      },
+      {
+        "event_id": "E14",
+        "action": "revise",
+        "reason": "Narrow L1's farther back phrasing to measured robot relocation and the observed wider view. A changing wrist view alone does not measure distance from the handle. Preserve the consequential departure from staging, Planner interpretation and failed closure endpoint.",
+        "evidence_refs": [
+          "R0184",
+          "R0191",
+          "R0189",
+          "R0196",
+          "R0267",
+          "R0193"
+        ]
+      }
+    ]
+  },
+  "L3": {
+    "case_key": "2daa2d0f8fc7b054f6dfe6c81f0d8332371d822923317dd87302a8bc833a5dae",
+    "stage": "L3",
+    "mode": "codex_subscription_pilot",
+    "premise_checks": [
+      {
+        "premise_id": "P01",
+        "statement": "The consequential unresolved failure is completion of door closure after accepted loading, not a demonstrated loss of either dish.",
+        "event_ids": [
+          "E03",
+          "E04",
+          "E05",
+          "E15",
+          "E16"
+        ],
+        "question_ids": [
+          "Q001",
+          "Q003",
+          "Q004"
+        ],
+        "evidence_refs": [
+          "R0014",
+          "R0019",
+          "R0021",
+          "R0023",
+          "R0125",
+          "R0123",
+          "R0130",
+          "R0137",
+          "R0144",
+          "R0151",
+          "R0158",
+          "R0165",
+          "R0172",
+          "R0179",
+          "R0186",
+          "R0193",
+          "R0200",
+          "R0201",
+          "R0203",
+          "R0248"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "CUP and BOWL visibly reach the rack, and step 3 is the first accepted dish-placement endpoint. Placement remains accepted at every delivered later step. The final wrist image shows both dishes on the rack and the dishwasher open; final closure and overall success feedback are false. The historical finish is stuck.",
+        "implication": "Keep the loading accomplishment and final closure failure definite. Exact pickup/release and continuous possession details in Q001 are not consequential to explaining why the remaining closure task failed; no dish-slip or failed-loading hypothesis is warranted. Accepted sampled endpoints do not prove every intervening moment was unchanged."
+      },
+      {
+        "premise_id": "P02",
+        "statement": "The proposed premise that the door was physically lifted during the step-5 episode and then fell or reopened is not established by the supplied observations.",
+        "event_ids": [
+          "E07",
+          "E08",
+          "E09"
+        ],
+        "question_ids": [
+          "Q002"
+        ],
+        "evidence_refs": [
+          "R0140",
+          "R0257",
+          "R0137",
+          "R0147",
+          "R0154",
+          "R0144",
+          "R0151"
+        ],
+        "counterevidence_refs": [
+          "R0128",
+          "R0135",
+          "R0142",
+          "R0139",
+          "R0141",
+          "R0146",
+          "R0148"
+        ],
+        "judgment": "not_established",
+        "retained_observation": "At step 5 the gray panel and black handle fill the wrist view; the Planner interprets this as lifting progress. At step 6 the arm is higher and reoriented, with the wrist looking toward the wall/underside; at step 7 it again views the open dishwasher. The robot and wrist/base viewpoints change substantially across these endpoints, and closure feedback is false throughout.",
+        "implication": "The changing wrist and scene poses provide an alternative explanation for the panel's apparent approach, not proof that the door did not move. Preserve the close-panel episode, arm/view change and later open endpoint. Do not invent a release, slip, door fall or loss-of-grasp mechanism from the Planner's lift interpretation. H01 does not depend on actual door lifting."
+      },
+      {
+        "premise_id": "P03",
+        "statement": "Manual restaging produced real arm displacement, followed by skill endpoints that returned lower or departed from the close-handle view; useful door engagement during those transitions is not established.",
+        "event_ids": [
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14",
+          "E15"
+        ],
+        "question_ids": [
+          "Q003",
+          "Q004"
+        ],
+        "evidence_refs": [
+          "R0149",
+          "R0156",
+          "R0157",
+          "R0161",
+          "R0163",
+          "R0170",
+          "R0168",
+          "R0175",
+          "R0178",
+          "R0238",
+          "R0184",
+          "R0185",
+          "R0189",
+          "R0191",
+          "R0196",
+          "R0198",
+          "R0203",
+          "R0165",
+          "R0172",
+          "R0186",
+          "R0193",
+          "R0200"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "The step-8 upward command raises the end effector from z≈0.830 to z≈0.924 despite ok=false; skill endpoints at steps 9–10 are lower, z≈0.802 and 0.811. The intervening base command moves only about 9 mm. The renewed step-12 arm staging ends 5.48 cm from its requested target and provides a close handle view. Step 13 then relocates the arm from [2.0503,-1.4251,0.7786] to [2.1157,-1.2414,0.8591] and yields a wider open-appliance view; step 14 ends near that later pose. Closure remains unachieved.",
+        "implication": "These observed departures/returns support investigation of the skill's approach after restaging, but do not prove that a valid contact pose was abandoned or that gripper-to-handle distance increased. A wider wrist image is affected by rotation. Neither residual servo error nor small base movement identifies a collision, reach limit or other physical cause."
+      },
+      {
+        "premise_id": "P04",
+        "statement": "At the relevant decision boundaries, the Planner had current failure/progress feedback, recognized several shortfalls, and retried the same full-task skill with explicit localization and motion interventions between retry groups.",
+        "event_ids": [
+          "E05",
+          "E07",
+          "E09",
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14",
+          "E16"
+        ],
+        "question_ids": [
+          "Q002",
+          "Q003",
+          "Q004"
+        ],
+        "evidence_refs": [
+          "R0255",
+          "R0257",
+          "R0259",
+          "R0260",
+          "R0261",
+          "R0262",
+          "R0263",
+          "R0264",
+          "R0265",
+          "R0266",
+          "R0267",
+          "R0227",
+          "R0228",
+          "R0237",
+          "R0238",
+          "R0157",
+          "R0164",
+          "R0171",
+          "R0178",
+          "R0185",
+          "R0192",
+          "R0199"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "After step 3 the Planner knows placement is accepted and closure remains. It initially interprets the step-5 close-up as progress, then recognizes continued failure after subsequent calls. It localizes and raises the arm before retrying; after lower repeated endpoints it commands a small base adjustment, notices the actual displacement is under a centimeter, localizes again, stages near the panel, and acknowledges the move_to shortfall. After the next call it describes withdrawal and makes one final attempt. Delivered skill feedback records the unchanged full-task effective prompt with prompt_overridden=false.",
+        "implication": "Do not explain the run as simple failure to read available feedback or as an absence of recovery attempts. The observable Planner choice is to resume the unchanged whole-task skill, not a documented choice of internal door-contact trajectory. The arm returns occur inside those skill executions, but their internal cause is not exposed. Offline video is not treated as Planner input; the supplied step observations, tool results and contemporaneous messages establish the decision-boundary information."
+      }
+    ],
+    "hypotheses": [
+      {
+        "premise_ids": [
+          "P01",
+          "P03",
+          "P04"
+        ],
+        "claim": {
+          "claim_id": "H01",
+          "statement": "A recurrent approach-selection pattern within resumed full-task skill execution may have contributed to closure failure: after manual restaging, the skill may steer the arm back toward a familiar door-facing configuration rather than converting the new staging into sustained, closure-effective door interaction. The observed returns and departure from the close-handle view motivate this hypothesis; neither a preferred-pose attractor nor loss of useful contact is directly observed.",
+          "status": "Suspected",
+          "evidence_refs": [
+            "R0156",
+            "R0163",
+            "R0170",
+            "R0164",
+            "R0171",
+            "R0161",
+            "R0168",
+            "R0175",
+            "R0184",
+            "R0191",
+            "R0198",
+            "R0189",
+            "R0196",
+            "R0203",
+            "R0192",
+            "R0199",
+            "R0262",
+            "R0263",
+            "R0267",
+            "R0200",
+            "R0201"
+          ],
+          "counterevidence_refs": [
+            "R0135",
+            "R0142",
+            "R0140",
+            "R0147",
+            "R0157",
+            "R0178",
+            "R0185",
+            "R0259",
+            "R0264",
+            "R0266"
+          ],
+          "alternatives": [
+            "The manual restagings were incomplete or geometrically unsuitable. Both arm commands returned ok=false, the second retained a 5.48 cm target error, and the base moved only about 9 mm. Subsequent repositioning could therefore be legitimate alignment rather than abandonment of a closure-effective pose.",
+            "The skill established intermittent or sustained door interaction between the sampled endpoints, but unmeasured contact geometry, resistance or a fixture constraint prevented closure. No particular obstruction, jam or collision is observed.",
+            "The similar endpoints summarize different within-call trajectories. Returning to an approach pose could follow a failed contact attempt rather than cause the failure; sparse endpoints do not establish the temporal order required for the recurrent-approach explanation.",
+            "The behavior may depend on the Planner-to-skill handoff or the unchanged whole-task goal rather than a VLA-internal preferred posture. The original record contains no comparison that separates prompt/task-mode effects, controller choices, action limits and physical constraints."
+          ],
+          "uncertainty": "This is a conditional mechanism hypothesis, not a root-cause finding. Earlier step-5/6 excursions show that the arm is not confined to one fixed endpoint, and the close-panel/handle views counter any blanket claim that it never approached the door. Negative grasp-contact flags do not establish absence of pushing contact. The record exposes executed commands and endpoints, not VLA internal decisions, within-call contact sequence or door angle. The interventions themselves do not establish that a usable interaction pose was reached. No causal effect of the unchanged prompt, execution cap or synchronization flag is demonstrated.",
+          "source_basis": "mixed"
+        },
+        "falsifier": "The proposed recurrent-approach mechanism would be undermined if a synchronized within-call record showed that the robot first established a correctly oriented closure-effective contact, applied a sustained closing motion, and only returned or reoriented after the door failed to move because of an independently evidenced constraint. It would also be undermined if validated geometry showed the manual staging was unsuitable and the observed return improved alignment. Endpoint similarity alone cannot discriminate these cases.",
+        "required_validation": "First obtain, for the original critical windows if they were available, synchronized end-effector motion, camera pose, door angle and general contact/force observations spanning the step-8-to-10 and step-12-to-14 transitions. Determine whether departure precedes useful contact, follows failed contact, or reflects required alignment. To test the proposed control explanation rather than merely observe recurrence, a separately authorized controlled comparison would need equivalent starting geometry and verified contact targets, comparing unchanged full-task resumption with a closure-specific continuation while checking both door motion and retention of loaded dishes. Neither this missing history nor any such comparison is available or performed here; no other execution is used as evidence.",
+        "intervention_candidate": "Unvalidated candidate only: after accepted loading, use a closure-specific continuation from a freshly localized, geometrically checked panel/handle approach, with explicit verification of door motion and dish retention, instead of assuming another unchanged full-task call will use the manual staging. If useful interaction or door motion is absent, re-localize and reassess rather than repeatedly returning to the same staging. This is not a validated improvement, and it may not help if the original cause is contact geometry or fixture resistance.",
+        "online_input_requirements": "The Planner would need the current loaded-dish status and live step observations it already received, plus reliable panel/handle geometry tied to the current camera/robot pose and a way to verify door motion and appropriate contact. The recorded wrist back-projections are point samples, not a verified grasp/push target or general contact sensor. Do not assume continuous wrist history, force feedback, door-angle state or VLA internals were available online. Any proposed additional sensing/control interface would require availability and validation before use; none is executed in this diagnosis."
+      }
+    ],
+    "causal_status": "Hypothesis_only",
+    "missing_evidence": [
+      "Q001 remains unknown for precise pickup/release and continuous gripper support, including the explicit dish1-to-visual-alias mapping. The observed transfers and accepted rack endpoints are retained; this gap does not justify a separate loading-failure hypothesis.",
+      "Q002 remains unknown for physical door rotation during the step-5 close-panel episode. The original images and robot poses do not establish a lift-and-fall sequence, so no slip, release or dropped-door explanation is advanced.",
+      "Q003 remains unknown for general door contact, force, hinge-angle trajectory and transient progress within closure attempts. grasp_contact=false is not an all-contact measurement.",
+      "Q004 remains unknown for the causal order between resumed skill approach, useful contact, failure of door motion and subsequent return. H01 is tied to measured returns and view changes, not to an inferred internal policy state.",
+      "No verified gripper-to-handle separation, actionable contact geometry, full fixture state or reason for the small base movement and arm-servo residuals is delivered. These remain alternatives, not separately diagnosed defects.",
+      "The original record has no within-skill action/state trace or VLA internal task-mode information that localizes H01 beyond the observed Planner-to-skill handoff and ensuing tool execution. Execution caps and success flags do not identify the physical mechanism.",
+      "R0002–R0003 provide no precise video-to-tool synchronization; continuous wrist/navigation video and event-scale densification are unavailable. All physical assessments here use the supplied original observations with their own time domains.",
+      "Fixed evidence access permits only rereads of already delivered records. Existing neighbors and views have already supplied the relevant endpoint constraints; no supplemental evidence request, new observation, robot action, external comparison or intervention validation was performed at L3."
+    ]
+  }
+}
+
+## Original stage L1 response
+L1 submitted successfully. No later stages were submitted.
+
+## Original stage L2 response
+L2 submitted successfully. No later stages were submitted.
+
+## Original stage L3 response
+L3 submitted successfully. No later stage was submitted.

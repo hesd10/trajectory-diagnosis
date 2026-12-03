@@ -1,0 +1,104 @@
+# C102 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **turn off the stove’s front-right burner**, not move the cookware or operate the oven/timer controls (R0001). Benchmark feedback reports `burner_on: true` and `success: false` initially and at every recorded action endpoint through step 9 (R0102–R0166).
+
+The supplied images show a black frying pan with a brown handle over the front-right cooking area, a front control panel, and the robot approaching from in front of the stove. The pan obscures that burner; its appearance is not a reliable on/off indicator (R0104–R0106).
+
+Evidence comprises sampled video frames, step-linked camera images, robot states, tool results, and historical Planner statements. Video time and tool steps have **no established exact correspondence**; frame zero is not guaranteed to be the reset state (R0002–R0003). Consequently, the visual sequence below corroborates broad phases without assigning exact action boundaries. Contact forces, knob angles, continuous wrist imagery, and a complete scene model are unavailable. Planner interpretations and offline diagnostic fields are not treated as independently verified physical facts.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and localization
+
+The Planner inspected the initial state and consulted a memory file describing a successful **different, front-center-burner task** (R0170–R0173). That file advocated continuing the same policy prompt after an initial capped call. It was historical guidance, not evidence that the same approach would succeed here.
+
+The first localization sampled five visible surface pixels. Their returned heights clustered near `z = 0.920 m`, consistent with locating a surface rather than identifying a particular control knob (R0174–R0175). The Planner concluded that the stove was within reach and issued the correct, unchanged front-right-burner instruction (R0204–R0205, R0176).
+
+**Normal progress:** the robot began near the stove, acquired images and geometry, and delegated the intended task without an explicit navigation operation. However, this localization did not establish which knob controlled the requested burner.
+
+### 2. First two arm-policy calls: approach followed by little endpoint progress
+
+At steps 1 and 2, the Planner invoked `rldx_arm` with the same task prompt. Each call applied 320 action steps across 40 chunks and ended with `status: cap`, although `ok: true` (R0108, R0115). These results establish execution to the configured limit—not successful manipulation.
+
+The end effector descended from approximately `z = 1.272 m` initially to `0.796 m` at step 1, then ended at `0.788 m` at step 2. The two resulting positions were only about 1 cm apart (R0100, R0107, R0114). Endpoint grasp/contact indicators were false, and the burner remained on (R0108–R0117).
+
+Importantly, the wrist images show large controls with temperature-like markings such as **250, 300, 350, and 400**, rather than an established front-right-burner selector (R0112, R0119). This supports an approach near the oven-control region. It does not prove that a knob was actually engaged or turned.
+
+The Planner initially described reaching the control panel and continued to preserve policy history; after the second capped call it chose to reposition (R0207–R0209).
+
+**Video corroboration:** the arm moves down/right from its elevated initial configuration during approximately 0–5.2 s. Subsequent sampled frames show prolonged occupation of the panel’s right side, with relatively small changes through about 32.45 s (R0004–R0029). The first unsuccessful endpoint is established at **step 1**; the evidence does not pinpoint when ineffective alignment first began within that call.
+
+### 3. First manual repositioning: position reached, task still unchanged
+
+After another pixel-localization call, the Planner commanded a raised, withdrawn staging position at `[3.299, -0.817, 0.968]` (R0180–R0182). The move ended approximately **1.1 cm** from its target after 18 steps and returned `ok: true` (R0122). The end-effector height increased by approximately 18 cm relative to step 2 (R0114, R0121).
+
+This was a successful **repositioning operation**, not a burner-off success. Feedback remained unchanged (R0123–R0124). The Planner then switched to `rldx_skill`, describing the intention as allowing base movement for a fresh approach (R0210, R0184).
+
+### 4. Three broader-policy calls: transient grasp indication and wrist motion, but no burner transition
+
+Steps 4–6 each ran `rldx_skill` with the same task instruction. All three again exhausted 40 chunks/320 action steps (R0129, R0136, R0143).
+
+At step 4, feedback contained a notable mixed signal:
+
+- `grasp_detected: true`, `grasped: true`, and `held_apart: true`;
+- but `grasp_contact: false` and `grasp_obj: null` (R0129).
+
+Thus, an unidentified grasp-related detector fired; a secure grasp of the correct burner knob was **not established**. The wrist image still showed the large control region (R0133). The Planner interpreted the signal as grounds to continue and “complete the turn” (R0211).
+
+At step 5, the gripper was nearly closed, the wrist orientation had changed substantially, and its image visibly included **“TIME”** beside a large knob (R0135, R0140). At step 6, the hand ended higher, with a wrist view across the cooktop and pan rather than a confirmed knob engagement (R0142, R0147). Both calls reported false grasp/contact indicators, and the burner remained on throughout these endpoints (R0136–R0145).
+
+**Video corroboration:** the sampled sequence shows further prolonged right-side positioning around 35–59.7 s, followed by more pronounced wrist rotation, lifting, and reorientation around 61–81.75 s (R0031–R0067). This is genuine robot motion, but the frames do not establish corresponding knob rotation. The pan remains on the cooking surface; no cookware relocation is evident.
+
+### 5. Target-area reconsideration and an incomplete second repositioning
+
+The Planner explicitly reconsidered the target region after recognizing timer/oven markings, proposing to approach the smaller burner controls to the left (R0213–R0214). This interpretation is supported by the supplied wrist images, not merely the final narrative.
+
+The new localization returned three nearby points around `[3.04, -0.674, 0.81]`, but a fourth adjacent pixel returned `[2.8855, -0.9105, 1.1065]`—a substantially different surface despite being marked valid (R0190–R0191). The reported median stayed near the three-point cluster. This indicates local depth/surface ambiguity, not proof that the chosen staging position was wrong.
+
+At step 7, `move_to` attempted `[3.042, -0.804, 0.9]` while opening the gripper. It stopped **4.73 cm short after 200 steps**, returning `ok: false` (R0150). The hand nevertheless changed position, and the wrist image now showed smaller controls with burner-layout symbols beside the central display (R0154). That supports improved access to the burner-control region, but does not uniquely identify the front-right selector.
+
+The Planner acknowledged the approximately 5 cm shortfall and delegated further alignment to the arm policy (R0215). This was a **partial recovery in positioning and target-region selection**, not completed recovery.
+
+### 6. Final two arm calls: lower-panel stall and unsuccessful termination
+
+Steps 8 and 9 returned to `rldx_arm`. Both again reached the cap with `ok: true`, false grasp/contact indicators, and no burner change (R0157–R0166).
+
+The end effector ended near `z = 0.735–0.739 m`, substantially below the second staging height, and its final two positions differed by less than 1 cm (R0156, R0163). Wrist images were dominated by the panel below the display, with a knob only partly visible at the left edge (R0161, R0168). Together, these support persistent low alignment rather than a completed turn.
+
+The calls also reported base drift of `0.043` and `0.041 m`; “arm” execution therefore did not mean an absolutely stationary base (R0157, R0164). The video’s late sequence shows viewpoint drift while the hand remains low near the panel through 123.3 s (R0078–R0099).
+
+The Planner then recorded the run as unsuccessful and called `finish(status: "stuck")` (R0198–R0201, R0217). The trace contains **seven policy invocations of the same task skill**, two manual repositioning commands, and three localization calls—not seven distinct task accomplishments. No reset is recorded.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Early control-region mismatch is well supported; actual wrong-knob actuation is not
+
+Temperature markings at steps 1–2 and the timer label at step 5 support the interpretation that early execution concentrated near non-burner controls (R0112, R0119, R0140). The later shift toward smaller burner selectors strengthens that interpretation (R0154).
+
+However, wrist-camera visibility does not establish which object the fingers touched. No knob-angle trajectory confirms that the robot turned an oven or timer knob. The supported finding is **misdirected approach/alignment**, not proven wrong-control actuation.
+
+### Late geometric alignment failure is plausible, but its mechanism is unresolved
+
+The failed staging move, low final poses, nearly repeated endpoints, and unchanged task feedback support unsuccessful engagement near the panel (R0150–R0168). If the hand was obstructed or poorly oriented, that could explain the repeated limited progress.
+
+Competing explanations include reachability or controller constraints, unsuitable wrist orientation, localization error, or ineffective policy corrections. There is insufficient force, collision, or joint-limit evidence to select among them.
+
+### Grasp and motion signals were weak proxies for the task
+
+The step-4 grasp indication lacked an identified object and positive contact feedback. Conversely, false grasp indicators alone do not prove that a knob-turn attempt had no contact: an articulated-control interaction need not resemble lifting an object. Similarly, wrist rotation establishes robot motion, not knob rotation. The unchanged burner feedback is the stronger task-outcome evidence (R0129–R0145).
+
+### Neither execution caps nor history flags establish a root cause
+
+Every policy invocation exhausted its configured budget. The repeated similar endpoints support non-convergence, but do not prove that a longer call would succeed.
+
+Offline raw results show `vla_desync: true` after manual moves and false after subsequent policy calls (R0183–R0189, R0193–R0197). Without defined semantics or internal policy history, these flags cannot establish that history disruption caused failure. The initial two unsuccessful calls also occurred without an intervening manual move.
+
+## Final synthesis
+
+The robot reached the stove panel but did not establish effective operation of the requested burner control. Early attempts concentrated near oven/timer controls. A successful first repositioning and three further policy calls produced wrist motion and one ambiguous grasp signal without a burner-state change. Later reconsideration improved the apparent target region, but the second staging move fell short, and the final calls settled low against the panel with little endpoint progress.
+
+**Final recorded outcome:** the burner remained on, benchmark success was false, and the Planner correctly terminated as stuck. There is no independent later verification.
+
+The narrowly supported avoidance lessons are to distinguish **control identity from panel proximity**, and **grasp/motion indicators from burner-state success**. Any further diagnosis would need evidence of the specific selector, its angle change, and engagement during the failed approaches; this record does not justify prescribing a particular rotation, force, or longer execution budget.

@@ -1,0 +1,706 @@
+[
+  {
+    "name": "rldx_skill",
+    "description": "RLDX VLA closed-loop skill — FULL base motion allowed. The VLA drives both arm and mobile base. Use for full-body tasks where the base must reposition (e.g. navigating to a counter while reaching). Pass the complete live task_language verbatim; the runtime always uses that environment language for RLDX. Do NOT interrupt consecutive VLA calls with manual primitives — that breaks VLA frame history continuity (sets vla_desync=True).",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "description": "Complete live task_language, copied verbatim"
+        },
+        "base_clip": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Base motion magnitude cap (default null = no clamp)"
+        },
+        "max_chunks": {
+          "type": "integer",
+          "description": "Action-chunk budget (default 70)"
+        },
+        "force_reset": {
+          "type": "boolean",
+          "description": "Force VLA frame history reset (default False)"
+        },
+        "n_action_steps": {
+          "type": "integer",
+          "description": "Actions per VLA chunk (default 8)"
+        },
+        "settle_patience": {
+          "type": "integer",
+          "description": "Settle step budget before declaring done (default 999; do NOT set small)"
+        },
+        "settle_eps": {
+          "type": "number",
+          "description": "Settle position tolerance, m (default 0.012)"
+        },
+        "rg": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action"
+          ],
+          "properties": {
+            "action": {
+              "enum": [
+                "enter",
+                "continue",
+                "return_full",
+                "deviation",
+                "stop"
+              ]
+            },
+            "receipt_id": {
+              "type": "string"
+            },
+            "residual_goal": {
+              "type": "string"
+            },
+            "completed": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "field",
+                  "expected",
+                  "task_quote"
+                ],
+                "properties": {
+                  "field": {
+                    "type": "string"
+                  },
+                  "expected": {
+                    "type": [
+                      "boolean",
+                      "integer"
+                    ]
+                  },
+                  "task_quote": {
+                    "type": "string"
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "remaining": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "field",
+                  "expected",
+                  "task_quote"
+                ],
+                "properties": {
+                  "field": {
+                    "type": "string"
+                  },
+                  "expected": {
+                    "type": [
+                      "boolean",
+                      "integer"
+                    ]
+                  },
+                  "task_quote": {
+                    "type": "string"
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "relation": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "object",
+                "source",
+                "target",
+                "placement"
+              ],
+              "properties": {
+                "object": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "task_quote",
+                    "descriptor",
+                    "evidence"
+                  ],
+                  "properties": {
+                    "task_quote": {
+                      "type": "string"
+                    },
+                    "descriptor": {
+                      "enum": [
+                        "",
+                        "left",
+                        "right",
+                        "upper",
+                        "lower"
+                      ]
+                    },
+                    "evidence": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "frame_id",
+                        "observation",
+                        "certainty"
+                      ],
+                      "properties": {
+                        "frame_id": {
+                          "type": "string"
+                        },
+                        "observation": {
+                          "type": "string"
+                        },
+                        "certainty": {
+                          "enum": [
+                            "confirmed",
+                            "unknown"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "source": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "task_quote",
+                    "descriptor",
+                    "evidence"
+                  ],
+                  "properties": {
+                    "task_quote": {
+                      "type": "string"
+                    },
+                    "descriptor": {
+                      "enum": [
+                        "",
+                        "left",
+                        "right",
+                        "upper",
+                        "lower"
+                      ]
+                    },
+                    "evidence": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "frame_id",
+                        "observation",
+                        "certainty"
+                      ],
+                      "properties": {
+                        "frame_id": {
+                          "type": "string"
+                        },
+                        "observation": {
+                          "type": "string"
+                        },
+                        "certainty": {
+                          "enum": [
+                            "confirmed",
+                            "unknown"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "target": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "task_quote",
+                    "descriptor",
+                    "evidence"
+                  ],
+                  "properties": {
+                    "task_quote": {
+                      "type": "string"
+                    },
+                    "descriptor": {
+                      "enum": [
+                        "",
+                        "left",
+                        "right",
+                        "upper",
+                        "lower"
+                      ]
+                    },
+                    "evidence": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "frame_id",
+                        "observation",
+                        "certainty"
+                      ],
+                      "properties": {
+                        "frame_id": {
+                          "type": "string"
+                        },
+                        "observation": {
+                          "type": "string"
+                        },
+                        "certainty": {
+                          "enum": [
+                            "confirmed",
+                            "unknown"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "placement": {
+                  "enum": [
+                    "in",
+                    "on"
+                  ]
+                }
+              }
+            },
+            "goal_id": {
+              "type": "string"
+            },
+            "activity": {
+              "enum": [
+                "grasp",
+                "carry",
+                "place"
+              ]
+            },
+            "evidence": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "frame_id",
+                "observation",
+                "certainty"
+              ],
+              "properties": {
+                "frame_id": {
+                  "type": "string"
+                },
+                "observation": {
+                  "type": "string"
+                },
+                "certainty": {
+                  "enum": [
+                    "confirmed",
+                    "unknown"
+                  ]
+                }
+              }
+            },
+            "hand_evidence": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "claim",
+                "evidence"
+              ],
+              "properties": {
+                "claim": {
+                  "enum": [
+                    "clear"
+                  ]
+                },
+                "evidence": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "frame_id",
+                    "observation",
+                    "certainty"
+                  ],
+                  "properties": {
+                    "frame_id": {
+                      "type": "string"
+                    },
+                    "observation": {
+                      "type": "string"
+                    },
+                    "certainty": {
+                      "enum": [
+                        "confirmed",
+                        "unknown"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "description": "Optional O5-RG-0.2 experiment, same protocol in both arms. Keep prompt as full live task. enter requires completed/remaining online task_progress facts, current receipt and a relation with object/source/target exact task quotes. Each entity must be uniquely identified by a current delivered image and a confirmed observation. Optional left/right/upper/lower descriptors must be supported by that image; uncertainty means reject/Unknown. The only goal format is 'Put the {object} from the {source} {in|on} the {target}.'; residual_goal must equal that rendering. No hidden IDs, Gold, offline truth or free commands. One phase per Episode. After two VLA calls, every further call requires explicit continue with current receipt, frozen goal_id, grasp/carry/place activity and fresh image evidence supporting continued work on the same incomplete goal. Never invent evidence to continue. Continue retains phase language/history (original manual-desync reset still applies). Completed/regressed/deviated phases cannot continue. return_full requires clear-hand feedback; if flags are missing, explicit hand_evidence may confirm clear from a current image, never override positive holding flags. Unknown is not clear or safe. Use stop with reason if evidence cannot resolve the phase; stop executes no motion. No forced release, no automatic retries; original Episode budget always applies."
+        }
+      },
+      "required": [
+        "prompt"
+      ]
+    }
+  },
+  {
+    "name": "rldx_arm",
+    "description": "RLDX VLA closed-loop skill — base CLAMPED to small motions (base_clip=0.1 default). The VLA drives the arm for precise micro-alignment (e.g. fine-tuning a grasp approach) but cannot drive the base away. Pass the complete live task_language verbatim; the runtime always uses that environment language for RLDX. Do NOT interrupt consecutive VLA calls with manual primitives.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "description": "Complete live task_language, copied verbatim"
+        },
+        "base_clip": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Base motion magnitude cap (default 0.1 = small)"
+        },
+        "max_chunks": {
+          "type": "integer",
+          "description": "Action-chunk budget (default 70)"
+        },
+        "force_reset": {
+          "type": "boolean",
+          "description": "Force VLA frame history reset (default False)"
+        },
+        "n_action_steps": {
+          "type": "integer",
+          "description": "Actions per VLA chunk (default 8)"
+        },
+        "settle_patience": {
+          "type": "integer",
+          "description": "Settle step budget before declaring done (default 999; do NOT set small)"
+        },
+        "settle_eps": {
+          "type": "number",
+          "description": "Settle position tolerance, m (default 0.012)"
+        },
+        "rg": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action"
+          ],
+          "properties": {
+            "action": {
+              "enum": [
+                "enter",
+                "continue",
+                "return_full",
+                "deviation",
+                "stop"
+              ]
+            },
+            "receipt_id": {
+              "type": "string"
+            },
+            "residual_goal": {
+              "type": "string"
+            },
+            "completed": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "field",
+                  "expected",
+                  "task_quote"
+                ],
+                "properties": {
+                  "field": {
+                    "type": "string"
+                  },
+                  "expected": {
+                    "type": [
+                      "boolean",
+                      "integer"
+                    ]
+                  },
+                  "task_quote": {
+                    "type": "string"
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "remaining": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "field",
+                  "expected",
+                  "task_quote"
+                ],
+                "properties": {
+                  "field": {
+                    "type": "string"
+                  },
+                  "expected": {
+                    "type": [
+                      "boolean",
+                      "integer"
+                    ]
+                  },
+                  "task_quote": {
+                    "type": "string"
+                  }
+                }
+              },
+              "minItems": 1
+            },
+            "relation": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "object",
+                "source",
+                "target",
+                "placement"
+              ],
+              "properties": {
+                "object": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "task_quote",
+                    "descriptor",
+                    "evidence"
+                  ],
+                  "properties": {
+                    "task_quote": {
+                      "type": "string"
+                    },
+                    "descriptor": {
+                      "enum": [
+                        "",
+                        "left",
+                        "right",
+                        "upper",
+                        "lower"
+                      ]
+                    },
+                    "evidence": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "frame_id",
+                        "observation",
+                        "certainty"
+                      ],
+                      "properties": {
+                        "frame_id": {
+                          "type": "string"
+                        },
+                        "observation": {
+                          "type": "string"
+                        },
+                        "certainty": {
+                          "enum": [
+                            "confirmed",
+                            "unknown"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "source": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "task_quote",
+                    "descriptor",
+                    "evidence"
+                  ],
+                  "properties": {
+                    "task_quote": {
+                      "type": "string"
+                    },
+                    "descriptor": {
+                      "enum": [
+                        "",
+                        "left",
+                        "right",
+                        "upper",
+                        "lower"
+                      ]
+                    },
+                    "evidence": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "frame_id",
+                        "observation",
+                        "certainty"
+                      ],
+                      "properties": {
+                        "frame_id": {
+                          "type": "string"
+                        },
+                        "observation": {
+                          "type": "string"
+                        },
+                        "certainty": {
+                          "enum": [
+                            "confirmed",
+                            "unknown"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "target": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "task_quote",
+                    "descriptor",
+                    "evidence"
+                  ],
+                  "properties": {
+                    "task_quote": {
+                      "type": "string"
+                    },
+                    "descriptor": {
+                      "enum": [
+                        "",
+                        "left",
+                        "right",
+                        "upper",
+                        "lower"
+                      ]
+                    },
+                    "evidence": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "frame_id",
+                        "observation",
+                        "certainty"
+                      ],
+                      "properties": {
+                        "frame_id": {
+                          "type": "string"
+                        },
+                        "observation": {
+                          "type": "string"
+                        },
+                        "certainty": {
+                          "enum": [
+                            "confirmed",
+                            "unknown"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "placement": {
+                  "enum": [
+                    "in",
+                    "on"
+                  ]
+                }
+              }
+            },
+            "goal_id": {
+              "type": "string"
+            },
+            "activity": {
+              "enum": [
+                "grasp",
+                "carry",
+                "place"
+              ]
+            },
+            "evidence": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "frame_id",
+                "observation",
+                "certainty"
+              ],
+              "properties": {
+                "frame_id": {
+                  "type": "string"
+                },
+                "observation": {
+                  "type": "string"
+                },
+                "certainty": {
+                  "enum": [
+                    "confirmed",
+                    "unknown"
+                  ]
+                }
+              }
+            },
+            "hand_evidence": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "claim",
+                "evidence"
+              ],
+              "properties": {
+                "claim": {
+                  "enum": [
+                    "clear"
+                  ]
+                },
+                "evidence": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "frame_id",
+                    "observation",
+                    "certainty"
+                  ],
+                  "properties": {
+                    "frame_id": {
+                      "type": "string"
+                    },
+                    "observation": {
+                      "type": "string"
+                    },
+                    "certainty": {
+                      "enum": [
+                        "confirmed",
+                        "unknown"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "description": "Optional O5-RG-0.2 experiment, same protocol in both arms. Keep prompt as full live task. enter requires completed/remaining online task_progress facts, current receipt and a relation with object/source/target exact task quotes. Each entity must be uniquely identified by a current delivered image and a confirmed observation. Optional left/right/upper/lower descriptors must be supported by that image; uncertainty means reject/Unknown. The only goal format is 'Put the {object} from the {source} {in|on} the {target}.'; residual_goal must equal that rendering. No hidden IDs, Gold, offline truth or free commands. One phase per Episode. After two VLA calls, every further call requires explicit continue with current receipt, frozen goal_id, grasp/carry/place activity and fresh image evidence supporting continued work on the same incomplete goal. Never invent evidence to continue. Continue retains phase language/history (original manual-desync reset still applies). Completed/regressed/deviated phases cannot continue. return_full requires clear-hand feedback; if flags are missing, explicit hand_evidence may confirm clear from a current image, never override positive holding flags. Unknown is not clear or safe. Use stop with reason if evidence cannot resolve the phase; stop executes no motion. No forced release, no automatic retries; original Episode budget always applies."
+        }
+      },
+      "required": [
+        "prompt"
+      ]
+    }
+  }
+]

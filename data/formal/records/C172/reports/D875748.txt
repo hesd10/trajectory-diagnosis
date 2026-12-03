@@ -1,0 +1,117 @@
+# C172 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to place the lid on the saucepan already on the stove—not to relocate the saucepan. Faster boiling was the stated purpose, but no temperature or boiling-rate evidence is supplied (R0001).
+
+The evidence comprises tool calls, returned states and images, historical Planner commentary, and sampled frames from a 114.15-second agent-view recording. Video seconds cannot be mapped exactly to tool steps; frame zero is not guaranteed to be the reset state (R0002–R0003). Missing continuous wrist views, contact forces, and detailed object trajectories particularly limit diagnosis of the grasp loss. Planner descriptions such as “securely grasped” and “slipped” are interpretations, not independent physical measurements.
+
+**The supported trajectory is initial lid acquisition, loss of the held lid during subsequent repositioning, unsuccessful recovery, and termination with the lid on the floor and the saucepan uncovered. The precise release mechanism is unresolved.**
+
+## Chronological process and important findings
+
+### 1. Initial inspection and target selection
+
+At step 0, images show a silver circular lid with a black knob on an open upper-cabinet shelf, above a countertop appliance. The open cabinet door occupies part of the approach area (R0104–R0106; video R0004, 0.0 s). Benchmark feedback reports the saucepan on its burner, the lid not on the saucepan, and overall success false (R0102–R0103).
+
+The Planner requested two batches of image-point back-projections, interpreted them as lid and saucepan localization, and judged the lid approximately 0.50 m from the base and reachable (R0165–R0168, R0195–R0196). The projection tools returned valid coordinates, but validity establishes a depth-derived point, not the semantic identity of the sampled surface. The records do not independently validate these batches as object-center estimates.
+
+The Planner then selected `rldx_arm` with the complete task instruction, rather than issuing separate explicit grasp, transport, and placement commands (R0169).
+
+### 2. Acquisition succeeded, but placement did not follow
+
+During the early video, the wrist repeatedly changes pose near the shelf and lid, with several similar approach/retraction configurations across approximately 1.2–15.6 s. By 16.8–18.0 s, the lid is no longer at its original shelf position and a silver disc is visible near the gripper below the shelf (R0005–R0019). These images support acquisition and withdrawal, although they do not establish exact contact timing.
+
+At the end of the first arm execution, step 1:
+
+- Feedback reports contact and an active grasp of `saucepan_auxiliary`, with `peak_lift: 0.229`.
+- Close images show the lid and knob at the gripper.
+- `lid_on_saucepan` remains false (R0108–R0113).
+
+The visual evidence supports identifying the grasped object as the lid; the internal name `saucepan_auxiliary` alone would not establish that identity.
+
+The Planner continued the same full-task skill, saying this would preserve motion history (R0198, R0171). At step 2, feedback still reports contact and an active grasp, and the returned close view again shows the lid at the gripper (R0115, R0119). This is genuine intermediate progress, not completed placement.
+
+However, “securely grasped,” the Planner’s description at this point, exceeds what an endpoint contact report proves about future grasp stability (R0199).
+
+### 3. Repositioning accompanied the decisive loss of possession
+
+Across steps 1–3, robot state shows substantial base translation and rotation, even though the selected tool was named `rldx_arm`. Reported base drift rises from 0.001 in the first call to 0.103 and 0.150 in the next two calls (R0107–R0108, R0114–R0115, R0121–R0122). Thus, “arm” should not be read as physically stationary-base execution. The meaning of `base_clip: 0.1` is not documented sufficiently to infer a constraint violation.
+
+At step 3, the important transition is clear:
+
+- `grasp_contact` becomes false.
+- `grasped` becomes false.
+- Gripper opening is near zero.
+- The lid remains off the saucepan, and the gripper is reported far from the relevant task objects (R0122–R0124).
+
+The same result retains `grasp_detected: true` and the object name. Those fields do **not** override the explicit absence of a current grasp; they may summarize earlier detection within the execution, although their precise semantics are unavailable.
+
+The last confirmed held endpoint is step 2, and the first confirmed unheld endpoint is step 3. This brackets the loss in tool-step terms, but does not locate an exact release instant in the video.
+
+Meanwhile, the video shows the cabinet door progressively occupying more of the camera view during repositioning, especially around 30–64 s, followed by near-total obstruction around 64.85–96.1 s (R0029–R0058, R0058–R0084). The supplied frames do not clearly show the lid falling or striking anything. The later floor location therefore cannot justify inventing a visible drop onset or collision.
+
+### 4. Two further arm executions failed to recover contact
+
+After step 3, the Planner correctly acknowledged that the lid was no longer reported held and placement was incomplete. It nevertheless continued the same task-level arm skill, first to allow recovery and then for what it called a “required second continuous attempt” (R0200–R0201). That stated requirement is historical rationale, not an independently established necessity.
+
+Steps 4 and 5 both ended with no detected grasp, no reported grasp contact, and no lid placement (R0129–R0131, R0136–R0138). Their main-camera images were dominated by the cabinet door, while other returned views showed the uncovered saucepan on the stove (R0132–R0141).
+
+This distinguishes two problems:
+
+1. **Physical recovery failed:** neither execution regained a reported grasp.
+2. **Observation quality deteriorated:** the main camera became heavily obstructed.
+
+The obstruction was not complete across all available views, so it would be too strong to say the Planner or skill had no usable visual information.
+
+### 5. Lowering the wrist improved observation, not task completion
+
+After two no-contact arm calls, the Planner used wrist-image back-projection and interpreted the saucepan as approximately 0.84 m from the base. It chose to lower the empty gripper before switching to what it described as a full-body skill (R0179–R0180, R0202–R0203).
+
+The direct `move_delta` command requested a 0.20 m downward movement. The end-effector height changed from approximately 1.450 m to 1.256 m; the tool reported a final target error of approximately 0.0074 m (R0135, R0142–R0143). This supports successful execution of the local motion—not recovery of the lid.
+
+The returned step-6 image clearly reveals a silver, black-centered lid on the floor beside the lower cabinet and oven (R0147). The Planner recognized it there before initiating the next skill (R0204). Importantly, this is the first supplied step image that clearly establishes the floor location; it is not evidence that the fall occurred at step 6.
+
+### 6. Switching skill modes did not recover the floor lid
+
+The Planner issued two `rldx_skill` calls, both still using the original full-task instruction (R0183, R0185). Unlike the earlier arm calls, their feedback lists `base_clip: null`, but this does not itself demonstrate an effective floor-retrieval strategy.
+
+Both executions ended without detected grasp or reported grasp contact. The lid remained on the floor in the returned images, and the saucepan remained uncovered (R0150–R0155, R0157–R0162). Endpoint end-effector heights were approximately 1.285 m and 1.180 m (R0149, R0156). These endpoints do not show a completed floor-level pickup, although they cannot reconstruct every intermediate wrist position.
+
+The late video independently shows the uncovered saucepan on the stove and the lid on the floor near the oven at approximately 110.5–114.1 s (R0096–R0099).
+
+After step 8, another back-projection returned a median world coordinate of approximately `[3.6634, -1.1357, 0.082]`, which the Planner recorded as the lid location (R0187–R0189, R0206–R0207). The floor location is visually supported, but the exact coordinate-to-lid association is not independently established. World-coordinate height also should not automatically be treated as measured clearance above the floor.
+
+### 7. Termination accurately recorded noncompletion
+
+The Planner saved a report and called `finish` with status `stuck` (R0189–R0192). This was a decision to stop, not successful physical completion or independent verification.
+
+Across every recorded task-state endpoint, `lid_on_saucepan` remained false and `saucepan_on_burner` remained true; final success was false (R0102, R0109, R0116, R0123, R0130, R0137, R0144, R0151, R0158–R0159).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Loss of grasp is established; “slipping” is only one explanation
+
+The combination of confirmed possession at step 2, no active grasp at step 3, and later floor images strongly supports loss of the transported lid. The Planner’s final account calls this a slip during repositioning (R0189, R0191).
+
+**If the grasp was mechanically marginal**, repositioning could have caused slippage. **Alternatively**, a commanded release, unfavorable wrist orientation, or environmental contact could have caused the loss. No finger-command history, force trace, or unobstructed release sequence distinguishes these mechanisms. The near-closed final gripper does not resolve how separation occurred.
+
+### Cabinet obstruction plausibly hindered recovery, but collision is unproven
+
+The door’s obstruction is directly visible and acknowledged by the Planner (R0132, R0139, R0202). **If the controller depended strongly on the obstructed view**, that could have reduced useful feedback during recovery.
+
+Counterevidence is that other returned views continued to show the stove and later the floor lid. The record does not establish which camera inputs each internal VLA action used. Nor does visual proximity prove that the lid or arm collided with the cabinet.
+
+### Repetition failed operationally, without proving why the policy failed
+
+The Planner selected five arm executions, one downward restaging move, and two subsequent skill executions. Each learned-skill call applied 320 action steps, reached its 40-chunk cap, and returned `ok: true` despite incomplete placement (R0108, R0115, R0122, R0129, R0136, R0150, R0157).
+
+These are separate capped executions under the same task prompt—not evidence of seven successful subtasks. The Planner controlled continuation and mode changes; the internal VLA controlled the detailed motions within each execution. Its action-by-action reasoning is unavailable.
+
+Repeated noncontact after loss shows that continuing the existing approach did not recover this scene. It does not prove that retrieval was physically impossible, that more repetitions would help, or that one specific controller defect caused the failure.
+
+## Final synthesis and narrowly supported follow-up
+
+This run achieved lid acquisition but failed to maintain possession through repositioning. Subsequent arm repetitions did not regain contact. Lowering the wrist revealed the lid on the floor, but two further skill executions still did not retrieve or place it. The saucepan’s burner placement was preserved throughout the recorded endpoints.
+
+The evidence supports checking **current possession and target visibility after a grasp-loss report**, rather than treating a capped, `ok: true` call as progress. It also supports separating floor-lid localization from saucepan localization before further recovery. It does **not** support prescribing a particular grip force, collision-avoidance trajectory, or guaranteed floor-retrieval maneuver. No later recovery or verification is supplied.

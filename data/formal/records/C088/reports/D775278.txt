@@ -1,0 +1,138 @@
+# C088 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move the **counter fork to the drawer’s right side**, then the **counter spoon to its left side**, grouping each with the corresponding utensil already in the drawer (R0001; reference utensils visible in R0126, step 3).
+
+The evidence includes tool calls, endpoint states, Planner commentary, and supplied frames from a 128-second agent-view recording. **Video seconds and tool steps are separate timelines with no established exact mapping** (R0002–R0003). The diagnosis therefore does not assign call boundaries to video timestamps. Low resolution, occlusion, absent continuous wrist/depth/contact data, and missing full simulation states limit conclusions about grasp loss, collisions, and object attachment. Historical Planner statements and its final audit are interpretations—not independent verification.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and localization
+
+At step 0, the robot was beside the stove. A fork was clearly visible on the adjacent countertop in the delivered close view; the target drawer’s interior was not clearly exposed in those initial images (R0104–R0106). The Planner identified the fork and described the spoon and drawer as obscured (R0193–R0194).
+
+It requested four wrist-image back-projections and a world-map query. All four projected samples were valid, but the returned points and map clusters had no independent semantic labels proving that each sample belonged to the fork (R0167–R0170). Thus, this was a localization attempt, not verified object segmentation. No subsequent explicit motion command used those coordinates: the Planner delegated the complete task to `rldx_skill` (R0171).
+
+Initial benchmark feedback already illustrates a limitation of individual predicates: `all_in_drawer=true` coexisted with `all_not_on_counter=false`, failed type-clustering checks, and `success=false` (R0102–R0103). The visible countertop fork means that initial `all_in_drawer` flag cannot safely be read as literal completion of the requested placement.
+
+### 2. First skill: fork interaction, followed by transport without confirmed retention
+
+In the video, the arm approaches and manipulates near the stove-side counter during approximately **0–10.75 seconds**. It then turns away toward the sink/refrigerator area around **12.1–16.15 seconds** (R0004–R0016). These frames show a plausible pickup sequence, but do not clearly resolve continuous finger contact or an exact release.
+
+The first skill endpoint reports:
+
+- a detected grasp of `counter_fork`;
+- `peak_lift=0.212`;
+- but terminal `grasp_contact=false`, `grasped=false`;
+- base displacement reported as `base_drift=1.274` (R0108, step 1).
+
+This supports **an initial fork interaction and reported lift, without a retained grasp at the endpoint**. It does not establish when or how the fork became unsupported, or that it immediately fell to the floor.
+
+The fork’s reported position changed substantially, and its x-separation from the reference fork increased from **0.1323 to 1.6731**. The spoon and drawer-reference positions remained unchanged (R0102, R0109). No drawer placement was established.
+
+The Planner recognized that the fork was no longer held and had not reached the drawer, but repeated the full-task call to preserve what it described as motion history (R0196; R0173). The record establishes that decision; it does not independently establish the claimed internal continuity mechanism.
+
+### 3. Continued travel, then return to the drawer area
+
+The second call returned no detected grasp, negligible reported lift, and no successful placement. The fork’s x-separation increased further to **1.7725**, while the counter spoon stayed at its initial reported position (R0115–R0117, step 2). The Planner explicitly acknowledged no contact or placement progress, then allowed another continuous attempt before possible re-staging (R0197).
+
+The video shows an extended traversal past the sink, cabinets, and opposite counter during approximately **17.5–43.1 seconds**, followed by a return to the stove-side utensil area at **44.45–48.5 seconds** (R0017–R0040).
+
+At step 3, the delivered close image clearly shows:
+
+- the counter spoon above the drawer;
+- a spoon on the drawer’s left;
+- a fork on its right (R0126).
+
+This was useful scene acquisition, but not proof of newly completed placement. The third call still reported no detected grasp (R0122). Although `forks_close` became true, its reported criterion was an x-distance of **0.0773**, below the **0.1** threshold; `all_in_drawer` remained false (R0123).
+
+The Planner treated drawer visibility and improved fork alignment as reasons to continue (R0198). **A favorable lateral-alignment predicate was therefore used as progress evidence even though containment was still false.** There is no basis to infer that the robot opened the drawer during this phase merely because its interior became visible.
+
+### 4. Fourth skill: clear spoon-pickup progress
+
+Around **48.5–63.3 seconds**, the video shows another sequence of arm adjustments and counter-level manipulation, followed by withdrawal (R0040–R0051).
+
+At step 4, the evidence for spoon acquisition is substantially stronger than the earlier evidence for fork retention:
+
+- feedback identifies `counter_spoon`, with `grasp_contact=true`, `grasped=true`, and `peak_lift=0.299` (R0129);
+- the close image shows a large spoon immediately in front of the camera/gripper region (R0133);
+- the spoon is absent from its previous countertop location (R0134).
+
+`all_not_on_counter` became true, but `all_in_drawer` remained false. The spoon was still near the gripper and was not clustered with the reference spoon; its reported x-separation was **0.1961** (R0130). This was **successful pickup progress, not successful placement**.
+
+The Planner continued with the stated intention of placing the held spoon (R0199). It did so without having established completion of the preceding fork-placement requirement.
+
+### 5. Calls 5–8: spoon retention, repeated travel, no placement recovery
+
+The later calls retained positive spoon-grasp feedback at every endpoint. Close images at steps 5–8 also consistently show the spoon near the gripper (R0136, R0143, R0150, R0157; R0140, R0147, R0154, R0161). These observations support sustained retention across the sampled endpoints, although they cannot prove uninterrupted contact between them.
+
+The video’s dominant behavior after approximately **64.65 seconds** is repeated travel around the kitchen with relatively little arm reconfiguration. It revisits the sink-side cabinets several times, passes the stove-side area around **91.6–92.95 seconds**, and later travels farther along that counter at **122.55–127.95 seconds**. No insertion-and-release sequence is visible in the supplied frames (R0052–R0099).
+
+Endpoint feedback likewise shows no recovery:
+
+| Tool step | Reported base drift | Fork x-separation | Spoon x-separation |
+|---|---:|---:|---:|
+| 4 | 0.089 | 0.0422 | 0.1961 |
+| 5 | 1.124 | 0.3386 | 0.5236 |
+| 6 | 0.323 | 0.6037 | 0.7469 |
+| 7 | 1.883 | 1.3096 | 1.1229 |
+| 8 | 2.943 | 1.2795 | 1.8568 |
+
+These are reported metrics, not reconstructed travel distances or full 3D placement errors (R0129–R0158). Both clustering predicates were false from step 5 onward; containment remained false throughout.
+
+The Planner repeatedly acknowledged the lack of placement while choosing continuation to preserve the spoon grasp (R0200–R0202). No separate corrective motion, new localization query, or reset appears between these skill calls (R0179–R0185).
+
+### 6. Final physical evidence and termination
+
+A small utensil-like object is visible on the floor late in the video, including at **127.95 seconds**, and in the final delivered views (R0099; R0160, R0162). The Planner identified it as the fork (R0203). That identity is consistent with the held spoon and unresolved counter fork, but the distant image alone cannot establish a full identity trajectory or the time of the fall.
+
+At step 8:
+
+- the spoon was still reported grasped;
+- `all_not_on_counter=true`;
+- `all_in_drawer=false`;
+- both clustering checks were false;
+- `gripper_far=false`;
+- `success=false` (R0157–R0159).
+
+The Planner saved an audit and finished as `stuck` (R0187–R0190). Those actions recorded the conclusion; they supplied no later physical verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Destination approach failed despite useful manipulation
+
+The clearest process-level failure was **failure to convert pickup into drawer delivery**. The robot could interact with the utensils and obtain a well-supported spoon grasp, yet repeatedly left or passed the relevant area without completing placement.
+
+If the skill lost or failed to maintain the destination as its navigation target, that would explain the repeated traversals. However, the evidence does not distinguish destination-localization failure from ineffective search behavior, task-phase confusion, or another controller-level problem. Repeated motion is observable; its internal purpose is not.
+
+Counterevidence to a total perception/manipulation failure includes the return to the correct counter, exposure of the drawer references, and successful spoon acquisition (R0126, R0129, R0133).
+
+### Fork behavior cannot be explained solely as an early drop
+
+The first endpoint lacks a retained fork grasp, but subsequent fork coordinates continue changing substantially despite no detected grasp in calls 2–3 (R0108–R0123). During steps 4–7, the reported fork and spoon positions also remain relatively near one another while both move, although only the spoon is reported grasped (R0130, R0137, R0144, R0151).
+
+If these coordinates faithfully track the objects, incidental support, contact, or entanglement could explain some fork motion without a detected grasp. Alternatively, grasp detection or state reporting may omit relevant relationships. **Neither mechanism is verified.** In particular, terminal `grasped=false` at step 1 does not prove that the fork lay stationary on the floor thereafter.
+
+### Predicate and coordinate limitations matter
+
+`forks_close=true` at steps 3–4 reflected small reported x-separation, not confirmed drawer containment. At step 4, the reported fork y-coordinate still differed from the reference fork by about **0.388** (R0130). Thus, the alignment improvement was real within that metric but insufficient for placement.
+
+Both reference utensils’ reported y-coordinates shifted by approximately **0.105** between steps 5 and 6, while their x-coordinates stayed nearly unchanged (R0137, R0144). This could reflect shared fixture motion or a reporting issue; the evidence does not establish either. Robot/world-map coordinates and task-progress coordinates also should not be combined without a documented frame transform.
+
+The initial raw result contains `vla_desync=true`, followed by false values after the skill calls (R0164, R0172–R0186). Without a definition or demonstrated effect, that flag is not a supported root cause.
+
+### Planner, tool, skill, and grading are different layers
+
+- **Planner:** chose eight identical full-task invocations, including continuations after acknowledged nonprogress.
+- **Tool:** every invocation returned `ok=true` but `status="cap"`, with 40 chunks and 320 applied action steps. This indicates capped execution, not physical completion.
+- **Individual VLA executions:** produced different outcomes—initial fork interaction, contact-negative travel, spoon pickup, then retained-spoon travel. No separate placement skill was invoked.
+- **Task grading:** success remained false at every recorded state, including the final endpoint (R0103–R0159).
+
+Continuing a capped call was not inherently mistaken: the fourth call demonstrates that continuation could produce useful progress. The weakness was that **retained contact repeatedly justified continuation even as destination and placement metrics failed to improve**.
+
+## Final synthesis
+
+This run achieved utensil interaction and a clear spoon pickup, but never established the requested fork-right/spoon-left placement. The persistent failure was delivery and placement, accompanied by repeated base travel. The final evidence supports a still-held spoon and a floor utensil consistent with the missing fork; it does not establish the fork’s exact loss mechanism or onset.
+
+Narrowly supported avoidance lessons are to distinguish **held-object progress from destination progress**, and **lateral clustering from containment and release**. Repeated continuation should be reassessed when placement remains false and target separation worsens. The evidence does not support a specific motion correction or floor-recovery maneuver.

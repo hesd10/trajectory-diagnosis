@@ -1,0 +1,135 @@
+# C175 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to put **all meat/seafood on the cutting board and vegetables in the bowl** (R0001). The initial images show three ingredients on an open refrigerator shelf: a fish, a chicken-shaped item, and a small round green vegetable; its exact vegetable subtype is unclear (R0105–R0106, step 0). Images and grasp feedback support identifying these as `meat_ingredient`, `random_ingredient`, and `vegetable_ingredient`, respectively (R0108, R0112; R0150, R0154; R0220, R0224). Here, “random” is an internal object label—not evidence that the chicken is irrelevant to sorting.
+
+This diagnosis uses the supplied images, sampled video frames, tool records, and grading feedback. Video seconds and tool steps are **not exactly aligned** (R0002–R0003). The 256×256 images, occlusion, and absence of continuous depth/contact forces limit conclusions about grasp mechanics and collisions. Historical Planner statements and its saved report are evidence of its interpretation, not independent verification.
+
+## Chronological process and findings
+
+### 1. Successful fish retrieval and placement
+
+The Planner inspected the scene, sampled ingredient geometry, and delegated the complete sorting instruction to the full-body VLA skill (R0321–R0329; R0419–R0421).
+
+- **Step 1:** The skill reported a grasp of `meat_ingredient`; the wrist image visibly shows the fish being carried toward the counter (R0108, R0112).
+- **Step 2:** The gripper was open and no longer holding the fish. Images show the fish resting on the board, and `meat_on_cutting_board` became true (R0115–R0120).
+- **Video:** The robot approached the destinations around **18–25.2 s**, and the fish was visibly on the board by **28.8 s** (R0009–R0012).
+
+This was genuine physical and graded progress, not merely a successful tool return. Continuing the first capped call was productive: the second call completed the fish placement.
+
+### 2. Nonproductive travel and incomplete return navigation
+
+The next two full-body calls did not acquire another ingredient. They moved the base approximately 0.98 m and 1.06 m, with no detected grasp and no new placement predicate (R0122–R0130, steps 3–4). Images place the robot near the stove and then the sink-side counter (R0125–R0134). Video frames show travel among these areas around **36–65 s** (R0014–R0022).
+
+The Planner recognized the lack of progress and attempted to return to the shelf (R0425–R0431):
+
+- **Step 5:** Navigation moved about 2.40 m but stopped 0.96 m from a target with 0.70 m tolerance.
+- **Step 6:** A revised approach moved only about 0.20 m and ended 1.05 m from its target, outside 0.15 m tolerance.
+
+Both navigation calls returned `ok:false`, although neither reported `stuck:true` (R0136, R0143). Thus, some return motion occurred, but neither requested approach was completed.
+
+A lower cabinet drawer is visibly open by **97.25 s** and in the step-7 images (R0031, R0153). It remains open in later views. The evidence does not establish when or how it opened, or whether it caused any navigation difficulty.
+
+### 3. Chicken acquisition succeeds, but placement goes to the wrong destination
+
+Resuming the full-body skill recovered access to the shelf:
+
+- **Step 7:** Grasp feedback identified `random_ingredient`; the wrist view shows the chicken-shaped object.
+- **Step 8:** The object remained held and was lifted clear of the shelf (R0150, R0154, R0157, R0161).
+- **Step 9:** The skill ended without a held object. Images show the chicken **inside the bowl**, while `random_on_cutting_board` and `random_placement_correct` remained false (R0164–R0169).
+
+The video supports this sequence: shelf acquisition around **108–115 s**, transport toward the counter around **133–137 s**, and the chicken visibly in the bowl at **144.1 s** (R0034–R0036, R0041–R0044).
+
+The Planner’s stated destination was the cutting board, and the actual tool prompt still contained the correct full task (R0433, R0164). The wrong placement therefore occurred within VLA execution; it was not explicitly commanded by the Planner.
+
+The Planner noticed the error and allowed corrective continuations. Step 10 made no detected grasp, and the chicken remained in the bowl (R0171–R0176; R0434–R0435). Step 11 instead moved the robot about **4.12 m away**, ending near a wall/counter without further sorting progress (R0178–R0183). Video frames show departure and approach to that area around **165.7–176.55 s** (R0050–R0053).
+
+### 4. A substantial navigation stall, followed by recovery
+
+Attempts to return to the sorting counter then stalled:
+
+| Step | Command outcome |
+|---|---|
+| 12 | Navigation moved about 0.49 m but remained 4.06 m from its target. |
+| 13 | Revised navigation moved only 2.8 mm and explicitly reported `stuck:true`. |
+| 14–15 | Forward and lateral commands returned `ok:true`, but produced only millimetres of displacement. |
+
+These outcomes are recorded in R0185, R0192, R0199, and R0206. The near-identical views around **176.55–205.35 s** corroborate prolonged lack of visible movement, without establishing an exact step correspondence (R0053–R0061).
+
+The Planner recognized the ineffective nudges and switched back to the full-body skill (R0439–R0442). **Step 16 recovered mobility**, moving about 4.47 m and returning to the refrigerator shelf, where the green vegetable was still present (R0213, R0216–R0218). The video likewise shows renewed travel toward the shelf around **209–220 s** (R0062–R0065).
+
+This was a real navigation recovery, but not yet a correction of the chicken placement.
+
+### 5. Vegetable retrieval succeeds, but it is placed with the fish
+
+At **step 17**, the skill reported a vegetable grasp; the wrist image shows the green object being carried at the sorting counter (R0220, R0224). At **step 18**, the gripper was open, and the vegetable rested on the cutting board beside the fish—not in the bowl (R0227–R0232).
+
+Video frames show shelf retrieval around **223–231 s**, approach to the board around **238–241 s**, and the green vegetable visibly on it by **245 s** (R0066–R0072).
+
+This created two wrong object–destination relations:
+
+- Chicken in the vegetable-designated bowl.
+- Vegetable on the meat/seafood-designated board.
+
+The fish’s correct placement remained intact. The vegetable sharing the board with fish defeats the requested separation, although actual biological contamination cannot be measured from these records.
+
+The Planner recognized the vegetable error and changed to base-limited `rldx_arm` calls. Steps **19–20** had only 9–13 mm of base drift, but neither detected a grasp or changed the placements (R0234–R0246; R0445–R0447). Reducing base movement prevented another large excursion but did not restore useful manipulation.
+
+### 6. Chicken fallback: descent failure, closure, and an empty lift
+
+After fresh point sampling, the Planner attempted a scripted chicken grasp (R0381–R0388).
+
+- **Step 21:** The routine failed at `stage:"descent"` after 200 steps, with about 28 mm residual error and an open gripper (R0248).
+- **Step 22:** The Planner closed the fingers at that pose.
+- **Step 23:** The end effector successfully rose to approximately 1.17 m, but the chicken remained in the bowl; the wrist view did not show a carried object (R0255, R0262, R0265–R0267).
+
+The Planner initially interpreted the fingers as closing around the chicken, then corrected that interpretation after the lift (R0449–R0452). Video frames around **288–303 s** show the bowl approach and withdrawal with the chicken still present (R0084–R0088).
+
+Two further arm-only calls, **steps 24–25**, withdrew or remained inactive without detected grasp contact or placement improvement (R0269–R0281). They did not salvage the failed acquisition.
+
+### 7. Vegetable fallbacks also fail to carry the object
+
+The Planner next targeted the exposed vegetable:
+
+1. **Step 26:** `scripted_grasp` returned `ok:true`, with separated fingers and a raised end effector (R0283). However, the vegetable was still visible on the board (R0286).
+2. **Step 27:** The end effector accurately reached a position above the bowl, but the vegetable remained on the board (R0290, R0293–R0295).
+3. **Step 28:** A pitch-adjustment/opening command completed. The Planner then remeasured the vegetable after observing displacement (R0297; R0459–R0460; R0407–R0408).
+4. **Steps 29–30:** A second scripted grasp and transfer again returned `ok:true`. Temporary occlusion prompted the Planner to suspect acquisition, but the final image shows the vegetable still on the board (R0304, R0311, R0316; R0462–R0463).
+
+These are clear examples of **completed motion routines without successful object transport**. The final transfer’s roughly 8 mm end-effector positioning error says nothing about whether a payload was carried.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Wrong destination selection is the leading behavioral explanation—not a proven internal cause
+
+Both remaining ingredients were successfully acquired from the shelf and transported, then appeared at the wrong destination. The descent toward the bowl for chicken and toward the board for the vegetable supports a destination-selection or object-category association error within the VLA behavior (R0043–R0044, R0070–R0072).
+
+However, the records do not expose the VLA’s internal classification or intended release target. A transport/release error, slip, or incorrect phase transition remains possible. The correct fish placement and the Planner’s correct destination descriptions argue against a blanket misunderstanding of the task by the Planner (R0116–R0120; R0433).
+
+### Navigation failure was intermittent, not permanent immobility
+
+Tiny measured displacements and `stuck:true` support a genuine stall near the counter. Collision, insufficient clearance, or a controller/path limitation are plausible, but the precise obstruction is unverified. The Planner’s “clear floor” interpretation does not establish clearance for the whole robot (R0437–R0441).
+
+The later 4.47 m full-body recovery is counterevidence to permanent actuator failure or an inescapable scene state (R0213). The open drawer is a possible environmental complication, not an established cause.
+
+### Scripted fallback failures concern acquisition, not merely destination accuracy
+
+The chicken descent failure provides a concrete approach error. For the vegetable, successful routine returns and finger separation did not establish retention. Misalignment, approach orientation, fixture interference, or unstable contact could explain the misses, but force/contact histories are unavailable.
+
+The stronger evidence is the object’s failure to move with the gripper (R0265–R0267, R0295, R0316). Whether either vegetable attempt briefly lifted and dropped the object cannot be resolved.
+
+### Planner, tool, skill, and grading outcomes differ
+
+- **Planner:** Correctly recognized both wrong placements, attempted restaging and local recovery, but sometimes inferred grasp success too readily from finger width or temporary invisibility (R0451, R0457, R0462).
+- **Tools:** `ok:true` sometimes meant command execution only—as demonstrated by millimetre-scale base nudges and empty transfers.
+- **Individual VLA calls:** Returned `status:"cap"` after 320 applied actions. Some achieved real progress; others wandered or made no corrective contact. A cap alone neither proves failure nor success.
+- **Task grading:** Fish placement became true at step 2 and remained true; vegetable and random-object placement stayed false through step 30. Overall success remained false (R0116, R0312–R0313).
+
+Offline `vla_desync` flags change around analytic versus VLA actions, but their operational meaning is not supplied; they do not establish a causal synchronization defect.
+
+## Final synthesis
+
+The run achieved **one durable correct placement**, then developed **two wrong placements**, suffered recoverable navigation stalls, and exhausted several unsuccessful local grasp recoveries. It ended with fish and vegetable on the cutting board and chicken in the bowl, supported by final imagery and grading—not merely by the Planner’s “stuck” report (R0312–R0316; R0415–R0416).
+
+Narrowly supported lessons are to verify **object motion with the gripper before transfer**, distinguish motion completion from acquisition, and treat repeated unchanged placement feedback as evidence that continuation is not correcting the scene. Any vegetable-to-bowl recovery would also need to account for the chicken already occupying that bowl. The evidence does not justify a particular replacement grasp pose or navigation route.

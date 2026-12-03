@@ -1,0 +1,124 @@
+# C145 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move the chicken drumstick and broccoli from their separate plates into the bowl, then put the bowl in the fridge (R0001).
+
+The evidence includes sampled video frames spanning **0–309.7 seconds**, tool-step images and feedback for steps **0–23**, and historical Planner commentary. Video time and tool-step time have **no established exact correspondence**; the chronology below uses each independently (R0002–R0003). The video’s first frame is not guaranteed to be the reset state.
+
+Images establish visible object relationships, while tool feedback establishes reported execution and benchmark states. Neither Planner explanations nor `ok: true` alone establish physical success. Missing continuous wrist imagery, contact forces, and precise object trajectories prevent identification of the exact release/contact mechanism.
+
+## Chronological process and important findings
+
+### 1. Initial scene and successful broccoli transfer
+
+The initial images show a drumstick on a white plate to the left, an empty patterned bowl in the middle, and broccoli on a pale-blue plate to the right. Stools stand between the robot and the counter; the fridge is not visible in these views (R0004, video 0 s; R0104–R0106, step 0).
+
+The Planner inspected the scene, read a historical task note, and requested three batches of pixel back-projections before invoking the full-body VLA skill with the complete task instruction (R0268–R0278). The note described a different run involving cucumber, not broccoli; it is historical context, not evidence of success or an applicable fixed plan for this run (R0271).
+
+**Normal progress was clear on the broccoli:**
+
+- Around **9.8–16.3 s**, the gripper approaches its plate and lifts the broccoli, leaving the plate empty (R0007–R0009).
+- Around **19.55–22.8 s**, the arm moves over the bowl and the green item becomes visible inside it (R0010–R0011).
+- At tool step **1**, the skill reports a vegetable grasp; at step **2**, it reports no current grasp and the benchmark changes `vegetable_in_bowl` to true. Returned images independently show broccoli in the bowl (R0108, R0115–R0120).
+
+The Planner recognized this milestone and continued the same full-task skill (R0345–R0346). Broccoli containment remained true at every subsequent recorded checkpoint.
+
+### 2. Prolonged approach to the chicken, followed by a successful pickup
+
+After the broccoli transfer, the robot repositions along the counter. Video frames around **42.4–55.4 s** show the chicken plate moving into a more central position relative to the robot. Much of **58.7–81.5 s** shows little change in the arm/object relationship (R0017–R0029).
+
+The trace similarly records full-body calls at steps **3–5** with no detected grasp and no new task milestone. Reported base displacement is substantial at steps 3 and 4—approximately **0.275 m** and **0.427 m**—then smaller at step 5 (R0122–R0137). These movements are not inherently failures: they precede a successful pickup. The Planner interpreted them as approach progress, then explicitly noted slowing without contact (R0347–R0349).
+
+Around **88–94.55 s**, the arm reaches the chicken plate and lifts the drumstick, leaving that plate empty (R0031–R0033). At step **6**, contact and grasp feedback identify `chicken_drumstick`; the wrist image shows the drumstick immediately in front of the gripper with the broccoli-containing bowl beyond it (R0143, R0146–R0148).
+
+### 3. First chicken placement attempt fails near the bowl
+
+Around **97.8–114.1 s**, the gripper works around the bowl with changing wrist orientation. The arm partially obscures the interaction, and a brown object becomes visible near the bowl’s front edge. By approximately **117.35–130.4 s**, the drumstick is visibly outside the bowl on the countertop as the gripper rises away (R0034–R0044). The sampled frames do not establish the exact instant of release or first failed contact.
+
+The step evidence is more definite about the outcome:
+
+- At step **7**, the tool still reports `grasped: true`, but `grasp_contact: false`; chicken containment remains false (R0150–R0151).
+- At steps **8–9**, there is no reported grasp or contact, and chicken containment remains false (R0157–R0165).
+- The step **10** wrist image clearly shows the drumstick on the counter beside the bowl, with broccoli still inside (R0175).
+
+Thus the robot accomplished **pickup and transport toward the destination**, but not successful placement. The Planner noticed the apparent misplaced landing after step 8 and allowed another recovery call before intervening (R0352–R0353). Video around **120.6–143.45 s** shows prolonged lack of useful object movement (R0041–R0048).
+
+### 4. First manual restaging restores interaction, but not placement
+
+After step 9, the Planner re-localized the chicken and bowl and commanded an empty-gripper approach waypoint (R0296–R0300; R0353–R0355). The `move_to` call at step **10** reached within approximately **1 cm** of its requested position (R0171).
+
+The next individual VLA execution, step **11**, reports a detected chicken grasp during the call but ends with `grasped: false` and no chicken containment (R0178–R0179). Its `peak_lift: 0.38` value should not be interpreted as proof that the chicken itself rose 38 cm: the metric’s physical definition is not supplied.
+
+Video around **146.7–156.5 s** shows renewed reaching/manipulation near the bowl, followed by the drumstick again visibly resting in front of it around **159.75–163 s** (R0049–R0054). Step 11’s returned image corroborates this unsuccessful endpoint (R0181).
+
+Further full-body calls at steps **12–13** move the base but report no grasp and no task progress (R0185–R0193). The Planner treated these as repositioning before deciding to intervene again (R0357–R0358). This recovery changed the robot’s pose without resolving the misplaced chicken.
+
+### 5. Navigation stalls; arm-focused calls initially remain ineffective
+
+The Planner localized the chicken again and requested navigation toward its measured position with a **0.65 m tolerance** (R0308–R0310; R0359).
+
+At step **14**, navigation explicitly returned **`ok: false`, `stuck: true`**, ending approximately **0.671 m** from the target after 300 steps (R0199). Its reported `moved: 0.021 m` uses an internal start position different from the preceding step’s base position, so it should not be read as the complete displacement since step 13.
+
+The Planner acknowledged the stall but judged the resulting distance adequate for arm work, refreshed localization, and switched to `rldx_arm` (R0360–R0361). Steps **15–16** both ended without contact or grasp and without new task progress, despite `ok: true` (R0206–R0214). These calls used `base_clip: 0.1`, but still reported small base movements; “arm-focused” did not mean a perfectly fixed base.
+
+Video from approximately **176–241 s** repeatedly shows the chicken outside the bowl and no successful transfer, despite changes in robot position/viewpoint (R0058–R0078).
+
+### 6. Second restaging enables another grasp, followed by repeated placement failure
+
+After two ineffective arm-focused calls, the Planner re-localized the chicken and issued two gripper waypoints at steps **17–18** (R0318–R0323; R0363–R0366). Both movements reached their commanded positions closely—approximately **1.8 mm** and **6.6 mm** final error (R0220, R0227). The step 18 wrist image clearly contains both the drumstick and bowl (R0231).
+
+At step **19**, the next arm-focused execution reports chicken contact and a grasp; the returned wrist image supports renewed engagement with the drumstick (R0234, R0238). This is a **partial recovery of acquisition**, not recovery of the task.
+
+At step **20**, the tool ends without a current grasp, and chicken containment remains false. Steps **21–22** report neither grasp nor contact, again without a containment milestone (R0241–R0256). Returned images show the chicken beside the bowl (R0245, R0252, R0259).
+
+Video around **244.5–257.55 s** shows renewed approach and manipulation. From approximately **260.8 s onward**, repeated low movements occur around the drumstick at the bowl’s near side, but the object remains outside in the sampled frames (R0079–R0098). The Planner continued several times, then recognized another stall (R0367–R0370).
+
+### 7. Scripted fallback and termination
+
+The final intervention used a fresh back-projection and `scripted_grasp` with a **−0.015 m** grasp-height offset (R0332–R0334). Step **23** returned `ok: true` and a raised end-effector position, but no object-specific grasp confirmation (R0262).
+
+The returned images show the drumstick still on the counter, while the final video frame at **309.7 s** likewise shows the gripper raised without the chicken (R0265–R0267; R0099). This supports the Planner’s conclusion that the fallback did not produce a sustained lift, although brief contact cannot be excluded (R0372).
+
+Final benchmark feedback was:
+
+- `vegetable_in_bowl: true`
+- `chicken_in_bowl: false`
+- `bowl_in_fridge: false`
+- `gripper_far: true`
+- overall `success: false`  
+  (R0263–R0264)
+
+The Planner saved a report and finished with status `stuck` (R0336–R0339). Those are reporting/termination actions, not additional physical verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### The main bottleneck was chicken placement, not simply object pickup
+
+Two clear chicken acquisitions occurred at steps **6** and **19**, with another interaction detected at step 11. Nevertheless, no recorded checkpoint ever marked chicken containment true. Images independently show the drumstick beside the bowl after manipulation.
+
+**If placement geometry or release timing was inaccurate**, that would explain repeated delivery to the bowl’s near edge rather than its interior. However, slipping, contact with the rim, or an unstable grasp could produce similar outcomes. The available frames and feedback cannot distinguish these mechanisms. The inconsistent-looking step 7 grasp/contact fields also caution against treating grasp detection as continuous secure retention (R0150).
+
+### Approach pose and visibility plausibly contributed to stalled recovery
+
+Several stalled endpoints show the wrist camera facing the floor, stools, or empty plate rather than the chicken (R0168, R0182, R0196, R0217). After manual restaging brought the target into the wrist view, a subsequent skill call regained a grasp (R0231, R0234).
+
+This supports—but does not prove—a contribution from approach geometry or visual coverage. Counterevidence to a simple visibility-only explanation is that placement still failed after the target was clearly visible and grasped.
+
+### The navigation failure was real, but its physical cause is unknown
+
+Stools and the counter constrain the visible workspace, making obstruction plausible. Yet there is no collision/contact evidence establishing that a stool caused the step 14 stall. Controller limits or target accessibility could also explain it. Moreover, the later successful grasp shows that the stalled base position did not make all arm interaction impossible.
+
+### Repeated execution completed without completing the task
+
+The trace contains **18 VLA calls**—12 full-body and six arm-focused—plus five manual motion/grasp commands. Every VLA call ended with `status: cap`, 40 chunks and 320 applied action steps, while reporting `ok: true` (R0108–R0255). These are execution-budget endpoints, not declarations that the requested multi-stage task succeeded.
+
+The Planner repeatedly chose continuation to preserve claimed interaction history, but that benefit is not independently established. It also made genuine recovery decisions: re-localization, waypoint restaging, navigation, changing skill mode, and a scripted fallback. Those interventions sometimes restored contact, but none restored placement.
+
+Offline raw records mark `vla_desync: true` after manual interventions and false after subsequent VLA calls (for example R0301–R0303, R0323–R0325). Without flag semantics or internal state, this does **not** establish a synchronization defect as the cause.
+
+## Final synthesis
+
+The run achieved a durable broccoli transfer, then repeatedly failed to convert chicken pickup into bowl containment. Long low-progress intervals alternated with renewed acquisition after restaging. Navigation also stalled once, but subsequent arm access remained possible. The bowl stayed on the counter, and no fridge-transfer phase is evidenced.
+
+The narrowly supported lesson is to distinguish **contact/grasp recovery from placement recovery**, and execution completion from task completion. In comparable runs, repeated capped calls without a changed object relationship warrant reassessment; a placement decision should rely on released-object containment, not a grasp flag alone. This record does not justify a specific corrective grasp pose, release offset, or collision-avoidance route.

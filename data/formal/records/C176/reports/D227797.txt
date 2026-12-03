@@ -1,0 +1,111 @@
+# C176 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to place meat/seafood on the cutting board and vegetables in the bowl, keeping the categories separate (R0001). **The run stalled during ingredient extraction from the refrigerator; it never established a successful transfer or placement.**
+
+Evidence includes supplied video frames, step-indexed camera images, robot states, tool feedback, benchmark predicates, and historical Planner statements. Video seconds and tool steps are **not exactly aligned** (R0002–R0003). The video’s first frame is not guaranteed to be the reset state. Missing force measurements, continuous depth/wrist footage, and full scene states prevent a definitive mechanical diagnosis. Historical summaries are claims, not independent verification.
+
+## Chronological process and important findings
+
+### 1. Inspection and localization: sensible preparation, unverified reachability
+
+At step 0, the refrigerator is open. The clearer views show an orange carrot-shaped item on the left, a green wedge-shaped vegetable near the middle, and a red-and-pale meat-like item on the right (R0105–R0106). The board and bowl are not visible. The Planner identifies these as carrot, green vegetable, and meat (R0195), which is consistent with their appearance; exact species and the benchmark’s `random` object identity remain unspecified.
+
+The Planner requests three batches of three depth samples. All return valid points, with median heights around 1.10–1.13 m (R0165–R0170). These establish sampled surface locations, not collision-free grasp or extraction paths. The subsequent claim that all three ingredients are within reach is therefore a Planner interpretation, not a demonstrated capability (R0196).
+
+Initially, every placement predicate is false, and the gripper is reported far from all three benchmark object categories (R0102–R0103).
+
+### 2. First skill execution: approach and vegetable contact, but no extraction
+
+The Planner delegates the complete sorting instruction to `rldx_skill` at step 1 rather than issuing separate object-level placement commands (R0171).
+
+In the video, the arm lowers and reorients toward the green item during approximately **0–5 s**. By about **8.6–12.25 s**, the vegetable is visible beneath/near the fingers at shelf level, without a clear extraction trajectory (R0004–R0014). These are visual phases, not exact boundaries of the tool call.
+
+The first skill execution ends after 40 chunks/320 applied action steps with:
+
+- `ok: true`, but `status: "cap"`;
+- vegetable contact and grasp flags true;
+- reported `peak_lift: 0.008`;
+- all placement predicates and task success still false (R0108–R0110).
+
+Thus, there was meaningful initial progress—approach and reported contact—but no demonstrated transport-capable grasp. The small reported lift also means that “no lift” should be understood as **no meaningful extraction**, not literally zero vertical movement throughout this first call. The returned wrist image shows the green item close to the fingers, while the wider view remains at the refrigerator (R0111–R0113).
+
+### 3. Repeated continuations: prolonged shelf-level stall
+
+The Planner continues the identical full-task skill at steps 2 and 3, explaining that it wants to preserve grasp history and continue while contact persists (R0198–R0200). These statements document its rationale; they do not verify that useful internal history was actually preserved.
+
+Both executions again reach the 40-chunk cap. Contact with `vegetable_ingredient` remains reported, but peak lift is zero. At step 3, `held_apart` becomes true without placement progress (R0115–R0124).
+
+Robot endpoint states reinforce the stall: end-effector height is approximately **1.0878–1.0879 m across steps 1–3**, with only millimetric positional changes (R0107, R0114, R0121). The wrist images show changing presentation of the vegetable tip, but not successful removal from the shelf (R0112, R0119, R0126).
+
+Separately, the video shows a long interval of nearly unchanged arm posture and shelf-level green-item position, approximately **12–78 s**, with small local changes rather than withdrawal toward a destination (R0014–R0067). This is strong evidence of persistent local stagnation, though it does not identify the exact instant or mechanism that initiated it.
+
+### 4. Contact loss and ambiguous grasp reporting
+
+At step 4, the tool still identifies the vegetable in `grasp_obj` and reports `grasp_detected: true`, but current `grasp_contact` and `grasped` are false; peak lift remains zero (R0129). The Planner describes this as slipping out of contact, then issues another continuation (R0201).
+
+At step 5, the feedback becomes less straightforward:
+
+- `grasp_contact: false`;
+- `grasp_obj: null`;
+- `grasped: true` and `held_apart: true`;
+- zero peak lift and no placement progress (R0136–R0138).
+
+These flags **do not establish that an ingredient is securely held**. They may reflect different detection criteria or temporal aggregation, but their implementation is not supplied. The vegetable also appears progressively lower in the wrist images through steps 3–5, although camera rotation and occlusion limit interpretation of its actual displacement (R0126, R0133, R0140).
+
+After two calls ending without contact, the Planner recognizes the lack of progress and changes tactics (R0202).
+
+### 5. Manual recovery: commanded retreat fails
+
+The Planner samples three points around the shelf/front-of-gripper area, receiving a median location of approximately `[0.7081, -0.5405, 1.1114]` (R0181–R0182). These are valid sampled coordinates, but the records do not independently prove which surface each point belongs to.
+
+It then commands `move_delta` with `[0.12, 0, 0.10]` and `gripper: -1`, intending to open the fingers and retreat toward the robot and upward (R0183, R0203).
+
+The tool explicitly returns **`ok: false` after 80 steps**, with a final target distance of approximately **0.166 m** (R0143). Comparing endpoint states, end-effector height increases only about **0.6 mm**, rather than the requested 100 mm (R0135, R0142). The returned image still shows the arm at the shelf; the wrist view no longer shows the vegetable prominently between the fingers (R0146–R0148).
+
+This was an attempted recovery, not a successful repositioning. The Planner’s suggestion that the arm was constrained at the shelf is plausible, but remains a hypothesis (R0204).
+
+### 6. Final skill attempts: vegetable below shelf, no recovery
+
+The Planner resumes the full-task skill at step 7 and continues once more at step 8 (R0185, R0187). Both executions hit the same cap, report zero peak lift, and repeat the ambiguous combination of no contact/no identified grasp object with `grasped: true` (R0150, R0157).
+
+A distinct visual deterioration occurs late in the video:
+
+- At **94.35 s**, the green item remains near the shelf/gripper region.
+- By **95.55 s**, a green item consistent with that vegetable is visible substantially below the shelf, partly occluded beside the lower arm.
+- It remains there through **116.4 s**, while the gripper stays near shelf height (R0081–R0099).
+
+The step-indexed images independently show this lower green-item position at steps 7–8 (R0153, R0160). This supports a downward displacement, probably a fall, but does not reveal its precise support surface or establish which action caused it. The carrot remains visible on the shelf; the meat is largely obscured by the arm in later views, so its precise final pose is less certain (R0155, R0162).
+
+At steps 7–8, `gripper_far_vegetable` becomes true, but `vegetable_in_bowl` remains false. Increased separation from the gripper is not successful placement (R0151, R0158).
+
+The Planner saves a report and finishes with `status: "stuck"` after seven skill calls and one manual retreat attempt (R0189–R0192). Report writing and finishing complete administratively; they add no physical verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most strongly supported: failure to turn contact into extraction
+
+The central failure is a **persistent grasp/extraction stall**, followed by loss of effective engagement and downward vegetable displacement. This is supported jointly by shelf-level imagery, near-constant endpoint height, negligible reported lift, and consistently false placement predicates (R0108–R0159).
+
+This is not evidence of incorrect sorting: the robot never visibly reached the board or bowl. Actual cross-contamination is also not established.
+
+### Possible mechanical or control constraint—not proven
+
+If the arm, fingers, or ingredient were constrained by shelf geometry, that could explain both stalled lifting and the failed retreat. However, there are no contact-force or collision records identifying such an obstruction. Poor grasp geometry, a controller/kinematic limitation, or ineffective commanded motion could produce similar observations. The valid depth samples do not rule these out, and the Planner’s “within reach” claim does not prove an executable path (R0166–R0170, R0196, R0143).
+
+### Repetition prolonged non-progress
+
+The Planner repeatedly chose continuation despite zero lift and unchanged placement feedback. That demonstrably prolonged the stalled phase. It is not established that repetition caused the original failure or the eventual fall. A continuation strategy could have been intended to finish an interrupted grasp, but here successive capped executions supplied no evidence of recovery (R0198–R0202; R0115–R0138).
+
+### Neither tool success nor grasp flags validate task success
+
+Each of the seven VLA skill executions returned `ok: true` while stopping at its cap. This indicates successful tool-level execution, not completed sorting. Likewise, the later grasp flags cannot override absent contact, missing object identity, zero lift, and visual non-extraction.
+
+Offline raw records also contain `vla_desync` flags—true initially and after manual motion, false after skill calls—but their semantics and causal significance are unspecified. They cannot establish a synchronization fault or what the Planner knew (R0164, R0172, R0184, R0186).
+
+## Final synthesis
+
+The robot approached and contacted the green vegetable, then spent most of the run stalled at refrigerator-shelf height. Repeated full-task skill executions did not extract it. A manual retreat failed, subsequent executions did not recover, and the vegetable ended visibly below the shelf. No destination placement was confirmed, and benchmark success remained false at every recorded step.
+
+The narrowly supported avoidance lesson is to **distinguish contact and tool completion from verified extraction**, and to reassess repeated capped executions when lift and placement remain unchanged. The evidence does not support prescribing a particular escape direction, grasp configuration, or mechanical fix.

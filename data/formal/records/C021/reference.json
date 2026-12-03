@@ -1,0 +1,198 @@
+{
+  "case_id": "C021",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The initial pickup attempt leaves the liquor bottle lying on its side on the counter rather than transporting it to the cabinet.",
+      "necessary_components": [
+        "The task target is the pink bottle initially standing upright on the counter.",
+        "During the early hand interaction, the bottle changes from upright to sideways.",
+        "The hand subsequently withdraws without carrying the bottle."
+      ],
+      "auxiliary_evidence": [
+        "The bottle is beside a red carton, between the stove and toaster.",
+        "Its exact tipping and separation instants are partly occluded."
+      ],
+      "importance": "Establishes the consequential object-state change that makes subsequent actions recovery attempts rather than ordinary continuation of a successful pickup.",
+      "evidence": [
+        "R0104-R0106: initial upright bottle and surrounding scene.",
+        "R0004-R0020: approach, partly occluded interaction, sideways bottle and empty withdrawal.",
+        "Original video frames 180-390 at intervals of 10 frames: closer inspection of the interaction and separation.",
+        "R0111 and R0118-R0119: sideways bottle at returned steps 1-2."
+      ],
+      "time_scope": "Video PTS 0-19.25 s; bottle visibly sideways by approximately 14.45 s and clearly left behind by 18.5-19.25 s. Tool-step observations span 0-2; exact video-to-step mapping UNKNOWN.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A secure elevated pickup followed by a drop is not established.",
+        "The precise contact mechanism causing the bottle to tip is not established."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "BOUNDARY",
+      "core_event": "The early positive grasp feedback is qualified by missing contact/object identification and disappears in subsequent returns.",
+      "necessary_components": [
+        "Step 1 reports a positive grasp indication.",
+        "The same return reports no grasp contact and identifies no grasped object.",
+        "Steps 2-3 report no grasp; the positive indication therefore does not establish a sustained bottle pickup."
+      ],
+      "auxiliary_evidence": [
+        "Step 1 reports grasped and grasp_detected as true, grasp_contact as false and grasp_obj as null.",
+        "Held-apart and gripper-opening measurements accompany the positive indication."
+      ],
+      "importance": "Prevents treating a positive tool flag as proof of successful pickup, while also avoiding an unsupported claim that no transient grip ever occurred.",
+      "evidence": [
+        "R0177/R0108: mixed step-1 grasp feedback.",
+        "R0179/R0115 and R0181/R0122: subsequent negative grasp feedback.",
+        "R0111-R0112 and R0118-R0119: visual observations do not establish sustained transport."
+      ],
+      "time_scope": "Tool steps 1-3, stream lines 186-272. Exact correspondence to video frames UNKNOWN.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The grasp detector's implementation or the physical reason for its positive indication is not supplied.",
+        "Whether a brief secure grip or lift occurred remains unresolved."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "MAIN",
+      "core_event": "Repeated arm attempts, including a localized open-hand restaging recovery, fail to recover and transport the fallen bottle.",
+      "necessary_components": [
+        "After the initial bottle-state change, the arm repeatedly approaches the sideways bottle and withdraws empty.",
+        "Following unsuccessful continuations, the bottle is re-localized and the open gripper is explicitly moved above and beside it.",
+        "Renewed arm attempts after that restaging still leave the bottle on the counter."
+      ],
+      "auxiliary_evidence": [
+        "The restaging move reaches approximately z=1.20, above the returned bottle-surface estimate near z=1.01.",
+        "The base remains approximately stationary throughout this arm-attempt phase.",
+        "Arm calls return capped execution rather than successful placement."
+      ],
+      "importance": "Shows both the prolonged failure pattern and an actual corrective intervention that did not resolve it.",
+      "evidence": [
+        "R0179 and R0181: continued arm calls after the initial attempt, ending without a detected grasp.",
+        "R0183 and R0185: localization followed by the open-gripper move at step 4.",
+        "R0132-R0134: resulting restaged hand position relative to the bottle.",
+        "R0187 and R0189: renewed arm calls at steps 5-6 remain unsuccessful.",
+        "R0020-R0072 and R0139-R0148: repeated low approaches and empty withdrawals, with the bottle remaining sideways."
+      ],
+      "time_scope": "Tool steps 2-6, with restaging at step 4. Corresponding visual behavior occupies approximately video PTS 19-81.9 s, without an exact step/frame join.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A returned peak_lift value alone does not establish that the bottle was lifted.",
+        "The evidence does not identify a single mechanical cause for every failed approach."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "The initially open upper cabinet door swings progressively inward and becomes closed during the unsuccessful manipulation phase.",
+      "necessary_components": [
+        "The destination cabinet starts open.",
+        "Its door moves through partially closed positions while the arm operates nearby.",
+        "It becomes closed before the later base-moving recovery and remains closed in subsequent views."
+      ],
+      "auxiliary_evidence": [
+        "Initial inward motion is visible around video PTS 9-12 s.",
+        "The final closing movement is visible between approximately 55.4 and 56.6 s.",
+        "The hand is near the door during portions of its motion."
+      ],
+      "importance": "Changes the destination's accessibility during recovery; omitting it would leave the impression that the original open-cabinet condition persisted.",
+      "evidence": [
+        "R0104/R0106 and R0004: initially exposed cabinet interior.",
+        "R0012-R0014, R0029-R0037: intermediate door positions.",
+        "R0050-R0052: transition from partially open to closed.",
+        "R0132 versus R0139/R0146/R0153/R0160: partially open at step 4, closed in later returned views."
+      ],
+      "time_scope": "Video PTS approximately 9-56.6 s for progressive closure, with later closed views through the final counter revisits. Tool steps 0-4 show open/intermediate states; steps 5-8 show closed states. Exact cross-domain mapping UNKNOWN.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Intentional cabinet closing is not established.",
+        "The exact contact or dynamics responsible for closure are unresolved."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "A later restaging and switch to base-moving control do not recover the bottle; the robot instead retreats and turns away empty-handed.",
+      "necessary_components": [
+        "After the failed arm recovery, another localization and open-hand restaging precede the control change.",
+        "The subsequent calls move the base substantially, unlike the earlier approximately stationary-base phase.",
+        "The robot moves away and turns through the kitchen without carrying the bottle, which is left sideways on the counter."
+      ],
+      "auxiliary_evidence": [
+        "The later commands change from rldx_arm to rldx_skill.",
+        "Returned base drifts are approximately 0.32 m and 0.75 m.",
+        "The counter briefly reappears during the turning trajectory before the final view faces away."
+      ],
+      "importance": "Distinguishes a second recovery strategy from repetitive arm attempts and shows that its principal result is increased separation from the target, not transport.",
+      "evidence": [
+        "R0193 and R0195: renewed localization and step-7 open-gripper restaging.",
+        "R0153-R0155: bottle remains on the counter after restaging.",
+        "R0197 and R0199: changed command type, substantial base movement and no detected grasp at steps 8-9.",
+        "R0085-R0099: withdrawal and turning, including later counter revisits with the bottle still present.",
+        "R0160-R0169: returned views progress from the counter to an empty-handed view away from it."
+      ],
+      "time_scope": "Tool steps 7-9, stream lines 481-597. Video PTS approximately 82-114.4 s covers the late approach and departure, with substantial viewpoint movement after approximately 98 s. Exact mapping UNKNOWN.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The final away-facing image does not directly show the bottle's terminal position.",
+        "A specific navigation fault or internal reason for the departure is not established."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "MAIN",
+      "core_event": "The execution ends explicitly as stuck, with no accepted cabinet placement.",
+      "necessary_components": [
+        "The final task feedback reports the object outside the cabinet and task success false.",
+        "The execution is explicitly finished with status stuck rather than success."
+      ],
+      "auxiliary_evidence": [
+        "All supplied returned task-progress states report no cabinet containment.",
+        "The final action return has ok=true and status=cap; these are not task-success feedback.",
+        "The finish response acknowledges the stuck status."
+      ],
+      "importance": "Separates unsuccessful task termination from successful tool execution or an unfinished action still awaiting a result.",
+      "evidence": [
+        "R0165-R0166 and R0199: final step-9 placement and success feedback.",
+        "R0202-R0203, stream line 645: explicit finish request and response with status stuck."
+      ],
+      "time_scope": "Final tool step 9, followed by finish at stream line 645. No exact finish-to-video timestamp mapping is available.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The finish summary is not independent pixel evidence.",
+        "Successful execution of individual motion commands does not imply task completion."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json, read completely.",
+    "Supplied task, alignment, robot-state, feedback, command and current-execution narration records.",
+    "Original pixels for every indexed video image R0004-R0099.",
+    "Original pixels for all agent, wrist and navigation state images at tool steps 0-9: R0104-R0106 through R0167-R0169.",
+    "Additional original video frames 180-390 inclusive at intervals of 10 frames.",
+    "Fetched raw records R0173, R0175, R0177, R0179, R0181, R0183, R0185, R0187, R0189, R0193, R0195, R0197, R0199, R0202 and R0203.",
+    "Original video metadata returned by video_info."
+  ],
+  "limitations": [
+    "Video PTS, tool steps and stream/wall-clock locators are separate clocks with unknown exact mapping.",
+    "Low-resolution images and hand occlusion leave transient grip, lift, contact mechanics and exact separation times unresolved.",
+    "Continuous depth, contact force, audio, a precise 3D scene graph and the original complete subgoal plan are unavailable.",
+    "The pink bottle is visually tracked as the current task target; no simulation object identifier or bottle model name is established.",
+    "Offline raw feedback was not automatically treated as Planner knowledge. Historical robot narration was not treated as independent physical verification.",
+    "Observed vla_desync flag changes do not establish an implementation definition or physical failure mechanism.",
+    "Sampled original pixels were inspected, not every video frame."
+  ],
+  "protocol_issues": [
+    "The supplied index embeds prior-execution memory content at R0191 despite the exclusion of other cases and memory. Its claims were excluded from this reference, and no linked memory file was accessed."
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "case_id": "C227",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot opened the initially closed left cabinet door, exposing the bowl inside.",
+      "necessary_components": [
+        "The left cabinet door changed from closed to swung outward.",
+        "The opening exposed the task bowl inside the cabinet, not on the counter.",
+        "This preceded the attempts at the remaining door."
+      ],
+      "auxiliary_evidence": [
+        "The first returned state shows partial opening; the second shows the left door widely open.",
+        "The bowl is visually identifiable as the brown wooden bowl."
+      ],
+      "importance": "Establishes genuine partial progress rather than an execution that accomplished nothing.",
+      "evidence": [
+        "R0104 and R0106: initially closed cabinet.",
+        "R0111 and R0113: partial left-door opening and newly visible bowl.",
+        "R0118 and R0120: open left door and bowl inside.",
+        "Video R0010, R0012–R0019: successive opening motion, with the door widely open by frame 354."
+      ],
+      "time_scope": "Tool steps 0–2. Independently observed in the early video phase, approximately 8–20 seconds. Exact video-to-tool mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Opening the left door establishes that the entire cabinet-opening task was completed."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "After the left-door opening, the robot approached the remaining right-door handle but stalled without opening that door.",
+      "necessary_components": [
+        "The subsequent manipulation target was the remaining right cabinet handle.",
+        "Repeated approaches settled near the handle without a successful opening.",
+        "This initial stall occurred before the explicit recovery retreats."
+      ],
+      "auxiliary_evidence": [
+        "At steps 3 and 4, the tool returned capped execution and no detected grasp.",
+        "The wrist views show the handle ahead of the gripper; the arm changes little between these returned states."
+      ],
+      "importance": "Identifies where forward task progress stopped and why recovery actions followed.",
+      "evidence": [
+        "R0125–R0126 and R0132–R0133: gripper near the right handle, with the right door still closed.",
+        "R0196 and R0198: repeated full-task arm calls ending without detected grasp.",
+        "Video R0034, R0037, R0040, R0043, R0046, R0049–R0051: persistent near-handle posture without further cabinet opening."
+      ],
+      "time_scope": "Tool steps 3–4, before the step-5 retreat. The video independently shows a near-handle plateau around 41–64 seconds; exact alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Endpoint no-grasp feedback proves that no transient contact ever occurred.",
+        "The physical or controller-level cause of the stall is established."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "The first recovery retreated from the handle toward the base, but the resumed skill returned to the same unsuccessful handle approach.",
+      "necessary_components": [
+        "After the initial stall, the wrist moved away from the cabinet toward the base at approximately unchanged height.",
+        "The full-task skill was then retried.",
+        "The retry returned near the right handle without opening the door."
+      ],
+      "auxiliary_evidence": [
+        "The retreat command was move_delta [0.12, 0, 0], and the returned pose confirms that displacement.",
+        "The subsequent call name changed from rldx_arm to rldx_skill; historical planner text described an intent to allow base motion.",
+        "The recorded vla_desync flag changed from false to true after the retreat and back to false after the retry."
+      ],
+      "importance": "Distinguishes an attempted recovery from mere uninterrupted repetition and records its failure.",
+      "evidence": [
+        "R0230–R0231: stated retreat and retry intent.",
+        "R0202: retreat command and achieved end-effector pose.",
+        "R0132–R0133 versus R0139–R0140: increased separation from the handle.",
+        "R0146–R0147 and R0153–R0154: return to the handle region.",
+        "R0204 and R0206: subsequent calls still report no detected grasp."
+      ],
+      "time_scope": "Tool steps 5–7, stream lines 373–442, following the step-4 stall. Exact video mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The flag transition proves an internal history reset or an independent policy trial."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "During renewed handle localization, the planner rejected agentview samples as belonging to the occluding robot arm and switched to the wrist view.",
+      "necessary_components": [
+        "The intended target was the remaining cabinet handle.",
+        "The agentview localization was recognized as sampling the robot arm rather than that handle.",
+        "The planner then re-localized using the wrist camera before the second recovery."
+      ],
+      "auxiliary_evidence": [
+        "Both queries returned numerically valid points; this was a target-selection problem rather than an invalid-return error.",
+        "The agentview median was approximately [0.67, -1.78, 1.56], while the wrist median was approximately [0.41, -1.66, 1.67]. These numbers corroborate the changed sampled surface, but are not required identifiers."
+      ],
+      "importance": "Preserves a consequential perception error and its correction, rather than describing the camera switch as arbitrary.",
+      "evidence": [
+        "R0153: the robot arm obscures the handle region in agentview.",
+        "R0154: the handle is visible in the wrist image.",
+        "R0208 and R0210: agentview query followed by wrist query at state step 7.",
+        "R0233–R0235: localization intent, explicit recognition of arm samples, and subsequent use of the wrist result."
+      ],
+      "time_scope": "After tool step 7 and before step 8; stream lines 475–544, with queries at lines 478 and 517. No video timestamp is assigned.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Numerically valid back-projection alone verifies the intended object's identity."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "LOCAL",
+      "core_event": "The second recovery retreated and lowered the wrist, but the subsequent approach again failed to open the right door.",
+      "necessary_components": [
+        "This later recovery moved away from the handle and downward, unlike the first approximately level retreat.",
+        "The resumed skill moved closer and upward again toward the same handle.",
+        "The right door remained unopened after the renewed attempts."
+      ],
+      "auxiliary_evidence": [
+        "The command was move_delta [0.15, 0, -0.12].",
+        "Returned wrist height changed from approximately 1.64 to 1.52, then to approximately 1.58–1.59 during retries.",
+        "The retries returned capped execution without detected grasp.",
+        "vla_desync was true after the retreat and false after the next skill call."
+      ],
+      "importance": "Records the distinct lower-approach recovery and shows that changing the approach did not resolve the blockage.",
+      "evidence": [
+        "R0212: second retreat command and achieved pose.",
+        "R0153–R0154 versus R0160–R0161: lower, withdrawn wrist position.",
+        "R0167–R0168 and R0174–R0175: renewed closer approach to the handle.",
+        "R0214 and R0216: retry poses and no-grasp feedback.",
+        "Video R0074–R0079, R0082, and R0085: retreat/lowering followed by renewed approach."
+      ],
+      "time_scope": "Tool steps 8–10, stream lines 547–623. Separately, the video shows lowering around 97–100 seconds and renewed approach afterward; exact alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Successful execution of the retreat means the cabinet manipulation recovered successfully."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "MAIN",
+      "core_event": "The execution ended stuck: the bowl remained inside the cabinet, the lime and garlic remained beside the cutting board, and neither placement condition was satisfied.",
+      "necessary_components": [
+        "The visible bowl was not transferred from the cabinet to the counter.",
+        "The lime and garlic remained on the counter beside, rather than on, the cutting board.",
+        "Final feedback reported both the bowl-and-condiment counter condition and the lime-and-garlic board condition unmet, with overall success false.",
+        "The execution explicitly finished with status stuck."
+      ],
+      "auxiliary_evidence": [
+        "The last environment response did not report simulator termination; stuck was the explicit finish status.",
+        "Placement feedback remained unmet across the recorded state checkpoints."
+      ],
+      "importance": "Connects the cabinet stall to the task-specific unfinished outcomes and the actual stopping decision.",
+      "evidence": [
+        "R0104–R0105: initial lime and garlic beside the board.",
+        "R0118 and R0120: bowl exposed inside the cabinet.",
+        "R0174 and R0176: final bowl still inside and lime and garlic still beside the board.",
+        "Video R0088, R0091, R0094, R0097, and R0099: unchanged visible object arrangement through the ending.",
+        "R0216: final unsuccessful task feedback.",
+        "R0219–R0220: finish request and returned stuck status."
+      ],
+      "time_scope": "Final tool step 10 and subsequent finish at stream line 672. Final video samples extend to frame 2588 at 129.4 seconds; exact mapping to the finish call is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The aggregate counter-condition failure independently establishes the condiment's individual location.",
+        "Tool ok responses indicate task completion."
+      ]
+    },
+    {
+      "event_id": "K07",
+      "dimension": "BOUNDARY",
+      "core_event": "The condiment's exact location and individual physical placement outcome remain unresolved.",
+      "necessary_components": [
+        "The task condiment is not independently identifiable in the inspected views.",
+        "Its reported location behind the remaining door is a historical planner interpretation, not a verified object-specific pose.",
+        "The aggregate counter-placement feedback does not resolve that individual object's state."
+      ],
+      "auxiliary_evidence": [
+        "The remaining closed door limits visibility into that part of the cabinet."
+      ],
+      "importance": "Prevents an unseen object's trajectory from being asserted merely because the overall placement condition failed.",
+      "evidence": [
+        "R0001: condiment is a required task object.",
+        "R0118, R0120, R0174, and R0176: visible bowl and closed remaining door, without an independently identified condiment.",
+        "R0226: historical planner assertion that the condiment is behind the other door.",
+        "R0216: aggregate placement feedback, not an individual condiment pose or trajectory."
+      ],
+      "time_scope": "From cabinet exposure through final tool step 10; inspected video samples through 129.4 seconds. Hidden-state timing is unresolved.",
+      "assessability": "UNRESOLVED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The condiment is visually proven to remain behind the right door."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json in full and the supplied original record index, including commands, state checkpoints, feedback, historical planner text, and finish records.",
+    "Targeted raw-record retrieval: R0178, R0190, R0192, R0196, R0198, R0200, R0202, R0204, R0206, R0208, R0210, R0212, R0214, R0216, R0219, R0220, R0230, R0231, R0233–R0236.",
+    "Original state pixels: R0104–R0106, R0111, R0113, R0118, R0120, R0125–R0126, R0132–R0133, R0139–R0140, R0146–R0147, R0153–R0154, R0160–R0161, R0167–R0168, R0174–R0176.",
+    "Original video pixels: R0004, R0007, R0010, R0012–R0019, R0022, R0025, R0028, R0031, R0034, R0037, R0040, R0043, R0046, R0049–R0053, R0055, R0058, R0061, R0064, R0067, R0070, R0073–R0079, R0082, R0085, R0088, R0091, R0094, R0097, R0099."
+  ],
+  "limitations": [
+    "Video was inspected through sampled original frames, not every frame. Exact correspondence among video time, tool steps, and stream lines is unknown.",
+    "Low-resolution images, occlusion, and unavailable continuous wrist/depth/contact-force evidence limit claims about transient grasp, contact, and physical failure causes.",
+    "Historical planner statements establish intent or interpretation, not physical truth; terminal status and task feedback are distinguished from pixel observations.",
+    "Recorded vla_desync changes are not interpreted as proof of an internal reset mechanism.",
+    "No simulation object identifier is required for the visually tracked bowl, lime, or garlic; the condiment's individual state remains unresolved."
+  ],
+  "protocol_issues": []
+}

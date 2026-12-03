@@ -1,0 +1,1349 @@
+{
+  "L1": {
+    "case_key": "60760bdafbc300d991e9b6ea8f3ed2452efbafc096950620500b17c7c6eb743a",
+    "stage": "L1",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "The requested task was to retrieve the carrot and cream cheese from the fridge, put both into the blender, and turn it on (R0001). The initially open fridge contains an elongated orange carrot and a pale rectangular cream-cheese candidate on an upper visible shelf, plus a separate round orange object below (R0106). The blender is not visible in the delivered views. This draft uses the original images, execution records and benchmark feedback jointly; historical Planner interpretations and retrieved memory are not physical ground truth. Video seconds, tool steps and stream lines remain separate because R0003 provides no precise video/action synchronization.",
+    "objects": [
+      "CARROT: elongated tapered orange object, initially diagonal on the upper visible fridge shelf; tracked near the fingers and later outward beside the withdrawing gripper. Final location unresolved.",
+      "CHEESE: pale cream rectangular bar on the same shelf, behind/right of CARROT initially; associated with the task's cream cheese through appearance and historical localization. Remains visible on that shelf in later unobstructed views.",
+      "ROUND-ORANGE: separate small round orange object on the lower visible support/drawer-top region, already present initially; not a substitute identity for the missing carrot.",
+      "FRIDGE/SHELF: already-open gray fridge with an upper ingredient shelf and lower drawer/support surfaces; door edge and arm obscure much of the side camera's view.",
+      "GRIPPER/ARM: white articulated arm with parallel fingers; approaches the ingredient shelf, makes a small manual reposition, withdraws, and returns.",
+      "BLENDER: task destination and activation target; not visually localized in the supplied observations."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "At tool step 0 the fridge is already open. CARROT lies diagonally on the upper visible shelf with CHEESE behind it; ROUND-ORANGE is separately visible below. The arm is at the fridge opening. Initial benchmark feedback reports objs_inside_blender=false, turned_on=false and success=false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0102",
+          "R0103"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Object names follow task context, appearance and tracking; no blender view or opening action is supplied.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "Before acting, the Planner localized two ingredient regions using navview back-projection: returned medians were [0.5853,-3.1126,1.4479] and [0.4346,-3.0011,1.4448]. It also received global memory guidance and explicitly noted that the blender was outside view, electing to use the full-task skill. These are recorded perception/control decisions, not proof of reachability or object transport.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0158",
+          "R0159",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0163",
+          "R0186",
+          "R0187"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Back-projection establishes sampled surface coordinates; semantic correspondence and reachability were Planner interpretations. Retrieved memory establishes what was received, not the physical state.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 97,
+            "end": 140
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "The first full-task skill call brought the gripper to the CARROT region. At step 1 CARROT remains visible at the shelf beneath/near the fingers, while CHEESE is visible in the wrist view. The end effector changed from approximately [0.859,-3.098,1.284] to [0.539,-3.077,1.438]; the gripper is open at the boundary. The skill reached its 40-chunk/320-step cap with ok=true but reported no grasp/contact and no task-predicate progress.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0100",
+          "R0107",
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0164"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The boundary images establish proximity, not a grasp or continuous lack of contact. The peak_lift field is not evidence of ingredient lifting.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 188,
+            "end": 188
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "The Planner continued the identical task prompt after observing proximity to the carrot. At step 2 the gripper is again open beside the carrot; the navview shelf relation and wrist-visible ingredients are broadly similar to step 1. The second skill call also capped at 320 steps with no reported grasp/contact and both task predicates still false. This continuation did not establish retrieval.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0189",
+          "R0114",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0112",
+          "R0113"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Small wrist-image shifts cannot alone establish ingredient motion because the camera moves with the arm. Transient contacts between boundary images are not measured here.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "domain": "stream_line",
+            "start": 223,
+            "end": 228
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "After the two capped calls, the Planner re-localized the carrot region from wrist pixels, obtaining median [0.5196,-3.0782,1.4543], and commanded an open-gripper upward restage to [0.55,-3.075,1.554]. The end effector rose only about 0.038 m from its step-2 height, ending at [0.529,-3.037,1.476]. move_to returned ok=false after 200 steps with final distance 0.0893 m. CARROT and CHEESE remain visible at the ingredient shelf; no retrieval or predicate achievement follows this attempted recovery.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0190",
+          "R0168",
+          "R0169",
+          "R0191",
+          "R0170",
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0124",
+          "R0126",
+          "R0127",
+          "R0114"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The failed target attainment is recorded; its physical cause is not established. Changed wrist framing does not establish an ingredient lift.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 267,
+            "end": 316
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "The Planner restarted the full-task skill from the adjusted pose. By step 4 the end effector is lower again, at approximately [0.561,-3.051,1.451], with open fingers near CARROT. CARROT remains visible beside/below the fingers at the shelf and CHEESE remains visible in the wrist view. This fresh call capped with no reported grasp/contact and no predicate progress; the Planner then chose another continuation.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0192",
+          "R0172",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0193"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The images do not establish a secure grasp or clearance from the shelf at this boundary. The precise intra-call trajectory is not synchronized with video.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 349,
+            "end": 381
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "A distinct outward excursion is visible in the video: after the arm's long near-shelf posture, it begins withdrawing around the sampled 67.2-s frame. At 68.3, 69.45 and 70.55 s the elongated orange CARROT is visible immediately beside/below the fingers, oriented downward, moving outward/downward with the retreating gripper region relative to the fridge shelves. This is positive evidence of carrot displacement during the excursion, not merely an inference from its later absence.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0063",
+          "R0064",
+          "R0065",
+          "R0066",
+          "R0067"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Adjacent/co-directed motion does not by itself prove a secure finger-supported grasp or the exact moment of clearance from prior support. The view is partly occluded; this video interval cannot be assigned an exact tool-step boundary.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 66.1,
+            "end": 70.55
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "By the 71.7-s sample CARROT is no longer visible beside the withdrawn gripper. Subsequent samples expose the ingredient shelf with CHEESE still there and ROUND-ORANGE below. The arm remains withdrawn before beginning its later return. Thus the visible carrot-associated excursion ends without a visible retained carrot; no blender delivery is shown.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0067",
+          "R0068",
+          "R0069",
+          "R0070",
+          "R0071",
+          "R0072",
+          "R0106"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The trajectory between samples and the carrot's destination are unknown. This does not establish a drop, a deliberate release or a floor endpoint. Camera/fridge framing shifts during withdrawal; the lower round orange object was already present initially.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 70.55,
+            "end": 76.15
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "At the step-5 boundary of the next full-task continuation, the arm has withdrawn from the shelf: its end effector is approximately [1.136,-2.981,1.335] and the gripper is nearly closed. The unobstructed navview shows CHEESE still on the upper shelf and ROUND-ORANGE below, but no CARROT in its previous visible shelf region. No held ingredient is visible in the supplied views. The tool reports no detected grasp/contact, base_drift=0.099 and another cap; both task predicates remain false. The Planner recognized carrot disappearance and continued to see whether a transfer or return would follow.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0194"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The endpoint is established, but terminal negative grasp flags do not rule out transient possession. E07–E08 give an independent video account of an outward excursion; their exact alignment to this call is unknown.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 386,
+            "end": 431
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "The next skill call returned the arm toward the ingredient shelf rather than establishing a blender transfer. At step 6 the end effector is approximately [0.648,-3.040,1.440], the gripper is open, the wrist view contains the shelf region and part of CHEESE, and CARROT is not visible. The skill again capped with no reported grasp/contact or predicate progress. Independently, video samples at 76.15–80.65 s show the withdrawn arm reversing direction and rising/re-entering the upper shelf region; later samples show it settling there.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0145",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0195",
+          "R0072",
+          "R0073",
+          "R0074",
+          "R0075",
+          "R0076",
+          "R0077"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The return is visible and recorded, but no exact video-to-call mapping is asserted. The prompt remained the full task; the VLA's internal object target is not recorded.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 436,
+            "end": 476
+          },
+          {
+            "domain": "video_seconds",
+            "start": 76.15,
+            "end": 81.75
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "The Planner allowed one final identical full-task continuation, expressing hope of a cream-cheese grasp. At step 7 the arm remains near the shelf with an open gripper and a similar end-effector position to step 6; CHEESE is partly visible at the top of the wrist image, ROUND-ORANGE remains below, and CARROT is still not visible. The sixth skill call capped, again reporting no grasp/contact and no predicate progress. Late video samples through 106.4 s likewise show a prolonged near-shelf posture rather than a visible ingredient transfer.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0195",
+          "R0149",
+          "R0150",
+          "R0151",
+          "R0152",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0080",
+          "R0084",
+          "R0090",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The hoped-for cream-cheese target is Planner intent, not proof of VLA target selection. Sparse images cannot exclude every micro-motion; they do establish the supplied endpoint.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 476,
+            "end": 481
+          },
+          {
+            "domain": "video_seconds",
+            "start": 85.1,
+            "end": 106.4
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "The execution ended as stuck after six full-task skill calls and one manual restage. The Planner saved an unsuccessful audit and invoked finish(status='stuck'). Final benchmark feedback has objs_inside_blender=false, turned_on=false and success=false. Visually, the arm remains at the open fridge, CHEESE has not been shown leaving its shelf, and CARROT's final location is unresolved; the blender was never visible in the supplied observations.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0151",
+          "R0152",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0196",
+          "R0180",
+          "R0181",
+          "R0182",
+          "R0183",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The aggregate placement predicate does not identify each object's exact location. 'Stuck' is the recorded termination status; tool ok=true on capped calls is not physical task completion.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 517,
+            "end": 522
+          },
+          {
+            "domain": "video_seconds",
+            "start": 106.4,
+            "end": 106.4
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "Initial grounding and fixture state (E01–E02)",
+        "finding": "Compared initial agent, wrist and nav views. The fridge is already open; navview resolves both elongated ingredients and the separate round orange object. Back-projection and memory retrieval precede the first skill; neither demonstrates subsequent physical success.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0159",
+          "R0161",
+          "R0163"
+        ],
+        "remaining_gap": "Blender location and the exact initial object geometry are unavailable."
+      },
+      {
+        "scope": "First approach and repeated near-shelf operation (E03–E04)",
+        "finding": "Step-1/2 wrist and navview neighbors show the carrot near open fingers without established transport. Video 0–4.5 s shows arm approach/reconfiguration; samples from 4.5 through 31.35 s remain near the shelf, with contact region largely hidden by fridge edge/arm. Small later posture changes do not establish object movement. Terminal negative grasp flags and unchanged predicates support lack of demonstrated retrieval, not continuous zero contact.",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0018",
+          "R0026",
+          "R0032",
+          "R0112",
+          "R0113",
+          "R0119",
+          "R0120",
+          "R0108",
+          "R0115"
+        ],
+        "remaining_gap": "No synchronized internal action/contact history; the side video does not resolve finger-object relations during the long occluded phase."
+      },
+      {
+        "scope": "Re-localization and manual recovery (E05)",
+        "finding": "Wrist re-localization is recorded before the upward command. Robot states show only partial height attainment; the tool explicitly returns failure. Step-3 navview still shows both elongated ingredients at the shelf. Wrist framing changes with the arm and is not taken as object lift.",
+        "evidence_refs": [
+          "R0168",
+          "R0169",
+          "R0114",
+          "R0121",
+          "R0122",
+          "R0126",
+          "R0127"
+        ],
+        "remaining_gap": "Why the move failed and whether any brief object contact occurred are unresolved."
+      },
+      {
+        "scope": "Restart after restage (E06)",
+        "finding": "Compared step-3 and step-4 views: gripper posture/position changes and returns lower near the carrot, while carrot and cheese remain visible. Video samples through 66.1 s show persistent near-fridge arm posture but cannot isolate the manual/skill boundary. No supported transient predicate achievement or regression occurs at the recorded boundaries.",
+        "evidence_refs": [
+          "R0126",
+          "R0127",
+          "R0133",
+          "R0134",
+          "R0129",
+          "R0130",
+          "R0033",
+          "R0045",
+          "R0057",
+          "R0063"
+        ],
+        "remaining_gap": "Exact contact and transient support in the occluded shelf region are unknown."
+      },
+      {
+        "scope": "Consequential outward excursion and visibility loss (E07–E09)",
+        "finding": "Inspected all supplied neighboring samples 66.1–76.15 s together with step-4/5 views. The orange elongated carrot moves beside the withdrawing fingers at 68.3–70.55 s, then is no longer visible there. Step-5 navview separately confirms absence from its prior shelf region while cheese remains. This preserves observed displacement and the endpoint without inventing a secure grasp, release or fall. ROUND-ORANGE was already below the shelf at step 0.",
+        "evidence_refs": [
+          "R0063",
+          "R0064",
+          "R0065",
+          "R0066",
+          "R0067",
+          "R0068",
+          "R0069",
+          "R0070",
+          "R0071",
+          "R0072",
+          "R0134",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0106"
+        ],
+        "remaining_gap": "Q001: support during excursion, exact separation trajectory and final carrot location. Fixed access prevents temporal densification or another event-scale view."
+      },
+      {
+        "scope": "Direction reversal, return and final continuation (E10–E11)",
+        "finding": "Existing video neighbors distinguish the withdrawal plateau from renewed approach at 76.15–80.65 s. Step-5/6 robot states and multi-view images independently show the arm returning from its withdrawn endpoint to the shelf. Step-7 views show little further change and no visible payload. The final continuation is retained as a separate control decision, not merged with the withdrawal.",
+        "evidence_refs": [
+          "R0071",
+          "R0072",
+          "R0073",
+          "R0074",
+          "R0075",
+          "R0076",
+          "R0135",
+          "R0142",
+          "R0147",
+          "R0148",
+          "R0149",
+          "R0154",
+          "R0155",
+          "R0195"
+        ],
+        "remaining_gap": "Internal target selection and any unsampled transient contacts are unavailable; there was no recorded renewed localization after disappearance."
+      },
+      {
+        "scope": "Endpoint, success and omitted task phases (E12)",
+        "finding": "Both benchmark task predicates and success remain false at every delivered step. No blender-directed placement or activation is shown or separately commanded. Final feedback and finish record agree on noncompletion. No observed task-predicate success was later lost; the consequential change is carrot displacement and loss of visibility, not a proven completed retrieval.",
+        "evidence_refs": [
+          "R0102",
+          "R0109",
+          "R0116",
+          "R0123",
+          "R0130",
+          "R0137",
+          "R0144",
+          "R0151",
+          "R0152",
+          "R0182",
+          "R0183"
+        ],
+        "remaining_gap": "The blender has no visual coverage; aggregate feedback cannot localize the missing carrot."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "E01–E02 establish the task and actual starting scene: an already-open fridge, CARROT and CHEESE together on an upper visible shelf, and a separate ROUND-ORANGE below. The Planner sampled ingredient coordinates, read historical global guidance, and chose a full-task skill despite the blender being outside view. That guidance is evidence of its received context, not an explanation of physical behavior.\n\nThe first two skill calls (E03–E04) approached and then stayed around the carrot. Tool-boundary wrist/nav images resolve the carrot beside open fingers and the cheese still on the shelf; neither establishes transport. Independently, the early side-video samples show the approach, followed by a long mostly stationary, heavily occluded near-shelf phase. Each call hit its execution cap, with terminal negative grasp/contact flags and false benchmark predicates. Tool completion did not mean task completion.\n\nThe recorded recovery was concrete and limited (E05): after wrist re-localization, an open-gripper upward command failed to attain its target, although the arm rose slightly. Both ingredients remained visible. A fresh full-task attempt (E06) returned the hand lower near the carrot and again ended capped without demonstrated retrieval. The subsequent continuation was not simply another identical stationary episode: the video contains a distinct outward excursion (E07). At 68.3–70.55 s the elongated carrot changes position with the withdrawing gripper region, pointing down beside the fingers. This visible motion must be retained despite the negative terminal grasp reports. However, secure grasp support, exact shelf clearance and any release mechanism are not established.\n\nThe carrot then ceases to be visible beside the gripper (E08). Separately, the step-5 multi-view endpoint (E09) shows an exposed ingredient shelf with cheese but no carrot in its previous region, and a withdrawn, nearly closed gripper with no visible payload. The round orange object below is not evidence of a fallen carrot: it was present from the start. The Planner knew at this boundary that the carrot had disappeared and that no held object was detected; it continued to see whether a transfer or return would occur. No exact video/tool alignment is asserted.\n\nA return did occur (E10): video neighbors show the arm reversing and rising back toward the shelf, while step-6 views/states independently show a return from the withdrawn pose with open fingers. The next and final continuation (E11), which the Planner hoped might grasp cream cheese, again remained near the shelf without reported grasp or task progress. The unchanged full-task prompt does not reveal the VLA's internal target. No successful ingredient delivery or blender operation appears in the supplied views or boundary feedback.\n\nThe execution ended stuck (E12), after six skill calls and one failed manual restage. Final benchmark placement, activation and success are false. The cheese remains associated with its shelf, the carrot's final location is unresolved, and the blender remains outside visual coverage. The supported global outcome is unsuccessful preparation with a real carrot-motion/visibility-loss episode, not proof that the carrot never moved and not proof of a specific drop or slip.",
+    "coverage_gaps": [
+      "Q001 remains unknown: the carrot's support during its outward motion, precise separation and final destination cannot be recovered from the fixed samples. Visible displacement and absence from the original visible shelf region remain established.",
+      "R0003 explicitly lacks a video/action cursor. Video PTS and tool-step/stream-line chronology cannot be precisely converted; apparently corresponding motion sequences are described independently.",
+      "Agentview is heavily occluded for much of the execution. Tool-boundary wrist/nav images improve endpoint interpretation but are not continuous trajectories. Camera-relative image changes are not automatically object motion.",
+      "The approximately 1.1-s supplied video sampling can miss contact, release and short-lived support changes. No additional frames, crops, views, states or records are accessible; no evidence requests or repeated sparse rereads were made. query_updates is therefore empty.",
+      "No continuous contact forces, depth history, full scene state or VLA internal actions/targets are available. Terminal grasp flags and peak_lift values cannot establish the full history of ingredient support.",
+      "The blender is not seen; its placement/activation outcome is supplied by benchmark feedback rather than pixels. The aggregate placement predicate cannot locate either individual object.",
+      "The historical memory and Planner narration are contextual evidence only. In particular, historical absence/no-grasp wording does not erase the original video's visible carrot excursion."
+    ]
+  },
+  "L2": {
+    "case_key": "60760bdafbc300d991e9b6ea8f3ed2452efbafc096950620500b17c7c6eb743a",
+    "stage": "L2",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "The task is to retrieve CARROT and CHEESE from the fridge, place both in the blender, and turn it on (R0001). The initial navview shows an already-open fridge, a tapered orange carrot and pale rectangular cream-cheese candidate on the upper visible shelf, and a separate round orange object below (R0106). The blender is outside the supplied views. This integrated timeline combines visual changes, recorded control decisions and tool results while distinguishing benchmark task feedback from pixels. All L1 event IDs are retained. Tool steps provide the action-boundary chronology; video seconds provide an independent visual sequence, not an exact alignment to those boundaries (R0003).",
+    "objects": [
+      "CARROT: elongated tapered orange object, initially diagonal on the upper visible fridge shelf; tracked near the fingers and later outward beside the withdrawing gripper. Final location unresolved.",
+      "CHEESE: pale cream rectangular bar on the same shelf, behind/right of CARROT initially; associated with the task's cream cheese through appearance and historical localization. Remains visible on that shelf in later unobstructed views.",
+      "ROUND-ORANGE: separate small round orange object on the lower visible support/drawer-top region, already present initially; not a substitute identity for the missing carrot.",
+      "FRIDGE/SHELF: already-open gray fridge with an upper ingredient shelf and lower drawer/support surfaces; door edge and arm obscure much of the side camera's view.",
+      "GRIPPER/ARM: white articulated arm with parallel fingers; approaches the ingredient shelf, makes a small manual reposition, withdraws, and returns.",
+      "BLENDER: task destination and activation target; not visually localized in the supplied observations."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "At tool step 0 the fridge is already open. CARROT lies diagonally on the upper visible shelf with CHEESE behind it; ROUND-ORANGE is separately visible below. The arm is at the fridge opening. Initial benchmark feedback reports objs_inside_blender=false, turned_on=false and success=false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0102",
+          "R0103"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Object names follow task context, appearance and tracking; no blender view or opening action is supplied.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "Before acting, the Planner localized two ingredient regions using navview back-projection: returned medians were [0.5853,-3.1126,1.4479] and [0.4346,-3.0011,1.4448]. It also received global memory guidance and explicitly noted that the blender was outside view, electing to use the full-task skill. These are recorded perception/control decisions, not proof of reachability or object transport.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0158",
+          "R0159",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0163",
+          "R0186",
+          "R0187"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Back-projection establishes sampled surface coordinates; semantic correspondence and reachability were Planner interpretations. Retrieved memory establishes what was received, not the physical state.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 97,
+            "end": 140
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "The first full-task skill call brought the gripper to the CARROT region. At step 1 CARROT remains visible at the shelf beneath/near the fingers, while CHEESE is visible in the wrist view. The end effector changed from approximately [0.859,-3.098,1.284] to [0.539,-3.077,1.438]; the gripper is open at the boundary. The skill reached its 40-chunk/320-step cap with ok=true but reported no grasp/contact and no task-predicate progress.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0100",
+          "R0107",
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0164"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The boundary images establish proximity, not a grasp or continuous lack of contact. The peak_lift field is not evidence of ingredient lifting.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 188,
+            "end": 188
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "The Planner continued the identical task prompt after observing proximity to the carrot. At step 2 the gripper is again open beside the carrot; the navview shelf relation and wrist-visible ingredients are broadly similar to step 1. The second skill call also capped at 320 steps with no reported grasp/contact and both task predicates still false. This continuation did not establish retrieval.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0189",
+          "R0114",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0112",
+          "R0113"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Small wrist-image shifts cannot alone establish ingredient motion because the camera moves with the arm. Transient contacts between boundary images are not measured here.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "domain": "stream_line",
+            "start": 223,
+            "end": 228
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "After the two capped calls, the Planner re-localized the carrot region from wrist pixels, obtaining median [0.5196,-3.0782,1.4543], and commanded an open-gripper upward restage to [0.55,-3.075,1.554]. From step 2 to step 3 the end effector rose about 0.038 m, shifted laterally, and ended at [0.529,-3.037,1.476], rather than attaining the requested height. move_to returned ok=false after 200 steps with final distance 0.0893 m. CARROT and CHEESE remain visible at the ingredient shelf at this recovery boundary, with no demonstrated retrieval or benchmark predicate achievement.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0190",
+          "R0168",
+          "R0169",
+          "R0191",
+          "R0170",
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0124",
+          "R0126",
+          "R0127",
+          "R0114"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The failed target attainment is recorded; its physical cause is not established. Changed wrist framing does not establish an ingredient lift.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 267,
+            "end": 316
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "The Planner restarted the full-task skill from the adjusted pose. By step 4 the end effector is lower again, at approximately [0.561,-3.051,1.451], with open fingers near CARROT. CARROT remains visible beside/below the fingers at the shelf and CHEESE remains visible in the wrist view. This fresh call capped with no reported grasp/contact and no predicate progress; the Planner then chose another continuation.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0192",
+          "R0172",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0193"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The images do not establish a secure grasp or clearance from the shelf at this boundary. The precise intra-call trajectory is not synchronized with video.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 349,
+            "end": 381
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "A distinct outward excursion is visible in the video: after the arm's long near-shelf posture, it begins withdrawing around the sampled 67.2-s frame. At 68.3, 69.45 and 70.55 s the elongated orange CARROT is visible immediately beside/below the fingers, oriented downward, moving outward/downward with the retreating gripper region relative to the fridge shelves. This is positive evidence of carrot displacement during the excursion, not merely an inference from its later absence.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0063",
+          "R0064",
+          "R0065",
+          "R0066",
+          "R0067"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Adjacent/co-directed motion does not by itself prove a secure finger-supported grasp or the exact moment of clearance from prior support. The view is partly occluded; this video interval cannot be assigned an exact tool-step boundary.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 66.1,
+            "end": 70.55
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "By the 71.7-s sample CARROT is no longer visible beside the withdrawn gripper. Subsequent samples expose the ingredient shelf with CHEESE still there and ROUND-ORANGE below. The arm remains withdrawn before beginning its later return. Thus the visible carrot-associated excursion ends without a visible retained carrot; no blender delivery is shown.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0067",
+          "R0068",
+          "R0069",
+          "R0070",
+          "R0071",
+          "R0072",
+          "R0106"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The trajectory between samples and the carrot's destination are unknown. This does not establish a drop, a deliberate release or a floor endpoint. Camera/fridge framing shifts during withdrawal; the lower round orange object was already present initially.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 70.55,
+            "end": 76.15
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "The continuation after step 4 ends at step 5 with the arm withdrawn from the shelf: the end effector changes from approximately [0.561,-3.051,1.451] to [1.136,-2.981,1.335], and the previously open gripper is now nearly closed. Robot base position also changes from approximately [1.099,-3.093,0.708] to [1.183,-3.041,0.713]; the tool reports base_drift=0.099. In the newly exposed navview CHEESE remains on the upper shelf and ROUND-ORANGE below, but CARROT is absent from its previous visible shelf region. No held ingredient is visible in the supplied endpoint views. The skill again caps with no reported grasp/contact and false task predicates. The Planner notices the withdrawal and missing carrot, explicitly acknowledges no detected held object, and chooses another full-task continuation to see whether a transfer or return occurs.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0128",
+          "R0134",
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0194"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Endpoint withdrawal, base displacement and shelf absence are established. Terminal negative grasp flags do not exclude transient possession, and changing camera framing is not itself evidence of object movement. E07–E08 independently show carrot displacement during the video excursion; their exact alignment to this call is unknown.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 386,
+            "end": 431
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "The fifth skill call returns the arm from its step-5 withdrawn pose to the ingredient shelf. The end effector moves from approximately [1.136,-2.981,1.335] to [0.648,-3.040,1.440] while the base remains close to its step-5 position; the gripper reopens. Step-6 wrist/nav views show the shelf, part of CHEESE and ROUND-ORANGE below, with no visible CARROT or transported ingredient. This capped call reports no grasp/contact and no task-predicate progress. Independently, video samples 76.15–80.65 s show the arm reversing its withdrawal and rising/re-entering the upper shelf region, followed by a near-shelf posture at 81.75 s. The Planner then chooses a final continuation, hoping for a cream-cheese grasp; no new back-projection/localization call is recorded after the disappearance.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0135",
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0145",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0174",
+          "R0176",
+          "R0178",
+          "R0195",
+          "R0072",
+          "R0073",
+          "R0074",
+          "R0075",
+          "R0076",
+          "R0077"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The return is visually and numerically established; its exact video-to-call alignment is not. The repeated full-task prompt and Planner's later hope do not reveal the VLA's internal target. Absence of a new explicit localization call does not imply absence of VLA-internal perception.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 436,
+            "end": 476
+          },
+          {
+            "domain": "video_seconds",
+            "start": 76.15,
+            "end": 81.75
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "The Planner allowed one final identical full-task continuation, expressing hope of a cream-cheese grasp. At step 7 the arm remains near the shelf with an open gripper and a similar end-effector position to step 6; CHEESE is partly visible at the top of the wrist image, ROUND-ORANGE remains below, and CARROT is still not visible. The sixth skill call capped, again reporting no grasp/contact and no predicate progress. Late video samples through 106.4 s likewise show a prolonged near-shelf posture rather than a visible ingredient transfer.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0195",
+          "R0149",
+          "R0150",
+          "R0151",
+          "R0152",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0080",
+          "R0084",
+          "R0090",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The hoped-for cream-cheese target is Planner intent, not proof of VLA target selection. Sparse images cannot exclude every micro-motion; they do establish the supplied endpoint.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 476,
+            "end": 481
+          },
+          {
+            "domain": "video_seconds",
+            "start": 85.1,
+            "end": 106.4
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "The execution ends as stuck after six full-task skill calls and one manual restage. The Planner saves an unsuccessful audit and invokes finish(status='stuck'). Final benchmark feedback is objs_inside_blender=false, turned_on=false and success=false. At the visual endpoint the arm remains at the open fridge; CHEESE is still partly visible at its shelf, ROUND-ORANGE remains below, and CARROT is not visible, with its final location unresolved. No blender view, observed placement or observed activation is supplied. The historical audit's grasp-failure summary is retained as the Planner's report and terminal-feedback assessment, not as proof that CARROT never moved or was never transiently supported.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0151",
+          "R0152",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0196",
+          "R0180",
+          "R0181",
+          "R0182",
+          "R0183",
+          "R0099",
+          "R0065",
+          "R0066",
+          "R0067"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The aggregate placement predicate does not identify each object's exact location. 'Stuck' is the recorded termination status; tool ok=true on capped calls is not physical task completion.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 517,
+            "end": 522
+          },
+          {
+            "domain": "video_seconds",
+            "start": 106.4,
+            "end": 106.4
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "Initial grounding and fixture state (E01–E02)",
+        "finding": "Compared initial agent, wrist and nav views. The fridge is already open; navview resolves both elongated ingredients and the separate round orange object. Back-projection and memory retrieval precede the first skill; neither demonstrates subsequent physical success.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0159",
+          "R0161",
+          "R0163"
+        ],
+        "remaining_gap": "Blender location and the exact initial object geometry are unavailable."
+      },
+      {
+        "scope": "First approach and repeated near-shelf operation (E03–E04)",
+        "finding": "Step-1/2 wrist and navview neighbors show the carrot near open fingers without established transport. Video 0–4.5 s shows arm approach/reconfiguration; samples from 4.5 through 31.35 s remain near the shelf, with contact region largely hidden by fridge edge/arm. Small later posture changes do not establish object movement. Terminal negative grasp flags and unchanged predicates support lack of demonstrated retrieval, not continuous zero contact.",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0018",
+          "R0026",
+          "R0032",
+          "R0112",
+          "R0113",
+          "R0119",
+          "R0120",
+          "R0108",
+          "R0115"
+        ],
+        "remaining_gap": "No synchronized internal action/contact history; the side video does not resolve finger-object relations during the long occluded phase."
+      },
+      {
+        "scope": "Re-localization and manual recovery (E05)",
+        "finding": "Wrist re-localization is recorded before the upward command. Robot states show only partial height attainment; the tool explicitly returns failure. Step-3 navview still shows both elongated ingredients at the shelf. Wrist framing changes with the arm and is not taken as object lift.",
+        "evidence_refs": [
+          "R0168",
+          "R0169",
+          "R0114",
+          "R0121",
+          "R0122",
+          "R0126",
+          "R0127"
+        ],
+        "remaining_gap": "Why the move failed and whether any brief object contact occurred are unresolved."
+      },
+      {
+        "scope": "Restart after restage (E06)",
+        "finding": "Compared step-3 and step-4 views: gripper posture/position changes and returns lower near the carrot, while carrot and cheese remain visible. Video samples through 66.1 s show persistent near-fridge arm posture but cannot isolate the manual/skill boundary. No supported transient predicate achievement or regression occurs at the recorded boundaries.",
+        "evidence_refs": [
+          "R0126",
+          "R0127",
+          "R0133",
+          "R0134",
+          "R0129",
+          "R0130",
+          "R0033",
+          "R0045",
+          "R0057",
+          "R0063"
+        ],
+        "remaining_gap": "Exact contact and transient support in the occluded shelf region are unknown."
+      },
+      {
+        "scope": "Consequential outward excursion and visibility loss (E07–E09)",
+        "finding": "Inspected all supplied neighboring samples 66.1–76.15 s together with step-4/5 views. The orange elongated carrot moves beside the withdrawing fingers at 68.3–70.55 s, then is no longer visible there. Step-5 navview separately confirms absence from its prior shelf region while cheese remains. This preserves observed displacement and the endpoint without inventing a secure grasp, release or fall. ROUND-ORANGE was already below the shelf at step 0.",
+        "evidence_refs": [
+          "R0063",
+          "R0064",
+          "R0065",
+          "R0066",
+          "R0067",
+          "R0068",
+          "R0069",
+          "R0070",
+          "R0071",
+          "R0072",
+          "R0134",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0106"
+        ],
+        "remaining_gap": "Q001: support during excursion, exact separation trajectory and final carrot location. Fixed access prevents temporal densification or another event-scale view."
+      },
+      {
+        "scope": "Direction reversal, return and final continuation (E10–E11)",
+        "finding": "Existing video neighbors distinguish the withdrawal plateau from renewed approach at 76.15–80.65 s. Step-5/6 robot states and multi-view images independently show the arm returning from its withdrawn endpoint to the shelf. Step-7 views show little further change and no visible payload. The final continuation is retained as a separate control decision, not merged with the withdrawal.",
+        "evidence_refs": [
+          "R0071",
+          "R0072",
+          "R0073",
+          "R0074",
+          "R0075",
+          "R0076",
+          "R0135",
+          "R0142",
+          "R0147",
+          "R0148",
+          "R0149",
+          "R0154",
+          "R0155",
+          "R0195"
+        ],
+        "remaining_gap": "Internal target selection and any unsampled transient contacts are unavailable; there was no recorded renewed localization after disappearance."
+      },
+      {
+        "scope": "Endpoint, success and omitted task phases (E12)",
+        "finding": "Both benchmark task predicates and success remain false at every delivered step. No blender-directed placement or activation is shown or separately commanded. Final feedback and finish record agree on noncompletion. No observed task-predicate success was later lost; the consequential change is carrot displacement and loss of visibility, not a proven completed retrieval.",
+        "evidence_refs": [
+          "R0102",
+          "R0109",
+          "R0116",
+          "R0123",
+          "R0130",
+          "R0137",
+          "R0144",
+          "R0151",
+          "R0152",
+          "R0182",
+          "R0183"
+        ],
+        "remaining_gap": "The blender has no visual coverage; aggregate feedback cannot localize the missing carrot."
+      },
+      {
+        "scope": "L2 integration and query-update review: E01–E12",
+        "finding": "All twelve L1 events are retained, with E05/E09/E10/E12 revised explicitly and no events retracted. Initial grounding, first approach, second continuation, renewed wrist localization, partial manual recovery, fresh attempt, carrot-associated excursion, visibility loss, withdrawn endpoint, actual return, final continuation and stuck endpoint are all represented. Reviewed the already-delivered adjacent frames and multi-view boundaries; no additional evidence was requested. Q001 remains unknown, so there are no supplementary-evidence query updates to integrate. The original visual motion in E07 is not contradicted by an endpoint-only negative grasp flag; neither source establishes continuous possession.",
+        "evidence_refs": [
+          "R0106",
+          "R0112",
+          "R0113",
+          "R0119",
+          "R0120",
+          "R0169",
+          "R0122",
+          "R0127",
+          "R0133",
+          "R0134",
+          "R0063",
+          "R0064",
+          "R0065",
+          "R0066",
+          "R0067",
+          "R0068",
+          "R0071",
+          "R0072",
+          "R0073",
+          "R0074",
+          "R0075",
+          "R0076",
+          "R0141",
+          "R0147",
+          "R0148",
+          "R0154",
+          "R0155",
+          "R0183"
+        ],
+        "remaining_gap": "Q001 and the other stated coverage limitations persist under fixed evidence access. No secure-grasp, exact-release, collision or drop mechanism is asserted."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "Task and starting relations — E01–E02. The goal was to move the carrot and cream cheese from the fridge into the blender and activate it (R0001). At step 0 the fridge was already open. CARROT lay diagonally on the upper visible shelf, CHEESE lay behind it, and a different, round orange object was on the lower visible support (R0106). The arm was at the opening; the blender was not in the supplied views. The Planner used navview depth samples to localize ingredient regions and read global memory before choosing a full-task skill (R0158–R0163, R0186–R0187). These records establish what information and advice it received, not a validated grasp plan or current physical feasibility.\n\nApproach without demonstrated retrieval — E03–E04. The first skill moved the hand from its initial lower, more withdrawn position to the carrot region. At step 1 the open fingers were close to CARROT, but the carrot still appeared at the shelf and CHEESE was visible behind it (R0112–R0113). The Planner continued the identical task prompt because it judged the hand to have reached the carrot (R0189). At step 2, the neighboring wrist/nav views showed broadly the same ingredient–shelf–finger relation (R0119–R0120). Neither boundary establishes a successful lift or transport. Both calls reached the 40-chunk/320-step cap with negative terminal grasp/contact flags and false benchmark predicates (R0108–R0110, R0115–R0117). The early video independently shows arm approach/reconfiguration at 0–4.5 s and then a long near-shelf posture, with the contact region hidden by the fridge edge and arm; no precise assignment of those video samples to call boundaries is available.\n\nRecovery and renewed attempt — E05–E06. After two nonproductive endpoints, the Planner actually re-localized the carrot region with wrist depth, then commanded the open hand upward (R0190, R0168–R0170). The command did move the end effector: its height increased from about 1.438 to 1.476 m. It did not reach the requested 1.554-m height, however; the tool returned ok=false and an approximately 0.089-m final target error (R0114, R0121–R0122). At that recovery boundary both ingredients remained visible at the shelf (R0126–R0127). A fresh skill attempt followed, rather than an immediate successful pickup. By step 4 the hand had returned lower toward the carrot, with both ingredients still visible in the supplied views, and the call again capped without reported grasp or benchmark progress (R0128–R0134). Thus the manual recovery altered robot pose but did not establish ingredient retrieval.\n\nConsequential excursion, not merely repeated stalling — E07–E09. The video then supplies a distinctive episode that must not be lost in a summary of negative terminal grasp flags. After the long near-shelf phase, the arm withdraws around the 67.2-s sample. At 68.3, 69.45 and 70.55 s the elongated orange CARROT is beside/below the fingers, oriented downward, changing position with the outward/downward gripper region relative to the shelves (R0064–R0067). This establishes visible displacement. It does not alone establish secure finger support, the precise instant of shelf clearance, or a completed retrieval. By 71.7 s the carrot is no longer visible beside the withdrawn hand, and later samples reveal CHEESE on the shelf and ROUND-ORANGE below while the arm remains withdrawn (R0068–R0072). No release instant, fall path or destination is visible.\n\nThe tool-step chronology independently records a corresponding change of endpoint: between steps 4 and 5, the arm moves substantially away from the shelf, its fingers go from open to nearly closed, and the base changes position (R0128, R0135–R0136). Step-5 navview exposes the former carrot region without the carrot; CHEESE remains on the upper shelf, and ROUND-ORANGE is below (R0141). The wrist/agent views do not show a retained ingredient (R0139–R0140). The tool reports another cap, negative terminal grasp flags and false task predicates. The Planner explicitly acknowledges the missing carrot and lack of a detected held object before continuing to see whether the skill will transfer something or return (R0194). These facts establish an uncertain carrot endpoint after real motion, not a known drop or a proven continuous absence of grasp. ROUND-ORANGE cannot be relabeled as the displaced carrot because it was already present in the initial view. E07–E08 remain independently video-timed; their exact synchronization with E09 is unknown.\n\nActual return and final renewed approach — E10–E11. The next recorded call returns the hand from the withdrawn step-5 pose to the ingredient shelf, reopens the fingers, and ends with the base still near its step-5 position (R0135, R0142–R0143). At step 6 the wrist/nav views show the shelf region, part of CHEESE and the separate round object below, but no visible carrot or transported payload (R0147–R0148). Independently, the video shows a direction reversal and rising re-approach at 76.15–80.65 s, followed by a near-shelf posture (R0072–R0077). This return is a distinct observed episode, not merely an intended recovery or a guessed transfer to the blender. No new explicit back-projection is recorded after carrot disappearance. The Planner then chooses a final full-task continuation in the hope of a cream-cheese grasp (R0195); the unchanged prompt does not demonstrate that the VLA internally selected that target. Step 7 shows a similar open-hand shelf pose and partly visible CHEESE, with no carrot in view and no benchmark improvement (R0149–R0155). Late video samples likewise remain near the fridge.\n\nOutcome — E12. After six full-task calls and one failed manual restage, the Planner saves its audit and finishes as stuck (R0180–R0183). At all delivered boundaries the aggregate blender-placement and activation predicates are false; final success is false (R0151–R0152). These are benchmark feedback, not visual readings of the unseen blender. No successful placement or activation is shown. CHEESE remains associated with the shelf, ROUND-ORANGE remains below, and CARROT's final location is unresolved. No observed predicate achievement subsequently regressed; the concrete change is the carrot's visible excursion followed by loss of its visibility, with possession unresolved. The historical audit's report of grasp failure must be read alongside that original visual evidence, not used to erase it.\n\nIntegration status. E01–E12 survive from L1; E05, E09, E10 and E12 have explicit revisions refining local relations and source limits. Existing neighboring images and multiple views cover all meaningful phases as far as this fixed package permits. No supplemental evidence requests were made, so query_updates is empty. Q001 remains unknown because event-scale contact/support and destination evidence are unavailable. No causal mechanism is selected in this L2 report.",
+    "coverage_gaps": [
+      "Q001 remains unknown: the carrot's support during its outward motion, precise separation and final destination cannot be recovered from the fixed samples. Visible displacement and absence from the original visible shelf region remain established.",
+      "R0003 explicitly lacks a video/action cursor. Video PTS and tool-step/stream-line chronology cannot be precisely converted; apparently corresponding motion sequences are described independently.",
+      "Agentview is heavily occluded for much of the execution. Tool-boundary wrist/nav images improve endpoint interpretation but are not continuous trajectories. Camera-relative image changes are not automatically object motion.",
+      "The approximately 1.1-s supplied video sampling can miss contact, release and short-lived support changes. No additional frames, crops, views, states or records are accessible; no evidence requests or repeated sparse rereads were made. query_updates is therefore empty.",
+      "No continuous contact forces, depth history, full scene state or VLA internal actions/targets are available. Terminal grasp flags and peak_lift values cannot establish the full history of ingredient support.",
+      "The blender is not seen; its placement/activation outcome is supplied by benchmark feedback rather than pixels. The aggregate placement predicate cannot locate either individual object.",
+      "The historical memory and Planner narration are contextual evidence only. In particular, historical absence/no-grasp wording does not erase the original video's visible carrot excursion."
+    ],
+    "revisions": [
+      {
+        "event_id": "E05",
+        "action": "revise",
+        "reason": "Make the recovery's before/after relation explicit and confine the absence of demonstrated retrieval to its step-3 boundary, without implying anything about all later motion.",
+        "evidence_refs": [
+          "R0114",
+          "R0121",
+          "R0122",
+          "R0126",
+          "R0127"
+        ]
+      },
+      {
+        "event_id": "E09",
+        "action": "revise",
+        "reason": "Integrate the step-4-to-5 gripper change and recorded base displacement into the withdrawal endpoint; distinguish these robot changes from carrot motion and camera-framing change.",
+        "evidence_refs": [
+          "R0128",
+          "R0135",
+          "R0136",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0194"
+        ]
+      },
+      {
+        "event_id": "E10",
+        "action": "revise",
+        "reason": "Make the actual return from the withdrawn pose, reopening, largely unchanged base position and subsequent decision boundary concrete. Distinguish no recorded new explicit localization from unknown VLA-internal perception.",
+        "evidence_refs": [
+          "R0135",
+          "R0142",
+          "R0143",
+          "R0147",
+          "R0148",
+          "R0174",
+          "R0176",
+          "R0178",
+          "R0195",
+          "R0072",
+          "R0073",
+          "R0074",
+          "R0075",
+          "R0076",
+          "R0077"
+        ]
+      },
+      {
+        "event_id": "E12",
+        "action": "revise",
+        "reason": "Integrate all endpoint object relations and explicitly delimit the historical grasp-failure summary so it cannot erase the observed carrot excursion. Noncompletion and unresolved carrot destination are retained.",
+        "evidence_refs": [
+          "R0151",
+          "R0152",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0180",
+          "R0182",
+          "R0183",
+          "R0065",
+          "R0066",
+          "R0067"
+        ]
+      }
+    ]
+  },
+  "L3": {
+    "case_key": "60760bdafbc300d991e9b6ea8f3ed2452efbafc096950620500b17c7c6eb743a",
+    "stage": "L3",
+    "mode": "codex_subscription_pilot",
+    "premise_checks": [
+      {
+        "premise_id": "P01",
+        "statement": "The elongated orange CARROT visibly changes position beside the gripper during the outward excursion; this is not merely disappearance inferred from a later empty shelf.",
+        "event_ids": [
+          "E06",
+          "E07"
+        ],
+        "question_ids": [
+          "Q001"
+        ],
+        "evidence_refs": [
+          "R0133",
+          "R0134",
+          "R0063",
+          "R0064",
+          "R0065",
+          "R0066",
+          "R0067"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "The tool-step views show the carrot in the ingredient-shelf region. Independently, video samples at 68.3, 69.45 and 70.55 s show the tapered orange object pointing downward beside/below the withdrawing fingers and moving outward/downward relative to the fridge shelves. The intervening arm movement is visible in neighboring video samples.",
+        "implication": "Retain E07's displacement as observed. Wrist-camera motion and endpoint grasp flags do not erase this independent video observation. Do not convert its video times into tool steps."
+      },
+      {
+        "premise_id": "P02",
+        "statement": "Before disappearing, CARROT was securely grasped, lifted clear of its prior support and transported solely by the fingers.",
+        "event_ids": [
+          "E06",
+          "E07",
+          "E08",
+          "E09"
+        ],
+        "question_ids": [
+          "Q001"
+        ],
+        "evidence_refs": [
+          "R0065",
+          "R0066",
+          "R0067",
+          "R0134"
+        ],
+        "counterevidence_refs": [
+          "R0129",
+          "R0136",
+          "R0139",
+          "R0140",
+          "R0141"
+        ],
+        "judgment": "not_established",
+        "retained_observation": "CARROT moves beside the retreating gripper, but the delivered views do not resolve the load-bearing contacts or exact transition off its original support. Co-directed motion is compatible with temporary support but does not demonstrate a secure grasp. The later tool boundary reports no grasp/contact and shows no visible retained ingredient.",
+        "implication": "The secure-grasp premise required for an unconditional 'slipped from the gripper' claim is unproven. Terminal negative flags constrain the endpoint, not the earlier contact history. H01 must remain conditional; E07's visible motion and E09's endpoint remain observed."
+      },
+      {
+        "premise_id": "P03",
+        "statement": "The carrot ceases to be visible beside the withdrawn gripper and is absent from its former visible shelf region at the later tool boundary, but its destination is not established.",
+        "event_ids": [
+          "E08",
+          "E09",
+          "E10",
+          "E12"
+        ],
+        "question_ids": [
+          "Q001"
+        ],
+        "evidence_refs": [
+          "R0067",
+          "R0068",
+          "R0069",
+          "R0070",
+          "R0071",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0147",
+          "R0148",
+          "R0154",
+          "R0155"
+        ],
+        "counterevidence_refs": [
+          "R0106",
+          "R0113",
+          "R0120"
+        ],
+        "judgment": "supported",
+        "retained_observation": "The orange elongated object is visible beside the fingers at 70.55 s and not visible there at 71.7 s. Step-5 navview separately exposes the upper shelf without the carrot while CHEESE remains. Later supplied views do not recover the carrot. ROUND-ORANGE below was already present initially and is not a newly fallen carrot.",
+        "implication": "Visibility loss and shelf absence are known endpoints, not evidence of a particular release instant, floor fall or blender delivery. R0106/R0113/R0120 counter an interpretation of the lower round object as the carrot's destination; they do not counter the observed disappearance."
+      },
+      {
+        "premise_id": "P04",
+        "statement": "At the post-withdrawal decision boundary, the Planner recognized missing-carrot/no-detected-payload uncertainty and chose another full-task call; it was not shown to know a verified grasp-loss mechanism.",
+        "event_ids": [
+          "E09",
+          "E10",
+          "E11"
+        ],
+        "question_ids": [
+          "Q001"
+        ],
+        "evidence_refs": [
+          "R0136",
+          "R0137",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0194",
+          "R0176",
+          "R0143",
+          "R0144",
+          "R0195",
+          "R0178",
+          "R0003"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "The historically delivered step-5 images and feedback show no visible retained carrot, negative terminal grasp flags and false task predicates. The Planner explicitly says the arm withdrew and the carrot is no longer visible, then continues to see whether a transfer or return occurs. After the actual return, it chooses one final continuation hoping for a cheese grasp. Both commands retain the full-task prompt.",
+        "implication": "Distinguish this uncertainty-aware continuation decision from knowledge obtained by reviewing the offline video. The records establish Planner-level dispatch and skill-level endpoints, not an internal VLA grasp/release decision or a proven causal effect of continuation on the carrot's loss."
+      }
+    ],
+    "hypotheses": [
+      {
+        "premise_ids": [
+          "P01",
+          "P02",
+          "P03",
+          "P04"
+        ],
+        "claim": {
+          "claim_id": "H01",
+          "statement": "Conditional hypothesis: CARROT was temporarily supported by the fingers during the outward excursion and then lost that support, accounting for its subsequent disappearance beside the withdrawn gripper. Neither the temporary finger support nor the support-loss mechanism is established; this is not a finding that a secure grasp slipped.",
+          "status": "Unknown",
+          "evidence_refs": [
+            "R0065",
+            "R0066",
+            "R0067",
+            "R0068",
+            "R0141"
+          ],
+          "counterevidence_refs": [
+            "R0136",
+            "R0139",
+            "R0140",
+            "R0106"
+          ],
+          "alternatives": [
+            "CARROT was displaced through pushing, hooking or another intermittent contact without ever attaining a secure grasp; its later disappearance need not be a loss of a previously secure grasp.",
+            "CARROT remained supported or moved behind an occluding surface after the last visible sample; visibility loss need not mark physical separation from the gripper.",
+            "If separation did occur, an intentional internal release, incidental contact with the fridge or passive loss of support could produce similar sampled endpoints. The record does not distinguish them."
+          ],
+          "uncertainty": "The 68.3–70.55-s samples support co-directed motion, not load-bearing contact. The next 71.7-s sample only establishes loss of visibility. Step-5 negative grasp feedback and images give an independent endpoint constraint but cannot be precisely synchronized to those samples and cannot rule out earlier transient support. The round object below is an initial distractor, not evidence of landing. Recorded manipulation used rldx_skill, but its internal closure, release and contact sequence is unavailable; no causal attribution to a particular VLA action, the earlier manual restage, or the Planner's later continuation is justified.",
+          "source_basis": "mixed"
+        },
+        "falsifier": "A synchronized support/contact trace showing that the fingers never supported CARROT would falsify the temporary-finger-support premise. Dense multi-view evidence that the carrot remained gripper-supported beyond the visibility transition would falsify interpreting that transition as support loss. A trace showing controlled placement elsewhere would contradict an unintended-loss interpretation. Terminal negative flags alone are not a falsifier of an earlier transient grasp.",
+        "required_validation": "To distinguish the alternatives would require event-scale views of the approach, shelf-clearance interval, 68.3–71.7-s excursion/visibility transition and subsequent endpoint, together with finger commands and object/contact or support state. A genuine synchronization source would be needed to connect those observations to skill internals and decision boundaries. These data are unavailable under this run's fixed evidence capability; no validation was performed.",
+        "intervention_candidate": "No specific grip-force, release-timing or motion correction is justified. An unvalidated monitoring intervention would be to verify payload status and re-localize the missing ingredient before another full-task continuation when the original shelf region is empty but no payload is verified. This could improve state discrimination; it has not been shown to prevent the already-observed displacement or to improve task success.",
+        "online_input_requirements": "The step-5 boundary images, terminal grasp flags and false task predicates were already available to the Planner and sufficient to recognize uncertainty, as R0194 shows. They were not sufficient to identify a slip or destination. Any proposed online verification would need an available view of the fingers and surrounding supports, current object localization and, if supported, reliable payload/contact feedback. Do not assume that the offline video samples, a precise video/tool join or unavailable contact sensors were online inputs."
+      }
+    ],
+    "causal_status": "Inconclusive",
+    "missing_evidence": [
+      "Q001 remains unknown: load-bearing support during carrot motion, the exact separation history and the carrot's final location.",
+      "No dense event-scale images of the 70.55–71.7-s visibility transition or continuous wrist/navview stream; rereading the same supplied frames would not resolve it.",
+      "No synchronized finger-command, contact-force, object-pose or support-state history; terminal grasp flags and peak_lift fields do not reconstruct possession.",
+      "No precise video/tool-step alignment (R0003), so no specific skill-internal action can be assigned to the observed visibility transition.",
+      "No visual coverage of the blender or other potential carrot endpoints. False aggregate placement feedback establishes task noncompletion, not individual object location.",
+      "The manual restage's target failure and subsequent unsuccessful returns are supported L2 facts, but the package does not identify why the servo failed or which internal skill decisions produced nonprogress. No additional causal hypotheses are invented for those facts.",
+      "No intervention trial or counterfactual execution is available. The proposed verification step remains a hypothesis, not a validated improvement."
+    ]
+  }
+}
+
+## Original stage L1 response
+L1 submitted successfully for the specified case.
+
+## Original stage L2 response
+L2 submitted successfully for the specified case.
+
+## Original stage L3 response
+L3 submitted successfully for the specified case.

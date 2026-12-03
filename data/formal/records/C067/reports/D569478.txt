@@ -1,0 +1,136 @@
+# C067 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to place **both the sponge and dishbrush on the counter next to the sink** (R0001). Initially, the green-and-yellow sponge and white/yellow dishbrush lay together on an elevated cabinet shelf beside a tall white bottle, above a coffee machine. An already-open cabinet door projected into the robot’s working area (R0104–R0106, step 0). There is no evidence that this run opened that door.
+
+The evidence includes tool-step states, returned camera images, Planner commentary, and sampled frames from a 297.35-second video. **Video seconds and tool steps cannot be aligned exactly** (R0002–R0003). The diagnosis therefore cites them separately. Missing continuous wrist imagery, contact forces, and complete 3D states limit conclusions about collisions, grasp geometry, and the sponge’s precise release mechanism. Historical Planner statements and its saved report are interpretations, not independent verification.
+
+## Chronological process and important findings
+
+### 1. Initial acquisition and successful dishbrush placement
+
+The Planner inspected the scene, sampled shelf locations through back-projection, and dispatched the full-task `rldx_skill` (R0347–R0353; R0449–R0450).
+
+The **first individual VLA execution** ended with reported dishbrush contact, `grasped: true`, and a 0.201 peak-lift value. Returned imagery shows the brush held in front of the coffee machine while the sponge remains on the shelf (R0108, R0111–R0113, step 1). This is genuine acquisition progress, even though the execution stopped at its 40-chunk/320-action cap rather than completing the task.
+
+The Planner continued the same skill rather than interrupting the held-object phase (R0452). At step 2, the brush was no longer held, and both brush placement predicates became true (R0115–R0117). Video frames independently show the arm moving toward the sink around **18.8–21.9 seconds**, followed by the brush resting on the counter to the sink’s left at **25.05 seconds** (R0010–R0012).
+
+**Finding:** The dishbrush subtask succeeded early. Subsequent images and all later recorded placement predicates support preservation of that result, rather than later loss or displacement (for example R0183, step 11; R0340, R0344, step 34).
+
+### 2. Sponge retrieval became prolonged navigation without acquisition
+
+After the brush placement, the Planner continued the full-task skill to retrieve the sponge. Two executions produced no detected grasp and substantial reported base displacement: **3.394 and 2.886** at steps 3 and 4. Sponge predicates did not change (R0122–R0131). The Planner recognized the lack of object progress and movement away from the shelf (R0454–R0455).
+
+The sampled video shows extended travel past the sink, stove, refrigerator, island, and walls, with the arm mostly carried in a similar posture. The robot revisits these regions across approximately **28–106 seconds** (R0013–R0038). This supports a broad pattern of unproductive traversal, but not an exact allocation of those seconds to particular calls.
+
+The Planner then used floor mapping, back-projection, navigation waypoints, and small turns to return toward the cabinet:
+
+- Navigation at steps 5 and 7 reached its requested positional tolerances.
+- Turns at steps 6 and 8–10 progressively restored a view of the appliance and sink area.
+- Step 11 brought the robot beside the open cabinet; the brush remained visibly placed near the sink (R0136, R0150, R0157–R0178; R0181–R0183).
+
+This was a **navigation recovery**, not sponge-task completion. Restarting full-body VLA at steps 12–13 again produced no detected grasp and roughly three units of reported base displacement per execution (R0185–R0194). The Planner acknowledged another departure without sponge contact, then chose a constrained-base approach (R0467–R0468).
+
+### 3. Reorientation recovered visibility, but constrained VLA initially stalled
+
+The Planner navigated closer and turned toward the cabinet at steps 14–17. Returned images clearly show the sponge still on the shelf at step 17 (R0199–R0220; R0225).
+
+It then switched to `rldx_arm`, which reported `base_clip: 0.1`. The two executions at steps 18–19 reduced reported base drift to **0.040 and 0.034**, but neither detected a grasp or changed the sponge predicates (R0227–R0236). Video samples around **115.8–143.95 seconds** likewise show little gross change near the cabinet and coffee machine (R0041–R0050).
+
+**Finding:** Constraining the base addressed the large excursions, but did not by itself solve shelf acquisition. The Planner’s claim that the sponge was “within reach” was an estimate, not demonstrated collision-free grasp feasibility (R0474).
+
+### 4. Scripted shelf approach followed by sponge relocation to the wrong counter region
+
+After fresh back-projection, the Planner commanded a scripted grasp at approximately **(0.239, −3.537, 1.443)**. It stopped at the **descent** stage after 200 steps with `ok: false` and reported residual distance 0.0131 (R0405–R0408; R0241, step 20). The wrist image shows the sponge immediately ahead of the fingers on the shelf, supporting close approach—but not a completed grasp (R0245–R0246).
+
+The next constrained VLA execution produced the important second-object transition:
+
+- `grasp_detected: true`, identifying the **sponge**;
+- no terminal grasp/contact;
+- `sponge_on_counter` changed to true;
+- `sponge_near_sink` remained false (R0248–R0250, step 21).
+
+The returned image shows the sponge on the counter beside the coffee machine, below the open door (R0251). In the video, it is clearly visible there by **162.75 seconds**, following shelf-area arm motion around **147.1–159.6 seconds** (R0051–R0056).
+
+**Finding:** The sponge moved from shelf to counter, but not into the required sink-adjacent region. This was partial physical progress, not successful placement. The evidence does not resolve whether the transition was a deliberate release, a slipped transient grasp, or displacement followed by a fall.
+
+### 5. Counter recovery encountered persistent approach and grasp failure
+
+The Planner continued the arm skill twice after that relocation. Steps 22–23 produced no detected grasp and no further predicate improvement (R0255–R0264). The sponge remains beside the coffee machine in video samples across approximately **165.85–203.4 seconds**, while the arm makes limited movements around the door (R0057–R0069).
+
+The Planner then localized the sponge’s new top surface at approximately **(0.469, −3.556, 0.946)** and sampled a prospective sink-side counter patch (R0415–R0418). However, no subsequent transport to that patch occurred.
+
+A scripted grasp at step 24 failed during **approach**, with reported residual distance **0.2944** after 200 steps (R0269). The Planner attributed this to the cabinet door and described the base as “tilted upward” (R0483). The evidence supports a nearby obstruction and abnormal base-height change, but not that complete mechanical explanation:
+
+- The door lies immediately across/alongside the working region (R0272).
+- Recorded base height increased from approximately **0.700 at step 19** to **0.715 at step 20**, **0.760 at step 23**, and **0.797 at step 24** (R0233, R0240, R0261, R0268).
+- The reported base quaternion does not independently establish pitch or roll.
+
+The Planner retracted the arm and lowered it before trying again. These two `move_to` calls reached their Cartesian targets with residual errors around 0.010 and 0.007 (R0276, R0283, steps 25–26). A refreshed sponge location was close to the previous measurement (R0426), but the next scripted grasp again failed at **approach**, now with residual distance **0.1137** (R0290, step 27). The wrist view still shows the sponge on the counter (R0294).
+
+**Finding:** The clearance manoeuvre successfully changed arm position and reduced the subsequent approach residual, but did not establish a grasp or demonstrate that the obstruction had been eliminated.
+
+### 6. Final VLA retries, a no-op closure request, and unsuccessful lift check
+
+The Planner returned to full-body VLA at steps 28–31 to allow stance adjustment. These executions remained local, with reported base drift only **0.002–0.017**, but all ended without detected grasp/contact (R0297, R0304, R0311, R0318). The end effector descended toward the sponge’s height, yet terminal finger positions remained near the open value of 0.04.
+
+The video shows lower arm approaches around **234.7–250.35 seconds**, followed by prolonged small changes near the counter and door through approximately **294 seconds** (R0079–R0098). Step images confirm that the sponge remained beside the coffee machine rather than being carried toward the sink (R0301, R0308, R0315, R0322).
+
+A distinct **tool-behaviour anomaly** occurred at step 32. The Planner requested `move_to` at essentially the current position with `gripper: 1`. The tool returned:
+
+- `ok: true`;
+- **zero steps**;
+- unchanged gripper position and robot state (R0324–R0325).
+
+Thus the successful positional return did **not** perform the intended finger closure. Identical step-31/32 image hashes further support the absence of action (R0003). The Planner noticed this and used `set_gripper` instead (R0492–R0493).
+
+That dedicated command closed the fingers almost fully at step 33. A subsequent approximately **0.10-m lift** reached its requested arm position at step 34, but the sponge remained visibly on the counter (R0331–R0339; R0336, R0343). This is an in-run check supporting **failure to secure the sponge**, not an independent later verification stage.
+
+The Planner then saved its account and finished with `status: stuck` (R0443–R0446). Final task feedback remained:
+
+| Condition | Final value |
+|---|---|
+| Brush on counter / near sink | True / True |
+| Sponge on counter / near sink | True / False |
+| Gripper far | False |
+| Task success | False |
+
+(R0340–R0341, step 34.)
+
+## Explanations, competing evidence, and unresolved issues
+
+### Unproductive navigation versus deliberate search
+
+The early full-body executions may have been attempting search or repositioning rather than simply issuing erroneous motion. Nevertheless, repeated large displacements without sponge acquisition, followed by recurrence after manual return, establish an ineffective retrieval pattern (steps 3–4 and 12–13). Because initial brush acquisition and placement worked, the evidence does **not** support a general inability to navigate or manipulate objects.
+
+The Planner eventually changed strategy, but repeatedly justified another unchanged call through continuity arguments (R0454, R0467, R0487–R0490). Those choices prolonged unsuccessful execution; the records do not establish that a particular alternative would have succeeded.
+
+### Fixture interference is plausible, not proven as the sole cause
+
+The open door, shelf, coffee machine, failed approach stages, and rising base-height readings are consistent with constrained motion or fixture contact. However, there are no force measurements or collision identifiers. Other conditional explanations include unsuitable wrist orientation, kinematic limits, inaccurate grasp-point selection, or insufficient finger clearance around a thin sponge.
+
+Successful retraction/lowering and eventual arrival near the sponge argue against complete immobility. They do not establish a usable grasp configuration.
+
+### Detecting a grasp is not maintaining one
+
+Step 21’s sponge detection is compatible with a transient grasp followed by release or loss. Terminal non-contact and the counter image establish the resulting state, not the intervening mechanism. Similarly, `peak_lift` alone cannot prove that an object was carried; step 28 reported a sizeable value despite no detected grasp (R0297).
+
+### Control completion, physical success, and grading remained distinct
+
+Every recorded VLA execution returned `ok: true` with `status: cap` after 320 applied actions. That indicates bounded execution, not task completion. Scripted grasps explicitly failed their approach/descent stages; successful navigation and arm-position calls satisfied local motion criteria only.
+
+The raw `vla_desync` flag often changed after analytic actions and returned false after VLA executions, including unsuccessful ones. Its implementation is unavailable, so it cannot establish a synchronization fault as the cause (for example R0408–R0410, R0428–R0430).
+
+## Final synthesis and narrowly supported lessons
+
+This run achieved **stable dishbrush placement**, then failed to complete sponge retrieval and transfer. The process progressed through two different problems: **large, unproductive navigation excursions**, followed by **persistent local approach/grasp failure near the open cabinet and coffee machine**. The sponge reached the counter but never reached the sink-adjacent target region.
+
+The strongest supported avoidance points are:
+
+- Treat capped skill completion and local motion success separately from object progress.
+- Reassess repeated no-grasp execution when neither object state nor approach feasibility improves.
+- Confirm actual finger motion: the current-pose `move_to` closure request demonstrably performed no action.
+- Require sustained object possession before transport; the final short lift correctly exposed the failed grasp.
+
+The evidence does not justify prescribing a specific collision-free grasp, door manipulation, or base correction. Those would require geometry and contact information absent from this record.

@@ -1,0 +1,129 @@
+# C055 trajectory diagnosis
+
+## Task and evidence limits
+
+The requested sequence was: **place the avocado and bread on the plate, retrieve the jam from the cabinet and place it beside the plate, then close the cabinet** (R0001).
+
+The evidence supports successful food placement, followed by manipulation of a cabinet distractor, closure before jam placement, and unsuccessful recovery. This is not simply a run in which nothing worked.
+
+The supplied video frames cover approximately 0–161.55 seconds. They are low-resolution, sometimes occluded, and lack continuous wrist views, depth, and contact-force information. **Video seconds cannot be mapped exactly to tool steps or wall-clock events** (R0002–R0003). Below, those timelines are cited separately. Historical Planner statements describe its interpretations and decisions, not independent ground truth.
+
+## Chronological process and important findings
+
+### 1. Initial scene inspection and full-task dispatch
+
+At step 0, the images show two food objects on the counter, a plate to the right, and an open upper cabinet containing a cylindrical jar and a separate rounded brown object. The jar is consistent with the requested jam; the other cabinet object is subsequently identified by tool feedback as `distr_cab` (R0104–R0106; R0122). The same basic arrangement is visible near video 0–1.7 seconds (R0004–R0005).
+
+The Planner inspected the scene and requested several pixel-to-world projections before declaring the targets reachable and starting the full-task skill (R0193–R0205; R0239–R0240). Those projections returned valid coordinates, but coordinate validity alone does not establish that each sampled pixel belonged to the intended object.
+
+Initial grading recorded all placement and cabinet-closure conditions as false, with overall success false (R0102–R0103).
+
+### 2. Avocado placement: productive early execution
+
+In the video, the gripper approaches the counter food around 3.4–8.5 seconds, moves toward the plate around 10.2–15.3 seconds, and leaves the green avocado visible on the plate by approximately 17 seconds (R0006–R0014).
+
+At tool step 1:
+
+- The returned close-up shows the avocado on the plate (R0112).
+- Skill feedback reports an avocado grasp detected during execution, but no object held at the endpoint: `grasp_detected=true`, `grasped=false`, `grasp_contact=false` (R0108).
+- `food_on_plate` remains false because the combined food-placement requirement has not yet been met (R0109).
+
+Thus, the absence of endpoint grasp contact is consistent with a completed release, not evidence that this pickup failed. The Planner chose to continue the identical full-task prompt after recognizing avocado placement (R0242).
+
+### 3. Bread transport and completion of food placement
+
+The video shows the arm returning to the remaining counter food around 18.7–23.8 seconds, lifting it around 25.5 seconds, and moving toward the plate over approximately 27.2–34 seconds (R0015–R0024).
+
+At step 2, the tool reports an active bread grasp, and the close-up shows bread immediately above or against the plate area (R0115; R0119). The combined food-placement predicate is still false at that endpoint (R0116). Continuing at this point preserved an ongoing, task-relevant manipulation; the Planner explicitly intended to allow release (R0243).
+
+By step 3, `food_on_plate=true` (R0123), and images show the avocado and bread at the plate (R0126). Both are also visible there around video 40.8 seconds (R0028). This condition remains true at every subsequent recorded step through step 12 (R0130–R0186).
+
+### 4. Main divergence: the cabinet distractor is retrieved instead of the jam
+
+After handling the bread, the arm reaches toward the **right-hand rounded cabinet object**, rather than the cylindrical jar farther left. This is visible around 35.7–42.5 seconds; the rounded object disappears from its shelf location while the jar remains visible (R0025–R0029).
+
+The strongest identity evidence comes from step 3:
+
+- The skill reports `grasp_obj="distr_cab"` with active contact and `grasped=true` (R0122).
+- The close-up shows a rounded brown object near the gripper in front of the plate (R0126).
+- Another returned view still shows the cylindrical jar on the cabinet shelf (R0127).
+- Both jam-placement predicates remain false (R0123).
+
+This establishes a wrong-object manipulation more strongly than the Planner’s later summary alone. The distractor’s precise everyday identity is not established; naming it as a particular food would exceed the evidence.
+
+The arm subsequently works near the plate around 44.2–52.7 seconds. By 57.8 seconds, three objects appear at the plate, consistent with the distractor having been added to the two requested foods (R0030–R0038). At step 4, feedback still records the distractor as the detected grasp object but no longer held (R0129). The exact release instant and support/contact geometry are not recoverable from these views.
+
+**The Planner recognized the mismatch at step 3**, stating that the distractor had been picked instead of the jam, but chose another full-task continuation because contact was active (R0244). This was a supervisory decision to continue an acknowledged wrong-object episode—not a new explicit Planner command to select the distractor.
+
+### 5. Cabinet closure occurs while jam placement remains unmet
+
+The video shows the gripper moving toward the door around 56.1–59.5 seconds and the door swinging across the opening around 61.2–64.6 seconds (R0037–R0042). It then appears almost shut, with further handle-area movement around 81.65–85.05 seconds (R0052–R0054).
+
+The trace distinguishes appearance from registered closure:
+
+- At steps 4 and 5, `cab_closed=false`, despite substantial door movement.
+- At step 6, `cab_closed=true`.
+- Both jam predicates remain false throughout (R0130, R0137, R0144).
+
+The jar was still visibly on the shelf shortly before the door obscured it, including video 59.5 seconds (R0039). Its exact final position cannot be seen behind the closed door, but there is no supplied evidence of its retrieval.
+
+The Planner noticed the missing jam, yet treated door movement and subsequent closure as reasons to continue (R0245–R0247). Closure was genuine fixture progress, but it occurred **before the required jam placement**, contrary to the requested sequence. If the jar remained inside, closure also introduced an access barrier for recovery.
+
+### 6. Repeated continuation shifts into nonproductive motion
+
+After closure, the robot withdraws and changes its base position and orientation. The video shows increasing distance from the counter around 86.75–98.65 seconds, extended arm movement without visible object transport, and later views dominated by the wall (R0055–R0062; R0063–R0080).
+
+At steps 6–8, the skill reports no detected grasp or endpoint grasp contact. Reported base displacement grows markedly compared with the early calls: `base_drift` is 0.526, 0.103, and 0.785 respectively (R0143, R0150, R0157). These values document motion, not necessarily uncontrolled mechanical drift.
+
+Steps 7 and 8 produce no change in the remaining task conditions (R0151, R0158). The Planner first allows another continuation, then identifies two calls without contact or progress and decides to reposition (R0248–R0250).
+
+No jam grasp is reported in any supplied skill result. Nevertheless, grasp flags do not measure every possible physical contact: the door manipulation itself illustrates why “no grasp detected” must not be read as “nothing touched.”
+
+### 7. Bounded repositioning succeeds operationally, but recovery fails
+
+The Planner next:
+
+1. Commands a small base turn at step 9.
+2. Requests fresh back-projections.
+3. Navigates toward a counter/plate-related coordinate with a 0.65 m tolerance at step 10.
+4. Refreshes projections and restarts the full-task skill (R0221–R0229; R0251–R0254).
+
+The turn changes the view so the plate becomes visible again (R0160 versus R0167). Navigation returns `ok=true` and a final target distance of approximately 0.648 m, within the requested tolerance (R0171). This establishes completion of the navigation criterion—not restoration of a useful jam-retrieval pose.
+
+The recovery was localized around the plate/counter reference, rather than a newly verified jam or cabinet-handle target. The projections do not independently establish object identity, and the returned wrist/navigation views remain largely wall-facing (R0174–R0176; R0224, R0228).
+
+The two subsequent skill calls, steps 11 and 12, again report no grasp detection or grasp contact, while the jam predicates remain false (R0178–R0187). Later video frames show empty-gripper motion and changing wall-facing views, without visible cabinet reopening or jar transport (approximately 132.65–161.55 seconds, R0082–R0099).
+
+The Planner then records and finishes the run as `stuck` (R0233–R0236; R0256). That is a reporting action, not an additional physical verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Wrong-object selection is established; its internal cause is not
+
+The distractor label, shelf changes, retained jar, and additional plate object jointly support target substitution during the cabinet phase. **If the VLA confused cabinet-object identity**, that could explain why it transported the rounded object and proceeded toward closure as though retrieval were finished.
+
+However, visual confusion is not the only explanation. A learned action preference, easier grasp geometry, or an incorrect internal estimate of task phase could produce the same behavior. The evidence contains no internal VLA reasoning or precise reachability analysis to distinguish these mechanisms.
+
+### Continuation preserved early progress but did not correct the semantic error
+
+Repeated full-task calls were initially productive: avocado release and bread transport were followed by completed food placement. Therefore, capped calls or repeated prompts were not inherently failures.
+
+After step 3, the same continuation strategy preserved an acknowledged wrong-object episode and then allowed premature closure. The Planner’s decisions plausibly contributed to persistence of the failure, but the record does not demonstrate that interruption or a different prompt would have recovered the jam.
+
+### Loss of a useful view or approach may explain persistence, not the initial mistake
+
+Large later base movements and wall-dominated views support a possible perception/approach problem. The limited repositioning restored plate visibility but did not demonstrate cabinet access or correct target alignment.
+
+This cannot explain the original distractor selection by itself: that mistake occurred earlier, while the cabinet was open and the base had moved very little (R0122). It is better treated as a possible secondary obstacle.
+
+### Tool completion and task success remain separate
+
+All ten VLA calls returned `ok=true` but stopped at `status="cap"` after 40 chunks and 320 applied action steps. Those fields describe successful execution of a bounded call, not completion of its language instruction (R0108–R0157; R0178; R0185).
+
+Likewise, navigation met its distance tolerance without resolving jam retrieval. Overall benchmark success remained false, including at step 12 (R0187). There is no contradiction between these results.
+
+## Final synthesis
+
+The run achieved and preserved **avocado-and-bread placement**, then **retrieved a cabinet distractor instead of the jam**, **closed the cabinet before jam placement**, and entered a prolonged unsuccessful continuation/repositioning phase. Final grading records food placement and cabinet closure as true, but both jam conditions and overall success as false (R0186–R0187).
+
+Narrowly supported avoidance measures are to verify retrieved-object identity before accepting retrieval progress, avoid treating closure as sufficient progress while jam placement remains false, and verify cabinet/target visibility and access—not merely plate proximity—before declaring a recovery stance adequate. These address observed weaknesses; the supplied run does not prove that any would have guaranteed recovery.

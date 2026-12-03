@@ -1,0 +1,2834 @@
+{
+  "L1": {
+    "case_key": "cd5917bddd290c4635fe3be9f6cf67130d64bb2e6d999b55804e9c5122590cc4",
+    "stage": "L1",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "Move the two fruits from the fridge onto the cutting board by the sink, leaving both non-fruit items in the fridge (R0001). The benchmark separately reports fruit1_on_board, fruit2_on_board, non_fruit1_in_fridge, non_fruit2_in_fridge and gripper_far. These are feedback, not visual labels or proof of a particular mechanism. No cutting-board localization or arrival is observed. The task wording does not require locating a separate bowl.",
+    "objects": [
+      "Orange fruit: round orange object with green leaves, initially on the lower occupied shelf; associated with fruit1 by the manipulation records and historical tracking. Later clearly on the floor in front of the fridge.",
+      "Upper fruit: yellow-green pear-shaped object on the upper shelf, in front of the blue package; associated with fruit2 by the historical Planner. Remains visible inside until the doorway becomes strongly occluded.",
+      "Spotted item: small yellow-brown round item with dark patches on the lower occupied shelf; associated with non_fruit2 when it becomes the visible manipulation target. Do not confuse it with the orange leafy fruit.",
+      "Blue package: tall upright blue rectangular item behind the upper fruit; remaining non-fruit candidate, with no direct per-object semantic identifier in the pixels.",
+      "Fridge: open right-hand compartment with shelves and a hinged right door; door later nearly closes and obscures the contents.",
+      "Destination: cutting board by the sink, specified in the task but not visible or localized in the supplied observations.",
+      "Robot: white articulated arm with two-finger gripper on a mobile base; gripper poses, base movement and camera viewpoint changes must not be mistaken for object transport."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initially the right fridge compartment is open. An orange round fruit with green leaves is on the lower occupied shelf beside a small yellow-brown spotted item; a yellow-green pear-shaped fruit and an upright blue package are on the upper shelf. Neither fruit is on the board according to benchmark feedback, while both non-fruit-in-fridge predicates are true.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0102",
+          "R0103"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Appearance aliases are primary; correspondence to fruit1/fruit2 and non-fruit labels is supported by subsequent records, not object metadata. The cutting board and sink are outside these views.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "The Planner localized two visible surfaces with navview back-projection, received the historical global-memory text, and then issued the unchanged full-task skill. Its text identified the cutting board as outside view and delegated transfer to the skill. Returned medians were [5.8295,-3.2958,1.433] and [5.8873,-3.4063,1.0851].",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0179",
+          "R0180",
+          "R0181",
+          "R0182",
+          "R0183",
+          "R0184",
+          "R0185",
+          "R0215",
+          "R0216"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The pixel targets were described as fruit by the historical Planner; back-projection validity is not an independent semantic classification. Memory establishes received guidance, not physical facts.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 100,
+            "end": 184
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "Early video shows the gripper repeatedly approaching and changing orientation around the lower-shelf orange fruit. At 1.5–7.6 s the fruit is intermittently visible alongside the fingers; at 9.15–12.15 s the gripper changes pose with the object largely occluded; at 13.7 s an orange portion is again visible near the fingers. By 21.3 s the arm withdraws enough to expose the orange fruit beside the spotted item on the shelf. No destination transport is visible in this episode.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0018"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Proximity and changing visibility do not establish a stable grasp, clearance above the shelf, or a release. Small orientation changes cannot be measured reliably.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 1.5,
+            "end": 21.3
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "The video then shows renewed lower-shelf approaches rather than one uninterrupted withdrawal: the gripper returns at 22.8–27.4 s, changes outward/upright pose at 28.9 s, returns at 30.45–35 s, and makes further outward/return turns at 36.5–39.55 s and 41.1–42.6 s. Small colored portions are intermittently visible near the gripper, but the lower objects are commonly occluded. The upper fruit and blue package remain on their shelf in these views.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0018",
+          "R0019",
+          "R0020",
+          "R0021",
+          "R0022",
+          "R0023",
+          "R0024",
+          "R0025",
+          "R0026",
+          "R0027",
+          "R0028",
+          "R0029",
+          "R0030",
+          "R0031",
+          "R0032"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "These are visible arm reversals, not a count of successful grasps or proof that an object was carried. Their individual tool-call membership is unknown.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 21.3,
+            "end": 42.6
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "At tool steps 1 and 2, the orange fruit is still at the front region of the lower shelf near the gripper, with the spotted item behind/right; the upper pair remain on the upper shelf. Both full-task calls end at their cap and report grasp_detected=true for fruit1, but grasped=false and grasp_contact=false at return. Neither board predicate becomes true. The Planner continues the same instruction after each returned state.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0218",
+          "R0219"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The detection summaries are evidence of reported interaction, not proof of sustained gripper-supported transport. Steps 1–2 are not precisely aligned to E03/E04.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "domain": "stream_line",
+            "start": 226,
+            "end": 268
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "By tool step 3, the orange fruit is no longer at its prior lower-shelf position: wrist and navview expose the spotted item alone on that shelf, while the upper fruit and package remain. The gripper has withdrawn relative to its preceding shelf-reaching pose. The third full-task call again reports a fruit1 grasp detection, no terminal grasp/contact, and neither fruit on the board. The Planner notes displacement and continues.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0119",
+          "R0120",
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0220"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The new location is not visible at step 3. This establishes departure from the previously visible shelf location, not an observed fall trajectory or possession by the gripper.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 309,
+            "end": 309
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "At tool step 4 the gripper has re-approached the lower shelf, now facing the yellow-brown spotted item. That item appears nearer the shelf's front region than in the step-3 navview. The skill reports grasp detection for non_fruit2 rather than fruit1, but no terminal grasp/contact. Both non-fruit-in-fridge predicates remain true and both board predicates remain false. The Planner recognizes the non-fruit target in feedback but preserves the full instruction for the next call.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0127",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0221"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The visual displacement is not a measured 3D trajectory; wrist scale alone is not object motion. No non-fruit removal or stable transport is established.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 366,
+            "end": 366
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "Later video continues the shelf-reaching pattern: inward poses at 44.15–47.15 s are followed by an outward turn at 48.7 s and renewed approach at 50.2–53.25 s; another withdrawal at 54.8–56.3 s is followed by return at 57.8–60.85 s. The arm stays near the shelf through 68.45 s, then withdraws at 70–73.05 s, exposing the spotted item still inside. The upper fruit/package remain visible throughout these sampled phases.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0033",
+          "R0034",
+          "R0035",
+          "R0036",
+          "R0037",
+          "R0038",
+          "R0039",
+          "R0040",
+          "R0041",
+          "R0042",
+          "R0043",
+          "R0044",
+          "R0045",
+          "R0049",
+          "R0050",
+          "R0051",
+          "R0052"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Most local contact is obscured by the arm. These video turns cannot be assigned exactly to tool steps 3, 4 or 5, and do not by themselves identify which object was contacted.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 44.15,
+            "end": 73.05
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "The orange leafy fruit is visibly on the tiled floor in front of the fridge by tool step 5, separate from the gripper; the upper fruit, blue package and spotted item remain inside. Independently, video at 74.55 s exposes this floor endpoint as the viewpoint backs away, and later frames continue to show it there. The step-5 skill reports non_fruit2 grasp detection but no terminal grasp/contact; base drift is 0.365 m and neither fruit is on the board. This is a shelf-to-floor regression, not a successful transfer.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0053",
+          "R0054",
+          "R0055",
+          "R0064",
+          "R0073",
+          "R0222"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The floor endpoint is known even though the departure/release instant and mechanism are not. The fruit may already have reached the floor before it became visible. Viewpoint change explains its new visibility, not the cause of its relocation.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 5
+          },
+          {
+            "domain": "video_seconds",
+            "start": 74.55,
+            "end": 105
+          },
+          {
+            "domain": "stream_line",
+            "start": 416,
+            "end": 416
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "The Planner continues from the backed-away stance in an attempted recovery. Step 6 ends with no grasp detected, no terminal contact and no placement; its views still show the orange fruit on the floor and the other three items on the shelves. The next full-task continuation at step 7 also reports no grasp detected/contact and no placement, but its arm pose changes substantially and the door now obstructs more of the compartment. The Planner then elects to relocalize and restage.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0149",
+          "R0150",
+          "R0151",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0222",
+          "R0223",
+          "R0224"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The tool's contact fields do not rule out all fixture contact. No recovery of the floor fruit is visible; step-7 occlusion limits direct inspection of lower objects.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 416,
+            "end": 496
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "The later video contains a distinct fixture-access regression: after a long interval with the arm outside the shelves and the floor fruit visible, the arm withdraws right/down at 103.45–106.5 s, then approaches the door/handle region at 108.05–111.1 s. The right door swings inward relative to the fridge body, leaving a much narrower opening by 112.6 s. The upper yellow-green fruit remains visible through the opening, rather than moving with the gripper.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0064",
+          "R0067",
+          "R0071",
+          "R0072",
+          "R0073",
+          "R0074",
+          "R0075",
+          "R0076",
+          "R0077",
+          "R0078"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Door rotation and reduced access are visible; precise contact, motive, and closing force are not. Camera motion also changes perspective, especially toward the end. This video episode has no exact tool-step synchronization.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 91.3,
+            "end": 112.6
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "After step 7, the Planner back-projects the remaining upper-fruit region from agentview, obtains median [5.8338,-3.2907,1.4335], and requests navigation toward XY [5.834,-3.291] at 0.65 m tolerance. Navigation at step 8 returns ok=true and final_dist=0.642545 m. The base is repositioned, but views show a nearly closed door and severely restricted interior visibility; no placement predicate improves.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0199",
+          "R0200",
+          "R0201",
+          "R0156",
+          "R0157",
+          "R0158",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0224",
+          "R0225",
+          "R0226"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The navigation result reports 0.052265 m motion from its own start pose, which differs from the step-7 saved pose. Do not equate that internal distance to the entire inter-state displacement. Navigation completion is not restored manipulation access.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 496,
+            "end": 585
+          },
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 8
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "The Planner explicitly notes the nearly closed door, relocalizes through the remaining opening after navigation, and receives median [5.8367,-3.2848,1.4227]. It then resumes the same full-task instruction at step 9. This fresh attempt backs away: base XY changes from approximately [5.221,-3.099] at step 8 to [5.041,-3.081], with 0.18 m reported base drift. The gripper ends outside, no grasp is detected, and neither placement is achieved.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0203",
+          "R0204",
+          "R0205",
+          "R0156",
+          "R0163",
+          "R0164",
+          "R0165",
+          "R0167",
+          "R0168",
+          "R0169",
+          "R0226",
+          "R0227",
+          "R0228"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The updated point establishes a returned localization measurement, not a collision-free path to the fruit. Door occlusion prevents verifying every item directly.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 585,
+            "end": 652
+          },
+          {
+            "domain": "tool_step",
+            "start": 8,
+            "end": 9
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "The final full-task continuation at step 10 again ends at its cap with no grasp detected/contact and no placement. The nearly closed door is not reopened to restore the earlier access. Independent late video shows the arm outside the door at 123.25 s and little further scene change through 144.55 s; no payload is visibly carried. This second post-restage attempt does not recover either fruit placement.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0170",
+          "R0171",
+          "R0172",
+          "R0173",
+          "R0174",
+          "R0175",
+          "R0176",
+          "R0207",
+          "R0208",
+          "R0085",
+          "R0086",
+          "R0091",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The final views obscure the floor fruit and most shelf contents. No exact alignment between this late video interval and individual final skill calls is asserted.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 10,
+            "end": 10
+          },
+          {
+            "domain": "stream_line",
+            "start": 657,
+            "end": 657
+          },
+          {
+            "domain": "video_seconds",
+            "start": 123.25,
+            "end": 144.55
+          }
+        ]
+      },
+      {
+        "event_id": "E15",
+        "statement": "The recorded execution ends stuck after nine full-task skill calls and one navigation restage. Every delivered checkpoint has both fruit-on-board predicates false and both non-fruit-in-fridge predicates true; final success is false and gripper_far is true. The Planner writes its audit and invokes finish(status='stuck'). Last direct object observations establish the orange fruit on the floor and the upper fruit still inside before stronger door occlusion; no later recovery is evidenced.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0102",
+          "R0109",
+          "R0116",
+          "R0123",
+          "R0130",
+          "R0137",
+          "R0144",
+          "R0151",
+          "R0158",
+          "R0165",
+          "R0172",
+          "R0173",
+          "R0140",
+          "R0147",
+          "R0155",
+          "R0160",
+          "R0209",
+          "R0210",
+          "R0211",
+          "R0212",
+          "R0229"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The audit's statement that fruit1 fell is historical interpretation, not a directly captured release mechanism. Final non-fruit containment is benchmark feedback; exact hidden object poses are not visually measured. False sampled predicates do not exclude an unobserved transient between checkpoints.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 10
+          },
+          {
+            "domain": "stream_line",
+            "start": 710,
+            "end": 715
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "Initial scene and target grounding (E01–E02)",
+        "finding": "All three initial views jointly distinguish four shelf objects and an open compartment. Two fruit-surface localizations are recorded; no board localization or board visit is present. Received memory is kept separate from scene evidence.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0180",
+          "R0182",
+          "R0184",
+          "R0215"
+        ],
+        "remaining_gap": "No cutting-board/sink image or position; precise object categories beyond appearance and recorded associations are limited."
+      },
+      {
+        "scope": "Early orange-fruit interaction and reversals (E03–E05)",
+        "finding": "Neighboring video frames show approach, withdrawal exposing the shelf at 21.3 s, and renewed approaches with repeated direction changes. Steps 1–2 wrist/navview retain the orange fruit at the shelf. Reported detection does not establish held transport, and no on-board checkpoint is achieved.",
+        "evidence_refs": [
+          "R0005",
+          "R0013",
+          "R0018",
+          "R0019",
+          "R0023",
+          "R0024",
+          "R0028",
+          "R0031",
+          "R0112",
+          "R0113",
+          "R0119",
+          "R0120",
+          "R0108",
+          "R0115"
+        ],
+        "remaining_gap": "Q001: shelf clearance, finger contact, transient support and individual release times are unresolved. Available frames cannot be densified."
+      },
+      {
+        "scope": "Orange-fruit departure and non-fruit approach (E06–E08)",
+        "finding": "Step-3 wrist/navview expose the shelf without the orange fruit; step-4 views show a renewed approach to the spotted item, corresponding to non_fruit2 detection. Later video preserves multiple outward/return turns, not a generic single attempt. Neither terminal hold nor non-fruit removal is supported.",
+        "evidence_refs": [
+          "R0126",
+          "R0127",
+          "R0133",
+          "R0134",
+          "R0129",
+          "R0130",
+          "R0036",
+          "R0037",
+          "R0040",
+          "R0042",
+          "R0050",
+          "R0052"
+        ],
+        "remaining_gap": "Q001: the orange fruit's hidden intermediate path is unknown. Exact video-to-tool assignment and spotted-item lift/support during occlusion are unavailable."
+      },
+      {
+        "scope": "Floor endpoint and first recovery continuations (E09–E10)",
+        "finding": "Step-5 and step-6 views verify the orange fruit on the floor, separate from the arm; video also exposes it after backing away. Other shelf objects remain. No-grasp continuations follow, without floor recovery or board progress.",
+        "evidence_refs": [
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0053",
+          "R0064",
+          "R0143",
+          "R0150"
+        ],
+        "remaining_gap": "Floor endpoint is not uncertain; only timing/mechanism of arrival and later fully occluded pose remain unverified."
+      },
+      {
+        "scope": "Door episode, relocalization and navigation recovery (E11–E12)",
+        "finding": "Existing neighboring video shows withdrawal, renewed door-region approach and genuine narrowing relative to the fridge. Step-7/8 views independently show poor access. Localization precedes navigation, which reaches tolerance but not a useful open-compartment configuration.",
+        "evidence_refs": [
+          "R0072",
+          "R0073",
+          "R0074",
+          "R0075",
+          "R0076",
+          "R0077",
+          "R0078",
+          "R0153",
+          "R0155",
+          "R0160",
+          "R0162",
+          "R0200",
+          "R0157"
+        ],
+        "remaining_gap": "Q002: force/contact responsible for closing and exact synchronization remain unknown. The navigator's start pose differs from the preceding stored state."
+      },
+      {
+        "scope": "Renewed localization, retreat, final continuation and endpoint (E13–E15)",
+        "finding": "Post-navigation localization is actually recorded, followed by retreat on step 9 and a final no-grasp continuation. Late views retain the almost closed door. Benchmark failure and the recorded stuck termination are consistent with no observed fruit transfer; non-fruit predicates stay true.",
+        "evidence_refs": [
+          "R0204",
+          "R0163",
+          "R0164",
+          "R0167",
+          "R0169",
+          "R0171",
+          "R0172",
+          "R0173",
+          "R0174",
+          "R0176",
+          "R0099",
+          "R0211",
+          "R0212"
+        ],
+        "remaining_gap": "Hidden final item poses and any unsampled transient cannot be reconstructed; no force, continuous wrist/navview or precise 3D scene history is available."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "E01–E02 establish an initially open fridge with two visually distinct fruits and two other items, and a destination outside view. The Planner back-projects visible surfaces, reads historical guidance about continuation/restaging, and starts the unchanged full-task skill. That guidance is evidence of what it received, not authority for physical claims.\n\nThe initial manipulation is unsuccessful despite repeated local interaction. E03–E04 preserve the video sequence of lower-shelf approaches, withdrawal exposing the orange fruit at 21.3 s, and renewed turns through 42.6 s. The independent step-1/2 observations in E05 show that fruit still near the front of the lower shelf. Both calls report fruit1 grasp detection, but neither reports a held object/contact at return and neither achieves a board predicate. Visible proximity or an orange patch beside the fingers does not establish a stable lifted payload. E06 records a consequential change at step 3: the orange fruit has left its previously visible shelf location, with the spotted item remaining. The Planner notices displacement and continues, but no new destination is yet visible in that state.\n\nE07 records a renewed lower-shelf approach directed at the spotted item: step 4 reports non_fruit2 detection, and the Planner acknowledges this while retaining the instruction to leave non-fruits inside. Both non-fruit predicates remain true. E08 preserves additional video approach/withdrawal turns before the arm withdraws and exposes the shelf; occlusion prevents assigning each turn to a particular object or tool call. These are not successful transports merely because the tool ran to completion.\n\nE09 establishes the orange fruit's floor endpoint by step 5, independently visible in video from 74.55 s as the robot/viewpoint backs away. The upper fruit and both other items remain inside in the unobstructed views. This shelf-to-floor change is a real regression even though the release instant and physical mechanism are unresolved. Step 5 again reports non_fruit2 detection, no terminal grasp, and substantial base movement. E10 shows attempted recovery by continuing the skill from the backed-away stance: step 6 leaves the fruit on the floor with no grasp detection or placement, and step 7 again has no grasp detection or placement. No floor pickup is evidenced.\n\nE11 preserves the separate late door episode: the arm withdraws, approaches the door region again, and the door rotates toward closed, reducing access. This is not solely camera motion, although camera/base motion also changes perspective. The visible sequence does not establish the closing force or intent. E12 then records actual recovery control: upper-fruit relocalization, a navigation request, and a returned standoff within tolerance, but with the door nearly closed and no task progress. E13 includes the often consequential second localization after navigation, followed by a fresh full-task call that retreats without a detected grasp. E14 records one more capped continuation, with no restoration of access or fruit placement. Late video shows the gripper outside the almost closed fridge without a visible payload.\n\nE15 is the final situation: nine full-task calls and one navigation restage end in a recorded stuck termination at step 10. All delivered board predicates remain false; final success is false, gripper_far is true, and both non-fruit-in-fridge predicates remain true. The last directly established orange-fruit location is the floor, and the upper fruit remains inside before stronger occlusion; no subsequent recovery is evidenced. The destination was never shown or localized. Claims in the historical audit about a fall or access preventing progress are retained as the Planner's interpretation, not substituted for missing contact evidence. The floor endpoint and reduced opening are observed facts; their precise causes remain open.\n\nThis is a global process draft, not a mechanism verdict. Video events and tool-step/stream-line events are independent ordered tracks: R0003 supplies no exact synchronization. No numerical seconds-to-step mapping or unsampled transient success is inferred.",
+    "coverage_gaps": [
+      "Q001 remains unknown: exact orange-fruit departure time, shelf clearance, stable gripper support, and release/slip/push mechanism. The floor endpoint itself is established.",
+      "Q002 remains unknown: the force or contact causing door closure and its exact temporal relationship to navigation and particular skill calls. Actual narrowing and failed recovery are supported.",
+      "No cutting-board/sink view or destination localization was delivered; no transfer to that destination is evidenced.",
+      "Step-7 onward occlusion limits final direct inspection of the floor fruit and shelf items. Benchmark containment and failure remain available, but are not pixels.",
+      "All evidence is fixed. Existing neighboring video frames and tool-step multi-view images were reviewed jointly; no reread would provide temporal densification, so no supplementary evidence request was made and query_updates is empty.",
+      "R0002–R0003 specify 256-pixel recorded views, no precise video/tool join, and no continuous wrist/navview, contact force or full scene-state history. Repeated small arm turns cannot be converted into exact grasp counts.",
+      "The navigation result's internal start pose differs from the prior saved base pose; only the reported navigation distance and independently observed state change are retained, without inventing intervening actions."
+    ]
+  },
+  "L2": {
+    "case_key": "cd5917bddd290c4635fe3be9f6cf67130d64bb2e6d999b55804e9c5122590cc4",
+    "stage": "L2",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "Move the two fruits from the fridge onto the cutting board by the sink, leaving both non-fruit items in the fridge (R0001). The benchmark separately reports fruit1_on_board, fruit2_on_board, non_fruit1_in_fridge, non_fruit2_in_fridge and gripper_far. These are feedback, not visual labels or proof of a particular mechanism. No cutting-board localization or arrival is observed. The task wording does not require locating a separate bowl.",
+    "objects": [
+      "Orange fruit: round orange object with green leaves, initially on the lower occupied shelf; associated with fruit1 by the manipulation records and historical tracking. Later clearly on the floor in front of the fridge.",
+      "Upper fruit: yellow-green pear-shaped object on the upper shelf, in front of the blue package; associated with fruit2 by the historical Planner. Remains visible inside until the doorway becomes strongly occluded.",
+      "Spotted item: small yellow-brown round item with dark patches on the lower occupied shelf; associated with non_fruit2 when it becomes the visible manipulation target. Do not confuse it with the orange leafy fruit.",
+      "Blue package: tall upright blue rectangular item behind the upper fruit; remaining non-fruit candidate, with no direct per-object semantic identifier in the pixels.",
+      "Fridge: open right-hand compartment with shelves and a hinged right door; door later nearly closes and obscures the contents.",
+      "Destination: cutting board by the sink, specified in the task but not visible or localized in the supplied observations.",
+      "Robot: white articulated arm with two-finger gripper on a mobile base; gripper poses, base movement and camera viewpoint changes must not be mistaken for object transport."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initially the right fridge compartment is open. An orange round fruit with green leaves is on the lower occupied shelf beside a small yellow-brown spotted item; a yellow-green pear-shaped fruit and an upright blue package are on the upper shelf. Neither fruit is on the board according to benchmark feedback, while both non-fruit-in-fridge predicates are true.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0102",
+          "R0103"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Appearance aliases are primary; correspondence to fruit1/fruit2 and non-fruit labels is supported by subsequent records, not object metadata. The cutting board and sink are outside these views.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "The Planner localized two visible surfaces with navview back-projection, received the historical global-memory text, and then issued the unchanged full-task skill. Its text identified the cutting board as outside view and delegated transfer to the skill. Returned medians were [5.8295,-3.2958,1.433] and [5.8873,-3.4063,1.0851].",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0179",
+          "R0180",
+          "R0181",
+          "R0182",
+          "R0183",
+          "R0184",
+          "R0185",
+          "R0215",
+          "R0216"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The pixel targets were described as fruit by the historical Planner; back-projection validity is not an independent semantic classification. Memory establishes received guidance, not physical facts.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 100,
+            "end": 184
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "Early video shows the gripper repeatedly approaching and changing orientation around the lower-shelf orange fruit. At 1.5–7.6 s the fruit is intermittently visible alongside the fingers; at 9.15–12.15 s the gripper changes pose with the object largely occluded; at 13.7 s an orange portion is again visible near the fingers. By 21.3 s the arm withdraws enough to expose the orange fruit beside the spotted item on the shelf. No destination transport is visible in this episode.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0018"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Proximity and changing visibility do not establish a stable grasp, clearance above the shelf, or a release. Small orientation changes cannot be measured reliably.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 1.5,
+            "end": 21.3
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "The video then shows renewed lower-shelf approaches rather than one uninterrupted withdrawal: the gripper returns at 22.8–27.4 s, changes outward/upright pose at 28.9 s, returns at 30.45–35 s, and makes further outward/return turns at 36.5–39.55 s and 41.1–42.6 s. Small colored portions are intermittently visible near the gripper, but the lower objects are commonly occluded. The upper fruit and blue package remain on their shelf in these views.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0018",
+          "R0019",
+          "R0020",
+          "R0021",
+          "R0022",
+          "R0023",
+          "R0024",
+          "R0025",
+          "R0026",
+          "R0027",
+          "R0028",
+          "R0029",
+          "R0030",
+          "R0031",
+          "R0032"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "These are visible arm reversals, not a count of successful grasps or proof that an object was carried. Their individual tool-call membership is unknown.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 21.3,
+            "end": 42.6
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "At tool steps 1 and 2, the orange fruit is still at the front region of the lower shelf near the gripper, with the spotted item behind/right; the upper pair remain on the upper shelf. Both full-task calls end at their cap and report grasp_detected=true for fruit1, but grasped=false and grasp_contact=false at return. Neither board predicate becomes true. The Planner continues the same instruction after each returned state.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0218",
+          "R0219"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The detection summaries are evidence of reported interaction, not proof of sustained gripper-supported transport. Steps 1–2 are not precisely aligned to E03/E04.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "domain": "stream_line",
+            "start": 226,
+            "end": 268
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "By tool step 3, the orange fruit is no longer at its prior lower-shelf position: wrist and navview expose the spotted item alone on that shelf, while the upper fruit and package remain. The gripper has withdrawn relative to its preceding shelf-reaching pose. The third full-task call again reports a fruit1 grasp detection, no terminal grasp/contact, and neither fruit on the board. The Planner notes displacement and continues.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0119",
+          "R0120",
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0220"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The new location is not visible at step 3. This establishes departure from the previously visible shelf location, not an observed fall trajectory or possession by the gripper.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 309,
+            "end": 309
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "At tool step 4 the gripper has re-approached the lower shelf, now facing the yellow-brown spotted item. That item appears nearer the shelf's front region than in the step-3 navview. The skill reports grasp detection for non_fruit2 rather than fruit1, but no terminal grasp/contact. Both non-fruit-in-fridge predicates remain true and both board predicates remain false. The Planner recognizes the non-fruit target in feedback but preserves the full instruction for the next call.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0127",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0221"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The visual displacement is not a measured 3D trajectory; wrist scale alone is not object motion. No non-fruit removal or stable transport is established.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 366,
+            "end": 366
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "Later video continues the shelf-reaching pattern: inward poses at 44.15–47.15 s are followed by an outward turn at 48.7 s and renewed approach at 50.2–53.25 s; another withdrawal at 54.8–56.3 s is followed by return at 57.8–60.85 s. The arm stays near the shelf through 68.45 s, then withdraws at 70–73.05 s, exposing the spotted item still inside. The upper fruit/package remain visible throughout these sampled phases.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0033",
+          "R0034",
+          "R0035",
+          "R0036",
+          "R0037",
+          "R0038",
+          "R0039",
+          "R0040",
+          "R0041",
+          "R0042",
+          "R0043",
+          "R0044",
+          "R0045",
+          "R0049",
+          "R0050",
+          "R0051",
+          "R0052"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Most local contact is obscured by the arm. These video turns cannot be assigned exactly to tool steps 3, 4 or 5, and do not by themselves identify which object was contacted.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 44.15,
+            "end": 73.05
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "The orange leafy fruit is visibly on the tiled floor in front of the fridge by tool step 5, separate from the gripper; the upper fruit, blue package and spotted item remain inside. Independently, video at 74.55 s exposes this floor endpoint as the viewpoint backs away, and later frames continue to show it there. The step-5 skill reports non_fruit2 grasp detection but no terminal grasp/contact; base drift is 0.365 m and neither fruit is on the board. This is a shelf-to-floor regression, not a successful transfer.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0053",
+          "R0054",
+          "R0055",
+          "R0064",
+          "R0073",
+          "R0222"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The floor endpoint is known even though the departure/release instant and mechanism are not. The fruit may already have reached the floor before it became visible. Viewpoint change explains its new visibility, not the cause of its relocation.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 5
+          },
+          {
+            "domain": "video_seconds",
+            "start": 74.55,
+            "end": 105
+          },
+          {
+            "domain": "stream_line",
+            "start": 416,
+            "end": 416
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "The Planner continues from the backed-away stance in an attempted recovery. Step 6 ends with no grasp detected, no terminal contact and no placement; its views still show the orange fruit on the floor and the other three items on the shelves. The next full-task continuation at step 7 also reports no grasp detected/contact and no placement, but its arm pose changes substantially and the door now obstructs more of the compartment. The Planner then elects to relocalize and restage.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0149",
+          "R0150",
+          "R0151",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0222",
+          "R0223",
+          "R0224"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The tool's contact fields do not rule out all fixture contact. No recovery of the floor fruit is visible; step-7 occlusion limits direct inspection of lower objects.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 416,
+            "end": 496
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "The later video contains a distinct fixture-access regression: after a long interval with the arm outside the shelves and the floor fruit visible, the arm withdraws right/down at 103.45–106.5 s, then approaches the door/handle region at 108.05–111.1 s. The right door swings inward relative to the fridge body, leaving a much narrower opening by 112.6 s. The upper yellow-green fruit remains visible through the opening, rather than moving with the gripper.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0064",
+          "R0067",
+          "R0071",
+          "R0072",
+          "R0073",
+          "R0074",
+          "R0075",
+          "R0076",
+          "R0077",
+          "R0078"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Door rotation and reduced access are visible; precise contact, motive, and closing force are not. Camera motion also changes perspective, especially toward the end. This video episode has no exact tool-step synchronization.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 91.3,
+            "end": 112.6
+          }
+        ]
+      },
+      {
+        "event_id": "E16",
+        "statement": "Following the narrowing of the door opening in E11, the video shows a further local arm episode rather than an immediate static ending. At 112.6 s the gripper is near the front/seam region; at 114.1–118.7 s its wrist orientation changes while remaining near the narrow opening. At 120.2 s it turns outward, and by 121.75–123.25 s the arm/viewpoint withdraws. The right door remains close to the fridge body rather than reopening to its earlier wide-open relation. The upper fruit is still glimpsed inside during the earlier seam-side views, with no visible fruit accompanying the withdrawing gripper.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0078",
+          "R0079",
+          "R0080",
+          "R0081",
+          "R0082",
+          "R0083",
+          "R0084",
+          "R0085"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Door and gripper contact are not resolved. Camera/base movement contributes to the changing perspective during withdrawal; exact object positions and assignment to navigation or individual skill calls cannot be recovered from these frames.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 112.6,
+            "end": 123.25
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "After step 7, the Planner back-projects the remaining upper-fruit region from agentview, obtains median [5.8338,-3.2907,1.4335], and requests navigation toward XY [5.834,-3.291] at 0.65 m tolerance. Navigation at step 8 returns ok=true and final_dist=0.642545 m. The base is repositioned, but views show a nearly closed door and severely restricted interior visibility; no placement predicate improves.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0199",
+          "R0200",
+          "R0201",
+          "R0156",
+          "R0157",
+          "R0158",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0224",
+          "R0225",
+          "R0226"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The navigation result reports 0.052265 m motion from its own start pose, which differs from the step-7 saved pose. Do not equate that internal distance to the entire inter-state displacement. Navigation completion is not restored manipulation access.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 496,
+            "end": 585
+          },
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 8
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "The Planner explicitly notes the nearly closed door, relocalizes through the remaining opening after navigation, and receives median [5.8367,-3.2848,1.4227]. It then resumes the same full-task instruction at step 9. This fresh attempt backs away: base XY changes from approximately [5.221,-3.099] at step 8 to [5.041,-3.081], with 0.18 m reported base drift. The gripper ends outside, no grasp is detected, and neither placement is achieved.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0203",
+          "R0204",
+          "R0205",
+          "R0156",
+          "R0163",
+          "R0164",
+          "R0165",
+          "R0167",
+          "R0168",
+          "R0169",
+          "R0226",
+          "R0227",
+          "R0228"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The updated point establishes a returned localization measurement, not a collision-free path to the fruit. Door occlusion prevents verifying every item directly.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 585,
+            "end": 652
+          },
+          {
+            "domain": "tool_step",
+            "start": 8,
+            "end": 9
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "The final full-task continuation at tool step 10 again ends at its cap with no grasp detected, grasp_contact=false, grasped=false and neither placement achieved. Its returned views retain the nearly closed door, with the gripper outside and no visible carried fruit. Independently, after the late seam-side arm movements described in E16, video from 123.25 to 144.55 s shows the arm withdrawn outside the door and little further scene change. Neither the recorded continuation nor the sampled video demonstrates reopened access or recovery of either placement.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0170",
+          "R0171",
+          "R0172",
+          "R0173",
+          "R0174",
+          "R0175",
+          "R0176",
+          "R0207",
+          "R0208",
+          "R0085",
+          "R0086",
+          "R0091",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The final views obscure the floor fruit and most shelf contents. The video interval is an independent observation track, not an exact assignment of frames to tool step 10. Negative grasp feedback concerns the recorded detector; it does not exclude every possible fixture contact.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 10,
+            "end": 10
+          },
+          {
+            "domain": "stream_line",
+            "start": 657,
+            "end": 657
+          },
+          {
+            "domain": "video_seconds",
+            "start": 123.25,
+            "end": 144.55
+          }
+        ]
+      },
+      {
+        "event_id": "E15",
+        "statement": "The recorded execution ends stuck after nine full-task skill calls and one navigation restage. Every delivered checkpoint has both fruit-on-board predicates false and both non-fruit-in-fridge predicates true; final success is false and gripper_far is true. The Planner writes its audit and invokes finish(status='stuck'). Last direct object observations establish the orange fruit on the floor and the upper fruit still inside before stronger door occlusion; no later recovery is evidenced.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0102",
+          "R0109",
+          "R0116",
+          "R0123",
+          "R0130",
+          "R0137",
+          "R0144",
+          "R0151",
+          "R0158",
+          "R0165",
+          "R0172",
+          "R0173",
+          "R0140",
+          "R0147",
+          "R0155",
+          "R0160",
+          "R0209",
+          "R0210",
+          "R0211",
+          "R0212",
+          "R0229"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The audit's statement that fruit1 fell is historical interpretation, not a directly captured release mechanism. Final non-fruit containment is benchmark feedback; exact hidden object poses are not visually measured. False sampled predicates do not exclude an unobserved transient between checkpoints.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 10
+          },
+          {
+            "domain": "stream_line",
+            "start": 710,
+            "end": 715
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "Setup, visible objects and destination (E01–E02)",
+        "finding": "The initial agentview, wrist and navview jointly locate the orange leafy fruit and spotted item on the lower occupied shelf, and the yellow-green fruit and blue package on the upper shelf. The fridge is open. The Planner obtains two back-projected surface locations and receives historical memory before starting the skill. No delivered localization addresses the cutting board. Initial non-fruit containment and absent board placements are benchmark feedback.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0102",
+          "R0180",
+          "R0182",
+          "R0184",
+          "R0215",
+          "R0185"
+        ],
+        "remaining_gap": "The board/sink location is unobserved, and image semantics do not independently identify every benchmark object label."
+      },
+      {
+        "scope": "Orange-fruit approach, withdrawal and renewed approaches (E03–E05)",
+        "finding": "Neighboring video preserves the withdrawal exposing the orange fruit at 21.3 s and the subsequent returns and reversals through 42.6 s. Independent step-1/2 wrist and navview images still place the orange fruit at the shelf front near the fingers. No held transport to a destination is visible. Fruit1 detection is reported during both calls, but their terminal grasp/contact flags and board predicates are false.",
+        "evidence_refs": [
+          "R0005",
+          "R0013",
+          "R0018",
+          "R0019",
+          "R0023",
+          "R0024",
+          "R0028",
+          "R0031",
+          "R0032",
+          "R0112",
+          "R0113",
+          "R0119",
+          "R0120",
+          "R0108",
+          "R0115"
+        ],
+        "remaining_gap": "Q001: exact support changes, clearance and release during occlusion remain unresolved. Existing images cannot be temporally densified, and the video turns cannot be allocated precisely to tool calls."
+      },
+      {
+        "scope": "Shelf departure, changed manipulation target and repeated local motion (E06–E08)",
+        "finding": "Step-3 wrist/navview show the spotted item on the shelf without the orange fruit in its former position. Step 4 returns to the spotted item and reports non_fruit2 detection; the item remains inside and no terminal hold is reported. Video independently shows additional inward/outward turns and eventual withdrawal through 73.05 s. The record supports the target change and shelf departure, not a validated grip-and-release mechanism.",
+        "evidence_refs": [
+          "R0126",
+          "R0127",
+          "R0133",
+          "R0134",
+          "R0129",
+          "R0130",
+          "R0036",
+          "R0037",
+          "R0040",
+          "R0042",
+          "R0050",
+          "R0052"
+        ],
+        "remaining_gap": "Q001: the orange fruit's intervening path is hidden. The spotted item's apparent shift toward the shelf front is not a measured 3D lift or verified gripper-supported transport."
+      },
+      {
+        "scope": "Floor regression and recovery continuations (E09–E10)",
+        "finding": "Step-5 and step-6 images establish the orange fruit on the tiled floor, separate from the gripper, while the other three items remain on shelves. Video independently exposes the floor fruit after backing away. Steps 6 and 7 are actual recovery continuations, each with no grasp detection and no board progress; step 7 also ends with materially reduced door opening, not merely an unchanged repeat of step 6.",
+        "evidence_refs": [
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0053",
+          "R0064",
+          "R0143",
+          "R0150",
+          "R0153",
+          "R0155",
+          "R0222",
+          "R0223",
+          "R0224"
+        ],
+        "remaining_gap": "Arrival on the floor is established, but its time/mechanism is not. No floor pickup is visible; later occlusion prevents continuous tracking."
+      },
+      {
+        "scope": "Door approach, closure and subsequent seam-side movements (E11, E16)",
+        "finding": "Video first shows an arm withdrawal, renewed door-region approach and narrowing of the opening relative to the fridge body. Existing neighboring frames then show further seam-side orientation changes, outward turning and withdrawal before the late static interval. E16 now records this omitted local episode. Genuine loss of open access is preserved while camera motion is distinguished from physical door rotation.",
+        "evidence_refs": [
+          "R0072",
+          "R0073",
+          "R0074",
+          "R0075",
+          "R0076",
+          "R0077",
+          "R0078",
+          "R0079",
+          "R0080",
+          "R0082",
+          "R0083",
+          "R0084",
+          "R0085"
+        ],
+        "remaining_gap": "Q002: neither the door-closing force nor gripper/door contact is established; no exact video-to-tool mapping is available."
+      },
+      {
+        "scope": "Relocalization, navigation and renewed localization (E12–E13)",
+        "finding": "The execution records an upper-fruit localization after step 7, navigation to a 0.65 m tolerance, and another localization after navigation before resuming the full-task skill. Navigation returns within tolerance but the step-8 views retain severe occlusion. The navigator's internal start position differs from the preceding stored pose, so its 0.052265 m distance is not treated as the full inter-state movement.",
+        "evidence_refs": [
+          "R0200",
+          "R0201",
+          "R0157",
+          "R0156",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0204",
+          "R0226",
+          "R0227",
+          "R0205"
+        ],
+        "remaining_gap": "A valid point localization and successful standoff do not establish grasp access. The intermediate base trajectory and exact correspondence to door motion are unavailable."
+      },
+      {
+        "scope": "Post-restage retreat, final continuation and termination (E13–E15)",
+        "finding": "Step 9 retreats with 0.18 m reported drift and no detected grasp or placement. Step 10 repeats the skill without recovering access or board progress. The last direct visual floor/shelf relations are retained rather than overwritten by the occluded final views. All delivered checkpoints keep both board predicates false and both non-fruit predicates true; final success is false and finish reports stuck.",
+        "evidence_refs": [
+          "R0163",
+          "R0164",
+          "R0165",
+          "R0167",
+          "R0169",
+          "R0171",
+          "R0172",
+          "R0173",
+          "R0174",
+          "R0176",
+          "R0099",
+          "R0140",
+          "R0147",
+          "R0155",
+          "R0211",
+          "R0212"
+        ],
+        "remaining_gap": "Exact hidden final item poses and any unsampled transient cannot be verified. The historical audit does not supply missing release/contact evidence."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "Task and initial relations — E01–E02. The goal was to move the two fruits from the fridge onto the cutting board by the sink while keeping the two non-fruits inside (R0001). The initial multi-view images show an orange leafy fruit beside a yellow-brown spotted item on the lower occupied shelf, and a yellow-green pear-shaped fruit in front of a blue package on the upper shelf (R0104–R0106). These appearance aliases remain stable throughout this account. Subsequent records associate the orange fruit with fruit1, the upper fruit with fruit2, and the spotted manipulation target with non_fruit2; appearance alone is not a semantic identifier. The compartment initially has a wide opening. The board and sink are not shown. The Planner localizes two visible surfaces, receives the historical continuation/restaging guidance, and issues the complete task instruction unchanged. These records establish what the Planner received and chose, not that the guidance was physically applicable or that a destination had been found.\n\nEarly fruit interaction — E03–E05. The video shows multiple local operations, not one successful pickup: approaches and wrist turns beside the lower orange fruit, a withdrawal exposing that fruit still next to the spotted item at 21.3 s, then renewed approaches and outward/return turns at 28.9/30.45 s, 36.5/38.05 s and 41.1/42.6 s. The upper pair remain on their shelf in the sampled views. Independently, the returned tool-step images at steps 1 and 2 show the orange fruit near the shelf front and gripper, still in the fridge. Each full-task call reports fruit1 grasp detection and ends at its cap, but with no terminal grasp/contact and no board placement. The Planner treats the interaction as grounds to continue. The evidence supports repeated attempts and local changes in visibility/pose, not sustained transport supported by the gripper. The sparse images cannot establish whether the fruit briefly cleared its support between samples.\n\nDeparture from the shelf and change of target — E06–E08. By step 3, wrist and navview show the spotted item alone at the lower occupied shelf, with the orange fruit absent from its former position (R0126–R0127). The arm has withdrawn, the tool again reports fruit1 detection without a terminal grasp, and the board predicates remain false. The Planner notes that the fruit has moved out of its original location and continues; its new location is not yet visible in that returned state. Step 4 is a renewed approach to the spotted item, now apparently nearer the shelf front. The tool identifies non_fruit2 as the detected grasp object. The item remains inside, and the Planner explicitly acknowledges this non-fruit target while keeping the full instruction unchanged. Non-fruit containment predicates remain true. The independent video track preserves later repeated approaches, outward turns and returns through 68.45 s, followed by withdrawal at 70–73.05 s exposing the spotted item. Occlusion prevents assigning every local turn to a specific object or tool call. Neither the reported peak_lift values nor transient grasp detections are treated as independent proof of a carried payload.\n\nKnown floor regression and unsuccessful initial recovery — E09–E10. At step 5 the orange fruit is clearly on the tiled floor in front of the fridge, separate from the gripper (R0139–R0140); the upper fruit, package and spotted item remain inside. Video independently reveals the same floor relation from 74.55 s as the viewpoint backs away. The new visibility does not date the fall: the fruit could have reached the floor while the lower area was occluded. Thus the shelf-to-floor change is established, while a slip, commanded release or displacement without stable grasp is not selected as its mechanism. Step 5 reports non_fruit2 detection, no terminal grasp/contact and 0.365 m base drift. The Planner sees the floor fruit and allows recovery from the new stance. Step 6 returns without detected grasp or board progress and still shows the floor fruit and three shelf items. Step 7 is a further continuation, also without detected grasp or placement; unlike the preceding return, its images show a substantially narrower door opening. There is no observed pickup of the floor fruit.\n\nDoor-access regression and the preserved later local episode — E11 and added E16. In the video, after the arm has remained outside the shelves with the floor fruit visible, it withdraws right/down at 103.45–106.5 s and approaches the door region again at 108.05–111.1 s. The door rotates inward relative to the fridge body and leaves a narrow opening by 112.6 s. This physical relation change is not explained away as camera motion. Review of the existing neighboring frames also reveals a distinct subsequent episode, now added as E16: wrist orientation changes near the front/seam from 114.1 to 118.7 s, an outward turn at 120.2 s, and withdrawal by 121.75–123.25 s. The door does not regain its earlier wide opening; the upper fruit is glimpsed inside and no fruit visibly accompanies the withdrawing gripper. Camera/base movement contributes to perspective changes, but the force causing closure and exact contact are unresolved. Tool grasp/contact flags cannot rule out all fixture contact.\n\nActual restaging sequence and renewed failure — E12–E14. In the tool/stream record, after two continuations without grasp detection the Planner notes the partly blocking door and relocalizes the remaining upper-fruit region. It then requests navigation toward XY [5.834,-3.291] with 0.65 m tolerance. Step 8 returns ok=true at a reported 0.642545 m distance, but the images show nearly closed, obstructed access rather than a recovered open compartment. The navigator reports 0.052265 m motion from its own internal start pose; that pose differs from the step-7 saved base position, so this number is not the whole inter-state displacement. Importantly, the Planner then actually performs a second localization through the opening before resuming manipulation (R0203–R0204), rather than merely planning to relocalize. Step 9 resumes the same full task and retreats, with 0.18 m base drift, no detected grasp and no placement. The Planner makes one final continuation. Step 10 again returns at the cap with no detected grasp or board progress and the door still nearly closed. E14 is revised only to distinguish this final returned result and the largely static late video from the preceding E16 seam-side movements.\n\nEndpoint and success — E15. The execution comprises nine identical full-task skill calls, each capped after 40 chunks/320 applied steps, and one navigation restage. Tool ok=true and completed calls are not task completion. At every delivered checkpoint, both fruit-on-board predicates are false and both non-fruit-in-fridge predicates are true. Final benchmark success is false and gripper_far is true. The last direct observations establish the orange fruit on the floor and the upper fruit inside before stronger occlusion; no later recovery is evidenced, but their exact fully hidden final poses are not measured. The Planner writes an audit and finishes with status stuck. Its assertion that fruit1 fell is consistent with the observed endpoints, but is not an independent observation of the release mechanism. Neither fruit is observed reaching the destination, and no delivered board predicate ever becomes true; this does not exclude every possible unsampled transient.\n\nIntegration and evidence limits. All L1 events E01–E15 survive; E14 is explicitly narrowed in temporal scope and E16 is added from already supplied images. No supported floor endpoint, shelf departure, non-fruit target change, recovery action or door-access regression has been removed. E03–E04, E08, E11 and E16 preserve ordered video subepisodes, while the tool-step account preserves decision boundaries and returned states. Video seconds, tool steps and stream lines remain separate: no event-number order asserts an exact cross-domain synchronization. Q001 and Q002 remain unknown in their specific mechanism/timing portions, not in their observed endpoints. The fixed initial package already supplies the relevant neighboring and alternative views; no additional evidence was requested, so there are no supplementary query updates.",
+    "coverage_gaps": [
+      "Q001: established shelf departure and floor endpoint do not establish clearance, stable possession, exact departure/release instant or whether the transition involved a slip, release or displacement without sustained grasp.",
+      "Q002: established door rotation and reduced access do not establish the closing force, precise robot/fixture contact, or exact assignment of video episodes to tool calls.",
+      "The cutting board/sink is not visible or localized in any delivered observation; destination geometry and attempted transfer planning inside the skill are unavailable.",
+      "Late occlusion hides the floor fruit and most shelf contents. Last directly observed relations and benchmark containment must not be mistaken for measured final hidden poses.",
+      "Video sampling remains sparse despite many supplied frames. No densification, crops, new views, states or records are available; existing neighboring frames and tool-step views were reviewed without redundant rereads.",
+      "R0002–R0003 provide no precise video/tool synchronization, continuous wrist/navview, full scene-state history or contact forces. State-to-tool joins do not synchronize video PTS.",
+      "The navigation result's internal start pose differs from the previous saved pose. The cause of that discrepancy and the full intervening trajectory remain unresolved.",
+      "False placement predicates at every checkpoint and no visible transfer establish recorded failure, not a continuous proof that no transient contact/placement occurred between checkpoints."
+    ],
+    "revisions": [
+      {
+        "event_id": "E16",
+        "action": "add",
+        "reason": "Phase review identified an omitted distinguishable late episode between the initial door narrowing and the mostly static final video: seam-side wrist changes, outward turn and withdrawal. Add it without inventing contact or video/tool synchronization.",
+        "evidence_refs": [
+          "R0078",
+          "R0079",
+          "R0080",
+          "R0081",
+          "R0082",
+          "R0083",
+          "R0084",
+          "R0085"
+        ]
+      },
+      {
+        "event_id": "E14",
+        "action": "revise",
+        "reason": "Separate the final tool-step result and late stable video interval from the newly explicit preceding seam-side episode E16; clarify that negative grasp/contact flags do not establish absence of all fixture contact.",
+        "evidence_refs": [
+          "R0171",
+          "R0172",
+          "R0173",
+          "R0174",
+          "R0175",
+          "R0176",
+          "R0078",
+          "R0083",
+          "R0084",
+          "R0085",
+          "R0099"
+        ]
+      }
+    ]
+  },
+  "L3": {
+    "case_key": "cd5917bddd290c4635fe3be9f6cf67130d64bb2e6d999b55804e9c5122590cc4",
+    "stage": "L3",
+    "mode": "codex_subscription_pilot",
+    "premise_checks": [
+      {
+        "premise_id": "P01",
+        "statement": "The orange leafy fruit changed from the lower occupied shelf to the floor in front of the fridge during the recorded manipulation sequence.",
+        "event_ids": [
+          "E01",
+          "E03",
+          "E05",
+          "E06",
+          "E09"
+        ],
+        "question_ids": [
+          "Q001"
+        ],
+        "evidence_refs": [
+          "R0106",
+          "R0018",
+          "R0112",
+          "R0113",
+          "R0119",
+          "R0120",
+          "R0126",
+          "R0127",
+          "R0139",
+          "R0140",
+          "R0147",
+          "R0053"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "Initial and step-1/2 views place the orange leafy fruit at the lower shelf. Step-3 wrist/navview no longer show it at that location. Step-5 and step-6 images show the corresponding orange/green object on the tiled floor, separate from the gripper. Independent video also exposes that floor endpoint. The stable appearance/location sequence supports the alias correspondence.",
+        "implication": "The shelf-to-floor regression is an observed event, not merely the historical Planner's assertion. Its mechanism and precise time of arrival are unresolved; the first clear floor view need not be the instant of falling. No precise video/tool alignment is inferred."
+      },
+      {
+        "premise_id": "P02",
+        "statement": "The orange fruit was demonstrably lifted clear of its shelf and transported as a stably gripped payload before a slip or gripper release.",
+        "event_ids": [
+          "E03",
+          "E04",
+          "E05",
+          "E06",
+          "E09"
+        ],
+        "question_ids": [
+          "Q001"
+        ],
+        "evidence_refs": [
+          "R0005",
+          "R0013",
+          "R0108",
+          "R0115",
+          "R0122"
+        ],
+        "counterevidence_refs": [
+          "R0018",
+          "R0112",
+          "R0113",
+          "R0119",
+          "R0120",
+          "R0126",
+          "R0127",
+          "R0140"
+        ],
+        "judgment": "not_established",
+        "retained_observation": "The arm repeatedly approaches the fruit and changes orientation; orange portions are intermittently near the fingers. Calls 1–3 report grasp_detected=true for fruit1 and nonzero peak_lift, but each returns grasped=false and grasp_contact=false. The fruit is still at the shelf in step-1/2 views and later is on the floor. Neither the images nor the summary fields establish a continuous interval of clear support by the gripper followed by a particular release event.",
+        "implication": "Do not diagnose a demonstrated slip, premature opening or dropped carried payload. Brief lifting/grasping followed by loss remains possible, as does displacement without sustained grasp. Terminal negative flags do not refute an earlier transient grasp, and positive detection does not prove stable transport."
+      },
+      {
+        "premise_id": "P03",
+        "statement": "The fridge door genuinely narrowed the opening during the late sequence and useful open-compartment access was not visibly restored by the navigation restage or final retries.",
+        "event_ids": [
+          "E10",
+          "E11",
+          "E16",
+          "E12",
+          "E13",
+          "E14"
+        ],
+        "question_ids": [
+          "Q002"
+        ],
+        "evidence_refs": [
+          "R0072",
+          "R0073",
+          "R0074",
+          "R0075",
+          "R0076",
+          "R0077",
+          "R0078",
+          "R0079",
+          "R0082",
+          "R0083",
+          "R0084",
+          "R0085",
+          "R0148",
+          "R0153",
+          "R0155",
+          "R0160",
+          "R0162",
+          "R0167",
+          "R0169",
+          "R0174",
+          "R0176"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "Video shows withdrawal, renewed door-region approach, door rotation inward relative to the fridge body, later seam-side wrist movements, and withdrawal without reopening to the earlier wide opening. Independent step-7/8 views show restricted access, and final returned views retain the nearly closed door. Perspective changes accompany base/camera movement, but do not account for all of the door-to-body relation change.",
+        "implication": "Reduced opening is an observed access regression. Physical blocking of a particular attempted grasp path, the force closing the door, intent, and the exact relation of the video turns to tool calls are not established. 'Nearly closed' is not 'fully latched'."
+      },
+      {
+        "premise_id": "P04",
+        "statement": "Restaging corrected the reported navigation standoff but did not produce fruit-placement progress; the Planner had already recognized the floor fruit and later the obstructing door at the relevant returned-state decision boundaries.",
+        "event_ids": [
+          "E05",
+          "E09",
+          "E10",
+          "E12",
+          "E13",
+          "E14",
+          "E15"
+        ],
+        "question_ids": [
+          "Q001",
+          "Q002"
+        ],
+        "evidence_refs": [
+          "R0109",
+          "R0116",
+          "R0137",
+          "R0140",
+          "R0143",
+          "R0150",
+          "R0157",
+          "R0158",
+          "R0164",
+          "R0165",
+          "R0171",
+          "R0172",
+          "R0173",
+          "R0200",
+          "R0204",
+          "R0222",
+          "R0224",
+          "R0226",
+          "R0227",
+          "R0228"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "Failure to place is recorded before the door narrows. At the step-5 boundary the Planner explicitly recognizes the floor fruit. After steps 6–7 it recognizes repeated no-grasp/contact feedback and a partly blocking door, localizes the upper-fruit region, then navigates. Navigation returns within its 0.65 m tolerance. Before step 9 it explicitly notes the nearly closed door and relocalizes again. Steps 9–10 still report no detected grasp and neither placement. These are sampled feedback outcomes, not a continuous contact trace.",
+        "implication": "A generic explanation that the Planner never saw the floor endpoint or failed to relocalize after navigation is contradicted by the records. Conversely, navigation ok=true does not validate a graspable stance. Late door obstruction cannot explain the earlier open-door placement failures. The returned data do not reveal the skill's internal target selection or collision handling."
+      }
+    ],
+    "hypotheses": [
+      {
+        "premise_ids": [
+          "P01",
+          "P02"
+        ],
+        "claim": {
+          "claim_id": "H01",
+          "statement": "Early lower-shelf interaction may have displaced the orange fruit beyond its shelf support without establishing a sustained grasp, producing the observed floor regression rather than a controlled transfer. This is a possible acquisition failure, not an established slip or commanded release.",
+          "status": "Suspected",
+          "evidence_refs": [
+            "R0005",
+            "R0013",
+            "R0018",
+            "R0112",
+            "R0113",
+            "R0119",
+            "R0120",
+            "R0126",
+            "R0127",
+            "R0139",
+            "R0140"
+          ],
+          "counterevidence_refs": [
+            "R0108",
+            "R0115",
+            "R0122"
+          ],
+          "alternatives": [
+            "A brief real grasp and lift occurred, followed by loss of retention or a release during an occluded interval.",
+            "The fruit was moved toward or beyond the shelf edge by intermittent gripper/arm contact without sustained grasp.",
+            "An unobserved intervening interaction, rather than the particular finger motion suggested by nearby samples, caused the final departure."
+          ],
+          "uncertainty": "P01 establishes the endpoint transition; P02 does not establish the possession premise needed for a slip/release diagnosis. Positive grasp detections and peak_lift summaries keep a brief lifted-payload alternative viable. The samples do not resolve exact shelf clearance, contact forces or gripper commands at departure. The transition occurs within a sequence of full-task skill operations, but no specific VLA-internal action or Planner command to release is identified. No causal claim is made about the later non-fruit approach causing the earlier fruit departure.",
+          "source_basis": "mixed"
+        },
+        "falsifier": "A synchronized trajectory showing the orange fruit stably clear of the shelf and carried in the gripper, followed by a directly observed release/loss, would reject the specific no-sustained-grasp route. Evidence of departure caused by a separate identifiable interaction would redirect attribution away from the early acquisition attempt.",
+        "required_validation": "Temporally dense views of the fruit, fingers and shelf edge, synchronized with gripper commands and object-support/contact measurements, would distinguish displacement, brief lift, stable transport and release. Existing detector summaries would also need defined temporal semantics before being used as possession evidence. These data are unavailable in this fixed run; no validation was performed.",
+        "intervention_candidate": "Conditional, unvalidated candidate: if incomplete acquisition is confirmed, test a retention/clearance check before leaving the shelf and a bounded re-acquisition rather than continuing an unverified transfer. The existing interface does not establish an exposed control for such an internal skill gate. Once the floor endpoint is visible, reassessment could avoid treating shelf departure as successful transport, but no safe or effective floor-recovery motion is established here.",
+        "online_input_requirements": "At steps 1–2 the Planner had returned images showing the fruit near the shelf and mixed grasp summaries, not the later floor observation. At step 3 it could see the prior location empty but could not yet establish the floor endpoint from that state. At step 5 it had direct floor imagery and explicitly recognized it. Any Planner-side gate must use contemporaneous returned images/feedback, not offline video or future frames. A gate within a running skill would require additional online tracking/checkpoints not demonstrated by this record."
+      },
+      {
+        "premise_ids": [
+          "P03",
+          "P04"
+        ],
+        "claim": {
+          "claim_id": "H02",
+          "statement": "The narrowed fridge opening plausibly contributed to the failure of the late upper-fruit recovery attempts: restaging reached a positional tolerance without visibly restoring access, and renewed skill calls did not acquire a fruit. This is a possible contributor to late failure, not a proven sole cause of the episode.",
+          "status": "Suspected",
+          "evidence_refs": [
+            "R0075",
+            "R0076",
+            "R0077",
+            "R0078",
+            "R0083",
+            "R0084",
+            "R0153",
+            "R0155",
+            "R0160",
+            "R0162",
+            "R0157",
+            "R0164",
+            "R0167",
+            "R0171",
+            "R0174",
+            "R0226"
+          ],
+          "counterevidence_refs": [
+            "R0109",
+            "R0116",
+            "R0123",
+            "R0130",
+            "R0143",
+            "R0148",
+            "R0204"
+          ],
+          "alternatives": [
+            "The skill could fail to acquire the upper fruit from the returned pose even with an open door; earlier open-door attempts already failed to place fruit.",
+            "Base/arm configuration, internal skill behavior or target selection could explain retreat and absent acquisition independently of physical door obstruction.",
+            "The narrow opening may reduce visibility or approach options without actually intersecting the path attempted by the skill; localization still returned a valid point after navigation.",
+            "Door movement and arm retreat may be correlated consequences of an unobserved interaction rather than evidence that door closure alone caused the retreat."
+          ],
+          "uncertainty": "The observed opening is smaller, but neither an attempted fruit-reaching path colliding with the door nor an internal collision response is available. No-grasp feedback does not prove absence of door contact. The door was already partly obstructing the compartment before navigation; the evidence does not establish that navigation caused closure. Its force source and intent remain unknown. At the Planner level, both the blocked view and the decision to resume the unchanged full-task skill are documented. At the tool level, navigation tolerance success and later capped skill failures are documented. Attribution to a particular VLA-internal fault or feedback defect is unsupported.",
+          "source_basis": "mixed"
+        },
+        "falsifier": "Evidence that the late attempted approach had adequate clearance with no visual or physical impairment from the door, and failed for an independently identified reason, would weaken or reject the access-contribution explanation. A matched validation in which restored opening leaves the relevant approach and acquisition failures unchanged would also weigh against it. Observing failure with an open door earlier already falsifies the stronger claim that closure explains all failure.",
+        "required_validation": "A synchronized door/arm/object trajectory and the skill's attempted target/path would test actual blocking or visibility loss. A controlled comparison of otherwise comparable late states with access restored would test contribution rather than mere correlation. Neither a comparison nor internal path/contact instrumentation is available in this historical evidence set.",
+        "intervention_candidate": "Conditional, unvalidated candidate: make usable compartment access, not only base-to-target distance, a recovery prerequisite before another fruit-reaching attempt. A test could compare a verified reopening/access-restoration step against the recorded distance-only restage. No safe reopening trajectory, exposed skill option or improvement is validated here; this is not a claim that the existing navigation tool malfunctioned.",
+        "online_input_requirements": "After step 7 the Planner had images and its own explicit assessment that the door partly blocked the shelves. After navigation it explicitly noted the nearly closed door, then actually relocalized the upper-fruit region before step 9. A prospective access gate could therefore use those current views, robot pose and returned navigation distance. It must not treat a valid back-projected point as proof of approach clearance or depend on an unavailable precise 3D scene graph. Exact video timing and offline frame sequences were not established as inputs at those decisions."
+      }
+    ],
+    "causal_status": "Hypothesis_only",
+    "missing_evidence": [
+      "Q001 remains unknown in its mechanism/timing portion: no dense synchronized record of orange-fruit support, finger contact, shelf clearance, gripper closure/opening or the departure instant.",
+      "Q002 remains unknown in its causal portion: no door/contact-force trace or directly observed collision that establishes what closed the door or which late grasp path it prevented.",
+      "No precise video-PTS/tool-step synchronization; state/tool joins and stream order cannot assign particular video turns to internal skill actions.",
+      "No internal skill target-selection, planned trajectory, per-action grasp state or collision-response record. Call-level detection and peak_lift summaries cannot supply those details.",
+      "No controlled comparison validating either proposed intervention or separating the narrowed opening from stance/controller effects.",
+      "The cutting board remains unobserved and unlocalized in the delivered evidence, and final occlusion limits exact item-pose verification. These gaps do not overturn the established floor endpoint, door narrowing or sampled benchmark failure.",
+      "Evidence access is fixed. All premise checks use already delivered original images and records; no new evidence requests or robot execution were made."
+    ]
+  }
+}
+
+{
+  "L4": {
+    "case_key": "cd5917bddd290c4635fe3be9f6cf67130d64bb2e6d999b55804e9c5122590cc4",
+    "stage": "L4",
+    "mode": "codex_subscription_pilot",
+    "premise_checks": [
+      {
+        "premise_id": "P01",
+        "statement": "The orange leafy fruit changed from the lower occupied shelf to the floor in front of the fridge during the recorded manipulation sequence.",
+        "event_ids": [
+          "E01",
+          "E03",
+          "E05",
+          "E06",
+          "E09"
+        ],
+        "question_ids": [
+          "Q001"
+        ],
+        "evidence_refs": [
+          "R0106",
+          "R0018",
+          "R0112",
+          "R0113",
+          "R0119",
+          "R0120",
+          "R0126",
+          "R0127",
+          "R0139",
+          "R0140",
+          "R0147",
+          "R0053"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "Rechecking the original views, the initial and step-1/2 orange leafy object is at the lower shelf; the step-3 views expose its former region without it; step-5/6 views show the corresponding orange/green object on the tiled floor, separate from the gripper. Video R0053 independently exposes the floor object. Appearance and scene tracking support the stable alias.",
+        "implication": "Retain E06's departure from the former shelf location and E09's floor endpoint as observed. Do not weaken those facts because the intermediate path, exact arrival time and support mechanism are unresolved. The first visible floor frame is not an observed release instant."
+      },
+      {
+        "premise_id": "P02",
+        "statement": "The orange fruit was demonstrably lifted clear of its shelf and transported as a stably gripped payload before a slip or gripper release.",
+        "event_ids": [
+          "E03",
+          "E04",
+          "E05",
+          "E06",
+          "E09"
+        ],
+        "question_ids": [
+          "Q001"
+        ],
+        "evidence_refs": [
+          "R0005",
+          "R0013",
+          "R0108",
+          "R0115",
+          "R0122"
+        ],
+        "counterevidence_refs": [
+          "R0018",
+          "R0112",
+          "R0113",
+          "R0119",
+          "R0120",
+          "R0126",
+          "R0127",
+          "R0140"
+        ],
+        "judgment": "not_established",
+        "retained_observation": "Original frames show proximity to the fingers, intermittent colored portions, repeated arm turns, shelf retention at sampled early returns and a later floor endpoint. Calls 1–3 report fruit1 grasp detection and nonzero peak_lift, but no terminal grasp/contact. These summaries and endpoint views do not establish continuous clearance and possession followed by a particular release.",
+        "implication": "No existing final event claims a proven carried-payload slip or release, so no endpoint event needs retracting. H01's no-sustained-grasp route remains unverified; positive grasp detections keep brief real grasp/lift followed by loss or release viable. Terminal negative flags do not disprove an earlier transient grasp."
+      },
+      {
+        "premise_id": "P03",
+        "statement": "The fridge door genuinely narrowed the opening during the late sequence and useful open-compartment access was not visibly restored by the navigation restage or final retries.",
+        "event_ids": [
+          "E10",
+          "E11",
+          "E16",
+          "E12",
+          "E13",
+          "E14"
+        ],
+        "question_ids": [
+          "Q002"
+        ],
+        "evidence_refs": [
+          "R0072",
+          "R0073",
+          "R0074",
+          "R0075",
+          "R0076",
+          "R0077",
+          "R0078",
+          "R0079",
+          "R0082",
+          "R0083",
+          "R0084",
+          "R0085",
+          "R0148",
+          "R0153",
+          "R0155",
+          "R0160",
+          "R0162",
+          "R0167",
+          "R0169",
+          "R0174",
+          "R0176"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "The original video neighbors show withdrawal, approach near the door, rotation of the door relative to the fridge body, subsequent seam-side wrist movements and outward withdrawal. Tool-step views independently change from an open compartment to a narrow opening and retain the nearly closed relation after navigation and retries. Perspective changes occur too, but do not erase the door-to-body rotation.",
+        "implication": "Retain the visible access regression in E11 and the further episode in E16. This does not prove the door intersected a particular attempted fruit-reaching path, identify its closing force or establish intent. H02 remains a possible late contributor rather than a verified mechanism."
+      },
+      {
+        "premise_id": "P04",
+        "statement": "Restaging corrected the reported navigation standoff but did not produce fruit-placement progress; the Planner had already recognized the floor fruit and later the obstructing door at the relevant returned-state decision boundaries.",
+        "event_ids": [
+          "E05",
+          "E09",
+          "E10",
+          "E12",
+          "E13",
+          "E14",
+          "E15"
+        ],
+        "question_ids": [
+          "Q001",
+          "Q002"
+        ],
+        "evidence_refs": [
+          "R0109",
+          "R0116",
+          "R0137",
+          "R0140",
+          "R0143",
+          "R0150",
+          "R0157",
+          "R0158",
+          "R0164",
+          "R0165",
+          "R0171",
+          "R0172",
+          "R0173",
+          "R0200",
+          "R0204",
+          "R0222",
+          "R0224",
+          "R0226",
+          "R0227",
+          "R0228"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "The original feedback reports placement failure before the later door narrowing. Historical text explicitly recognizes the floor fruit after step 5 and the blocking/nearly closed door before and after navigation. Actual localization results exist on both sides of navigation. Navigation returns within tolerance, whereas both subsequent skill returns still report no grasp detected and neither placement.",
+        "implication": "Preserve the actual recovery order and documented Planner knowledge. Reject explanations premised on no post-navigation relocalization, no awareness of the floor endpoint, or navigation success meaning task success. Earlier open-door failures limit any claim that closure explains the whole episode. No internal skill trajectory or contact response is revealed."
+      }
+    ],
+    "claim_checks": [
+      {
+        "claim_id": "E01",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0001",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0102",
+          "R0103"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "The four appearance aliases and shelf relations are visible. Exact benchmark-label correspondence is qualified; initial progress is feedback, not pixels. The destination is not shown."
+      },
+      {
+        "claim_id": "E02",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0179",
+          "R0180",
+          "R0181",
+          "R0182",
+          "R0183",
+          "R0184",
+          "R0185",
+          "R0215",
+          "R0216"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "Recorded localization, memory receipt and skill dispatch are supported. Valid back-projection does not independently identify an object or localize the board; historical memory is not current scene evidence."
+      },
+      {
+        "claim_id": "E03",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0005",
+          "R0006",
+          "R0008",
+          "R0010",
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0018"
+        ],
+        "counterevidence_refs": [
+          "R0108"
+        ],
+        "limitations": "Approaches, orientation changes, occlusion and the shelf relation at 21.3 s are traceable. Positive grasp detection allows transient interaction but neither establishes nor contradicts the event's qualified account of unverified stable transport."
+      },
+      {
+        "claim_id": "E04",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0018",
+          "R0019",
+          "R0022",
+          "R0023",
+          "R0024",
+          "R0027",
+          "R0028",
+          "R0029",
+          "R0030",
+          "R0031",
+          "R0032"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "Distinct outward/return arm turns are visible. They are not successful-grasp counts, measured fruit trajectories or exact tool-call assignments."
+      },
+      {
+        "claim_id": "E05",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0112",
+          "R0113",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0119",
+          "R0120",
+          "R0218",
+          "R0219"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "Step-1/2 shelf relations and reported grasp detections coexist with terminal negative grasp/contact flags. These do not establish uninterrupted physical support or zero contact throughout the calls."
+      },
+      {
+        "claim_id": "E06",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0119",
+          "R0120",
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0220"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "The former orange-fruit location is exposed without the fruit at step 3. Its new location and departure trajectory are not visible at that boundary; the event does not claim otherwise."
+      },
+      {
+        "claim_id": "E07",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0127",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0221"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "The spotted-item approach, non_fruit2 detection and unchanged containment feedback are supported. The apparent move toward the shelf front remains an image-level relation, not a demonstrated lift or stable grasp."
+      },
+      {
+        "claim_id": "E08",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0033",
+          "R0035",
+          "R0036",
+          "R0037",
+          "R0039",
+          "R0040",
+          "R0041",
+          "R0042",
+          "R0044",
+          "R0045",
+          "R0049",
+          "R0050",
+          "R0051",
+          "R0052"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "The repeated local arm reversals and eventual exposure of the spotted item are supported. Occluded contacts, contacted identity at each turn and precise tool-step membership remain unresolved."
+      },
+      {
+        "claim_id": "E09",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0053",
+          "R0054",
+          "R0064",
+          "R0073",
+          "R0222"
+        ],
+        "counterevidence_refs": [
+          "R0108",
+          "R0115",
+          "R0122"
+        ],
+        "limitations": "The floor endpoint is directly supported. Earlier detections allow a brief lifted-object alternative but do not refute the endpoint. Neither the first floor view nor the historical statement 'fell' supplies a release time/mechanism."
+      },
+      {
+        "claim_id": "E10",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0143",
+          "R0144",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0149",
+          "R0150",
+          "R0151",
+          "R0153",
+          "R0155",
+          "R0222",
+          "R0223",
+          "R0224"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "Two actual continuations and their unsuccessful returns are documented; the second has materially different arm/door geometry. No-grasp/contact feedback is not absence of all fixture interaction."
+      },
+      {
+        "claim_id": "E11",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0064",
+          "R0071",
+          "R0072",
+          "R0073",
+          "R0074",
+          "R0075",
+          "R0076",
+          "R0077",
+          "R0078"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "The opening narrows relative to the fridge body during an observed arm sequence. Camera movement does not explain all of it. Contact force, intent and exact control-call assignment are unestablished."
+      },
+      {
+        "claim_id": "E16",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0078",
+          "R0079",
+          "R0080",
+          "R0081",
+          "R0082",
+          "R0083",
+          "R0084",
+          "R0085"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "The added seam-side wrist changes, outward turn and withdrawal are present in the original frames. They do not prove grasping the handle, a deliberate closing command or payload transport."
+      },
+      {
+        "claim_id": "E12",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0199",
+          "R0200",
+          "R0201",
+          "R0156",
+          "R0157",
+          "R0158",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0224",
+          "R0225",
+          "R0226"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "Localization and successful tolerance completion are recorded despite poor visible access. The navigator's internal movement measure is not the full saved-state displacement; its start-pose discrepancy is explicitly unresolved."
+      },
+      {
+        "claim_id": "E13",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0203",
+          "R0204",
+          "R0205",
+          "R0156",
+          "R0163",
+          "R0164",
+          "R0165",
+          "R0167",
+          "R0169",
+          "R0226",
+          "R0227",
+          "R0228"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "Post-navigation localization actually occurred before the skill resumed. Retreat and no placement follow. A valid surface point is not proof of a clear approach path or an adequate manipulation pose."
+      },
+      {
+        "claim_id": "E14",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0170",
+          "R0171",
+          "R0172",
+          "R0173",
+          "R0174",
+          "R0175",
+          "R0176",
+          "R0207",
+          "R0208",
+          "R0085",
+          "R0086",
+          "R0091",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "The final skill result and largely stable late video are supported independently. The L2 revision correctly separates E16's preceding movements. No exact video/step-10 alignment or final hidden-object pose is asserted."
+      },
+      {
+        "claim_id": "E15",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0102",
+          "R0109",
+          "R0116",
+          "R0123",
+          "R0130",
+          "R0137",
+          "R0144",
+          "R0151",
+          "R0158",
+          "R0165",
+          "R0172",
+          "R0173",
+          "R0140",
+          "R0147",
+          "R0155",
+          "R0160",
+          "R0209",
+          "R0210",
+          "R0211",
+          "R0212",
+          "R0229"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "Nine full-task calls, one restage, sampled failure, preserved non-fruit predicates and stuck termination are supported. The audit is historical interpretation where it names a fall; hidden final poses and unsampled transients remain unverified."
+      },
+      {
+        "claim_id": "H01",
+        "status": "insufficient",
+        "evidence_refs": [
+          "R0005",
+          "R0013",
+          "R0018",
+          "R0112",
+          "R0113",
+          "R0119",
+          "R0120",
+          "R0126",
+          "R0127",
+          "R0139",
+          "R0140"
+        ],
+        "counterevidence_refs": [
+          "R0108",
+          "R0115",
+          "R0122"
+        ],
+        "limitations": "Insufficient to establish displacement without a sustained grasp as the actual cause. Retain H01 only as an unvalidated conditional possibility. The original detections/peak_lift summaries preserve the competing possibility of a brief real grasp/lift followed by loss or release; no direct release trajectory selects among them."
+      },
+      {
+        "claim_id": "H02",
+        "status": "insufficient",
+        "evidence_refs": [
+          "R0075",
+          "R0076",
+          "R0077",
+          "R0078",
+          "R0083",
+          "R0084",
+          "R0153",
+          "R0155",
+          "R0160",
+          "R0162",
+          "R0157",
+          "R0164",
+          "R0167",
+          "R0171",
+          "R0174",
+          "R0226"
+        ],
+        "counterevidence_refs": [
+          "R0109",
+          "R0116",
+          "R0123",
+          "R0130",
+          "R0143",
+          "R0148",
+          "R0204"
+        ],
+        "limitations": "Insufficient to establish physical door obstruction as the cause of the late failed approach. Retain reduced access as an observed regression and H02 only as a possible contributor. Failure already existed with the door open, and post-navigation localization succeeded; stance/controller behavior or visibility effects remain alternatives. Navigation-caused closure and an all-failure door explanation are not supported."
+      }
+    ],
+    "omission_checks": [
+      {
+        "scope": "Initial grounding, object aliases and destination",
+        "finding": "E01–E02 retain the task, four distinct objects, initial shelf relations, surface localization, historical-memory receipt and the unobserved destination. No separate bowl requirement or invented board location has entered the account.",
+        "evidence_refs": [
+          "R0001",
+          "R0106",
+          "R0180",
+          "R0182",
+          "R0184",
+          "R0215"
+        ],
+        "remaining_gap": "The board/sink geometry and exact semantic identity of the blue package remain unmeasured."
+      },
+      {
+        "scope": "Consequential turns inside repeated lower-shelf operations",
+        "finding": "E03–E04 preserve withdrawal exposing the orange fruit at 21.3 s and renewed approaches with later reversals. E08 separately preserves additional inward/outward turns and eventual withdrawal. The repeated phase has not been reduced to a generic 'multiple attempts' statement or an invented count of grasps.",
+        "evidence_refs": [
+          "R0018",
+          "R0019",
+          "R0023",
+          "R0024",
+          "R0028",
+          "R0031",
+          "R0036",
+          "R0037",
+          "R0040",
+          "R0042",
+          "R0050",
+          "R0052"
+        ],
+        "remaining_gap": "Contact/support during occlusion and exact video-to-call assignment remain unavailable."
+      },
+      {
+        "scope": "Fruit departure, floor endpoint and changed target",
+        "finding": "E05–E07 and E09 retain the ordered returned states: orange fruit still at the shelf, former location empty, renewed approach to the spotted non-fruit target, then directly visible floor endpoint. No confirmed shelf-to-board transfer has been lost; none is supported. Mechanism uncertainty has not erased the floor regression.",
+        "evidence_refs": [
+          "R0119",
+          "R0120",
+          "R0126",
+          "R0127",
+          "R0129",
+          "R0133",
+          "R0134",
+          "R0139",
+          "R0140"
+        ],
+        "remaining_gap": "Q001: the hidden intermediate trajectory, grasp stability and release cause are unknown."
+      },
+      {
+        "scope": "Recovery continuations and fixture-access regression",
+        "finding": "E10 retains the two pre-restage continuations and their distinct returned states. E11 retains withdrawal, renewed door approach and narrowing. E16, added in L2, remains in the final timeline and preserves the subsequent seam-side movements and withdrawal before the late stable interval.",
+        "evidence_refs": [
+          "R0143",
+          "R0147",
+          "R0148",
+          "R0150",
+          "R0153",
+          "R0072",
+          "R0074",
+          "R0075",
+          "R0077",
+          "R0078",
+          "R0079",
+          "R0082",
+          "R0083",
+          "R0084",
+          "R0085"
+        ],
+        "remaining_gap": "Q002: the force source and exact tool-call membership of video turns remain unknown."
+      },
+      {
+        "scope": "Actual navigation recovery and renewed localization",
+        "finding": "E12–E13 retain localization before navigation, the requested and returned standoff, restricted access after navigation, actual post-navigation localization and renewed skill dispatch. No assumption that a planned recovery actually succeeded has replaced the returned results.",
+        "evidence_refs": [
+          "R0200",
+          "R0201",
+          "R0157",
+          "R0160",
+          "R0203",
+          "R0204",
+          "R0205",
+          "R0226",
+          "R0227"
+        ],
+        "remaining_gap": "The navigator's internal start pose differs from the preceding saved pose; the intervening path and actual grasp clearance are unmeasured."
+      },
+      {
+        "scope": "Post-restage retreat, final continuation and endpoint relations",
+        "finding": "E13–E15 preserve retreat after the fresh attempt, the last capped continuation, no restored opening, false placement predicates, true non-fruit containment predicates, final failure and recorded stuck termination. Last direct floor/shelf relations are distinguished from occluded final poses.",
+        "evidence_refs": [
+          "R0163",
+          "R0164",
+          "R0165",
+          "R0171",
+          "R0172",
+          "R0173",
+          "R0174",
+          "R0176",
+          "R0099",
+          "R0140",
+          "R0155",
+          "R0211",
+          "R0212"
+        ],
+        "remaining_gap": "Final hidden item poses and unsampled transient achievements cannot be determined."
+      },
+      {
+        "scope": "Draft-to-integration preservation and supplementary observations",
+        "finding": "Every L1 event E01–E15 survives in the complete L2/final timeline. L2's explicit E14 refinement and E16 addition are retained. No useful supplementary observation has been orphaned: none was requested under fixed access. Existing original images already supply the added E16 episode.",
+        "evidence_refs": [
+          "R0078",
+          "R0079",
+          "R0082",
+          "R0083",
+          "R0084",
+          "R0085",
+          "R0171",
+          "R0174",
+          "R0099"
+        ],
+        "remaining_gap": "No new evidence is available to close the specific remaining ledger gaps. Re-reading the same sparse samples would not densify them."
+      },
+      {
+        "scope": "Causal claims, Planner knowledge and control-level attribution",
+        "finding": "The audit checks premises against original views and feedback rather than prior Observed labels. P01/P03/P04 remain supported; P02 remains not established. H01/H02 are not promoted to causes. Explicit historical awareness of the floor fruit and door, and actual renewed localization, prevent omission-based explanations inconsistent with the record.",
+        "evidence_refs": [
+          "R0108",
+          "R0115",
+          "R0122",
+          "R0140",
+          "R0222",
+          "R0224",
+          "R0226",
+          "R0204",
+          "R0164",
+          "R0171"
+        ],
+        "remaining_gap": "Internal skill control, collision responses and intervention efficacy are not exposed; no specific VLA-internal or feedback defect is established."
+      }
+    ],
+    "revisions": [],
+    "final_events": [
+      {
+        "event_id": "E01",
+        "statement": "Initially the right fridge compartment is open. An orange round fruit with green leaves is on the lower occupied shelf beside a small yellow-brown spotted item; a yellow-green pear-shaped fruit and an upright blue package are on the upper shelf. Neither fruit is on the board according to benchmark feedback, while both non-fruit-in-fridge predicates are true.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0102",
+          "R0103"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Appearance aliases are primary; correspondence to fruit1/fruit2 and non-fruit labels is supported by subsequent records, not object metadata. The cutting board and sink are outside these views.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "The Planner localized two visible surfaces with navview back-projection, received the historical global-memory text, and then issued the unchanged full-task skill. Its text identified the cutting board as outside view and delegated transfer to the skill. Returned medians were [5.8295,-3.2958,1.433] and [5.8873,-3.4063,1.0851].",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0179",
+          "R0180",
+          "R0181",
+          "R0182",
+          "R0183",
+          "R0184",
+          "R0185",
+          "R0215",
+          "R0216"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The pixel targets were described as fruit by the historical Planner; back-projection validity is not an independent semantic classification. Memory establishes received guidance, not physical facts.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 100,
+            "end": 184
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "Early video shows the gripper repeatedly approaching and changing orientation around the lower-shelf orange fruit. At 1.5–7.6 s the fruit is intermittently visible alongside the fingers; at 9.15–12.15 s the gripper changes pose with the object largely occluded; at 13.7 s an orange portion is again visible near the fingers. By 21.3 s the arm withdraws enough to expose the orange fruit beside the spotted item on the shelf. No destination transport is visible in this episode.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0018"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Proximity and changing visibility do not establish a stable grasp, clearance above the shelf, or a release. Small orientation changes cannot be measured reliably.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 1.5,
+            "end": 21.3
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "The video then shows renewed lower-shelf approaches rather than one uninterrupted withdrawal: the gripper returns at 22.8–27.4 s, changes outward/upright pose at 28.9 s, returns at 30.45–35 s, and makes further outward/return turns at 36.5–39.55 s and 41.1–42.6 s. Small colored portions are intermittently visible near the gripper, but the lower objects are commonly occluded. The upper fruit and blue package remain on their shelf in these views.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0018",
+          "R0019",
+          "R0020",
+          "R0021",
+          "R0022",
+          "R0023",
+          "R0024",
+          "R0025",
+          "R0026",
+          "R0027",
+          "R0028",
+          "R0029",
+          "R0030",
+          "R0031",
+          "R0032"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "These are visible arm reversals, not a count of successful grasps or proof that an object was carried. Their individual tool-call membership is unknown.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 21.3,
+            "end": 42.6
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "At tool steps 1 and 2, the orange fruit is still at the front region of the lower shelf near the gripper, with the spotted item behind/right; the upper pair remain on the upper shelf. Both full-task calls end at their cap and report grasp_detected=true for fruit1, but grasped=false and grasp_contact=false at return. Neither board predicate becomes true. The Planner continues the same instruction after each returned state.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0218",
+          "R0219"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The detection summaries are evidence of reported interaction, not proof of sustained gripper-supported transport. Steps 1–2 are not precisely aligned to E03/E04.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "domain": "stream_line",
+            "start": 226,
+            "end": 268
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "By tool step 3, the orange fruit is no longer at its prior lower-shelf position: wrist and navview expose the spotted item alone on that shelf, while the upper fruit and package remain. The gripper has withdrawn relative to its preceding shelf-reaching pose. The third full-task call again reports a fruit1 grasp detection, no terminal grasp/contact, and neither fruit on the board. The Planner notes displacement and continues.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0119",
+          "R0120",
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0220"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The new location is not visible at step 3. This establishes departure from the previously visible shelf location, not an observed fall trajectory or possession by the gripper.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 309,
+            "end": 309
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "At tool step 4 the gripper has re-approached the lower shelf, now facing the yellow-brown spotted item. That item appears nearer the shelf's front region than in the step-3 navview. The skill reports grasp detection for non_fruit2 rather than fruit1, but no terminal grasp/contact. Both non-fruit-in-fridge predicates remain true and both board predicates remain false. The Planner recognizes the non-fruit target in feedback but preserves the full instruction for the next call.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0127",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0221"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The visual displacement is not a measured 3D trajectory; wrist scale alone is not object motion. No non-fruit removal or stable transport is established.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 366,
+            "end": 366
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "Later video continues the shelf-reaching pattern: inward poses at 44.15–47.15 s are followed by an outward turn at 48.7 s and renewed approach at 50.2–53.25 s; another withdrawal at 54.8–56.3 s is followed by return at 57.8–60.85 s. The arm stays near the shelf through 68.45 s, then withdraws at 70–73.05 s, exposing the spotted item still inside. The upper fruit/package remain visible throughout these sampled phases.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0033",
+          "R0034",
+          "R0035",
+          "R0036",
+          "R0037",
+          "R0038",
+          "R0039",
+          "R0040",
+          "R0041",
+          "R0042",
+          "R0043",
+          "R0044",
+          "R0045",
+          "R0049",
+          "R0050",
+          "R0051",
+          "R0052"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Most local contact is obscured by the arm. These video turns cannot be assigned exactly to tool steps 3, 4 or 5, and do not by themselves identify which object was contacted.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 44.15,
+            "end": 73.05
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "The orange leafy fruit is visibly on the tiled floor in front of the fridge by tool step 5, separate from the gripper; the upper fruit, blue package and spotted item remain inside. Independently, video at 74.55 s exposes this floor endpoint as the viewpoint backs away, and later frames continue to show it there. The step-5 skill reports non_fruit2 grasp detection but no terminal grasp/contact; base drift is 0.365 m and neither fruit is on the board. This is a shelf-to-floor regression, not a successful transfer.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0053",
+          "R0054",
+          "R0055",
+          "R0064",
+          "R0073",
+          "R0222"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The floor endpoint is known even though the departure/release instant and mechanism are not. The fruit may already have reached the floor before it became visible. Viewpoint change explains its new visibility, not the cause of its relocation.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 5
+          },
+          {
+            "domain": "video_seconds",
+            "start": 74.55,
+            "end": 105
+          },
+          {
+            "domain": "stream_line",
+            "start": 416,
+            "end": 416
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "The Planner continues from the backed-away stance in an attempted recovery. Step 6 ends with no grasp detected, no terminal contact and no placement; its views still show the orange fruit on the floor and the other three items on the shelves. The next full-task continuation at step 7 also reports no grasp detected/contact and no placement, but its arm pose changes substantially and the door now obstructs more of the compartment. The Planner then elects to relocalize and restage.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0149",
+          "R0150",
+          "R0151",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0222",
+          "R0223",
+          "R0224"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The tool's contact fields do not rule out all fixture contact. No recovery of the floor fruit is visible; step-7 occlusion limits direct inspection of lower objects.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 416,
+            "end": 496
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "The later video contains a distinct fixture-access regression: after a long interval with the arm outside the shelves and the floor fruit visible, the arm withdraws right/down at 103.45–106.5 s, then approaches the door/handle region at 108.05–111.1 s. The right door swings inward relative to the fridge body, leaving a much narrower opening by 112.6 s. The upper yellow-green fruit remains visible through the opening, rather than moving with the gripper.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0064",
+          "R0067",
+          "R0071",
+          "R0072",
+          "R0073",
+          "R0074",
+          "R0075",
+          "R0076",
+          "R0077",
+          "R0078"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Door rotation and reduced access are visible; precise contact, motive, and closing force are not. Camera motion also changes perspective, especially toward the end. This video episode has no exact tool-step synchronization.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 91.3,
+            "end": 112.6
+          }
+        ]
+      },
+      {
+        "event_id": "E16",
+        "statement": "Following the narrowing of the door opening in E11, the video shows a further local arm episode rather than an immediate static ending. At 112.6 s the gripper is near the front/seam region; at 114.1–118.7 s its wrist orientation changes while remaining near the narrow opening. At 120.2 s it turns outward, and by 121.75–123.25 s the arm/viewpoint withdraws. The right door remains close to the fridge body rather than reopening to its earlier wide-open relation. The upper fruit is still glimpsed inside during the earlier seam-side views, with no visible fruit accompanying the withdrawing gripper.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0078",
+          "R0079",
+          "R0080",
+          "R0081",
+          "R0082",
+          "R0083",
+          "R0084",
+          "R0085"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Door and gripper contact are not resolved. Camera/base movement contributes to the changing perspective during withdrawal; exact object positions and assignment to navigation or individual skill calls cannot be recovered from these frames.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 112.6,
+            "end": 123.25
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "After step 7, the Planner back-projects the remaining upper-fruit region from agentview, obtains median [5.8338,-3.2907,1.4335], and requests navigation toward XY [5.834,-3.291] at 0.65 m tolerance. Navigation at step 8 returns ok=true and final_dist=0.642545 m. The base is repositioned, but views show a nearly closed door and severely restricted interior visibility; no placement predicate improves.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0199",
+          "R0200",
+          "R0201",
+          "R0156",
+          "R0157",
+          "R0158",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0224",
+          "R0225",
+          "R0226"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The navigation result reports 0.052265 m motion from its own start pose, which differs from the step-7 saved pose. Do not equate that internal distance to the entire inter-state displacement. Navigation completion is not restored manipulation access.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 496,
+            "end": 585
+          },
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 8
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "The Planner explicitly notes the nearly closed door, relocalizes through the remaining opening after navigation, and receives median [5.8367,-3.2848,1.4227]. It then resumes the same full-task instruction at step 9. This fresh attempt backs away: base XY changes from approximately [5.221,-3.099] at step 8 to [5.041,-3.081], with 0.18 m reported base drift. The gripper ends outside, no grasp is detected, and neither placement is achieved.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0203",
+          "R0204",
+          "R0205",
+          "R0156",
+          "R0163",
+          "R0164",
+          "R0165",
+          "R0167",
+          "R0168",
+          "R0169",
+          "R0226",
+          "R0227",
+          "R0228"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The updated point establishes a returned localization measurement, not a collision-free path to the fruit. Door occlusion prevents verifying every item directly.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 585,
+            "end": 652
+          },
+          {
+            "domain": "tool_step",
+            "start": 8,
+            "end": 9
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "The final full-task continuation at tool step 10 again ends at its cap with no grasp detected, grasp_contact=false, grasped=false and neither placement achieved. Its returned views retain the nearly closed door, with the gripper outside and no visible carried fruit. Independently, after the late seam-side arm movements described in E16, video from 123.25 to 144.55 s shows the arm withdrawn outside the door and little further scene change. Neither the recorded continuation nor the sampled video demonstrates reopened access or recovery of either placement.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0170",
+          "R0171",
+          "R0172",
+          "R0173",
+          "R0174",
+          "R0175",
+          "R0176",
+          "R0207",
+          "R0208",
+          "R0085",
+          "R0086",
+          "R0091",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The final views obscure the floor fruit and most shelf contents. The video interval is an independent observation track, not an exact assignment of frames to tool step 10. Negative grasp feedback concerns the recorded detector; it does not exclude every possible fixture contact.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 10,
+            "end": 10
+          },
+          {
+            "domain": "stream_line",
+            "start": 657,
+            "end": 657
+          },
+          {
+            "domain": "video_seconds",
+            "start": 123.25,
+            "end": 144.55
+          }
+        ]
+      },
+      {
+        "event_id": "E15",
+        "statement": "The recorded execution ends stuck after nine full-task skill calls and one navigation restage. Every delivered checkpoint has both fruit-on-board predicates false and both non-fruit-in-fridge predicates true; final success is false and gripper_far is true. The Planner writes its audit and invokes finish(status='stuck'). Last direct object observations establish the orange fruit on the floor and the upper fruit still inside before stronger door occlusion; no later recovery is evidenced.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0102",
+          "R0109",
+          "R0116",
+          "R0123",
+          "R0130",
+          "R0137",
+          "R0144",
+          "R0151",
+          "R0158",
+          "R0165",
+          "R0172",
+          "R0173",
+          "R0140",
+          "R0147",
+          "R0155",
+          "R0160",
+          "R0209",
+          "R0210",
+          "R0211",
+          "R0212",
+          "R0229"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The audit's statement that fruit1 fell is historical interpretation, not a directly captured release mechanism. Final non-fruit containment is benchmark feedback; exact hidden object poses are not visually measured. False sampled predicates do not exclude an unobserved transient between checkpoints.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 10
+          },
+          {
+            "domain": "stream_line",
+            "start": 710,
+            "end": 715
+          }
+        ]
+      }
+    ],
+    "final_report": "FINAL OUTCOME. The recorded task was not completed. The robot was asked to put the fridge's two fruits on the cutting board by the sink and leave the two non-fruits inside. After nine full-task skill calls and one navigation restage, both fruit-on-board predicates were still false, both non-fruit-in-fridge predicates were true, final success was false and the execution finished with status stuck. The orange leafy fruit is directly observed on the floor during the run; the upper fruit remains inside in the last clear observations. The fridge opening becomes much narrower and is not visibly restored. Exact hidden final item poses are not measured. The following timeline retains observations without inventing a release mechanism.\n\nINITIAL SCENE AND CONTROL SETUP — E01–E02. The open right fridge compartment contains an orange round fruit with green leaves beside a yellow-brown spotted item on the lower occupied shelf, and a yellow-green pear-shaped fruit in front of an upright blue package on the upper shelf (R0104–R0106). Subsequent records associate the orange fruit with fruit1, the upper fruit with fruit2, and the spotted manipulation target with non_fruit2; the appearance aliases remain primary. The cutting board and sink are outside the delivered views. The Planner back-projects two visible surfaces, receives historical memory and issues the unchanged full-task instruction. The memory establishes received guidance only. Neither a board position nor a separate bowl is established.\n\nREPEATED LOWER-SHELF INTERACTION — E03–E05. Video shows approaches and wrist changes around the orange fruit, with intermittent occlusion rather than an unambiguous carried payload. A withdrawal at 21.3 s exposes the fruit still beside the spotted item. Renewed approaches follow, including outward/return turns at 28.9/30.45 s, 36.5/38.05 s and 41.1/42.6 s. Independently, tool steps 1 and 2 show the orange fruit near the shelf front and gripper. Both skill calls report fruit1 grasp detection but no terminal grasp/contact, and neither produces a board predicate. The Planner continues based on the perceived interaction. These records establish repeated local attempts, not stable transport to the destination. Clearance from the shelf, possession and release do not have the same evidential status as visible arm movement.\n\nDEPARTURE AND TARGET CHANGE — E06–E08. At step 3 the former orange-fruit shelf region is exposed without the fruit, while the spotted item and upper pair remain (R0126–R0127). The gripper has withdrawn; the tool again reports fruit1 detection without a terminal grasp. The Planner notices displacement and continues, but that returned state does not show the fruit's new location. At step 4 the gripper re-approaches the spotted item, which appears nearer the shelf front, and feedback names non_fruit2 as the detected grasp object. Containment predicates remain true. The Planner explicitly recognizes the non-fruit target yet retains the full instruction. Separately, later video preserves further approach/withdrawal turns through 68.45 s and withdrawal at 70–73.05 s exposing the spotted item still inside. Neither this target change nor the reported peak_lift values establish a sustained non-fruit lift or removal.\n\nFLOOR REGRESSION AND FIRST RECOVERY — E09–E10. By step 5, the orange leafy fruit is visibly on the tiled floor in front of the fridge, separate from the gripper (R0139–R0140). The upper fruit and both other items remain on shelves in the unobstructed views. Video also exposes the floor endpoint from 74.55 s as the viewpoint backs away; this dates visibility, not the release. Step 5 reports non_fruit2 detection, no terminal grasp/contact and 0.365 m base drift. The Planner then explicitly recognizes the floor fruit and permits recovery from the new stance. Step 6 returns with no grasp detected or placement and still shows the fruit on the floor. Step 7 is another unsuccessful continuation, with a materially changed arm pose and more obstructing door. No floor pickup is observed. The floor regression survives the audit as a known endpoint change, not a speculative anomaly.\n\nDOOR EPISODES — E11 AND E16. The independent video sequence shows the arm withdraw right/down at 103.45–106.5 s and approach the door region at 108.05–111.1 s. The right door rotates toward the fridge body, leaving a narrow opening by 112.6 s. This is a genuine relation change, although camera/base movement also changes perspective. E16 preserves a further episode that L2 added from existing frames: seam-side wrist changes at 114.1–118.7 s, an outward turn at 120.2 s and withdrawal by 121.75–123.25 s. The earlier wide opening is not restored; the upper fruit is glimpsed inside and no fruit visibly accompanies the withdrawing gripper. Neither a deliberate door-closing command nor the force or exact contact responsible is established.\n\nLOCALIZED RESTAGE AND RENEWED FAILURE — E12–E14. In the tool/stream record, after the two unsuccessful continuations the Planner notes the partly blocking door and relocalizes the upper-fruit region. It requests navigation toward XY [5.834,-3.291] with a 0.65 m tolerance. Step 8 returns ok=true at 0.642545 m distance, but the views show nearly closed, obstructed access rather than a recovered open compartment. The navigator's reported 0.052265 m movement uses an internal start pose different from the preceding saved pose and is not the entire inter-state displacement. The Planner explicitly notices the nearly closed door and actually performs another localization before step 9 (R0203–R0204). Thus failure to relocalize is not a supported explanation. The resumed full-task call retreats, reports 0.18 m base drift, no grasp detection and no placement. One final continuation at step 10 again ends capped without a detected grasp, placement or visible reopening. The late video from 123.25–144.55 s is largely stable with the gripper outside. E14 retains the L2 distinction between that late interval and the earlier E16 movements; it does not synchronize them to a particular tool call.\n\nTERMINATION AND RELATIONS — E15. All nine full-task skill calls use the complete instruction and return at their cap; successful execution of a tool is not successful fruit placement. Every delivered checkpoint has both board predicates false and both non-fruit predicates true. Final gripper_far is true and success is false. The Planner writes its audit and invokes finish(status='stuck'). The last directly established orange-fruit location is the floor; the upper fruit is inside before stronger occlusion. No later recovery or destination transfer is evidenced. Benchmark containment is not a measurement of every hidden final pose. Likewise, false sampled board predicates and no visible transfer do not prove that no unobserved transient relation ever occurred between samples.\n\nFINAL MECHANISM QUALIFICATIONS. Rechecking original evidence, P01 supports the shelf-to-floor transition, P03 supports narrowing of the opening, and P04 supports the unsuccessful recovery sequence and the Planner's contemporaneous awareness. P02—the premise of a demonstrably stable lifted payload followed by a slip or release—is not established. H01 remains only a possible acquisition failure in which interaction displaced the fruit without a sustained grasp. Positive grasp detections and peak_lift summaries also permit a brief real grasp/lift followed by loss or release; an occluded intervening interaction remains possible. No alternative is selected as the physical cause. Dense synchronized support/contact and gripper-command observations would be needed; seeing stable carried transport followed by release would reject H01's specific no-sustained-grasp route.\n\nH02 remains only a possible contribution of restricted access to the late failed attempts. The door is visibly narrower, but no attempted fruit-reaching trajectory or collision response establishes physical blocking. Stance, internal skill behavior, target selection or reduced visibility could also account for retreat and absent acquisition. Earlier failures with the door open rule out door closure as an explanation of the entire episode. Valid post-navigation localization does not establish approach clearance, and navigation tolerance success does not validate a graspable pose. The record does not show that navigation caused closure. Both H01 and H02 receive insufficient causal support, rather than being treated as verified diagnoses or contradicted endpoints.\n\nControl attribution is correspondingly bounded: Planner decisions to continue, relocalize and restage are documented; tool-level tolerance and capped/no-grasp outcomes are documented; the specific internal skill action, collision policy or feedback defect is not. Hypothetical retention/clearance checks or access restoration before retry remain unvalidated intervention candidates, not demonstrated improvements or executable recovery recommendations. They would require contemporaneous online observations; later offline frames cannot be imputed to earlier decisions.\n\nAUDIT RESOLUTION. All L2 events E01–E16 are retained unchanged in final_events, so there are no new event revisions or retractions. This explicitly preserves L2's E16 addition and E14 refinement; no supported draft event, observed floor endpoint, changed target, actual recovery action or renewed localization has been lost. The historical audit's use of 'fell' is accepted only as an endpoint-compatible interpretation, not proof of a slip/release trajectory. No earlier definite causal claim is silently retained: neither stable carried-payload loss nor door-caused global failure is established. Video seconds, tool steps and stream lines remain separate ordered tracks, with no exact conversion. Q001 and Q002 remain unresolved only in their specified mechanism/timing portions. Fixed access yielded no new evidence requests; the final account rests on the supplied original observations and records.",
+    "unresolved_questions": [
+      "Q001",
+      "Q002"
+    ],
+    "limitations": "Fixed evidence permits only the delivered observations; no new frames, crops, views, states, force measurements or records were requested or obtained.\n\nR0002–R0003 provide no exact video/tool synchronization. State/tool joins do not align video PTS, and event numbering does not manufacture cross-domain timing.\n\nSmall 256-pixel images, sparse temporal sampling and arm/door occlusion limit contact, clearance, orientation and support inference. Repeated sparse rereads would not fix those gaps.\n\nGrasp detections, peak_lift summaries and terminal flags do not constitute a continuous object-possession or fixture-contact trace.\n\nThe board/sink is unobserved and unlocalized; the final door occludes most contents and the floor region. Last direct object relations and benchmark feedback are retained separately.\n\nThe navigation tool's internal start pose differs from the previous stored pose; neither the discrepancy's cause nor the full intervening trajectory is reconstructed.\n\nNo controlled intervention or internal skill trace validates H01/H02 or their proposed recovery changes. No memory learning, external execution or other-case evidence was used."
+  }
+}
+
+## Original stage L1 response
+L1 submitted in English. No later stages submitted.
+
+## Original stage L2 response
+L2 submitted in English. No later stages submitted.
+
+## Original stage L3 response
+L3 submitted in English. No later stages submitted.
+
+## Original stage L4 response
+L4 submitted in English, including the final timeline and unresolved uncertainties.

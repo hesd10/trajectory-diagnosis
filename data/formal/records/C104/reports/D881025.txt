@@ -1,0 +1,119 @@
+# C104 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was **“Turn on the toaster oven by setting the timer”** (R0001). The recorded outcome is unsuccessful, but the trajectory shows more than a simple failure: the robot opened the oven door, subsequently approached the control area, and then stalled despite arm repositioning and a change of skill mode.
+
+Evidence includes supplied video frames spanning 0–113.3 seconds, tool-step images and robot states, tool feedback, and historical Planner commentary. **Video time and tool steps have no established exact alignment**, so they are cited separately below (R0002–R0003). The first video frame is not guaranteed to be the reset state.
+
+There is no timer-angle history, electrical/heating-state measurement, continuous contact-force data, or readable high-resolution control history. Consequently, the evidence establishes **no verified timer activation**, not a precise account of every possible knob movement. Historical Planner claims and its saved summary are interpretations, not independent verification.
+
+## Chronological process and findings
+
+### 1. Initial inspection and control localization
+
+The toaster oven sits on the counter beneath wall cabinets, with a small plant to its left and a sink to its right. Its front has three round controls above a closed door and horizontal handle. The robot is positioned in front/right of the appliance (R0004, video 0.0 s; R0104–R0106, step 0).
+
+The Planner identified a timer-control target and requested two batches of pixel back-projections. Both returned valid depth-derived positions; the second batch had median coordinates approximately `(2.429, −0.371, 1.285)` (R0172–R0175). The Planner judged the control about 0.465 m from the base and chose the arm skill (R0210–R0211).
+
+This was reasonable preparatory activity, but the localization tool validated **pixel-to-world geometry**, not the semantic identity of the timer or the feasibility of the required grasp and rotation. The images do not independently resolve all control labels.
+
+### 2. First arm execution: substantial motion, but the door opens instead
+
+The first `rldx_arm` execution received the complete task instruction. It applied 320 action steps across 40 chunks and stopped at `status: "cap"`, with `ok: true`, no reported grasp, and task success false (R0108–R0110, step 1).
+
+The video shows the arm moving around the right-hand control/handle region during approximately 3.6–10.75 s. Door opening becomes visible around 11.95–13.1 s, and by 14.3 s the door is lowered with the interior exposed (R0007–R0016). The step-1 images independently confirm an open door (R0111, R0113).
+
+This is a real fixture-state change, but **opening the door is not the requested timer-setting operation**, and the record does not establish it as a necessary prerequisite. The Planner nevertheless treated it as visible progress and continued the same instruction to preserve skill continuity (R0213).
+
+The first call also demonstrates why reported grasp flags must be interpreted narrowly: the door moved even though the returned `grasp_contact`, `grasp_detected`, and `grasped` fields were false. Those fields cannot establish that no physical interaction occurred throughout the execution.
+
+### 3. Two arm continuations: base drift, then a raised but ineffective approach
+
+At **step 2**, a second arm execution again consumed its full 320-step budget without task success or reported grasp. Its reported base drift was 0.172 m, compared with 0.037 m in the first call (R0115–R0117). Robot states corroborate appreciable base displacement and rotation between steps 1 and 2, while the end effector remained low, ending near height 1.023 m (R0107, R0114).
+
+In the video, approximately 15.5–32.2 s shows the oven shifting across the camera view while the gripper stays around the open-door region; no clear timer adjustment is visible (R0017–R0031). This is consistent with changing robot viewpoint, not evidence that the oven itself translated.
+
+The Planner acknowledged little additional progress and allowed one more uninterrupted attempt (R0214). At **step 3**, the third arm execution raised the end effector to approximately 1.242 m and ended with the gripper nearly closed, but again returned capped with no reported grasp and success false (R0121–R0124).
+
+Visually, the arm withdraws and rises around 33.4–38.15 s, then remains near the right side of the controls through approximately 47.7 s with little visible fixture change (R0032–R0044). Thus, there was an improved approach toward the control area, but no demonstrated engagement or actuation.
+
+### 4. Arm staging succeeds geometrically, but does not recover timer operation
+
+After recognizing the stall, the Planner re-localized its presumed timer target to approximately `(2.414, −0.363, 1.309)` and selected a staging point 0.150 m offset in front of it (R0182–R0184; R0215–R0216).
+
+The **step-4 `move_to` succeeded at its positional objective**: final error was about 0.00434 m after 12 steps (R0129). The returned image shows the gripper near control-panel height, with the door still open (R0132). However:
+
+- The command specified position, not a new orientation or gripper-opening target.
+- The gripper remained nearly closed.
+- Task success remained false (R0128–R0131).
+
+Therefore, this was successful staging, not successful timer manipulation.
+
+The Planner then issued two further full-task arm calls, **steps 5 and 6**. Each again ran 320 action steps, returned capped, reported no grasp, and left success false (R0136–R0138; R0143–R0145). The endpoint moved lower and farther in negative Y relative to the staging pose, rather than maintaining the staged position (R0128, R0135, R0142).
+
+The corresponding broad video phase shows a brief adjustment near 48.9 s followed by prolonged small movements near the oven’s right side, below the control row, through roughly 79.9 s. The door remains open with no clear additional fixture change (R0045–R0071). The Planner correctly recognized that the two post-adjustment attempts had stalled (R0219).
+
+### 5. Intended base recovery: changed state, but navigation reports zero movement
+
+The Planner consulted historical guidance, refreshed the presumed control location, and queried visible low-height map points (R0190–R0195). It then requested navigation toward `(2.424, −0.369)` with a 0.5 m tolerance, describing this as a short approach from approximately 0.570 m away (R0196; R0221).
+
+The **step-7 navigation result is an important discrepancy**:
+
+- `ok: true`
+- `final_dist: 0.497156`
+- `steps: 0`
+- `moved: 0.0`
+- Reported start and end positions are identical (R0150).
+
+Nevertheless, the robot-state snapshots differ by approximately 0.087 m horizontally between steps 6 and 7 (R0142, R0149). There was therefore a recorded inter-state change, but the navigation tool did **not** report executing a translation.
+
+The Planner subsequently described this as completed base motion (R0222). That description is stronger than the tool evidence supports. The result is compatible with navigation finding itself already within tolerance at its reported starting state; the source of the preceding state change is unresolved. The evidence cannot attribute it confidently to navigation, settling, synchronization, or another mechanism.
+
+The video also shows a modest viewpoint shift around 81.1–83.5 s, but this cannot be assigned exactly to step 7 (R0072–R0074).
+
+### 6. Full-body attempts and termination
+
+After another localization request, the Planner switched to `rldx_skill`, intending to allow both base and arm adjustment (R0198–R0200; R0223).
+
+The **sixth and seventh VLA executions**, at steps 8 and 9, each applied 320 action steps and returned capped, without reported grasp or task success. Reported base drift was only 0.005 m and 0.001 m respectively (R0157–R0159; R0164–R0166). Thus, changing skill mode did not produce a substantial observed stance correction or verified control actuation.
+
+Late video frames show only small arm changes and persistent open-door geometry through 113.3 s (R0075–R0099). Final step images likewise show the door open and no visually demonstrable timer-setting result (R0167–R0169).
+
+The Planner saved an audit and ended with `status: "stuck"` (R0204–R0207). These are reporting actions, not additional physical execution or independent verification. Final benchmark success was false; task-progress fields remained unknown/empty rather than establishing zero intermediate progress (R0165–R0166).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Off-task interaction is established; its mechanism is not
+
+The clearest early deviation is **door opening during a timer-setting request**. If the skill selected the handle instead of the control, this could reflect target confusion or a learned door-opening behavior. Alternatively, the door could have opened through incidental contact during an attempted control approach.
+
+The video establishes the door transition, but not the exact contact mechanism or the skill’s internal target. The Planner’s decision to count this as progress explains continued execution; it does not establish that opening the door advanced the requested task (R0013–R0016; R0213).
+
+### A persistent approach/alignment problem is plausible
+
+Repeated near-control poses, a nearly closed gripper, and failure after positional staging are consistent with an unsuitable grasp orientation, ineffective contact geometry, or a skill settling into a repetitive nonproductive motion pattern.
+
+Counterevidence to a simple “could not reach the area” explanation is the accurate step-4 staging move and visible approach to the control panel (R0129; R0132). However, reaching a nearby coordinate does not establish finger alignment, clearance, contact, or applied torque. No specific geometric correction can be derived reliably from these records.
+
+### Base behavior may have affected alignment, but is not a sufficient explanation
+
+The 0.172 m drift at step 2 could have changed reachability and viewing geometry. Although `base_clip: 0.1` was reported, the clip’s definition is not supplied; the larger drift alone does not prove a violated motion limit (R0115).
+
+Later calls stalled despite very small base drift, and full-body execution produced little base movement. Thus, early drift may have contributed, but cannot alone explain the persistent failure (R0143, R0157, R0164).
+
+### Feedback does not support “no contact ever” or a proven synchronization fault
+
+All seven VLA executions returned the unchanged effective task prompt, `ok: true`, and `status: "cap"`; none reported task completion. These were completed, budget-limited executions—not seven successful manipulations.
+
+The false grasp fields are weaker than the Planner’s broad claim of “without contact,” particularly given the observed door movement. Likewise, offline raw results contain `vla_desync: true` initially and after analytic commands, but false after VLA calls. Without the flag’s semantics or internal history, neither a desynchronization fault nor the Planner’s claimed preservation of motion history can be established (R0171, R0185, R0197, R0201, R0203).
+
+## Final synthesis
+
+The supported trajectory is:
+
+**inspection and localization → door opening instead of verified timer actuation → repeated ineffective arm approaches → successful positional staging without manipulation recovery → ambiguous base-restaging outcome → two ineffective full-body attempts → reported stuck.**
+
+The run failed the recorded task-success criterion. Its strongest process finding is persistent failure to convert proximity to the controls into verified timer actuation—not a proven absence of all physical contact or a uniquely identified controller fault.
+
+Narrowly supported avoidance lessons are to distinguish fixture movement from task-relevant progress, check actual navigation steps and displacement rather than `ok` alone, and require control-specific evidence before treating another capped continuation as productive. The supplied evidence does not justify a particular rotation direction, contact force, door-closing requirement, or exact recovery pose.

@@ -1,0 +1,1682 @@
+{
+  "L1": {
+    "case_key": "51acb8fd6513a2b24e088eaec681e7a09e36c5a9bbf06d3298e6eb193bb90239",
+    "stage": "L1",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "Turn on the toaster oven by setting its timer (R0001). The relevant physical relations are hand-to-control engagement and timer setting, not object transport. Opening the front door is a visible fixture change but not an established prerequisite or completion of this task. The oven is on the counter beside the sink and plant. All delivered success feedback is false; empty task_progress is Unknown. Only the supplied fixed evidence was inspected; no additional images, states, or records were requested. Video presentation seconds, tool steps, and stream lines are kept separate per R0002–R0003.",
+    "objects": [
+      "Oven O: black/silver countertop oven between the plant on its left and sink on its right; stays supported on the counter in the supplied views.",
+      "Door D: glazed front panel with dark horizontal handle, initially closed; rotates outward/downward and remains attached/open.",
+      "Controls C: three round knobs in the oven's upper black front strip. Exact knob labels and angle changes are not reliably legible.",
+      "Target T: the Planner-labeled timer location from successive back-projection batches; semantic correspondence to a particular visible knob remains unverified.",
+      "Gripper G / arm A: white-and-black robot arm approaching from the right; no loose payload is visibly transported.",
+      "Counter S, plant P, sink K and overhead cabinets: scene/support landmarks used to distinguish viewpoint changes from oven displacement."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initial observations show a black-and-silver toaster oven on the counter between a small plant and the sink. Its glazed front door is closed, with three round controls above it; the robot arm is raised to its right. The requested task is to turn the oven on by setting the timer, not to open the door. Initial benchmark success is false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0004",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0103"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The timer label and initial angular setting cannot be read reliably. Video zero is not guaranteed to be the reset state.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 0
+          },
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "The Planner inspected the initial state, back-projected two pixel batches, described the oven as beside the sink, and judged its presumed timer to be within arm reach. It then dispatched the complete task instruction to rldx_arm. The second batch returned median [2.4289,-0.3713,1.2848]. This establishes the localization used, not semantic correctness of the selected pixels.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0170",
+          "R0172",
+          "R0173",
+          "R0174",
+          "R0175",
+          "R0210",
+          "R0211",
+          "R0176"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The returned valid depth projections do not independently identify a timer or establish a usable contact pose.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 57,
+            "end": 142
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "In the early video, the gripper first moves toward the sink/right side, then returns left toward the oven's right-front/control region. Its orientation changes as it passes across the front toward the handle region. The door remains closed in the sampled images through 10.75 s; no knob rotation is resolved.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0009",
+          "R0010",
+          "R0012",
+          "R0013"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Image overlap with a control or handle is not sufficient to establish grasp/contact. These seconds are not assigned to precise tool-action boundaries.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 10.75
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "The oven door changes from closed to tilted outward/downward, exposing the interior by 13.1–14.3 s while the gripper is near its front-right edge. Independently, step-0 versus step-1 views confirm that the first rldx_arm call ended with the door open and the hand lower near the open door. That call returned ok=true, status=cap after 320 actions, terminal grasp_contact/grasped=false, and benchmark success=false. The Planner recognized door opening and continued the same instruction.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0104",
+          "R0111",
+          "R0113",
+          "R0107",
+          "R0108",
+          "R0110",
+          "R0213",
+          "R0178"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Door opening is established; precise force transmission, gripping interval and release are not. Negative terminal grasp flags do not negate opening. Door opening is fixture change, not demonstrated timer-task progress.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 10.75,
+            "end": 14.3
+          },
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 208,
+            "end": 212
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "After opening, video samples show the hand staying near the open door while the oven, plant and cabinet shift together in the image; this is changing viewpoint rather than evidence that the oven is transported. By 29.8–32.2 s the hand is lower/right relative to the opening. Independently, the second arm-call endpoint retains the open door, lowers the recorded end effector from z=1.074 to 1.023, and changes the base position/orientation substantially; reported base_drift is 0.172. It again caps without benchmark success.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0016",
+          "R0019",
+          "R0023",
+          "R0027",
+          "R0029",
+          "R0030",
+          "R0031",
+          "R0107",
+          "R0114",
+          "R0115",
+          "R0117",
+          "R0118",
+          "R0119",
+          "R0120"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The video drift interval is not precisely synchronized to the second call. Neither stable proximity nor negative terminal grasp flags determines continuous door contact.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 14.3,
+            "end": 32.2
+          },
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 2
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "A distinct withdrawal and return occurs in the video: from the lower/front door region at 31–32.2 s the arm moves down/right, leaving the open door largely unobstructed at 35.8 s, then returns upward/right toward the upper control face by 36.95–38.15 s. The door remains open throughout these samples. This is a renewed approach rather than uninterrupted residence at one contact location.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0030",
+          "R0031",
+          "R0032",
+          "R0033",
+          "R0034",
+          "R0035",
+          "R0036"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The hand is partly outside the image at the withdrawal; exact surface separation and subsequent contact cannot be resolved. No object is visibly carried.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 31,
+            "end": 38.15
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "The next video samples place the hand near the right side of the control face through 47.7 s without a resolved setting change. In tool order, the third unchanged arm call raises the end-effector endpoint from z=1.023 to 1.242 and changes its orientation; the fingers are nearly closed at return. Step-3 views still show the open door and hand near the upper-right front. The call caps with terminal no-grasp flags and success=false; the Planner then elects to re-localize.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0036",
+          "R0038",
+          "R0041",
+          "R0044",
+          "R0114",
+          "R0121",
+          "R0122",
+          "R0124",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0214",
+          "R0215"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The upper-front video interval cannot be assigned exactly to this call. Near-closed fingers and peak_lift=0.28 do not establish a grasp or lifting of the oven/door.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 38.15,
+            "end": 47.7
+          },
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 245,
+            "end": 289
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "After step 3, the Planner re-projected its presumed timer pixels to median [2.414,-0.3632,1.3088] and commanded move_to [2.414,-0.513,1.309], intended as a 0.150 m front offset. The end effector moved from [2.317,-0.569,1.242] to [2.418,-0.511,1.308], reaching within 0.00434 m of the commanded point in 12 steps. Multi-view endpoints show an altered hand pose with the door still open; benchmark success remains false. The full task arm skill is then resumed.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0182",
+          "R0183",
+          "R0216",
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0131",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0217",
+          "R0186"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Successful coordinate staging is not proof of correct timer alignment, collision-free passage, or timer engagement. 'In front' describes the Planner's intended offset.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 292,
+            "end": 377
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "Another distinguishable video excursion occurs at 47.7–51.3 s: the hand rises/rightward relative to its preceding control-face pose at 48.9 s, then returns downward toward the right side of the open cavity by 50.1–51.3 s. The door remains open; the elevated pose is not maintained.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0044",
+          "R0045",
+          "R0046",
+          "R0047"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Without synchronization this excursion cannot be labeled as the exact move_to trajectory or a particular skill-internal action. Apparent proximity does not establish control contact or a failed grasp.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 47.7,
+            "end": 51.3
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "Two arm calls follow the staging move. First, the endpoint moves lower and away from the projected control plane, from y=-0.511,z=1.308 at step 4 to y=-0.625,z=1.239 at step 5. The next continuation brings it slightly back in y to -0.604 and lower to z=1.220 at step 6, with further orientation change. Both endpoints have nearly closed fingers, the door remains open in all supplied views, and both calls cap with terminal no-grasp flags and success=false. Independently, video samples from 51.3 through 79.9 s show prolonged occupancy near the right edge of the open cavity with small pose changes and no resolved fixture-setting change.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0128",
+          "R0135",
+          "R0136",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0142",
+          "R0143",
+          "R0145",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0218",
+          "R0219",
+          "R0047",
+          "R0052",
+          "R0059",
+          "R0064",
+          "R0071"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This is endpoint retreat relative to the localization, not proof of a specific obstruction or lost grasp. Sparse sampling cannot exclude transient timer movement/contact, and the video interval is not a call-duration mapping.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 377,
+            "end": 443
+          },
+          {
+            "domain": "video_seconds",
+            "start": 51.3,
+            "end": 79.9
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "After declaring two post-staging calls stalled, the Planner read global memory, refreshed the presumed timer localization to median [2.4239,-0.369,1.299], and queried low-height navview map clusters. The historical memory advised re-grounding and bounded re-staging after repeated no-contact/no-change attempts. The Planner then proposed a 0.500 m stand-off approach. These records establish what guidance and localization it received at this later decision boundary, not physical predicates or an earlier fixed plan.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0219",
+          "R0190",
+          "R0191",
+          "R0220",
+          "R0192",
+          "R0193",
+          "R0194",
+          "R0195",
+          "R0221"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The map output does not prove a clear navigation path or timer identity; the memory is a policy prior, not evidence of current contact or state.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 443,
+            "end": 518
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "navigate_to targeted [2.424,-0.369] with tol=0.5. Its result reported ok=true, final_dist=0.497156, steps=0 and moved=0.0, using [2.243647,-0.832289] as both start and endpoint. Nevertheless, step-6 to step-7 robot states differ by approximately 0.087 m in base xy; multi-view images also show a viewpoint change while the door stays open. The Planner described this as a base approach. The observations support a changed state boundary, but not a demonstrated nonzero navigation-loop traversal.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0142",
+          "R0149",
+          "R0150",
+          "R0146",
+          "R0148",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0196",
+          "R0222"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Q002: attribution and timing of the boundary displacement remain unknown. Neither 'the base never moved' nor 'navigate_to drove the full displacement' is established.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 521,
+            "end": 558
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "Following navigation feedback, the Planner localized again, receiving median [2.4263,-0.3717,1.2871], and switched from rldx_arm to rldx_skill with the same full-task prompt. At step 8 the hand endpoint is lower and farther in negative y than at step 7, near the open cavity's right side in the images; base_drift is 0.005. This full-body attempt caps after 320 actions, reports no terminal grasp contact and does not achieve benchmark success.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0198",
+          "R0199",
+          "R0223",
+          "R0200",
+          "R0149",
+          "R0156",
+          "R0157",
+          "R0159",
+          "R0160",
+          "R0161",
+          "R0162"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The tool-mode switch is recorded, but its internal control intentions are unavailable. No effective timer rotation is resolved.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 561,
+            "end": 594
+          },
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 8
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "One unchanged rldx_skill continuation follows. The hand endpoint changes slightly to [2.436,-0.606,1.206], with near-closed fingers and base_drift=0.001. Step-9 views retain the open door and hand to its right, without a newly visible fixture state. This seventh skill call also returns cap after 320 actions, terminal no-grasp flags and success=false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0224",
+          "R0202",
+          "R0156",
+          "R0163",
+          "R0164",
+          "R0166",
+          "R0167",
+          "R0168",
+          "R0169"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "No physical timer angle/activation measurement is supplied. Terminal flags cannot exclude brief earlier contact.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 8,
+            "end": 9
+          },
+          {
+            "domain": "stream_line",
+            "start": 627,
+            "end": 631
+          }
+        ]
+      },
+      {
+        "event_id": "E15",
+        "statement": "Late video shows a small common scene/viewpoint shift around 81.1–83.5 s, followed by small hand changes along the open cavity's right edge and a long nearly unchanged endpoint through 113.3 s. The oven stays on the counter, the door remains open, and no transported object, door reclosure, or resolved timer-setting change appears in these samples.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0071",
+          "R0072",
+          "R0073",
+          "R0074",
+          "R0076",
+          "R0080",
+          "R0084",
+          "R0088",
+          "R0093",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Camera motion should not be read as oven translation. The last frame is 113.3 s of a 113.35 s video; sample gaps and occlusion limit transient-state claims.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 79.9,
+            "end": 113.3
+          }
+        ]
+      },
+      {
+        "event_id": "E16",
+        "statement": "The run ends without sampled benchmark success: success is false at every delivered step 0–9, and task_progress is missing/empty rather than a zero-valued progress measure. The Planner saves an audit and finishes with status='stuck', stating the timer was not activated. The supported endpoint is an open oven door, unsuccessful benchmark completion, and no demonstrated successful timer setting after five arm-skill calls, two full-body skill calls, one arm staging move and one navigation request.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0103",
+          "R0110",
+          "R0117",
+          "R0124",
+          "R0131",
+          "R0138",
+          "R0145",
+          "R0152",
+          "R0159",
+          "R0166",
+          "R0165",
+          "R0167",
+          "R0169",
+          "R0225",
+          "R0204",
+          "R0205",
+          "R0206",
+          "R0207"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "'Timer not activated' is the historical conclusion, consistent with failure feedback, not an independently readable timer-angle fact. No continuous success history is supplied; no claim of transient success then regression is justified.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 9
+          },
+          {
+            "domain": "stream_line",
+            "start": 678,
+            "end": 683
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "Initial grounding and localization (E01–E03)",
+        "finding": "Compared initial agentview and both supplementary step-0 images with early neighboring video samples. Door is closed; hand initially moves right/down then returns toward the front. Localization and reach judgment are recorded Planner actions, not independently verified timer identity.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0013",
+          "R0173",
+          "R0175",
+          "R0211"
+        ],
+        "remaining_gap": "Unreadable timer label/setting and uncertain semantic match of projected pixels; fixed access prevents a sharper crop."
+      },
+      {
+        "scope": "Door opening and first continuation (E04–E05)",
+        "finding": "Neighboring 10.75–14.3 s samples show the opening transition, corroborated by step-0/1 multi-view endpoints. Later oven/plant/cabinet co-motion is a viewpoint shift. Door remains supported by its attachment; no object transport is established. Negative grasp flags do not erase this fixture change.",
+        "evidence_refs": [
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0111",
+          "R0113",
+          "R0118",
+          "R0120",
+          "R0108",
+          "R0115"
+        ],
+        "remaining_gap": "Exact door contact and release mechanics are hidden; known open endpoint is retained."
+      },
+      {
+        "scope": "Withdrawal, renewed approach and third arm call (E06–E07)",
+        "finding": "Existing 31–38.15 s neighbors distinguish an arm withdrawal from a renewed upward approach. Subsequent samples and step-3 views show upper-front proximity, not proven knob possession. Recorded end-effector rise and gripper closure are not object lift evidence.",
+        "evidence_refs": [
+          "R0030",
+          "R0031",
+          "R0032",
+          "R0033",
+          "R0034",
+          "R0035",
+          "R0036",
+          "R0044",
+          "R0121",
+          "R0122",
+          "R0125",
+          "R0126",
+          "R0127"
+        ],
+        "remaining_gap": "Surface clearance and control engagement at the turn remain occluded; Q001. No event-scale densification is available."
+      },
+      {
+        "scope": "Manual staging and subsequent reversal/continuations (E08–E10)",
+        "finding": "Checked step-3 through step-6 endpoints and all three views at relevant boundaries, plus video neighbors 47.7–51.3 s. The manual coordinate target was reached; later arm endpoints move lower/away and then slightly back. Video independently preserves a short elevated excursion followed by a return down/right. Door remains open; no transient timer achievement or regression is established.",
+        "evidence_refs": [
+          "R0183",
+          "R0129",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0135",
+          "R0142",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0044",
+          "R0045",
+          "R0046",
+          "R0047"
+        ],
+        "remaining_gap": "Precise video-to-command attribution and transient knob state are unknown; Q001. Re-reading identical samples would not densify this interval."
+      },
+      {
+        "scope": "Guidance, re-localization and navigation recovery (E11–E12)",
+        "finding": "Historical memory was received only after the two post-staging calls. Refreshed localization and floor query precede navigation. Success of the navigation tolerance check is distinct from motion: zero reported loop movement coexists with changed state-boundary base coordinates and views.",
+        "evidence_refs": [
+          "R0191",
+          "R0193",
+          "R0195",
+          "R0142",
+          "R0149",
+          "R0150",
+          "R0153",
+          "R0155",
+          "R0222"
+        ],
+        "remaining_gap": "Q002: no supplied source resolves when or how the boundary displacement occurred."
+      },
+      {
+        "scope": "Renewed localization, full-body attempts and endpoint (E13–E16)",
+        "finding": "Re-localization follows the navigation return and precedes the mode switch. Step-7/8/9 views show the door still open and the hand near its right side; terminal skill reports and success feedback remain negative. Late video provides no additional resolved fixture change. Historical finish is stuck, not successful.",
+        "evidence_refs": [
+          "R0199",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0167",
+          "R0168",
+          "R0169",
+          "R0157",
+          "R0164",
+          "R0166",
+          "R0099",
+          "R0207"
+        ],
+        "remaining_gap": "Exact timer state and brief in-call contacts remain unmeasured. Endpoint failure is known even though its physical cause is not."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "E01–E02 ground the requested task as timer activation on a countertop oven. The initial door is closed. The Planner localizes presumed controls and starts the full-task arm skill; the projection results establish its inputs but not that a particular timer feature was correctly selected. E03 records the early rightward excursion and return toward the oven front.\n\nThe first clear fixture change is E04: the door opens outward/downward and the interior becomes exposed. Both neighboring video samples and the step-0/1 multi-view comparison support this event, independently of uncertain contact mechanics. The first call nonetheless returns a cap and success=false. The Planner treats opening as visible fixture progress and continues. That is its decision rationale, not proof of timer-task progress. E05 preserves the open-door dwell, changing viewpoint and lower hand endpoint during the second call, which also does not complete the task. Oven movement across the image accompanies landmarks and must not be mistaken for transport.\n\nE06 distinguishes a consequential withdrawal down/right and a renewed upward return toward the upper front. E07 records the subsequent upper-front proximity and, separately in tool order, the third call's raised end-effector endpoint and near-closed fingers. These observations establish arm motion, not knob capture or object lifting. The third call also caps without benchmark success. Exact video-action boundaries are unknown.\n\nRecovery then proceeds through E08: the Planner re-localizes and commands a point 0.150 m offset from the presumed timer. move_to reaches its coordinate target, but this is only staging success. E09 retains a separate visible elevated excursion followed by a downward return; it cannot be assigned precisely to manual versus skill control. E10 records the two post-staging arm calls in order: a lower, more negative-y endpoint, then a modest y return and further lowering. Existing views keep the door open and show no resolved timer setting change. Prolonged later video proximity at the cavity's right edge does not establish continued contact. Both arm continuations cap unsuccessfully.\n\nE11–E12 document the next recovery attempt rather than implying it succeeded: after these stalls, the Planner reads global guidance, refreshes localization, checks low-height map clusters and requests navigation. The memory is historical input at this point only. The navigation tool accepts the 0.5 m tolerance at a reported distance of 0.497 m with zero steps and movement, despite a roughly 0.087 m change between successive base states. The changed endpoint is retained while its attribution remains unresolved; historical wording about a short approach is not substituted for the tool result.\n\nE13–E14 preserve the ensuing re-localization, switch to full-body skill, and one unchanged continuation. Both end with the hand near the right side of the still-open oven and false benchmark success. E15 records the small late viewpoint change and long nearly stable visual endpoint. E16 closes the process: seven skill calls in total, one manual arm staging move and one navigation request did not achieve sampled task success, and the Planner saved an audit and finished stuck. Tool ok=true and status=cap do not mean timer activation. Door opening is the supported physical change; no successful timer setting, transport, door reclosure, or success-then-regression is demonstrated. Whether the timer was briefly touched or partially turned is unresolved rather than asserted absent.",
+    "coverage_gaps": [
+      "Q001: exact timer identity, initial/final angle, transient rotation and contact cannot be resolved from the fixed 256-pixel images and terminal grasp flags. Historical 'no contact' wording is narrower in the actual feedback: terminal grasp_contact=false.",
+      "Door opening is established, but its exact grasp/contact/release sequence is not visible. No additional event-scale images, crops or views are available to resolve it.",
+      "Q002: step-6/7 base displacement is measured, while navigate_to reports zero steps/movement; movement attribution and sampling boundaries are unavailable.",
+      "R0003 provides tool-step/stream-line joins but explicitly no video mapping. Similar images do not justify exact conversion between video seconds, call durations and tool steps.",
+      "The supplied video samples are approximately 1.2 s apart, not continuous inspection at 20 fps. Brief contacts, reversals or successes between samples cannot be excluded; repeated rereads cannot fill these gaps.",
+      "Continuous wrist/navview video, contact forces, timer joint state, full simulator state and precise 3D scene relations are unavailable. Supplementary endpoint views were inspected but do not resolve these missing quantities.",
+      "Empty task_progress does not establish zero progress. All sampled success values are false, but no continuous success-counter history is supplied.",
+      "No original complete fixed subgoal plan or skill-internal policy trace is supplied. Mechanism attribution and intervention claims are deliberately deferred; this L1 is a global process draft."
+    ]
+  },
+  "L2": {
+    "case_key": "51acb8fd6513a2b24e088eaec681e7a09e36c5a9bbf06d3298e6eb193bb90239",
+    "stage": "L2",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "Task: turn on the toaster oven by setting its timer (R0001), not by opening its door. Oven O is supported on the counter beside plant P and sink K. Door D and controls C are fixture parts; no loose object transfer is required or demonstrated. Target T denotes the Planner's presumed timer localization, not an independently verified knob identity. The integrated account preserves two partially ordered observation sequences: tool-step/stream-line execution and video-time motion. R0003 supports step-to-record joins but no exact video synchronization; overlapping time ranges in separate domains are not a synchronization claim. Benchmark success is false at all delivered endpoints; task_progress is missing/empty, not a measured zero. All conclusions use the original fixed package; no additional evidence was obtained.",
+    "objects": [
+      "Oven O: black/silver countertop oven between the plant on its left and sink on its right; stays supported on the counter in the supplied views.",
+      "Door D: glazed front panel with dark horizontal handle, initially closed; rotates outward/downward and remains attached/open.",
+      "Controls C: three round knobs in the oven's upper black front strip. Exact knob labels and angle changes are not reliably legible.",
+      "Target T: the Planner-labeled timer location from successive back-projection batches; semantic correspondence to a particular visible knob remains unverified.",
+      "Gripper G / arm A: white-and-black robot arm approaching from the right; no loose payload is visibly transported.",
+      "Counter S, plant P, sink K and overhead cabinets: scene/support landmarks used to distinguish viewpoint changes from oven displacement."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initial observations show a black-and-silver toaster oven on the counter between a small plant and the sink. Its glazed front door is closed, with three round controls above it; the robot arm is raised to its right. The requested task is to turn the oven on by setting the timer, not to open the door. Initial benchmark success is false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0004",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0103"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The timer label and initial angular setting cannot be read reliably. Video zero is not guaranteed to be the reset state.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 0
+          },
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "The Planner inspected the initial state, back-projected two pixel batches, described the oven as beside the sink, and judged its presumed timer to be within arm reach. It then dispatched the complete task instruction to rldx_arm. The second batch returned median [2.4289,-0.3713,1.2848]. This establishes the localization used, not semantic correctness of the selected pixels.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0170",
+          "R0172",
+          "R0173",
+          "R0174",
+          "R0175",
+          "R0210",
+          "R0211",
+          "R0176"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The returned valid depth projections do not independently identify a timer or establish a usable contact pose.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 57,
+            "end": 142
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "In the early video, the gripper first moves toward the sink/right side, then returns left toward the oven's right-front/control region. Its orientation changes as it passes across the front toward the handle region. The door remains closed in the sampled images through 10.75 s; no knob rotation is resolved.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0009",
+          "R0010",
+          "R0012",
+          "R0013"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Image overlap with a control or handle is not sufficient to establish grasp/contact. These seconds are not assigned to precise tool-action boundaries.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 10.75
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "The oven door changes from closed to tilted outward/downward, exposing the interior by 13.1–14.3 s while the gripper is near its front-right edge. Independently, step-0 versus step-1 views confirm that the first rldx_arm call ended with the door open and the hand lower near the open door. That call returned ok=true, status=cap after 320 actions, terminal grasp_contact/grasped=false, and benchmark success=false. The Planner recognized door opening and continued the same instruction.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0104",
+          "R0111",
+          "R0113",
+          "R0107",
+          "R0108",
+          "R0110",
+          "R0213",
+          "R0178"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Door opening is established; precise force transmission, gripping interval and release are not. Negative terminal grasp flags do not negate opening. Door opening is fixture change, not demonstrated timer-task progress.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 10.75,
+            "end": 14.3
+          },
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 208,
+            "end": 212
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "After opening, video samples show the hand staying near the open door while the oven, plant and cabinet shift together in the image; this is changing viewpoint rather than evidence that the oven is transported. By 29.8–32.2 s the hand is lower/right relative to the opening. Independently, the second arm-call endpoint retains the open door, lowers the recorded end effector from z=1.074 to 1.023, and changes the base position/orientation substantially; reported base_drift is 0.172. It again caps without benchmark success.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0016",
+          "R0019",
+          "R0023",
+          "R0027",
+          "R0029",
+          "R0030",
+          "R0031",
+          "R0107",
+          "R0114",
+          "R0115",
+          "R0117",
+          "R0118",
+          "R0119",
+          "R0120"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The video drift interval is not precisely synchronized to the second call. Neither stable proximity nor negative terminal grasp flags determines continuous door contact.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 14.3,
+            "end": 32.2
+          },
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 2
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "A distinct withdrawal and return occurs in the video: from the lower/front door region at 31–32.2 s the arm moves down/right, leaving the open door largely unobstructed at 35.8 s, then returns upward/right toward the upper control face by 36.95–38.15 s. The door remains open throughout these samples. This is a renewed approach rather than uninterrupted residence at one contact location.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0030",
+          "R0031",
+          "R0032",
+          "R0033",
+          "R0034",
+          "R0035",
+          "R0036"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The hand is partly outside the image at the withdrawal; exact surface separation and subsequent contact cannot be resolved. No object is visibly carried.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 31,
+            "end": 38.15
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "The next video samples place the hand near the right side of the control face through 47.7 s without a resolved setting change. In tool order, the third unchanged arm call raises the end-effector endpoint from z=1.023 to 1.242 and changes its orientation; the fingers are nearly closed at return. Step-3 views still show the open door and hand near the upper-right front. The call caps with terminal no-grasp flags and success=false; the Planner then elects to re-localize.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0036",
+          "R0038",
+          "R0041",
+          "R0044",
+          "R0114",
+          "R0121",
+          "R0122",
+          "R0124",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0214",
+          "R0215"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The upper-front video interval cannot be assigned exactly to this call. Near-closed fingers and peak_lift=0.28 do not establish a grasp or lifting of the oven/door.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 38.15,
+            "end": 47.7
+          },
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 245,
+            "end": 289
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "After step 3, the Planner re-projected its presumed timer pixels to median [2.414,-0.3632,1.3088] and commanded move_to [2.414,-0.513,1.309], intended as a 0.150 m front offset. The end effector moved from [2.317,-0.569,1.242] to [2.418,-0.511,1.308], reaching within 0.00434 m of the commanded point in 12 steps. Multi-view endpoints show an altered hand pose with the door still open; benchmark success remains false. The full task arm skill is then resumed.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0182",
+          "R0183",
+          "R0216",
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0131",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0217",
+          "R0186"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Successful coordinate staging is not proof of correct timer alignment, collision-free passage, or timer engagement. 'In front' describes the Planner's intended offset.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 292,
+            "end": 377
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "Another distinguishable video excursion occurs at 47.7–51.3 s: the hand rises/rightward relative to its preceding control-face pose at 48.9 s, then returns downward toward the right side of the open cavity by 50.1–51.3 s. The door remains open; the elevated pose is not maintained.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0044",
+          "R0045",
+          "R0046",
+          "R0047"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Without synchronization this excursion cannot be labeled as the exact move_to trajectory or a particular skill-internal action. Apparent proximity does not establish control contact or a failed grasp.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 47.7,
+            "end": 51.3
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "Two arm calls follow the staging move. First, the endpoint moves lower and farther from the step-3 projected target point: y changes from -0.511 to -0.625 and z from 1.308 to 1.239 between steps 4 and 5. Its Euclidean distance to that same point increases from approximately 0.148 to 0.272 m. The next continuation brings y partly back to -0.604 and lowers z further to 1.220 at step 6; distance to the same point decreases slightly to approximately 0.259 m, without restoring the staged endpoint. Orientation changes across these endpoints, and both returned gripper configurations are nearly closed. Door D remains open in the supplied views. Both calls cap with terminal no-grasp flags and success=false. Independently, video samples from 51.3 through 79.9 s show prolonged hand occupancy near the right edge of the open cavity with small pose changes and no resolved fixture-setting change.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0183",
+          "R0128",
+          "R0135",
+          "R0136",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0142",
+          "R0143",
+          "R0145",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0218",
+          "R0219",
+          "R0047",
+          "R0052",
+          "R0059",
+          "R0064",
+          "R0071"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The distances are calculated from recorded end-effector coordinates and the fixed step-3 localization, not measured surface clearance or finger-to-knob distance. No control plane, obstruction, lost grasp, or cause of the endpoint changes is established. Sparse sampling cannot exclude transient timer movement/contact; the video interval is not a mapping of call durations.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 377,
+            "end": 443
+          },
+          {
+            "domain": "video_seconds",
+            "start": 51.3,
+            "end": 79.9
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "After declaring two post-staging calls stalled, the Planner read global memory, refreshed the presumed timer localization to median [2.4239,-0.369,1.299], and queried low-height navview map clusters. The historical memory advised re-grounding and bounded re-staging after repeated no-contact/no-change attempts. The Planner then proposed a 0.500 m stand-off approach. These records establish what guidance and localization it received at this later decision boundary, not physical predicates or an earlier fixed plan.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0219",
+          "R0190",
+          "R0191",
+          "R0220",
+          "R0192",
+          "R0193",
+          "R0194",
+          "R0195",
+          "R0221"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The map output does not prove a clear navigation path or timer identity; the memory is a policy prior, not evidence of current contact or state.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 443,
+            "end": 518
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "navigate_to targeted [2.424,-0.369] with tol=0.5. Its result reported ok=true, final_dist=0.497156, steps=0 and moved=0.0, using [2.243647,-0.832289] as both start and endpoint. Nevertheless, step-6 to step-7 robot states differ by approximately 0.087 m in base xy; multi-view images also show a viewpoint change while the door stays open. The Planner described this as a base approach. The observations support a changed state boundary, but not a demonstrated nonzero navigation-loop traversal.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0142",
+          "R0149",
+          "R0150",
+          "R0146",
+          "R0148",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0196",
+          "R0222"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Q002: attribution and timing of the boundary displacement remain unknown. Neither 'the base never moved' nor 'navigate_to drove the full displacement' is established.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 521,
+            "end": 558
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "Following navigation feedback, the Planner localized again, receiving median [2.4263,-0.3717,1.2871], and switched from rldx_arm to rldx_skill with the same full-task prompt. At step 8 the hand endpoint is lower and farther in negative y than at step 7, near the open cavity's right side in the images; base_drift is 0.005. This full-body attempt caps after 320 actions, reports no terminal grasp contact and does not achieve benchmark success.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0198",
+          "R0199",
+          "R0223",
+          "R0200",
+          "R0149",
+          "R0156",
+          "R0157",
+          "R0159",
+          "R0160",
+          "R0161",
+          "R0162"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The tool-mode switch is recorded, but its internal control intentions are unavailable. No effective timer rotation is resolved.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 561,
+            "end": 594
+          },
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 8
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "One unchanged rldx_skill continuation follows. The hand endpoint changes slightly to [2.436,-0.606,1.206], with near-closed fingers and base_drift=0.001. Step-9 views retain the open door and hand to its right, without a newly visible fixture state. This seventh skill call also returns cap after 320 actions, terminal no-grasp flags and success=false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0224",
+          "R0202",
+          "R0156",
+          "R0163",
+          "R0164",
+          "R0166",
+          "R0167",
+          "R0168",
+          "R0169"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "No physical timer angle/activation measurement is supplied. Terminal flags cannot exclude brief earlier contact.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 8,
+            "end": 9
+          },
+          {
+            "domain": "stream_line",
+            "start": 627,
+            "end": 631
+          }
+        ]
+      },
+      {
+        "event_id": "E15",
+        "statement": "Late video shows a small common scene/viewpoint shift around 81.1–83.5 s, followed by small hand changes along the open cavity's right edge and a long nearly unchanged endpoint through 113.3 s. The oven stays on the counter, the door remains open, and no transported object, door reclosure, or resolved timer-setting change appears in these samples.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0071",
+          "R0072",
+          "R0073",
+          "R0074",
+          "R0076",
+          "R0080",
+          "R0084",
+          "R0088",
+          "R0093",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Camera motion should not be read as oven translation. The last frame is 113.3 s of a 113.35 s video; sample gaps and occlusion limit transient-state claims.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 79.9,
+            "end": 113.3
+          }
+        ]
+      },
+      {
+        "event_id": "E16",
+        "statement": "The run ends without sampled benchmark success: success is false at every delivered step 0–9, and task_progress is missing/empty rather than a zero-valued progress measure. The Planner saves an audit and finishes with status='stuck', stating the timer was not activated. The supported endpoint is an open oven door, unsuccessful benchmark completion, and no demonstrated successful timer setting after five arm-skill calls, two full-body skill calls, one arm staging move and one navigation request.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0103",
+          "R0110",
+          "R0117",
+          "R0124",
+          "R0131",
+          "R0138",
+          "R0145",
+          "R0152",
+          "R0159",
+          "R0166",
+          "R0165",
+          "R0167",
+          "R0169",
+          "R0225",
+          "R0204",
+          "R0205",
+          "R0206",
+          "R0207",
+          "R0108",
+          "R0115",
+          "R0122",
+          "R0136",
+          "R0143",
+          "R0157",
+          "R0164",
+          "R0129",
+          "R0150",
+          "R0102",
+          "R0109",
+          "R0116",
+          "R0123",
+          "R0130",
+          "R0137",
+          "R0144",
+          "R0151",
+          "R0158"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "'Timer not activated' is the historical conclusion, consistent with failure feedback, not an independently readable timer-angle fact. No continuous success history is supplied; no claim of transient success then regression is justified.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 9
+          },
+          {
+            "domain": "stream_line",
+            "start": 678,
+            "end": 683
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "E01–E03: grounding, localization and initial approach",
+        "finding": "Initial three-view observations and early video neighbors show closed Door D and an unladen arm at the oven's right. The hand moves toward the sink/right and returns toward the oven front, changing orientation. Two back-projection batches precede the first complete-task arm call. Their valid numerical returns establish the Planner's localization input, not the semantic identity or angle of a timer knob.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0004",
+          "R0006",
+          "R0007",
+          "R0009",
+          "R0012",
+          "R0013",
+          "R0173",
+          "R0175",
+          "R0176"
+        ],
+        "remaining_gap": "The target label/angle and exact contact pose are unreadable or unverified; Q001. No new crop or view is available."
+      },
+      {
+        "scope": "E04: door opening, first endpoint and decision to continue",
+        "finding": "The closed front at 10.75 s becomes an exposed cavity with outward/downward Door D by 13.1–14.3 s. Step-0/1 multi-view comparison independently establishes opening during the first call. The door remains attached, not transported as a payload. Terminal grasp flags are negative despite the visible fixture change. The Planner observes opening and continues, while benchmark success stays false.",
+        "evidence_refs": [
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0104",
+          "R0111",
+          "R0113",
+          "R0108",
+          "R0110",
+          "R0213"
+        ],
+        "remaining_gap": "The exact grasp, contact and release sequence is unresolved; door opening itself is not uncertain."
+      },
+      {
+        "scope": "E05–E07: second continuation, withdrawal/return and third continuation",
+        "finding": "The open-door relation persists as the viewpoint changes; oven, plant and cabinetry move together in the image. Step 2 has a lower hand endpoint and changed base pose. The 31–38.15 s neighbors preserve a distinct downward/right withdrawal followed by an upward return, rather than a generic repeated-attempt phase. Later upper-front proximity and the raised, nearly closed step-3 hand do not prove knob capture or fixture lifting. Both subsequent arm-call endpoints remain unsuccessful.",
+        "evidence_refs": [
+          "R0019",
+          "R0027",
+          "R0030",
+          "R0031",
+          "R0032",
+          "R0033",
+          "R0034",
+          "R0035",
+          "R0036",
+          "R0044",
+          "R0114",
+          "R0115",
+          "R0117",
+          "R0118",
+          "R0120",
+          "R0121",
+          "R0122",
+          "R0124",
+          "R0125",
+          "R0126",
+          "R0127"
+        ],
+        "remaining_gap": "Withdrawal is visible in image space; actual surface separation, transient contact and exact call-to-video attribution remain unknown."
+      },
+      {
+        "scope": "E08–E10: localized arm recovery, elevated excursion and post-staging regression in pose",
+        "finding": "The Planner refreshes T and move_to reaches the commanded staging point. Existing step-3/4/5/6 views retain the open door. Video neighbors independently show a brief elevated hand excursion and return down/right. Recorded post-staging endpoints first recede from the fixed projected point and then partly return, while lowering further; the staged proximity is not retained. This is a pose change, not established loss of a successful timer setting. Both arm continuations cap unsuccessfully.",
+        "evidence_refs": [
+          "R0183",
+          "R0216",
+          "R0129",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0135",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0142",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0044",
+          "R0045",
+          "R0046",
+          "R0047",
+          "R0136",
+          "R0138",
+          "R0143",
+          "R0145"
+        ],
+        "remaining_gap": "Projected-point distance is not measured contact clearance. Q001 and the absence of video synchronization prevent assigning a contact-loss mechanism or exact control owner to the visible excursion."
+      },
+      {
+        "scope": "E11–E12: later guidance, fresh localization and navigation request",
+        "finding": "The memory read occurs after the two post-staging arm calls, not before the earlier continuation decisions. Fresh presumed-target and floor-map queries precede navigation. navigate_to reports tolerance satisfaction with no navigation-loop steps, while successive states show approximately 0.087 m base displacement and changed viewpoints. Both facts are retained, without treating the Planner's 'short approach' wording as proof of commanded travel.",
+        "evidence_refs": [
+          "R0219",
+          "R0191",
+          "R0193",
+          "R0195",
+          "R0221",
+          "R0142",
+          "R0149",
+          "R0150",
+          "R0148",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0222"
+        ],
+        "remaining_gap": "Q002 remains unknown: the supplied records do not locate or explain the displacement within the interval."
+      },
+      {
+        "scope": "E13–E15: re-localization, full-body attempts and late visual persistence",
+        "finding": "A further localization follows navigation feedback and precedes the switch to rldx_skill. The first full-body endpoint moves lower/more negative-y; the final continuation changes the hand only modestly. All endpoint views preserve Door D open, with the hand near its right side. Video shows a late common viewpoint shift and then a long nearly unchanged state, not oven transport. Neither full-body return establishes timer completion.",
+        "evidence_refs": [
+          "R0199",
+          "R0223",
+          "R0156",
+          "R0157",
+          "R0159",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0224",
+          "R0163",
+          "R0164",
+          "R0166",
+          "R0167",
+          "R0168",
+          "R0169",
+          "R0071",
+          "R0072",
+          "R0073",
+          "R0074",
+          "R0084",
+          "R0099"
+        ],
+        "remaining_gap": "Timer angle and transient contact remain unresolved. The late visual interval is not equated to full-body-call boundaries."
+      },
+      {
+        "scope": "E16 and whole-process coverage / question review",
+        "finding": "All L1 event IDs E01–E16 survive. The integrated timeline retains door opening, both distinguishable video excursions, post-staging endpoint retreat/partial return, both recovery localization sequences, the navigation-report discrepancy, mode switch and final open-door relation. No loose-object transfer, established timer achievement or success-then-regression is supported. Seven skill calls and the two manual requests are directly traceable. All sampled success values are false; the run finishes stuck. Q001 and Q002 remain unknown. No supplementary evidence query was made, so query_updates is empty rather than implying new evidence.",
+        "evidence_refs": [
+          "R0108",
+          "R0115",
+          "R0122",
+          "R0129",
+          "R0136",
+          "R0143",
+          "R0150",
+          "R0157",
+          "R0164",
+          "R0103",
+          "R0110",
+          "R0117",
+          "R0124",
+          "R0131",
+          "R0138",
+          "R0145",
+          "R0152",
+          "R0159",
+          "R0166",
+          "R0165",
+          "R0204",
+          "R0205",
+          "R0206",
+          "R0207",
+          "R0002",
+          "R0003"
+        ],
+        "remaining_gap": "Fixed evidence does not support temporal densification, further views or a causal diagnosis. No later phase is submitted here."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "Integrated process and timing. E01–E16 form a complete account of this execution, with the tool/record sequence and the video sequence kept distinct wherever synchronization is absent. Mixed-source events combine independent observations; their ranges do not convert video seconds to tool steps. The stable object aliases are Oven O, Door D, Controls C, presumed timer Target T, and Gripper G/arm A. No event from L1 is dropped. E10 is narrowed from a presumed control plane to an actually recorded target point; E16 gains direct execution sources for its counts and progress summary.\n\nInitial state and first operation (E01–E04). Oven O stands on the counter between plant P and sink K, with Door D closed and three knobs above it. The task is timer activation. The Planner inspects the scene, projects candidate pixels into world coordinates and starts rldx_arm with the complete task instruction (R0173–R0176). Early video shows G moving right toward the sink, then returning toward the oven front with orientation changes (E03). Door D is still closed at 10.75 s; neighboring images show it rotating outward/downward and exposing the cavity by 13.1–14.3 s (R0013–R0016). The independent step-0/1 comparison confirms an open-door endpoint after the first arm call (R0104, R0111, R0113). Its cap, negative terminal grasp flags and success=false do not erase the observed opening. The Planner identifies this fixture change and chooses another identical call (R0213). Opening is neither the requested timer operation nor a demonstrated task prerequisite.\n\nContinuation and return toward the controls (E05–E07). The door remains open while the video viewpoint shifts; coordinated image motion of the oven, plant and cabinets is not evidence of oven transport. The second arm-call endpoint is lower and the base position/orientation has changed (R0107, R0114). It again caps without success. Crucially, the video is not just an undifferentiated series of attempts: at 31–35.8 s the arm withdraws down/right, leaving more of the door visible, then returns upward toward the upper-right front by 36.95–38.15 s (E06; R0030–R0036). Subsequent samples retain upper-front proximity. Separately, the third arm-call endpoint has risen to z=1.242 with nearly closed fingers, while the door remains open (R0121, R0125–R0127). Neither the arm rise nor the tool's peak_lift field establishes possession or lifting of a fixture. This third call also caps unsuccessfully, and the Planner decides to re-localize.\n\nArm recovery and loss of the staged proximity (E08–E10). The new projection gives T=[2.414,-0.3632,1.3088]. The Planner deliberately stages G at a point offset by about 0.150 m in negative y, and move_to reaches its command within 0.00434 m (R0183, R0129). This is successful coordinate motion, not verified knob alignment or task completion. Video independently preserves another consequential turn: from the preceding upper-front pose the hand rises/rightward at 48.9 s, then returns lower toward the cavity's right edge by 50.1–51.3 s (E09). This visible excursion is retained without inventing its precise manual/skill attribution.\n\nTwo further arm calls follow staging. The first ends lower and farther from the same projected point: distance increases from approximately 0.148 m at step 4 to 0.272 m at step 5. The next endpoint partly returns in y but lowers further, giving approximately 0.259 m distance at step 6 (E10; arithmetic from R0183, R0128, R0135, R0142). Thus the staged endpoint relation is not maintained, though a partial return occurs. These are end-effector-to-point distances, not measured finger-to-surface clearances. Existing endpoint views and the prolonged 51.3–79.9 s video samples show the hand near the right side of the open cavity without a resolved timer-setting change. Both calls end in cap with negative terminal grasp flags and success=false. This is no demonstrated timer achievement followed by regression; it is unsuccessful task pursuit with documented pose changes.\n\nLater recovery and the navigation boundary (E11–E12). Only after those two post-staging calls does the Planner retrieve the historical global memory, refresh T and inspect low-height map clusters (R0191, R0193, R0195). The memory supplied guidance about re-grounding and bounded correction; it does not establish current physical facts or prove that earlier decisions were based on that later read. The ensuing navigate_to request accepts the 0.5 m tolerance at a returned distance of 0.497156 m, reporting steps=0 and moved=0.0 (R0150). Yet the adjacent step-6/7 base states differ by about 0.087 m and the views change (R0142, R0149, R0148, R0155). The state change is retained as observed. Its attribution to a navigation-loop traversal is not established, despite the Planner's narrative of a short approach. Door D remains open.\n\nRenewed localization, full-body continuation and endpoint (E13–E16). The Planner re-localizes after the navigation result, then changes from rldx_arm to rldx_skill while preserving the full-task prompt (R0199, R0200). The first full-body endpoint is lower/more negative-y than at step 7; the second changes the hand position only modestly. Both cap, report no terminal grasp contact and return success=false. Multi-view step-8/9 observations keep the door open and the hand near its right side. The late video independently shows a small viewpoint shift around 81.1–83.5 s followed by a long nearly unchanged open-door endpoint through 113.3 s (E15).\n\nFinal outcome and evidential limits. Five arm-skill calls, two full-body skill calls, one manual arm staging move and one navigation request are recorded. All delivered benchmark success values at steps 0–9 are false; empty task_progress is not a zero-progress measurement. The Planner saves an audit and finishes stuck (R0204–R0207). The supported physical change is opening Door D, which remains attached and open while Oven O stays on the counter. No loose-object transport, door reclosure or successful timer setting is demonstrated. Historical statements that the timer remained unset are consistent with the unsuccessful benchmark endpoint but are not independent readings of its angle. Q001 remains unresolved for exact timer identity, rotation and transient contact; Q002 remains unresolved for the navigation-boundary displacement. Negative returned grasp flags are not proof of no contact throughout the calls. No additional evidence is available to close those gaps, and this L2 does not assign a physical failure mechanism.",
+    "coverage_gaps": [
+      "Q001: exact timer identity, initial/final angle, transient rotation and contact cannot be resolved from the fixed 256-pixel images and terminal grasp flags. Historical 'no contact' wording is narrower in the actual feedback: terminal grasp_contact=false.",
+      "Door opening is established, but its exact grasp/contact/release sequence is not visible. No additional event-scale images, crops or views are available to resolve it.",
+      "Q002: step-6/7 base displacement is measured, while navigate_to reports zero steps/movement; movement attribution and sampling boundaries are unavailable.",
+      "R0003 provides tool-step/stream-line joins but explicitly no video mapping. Similar images do not justify exact conversion between video seconds, call durations and tool steps.",
+      "The supplied video samples are approximately 1.2 s apart, not continuous inspection at 20 fps. Brief contacts, reversals or successes between samples cannot be excluded; repeated rereads cannot fill these gaps.",
+      "Continuous wrist/navview video, contact forces, timer joint state, full simulator state and precise 3D scene relations are unavailable. Supplementary endpoint views were inspected but do not resolve these missing quantities.",
+      "Empty task_progress does not establish zero progress. All sampled success values are false, but no continuous success-counter history is supplied.",
+      "No original complete fixed subgoal plan or skill-internal policy trace is supplied. The L2 account establishes process and endpoint relations, not a causal mechanism or validated intervention."
+    ],
+    "revisions": [
+      {
+        "event_id": "E10",
+        "action": "revise",
+        "reason": "Narrow L1's 'projected control plane' wording to the actually delivered projected point. The original records establish endpoint coordinates, not a plane. Add derived distances to distinguish the post-staging retreat and partial return while preserving the observed lowering, pose changes, open door and unsuccessful calls.",
+        "evidence_refs": [
+          "R0183",
+          "R0128",
+          "R0135",
+          "R0142",
+          "R0139",
+          "R0146",
+          "R0136",
+          "R0143"
+        ]
+      },
+      {
+        "event_id": "E16",
+        "action": "revise",
+        "reason": "Retain the endpoint judgment and wording, but directly support the seven-skill-call count, the two manual requests, and empty progress across all steps with original execution feedback rather than relying on the historical audit summary for these details.",
+        "evidence_refs": [
+          "R0108",
+          "R0115",
+          "R0122",
+          "R0136",
+          "R0143",
+          "R0157",
+          "R0164",
+          "R0129",
+          "R0150",
+          "R0102",
+          "R0109",
+          "R0116",
+          "R0123",
+          "R0130",
+          "R0137",
+          "R0144",
+          "R0151",
+          "R0158",
+          "R0165"
+        ]
+      }
+    ]
+  },
+  "L3": {
+    "case_key": "51acb8fd6513a2b24e088eaec681e7a09e36c5a9bbf06d3298e6eb193bb90239",
+    "stage": "L3",
+    "mode": "codex_subscription_pilot",
+    "premise_checks": [
+      {
+        "premise_id": "P01",
+        "statement": "The execution produced a real door-opening change but did not achieve sampled task completion; this does not establish an exact final timer angle.",
+        "event_ids": [
+          "E01",
+          "E04",
+          "E10",
+          "E13",
+          "E14",
+          "E16"
+        ],
+        "question_ids": [
+          "Q001",
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0001",
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0104",
+          "R0111",
+          "R0113",
+          "R0103",
+          "R0110",
+          "R0117",
+          "R0124",
+          "R0131",
+          "R0138",
+          "R0145",
+          "R0152",
+          "R0159",
+          "R0166",
+          "R0167",
+          "R0169",
+          "R0207"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "Door D changes from closed to open in neighboring video images and independently between steps 0 and 1. It remains open in the final views. Every delivered success endpoint is false, and the historical run finishes stuck.",
+        "implication": "The consequential question is why timer-task completion was not achieved, not whether all physical interaction failed. Door opening is retained as an observed event. Neither its exact contact mechanism nor the precise timer angle is required to establish the unsuccessful benchmark endpoint."
+      },
+      {
+        "premise_id": "P02",
+        "statement": "The returned negative grasp flags prove that the timer was never contacted, or that an established timer grasp was subsequently lost.",
+        "event_ids": [
+          "E04",
+          "E06",
+          "E07",
+          "E09",
+          "E10",
+          "E13",
+          "E14"
+        ],
+        "question_ids": [
+          "Q001",
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0108",
+          "R0115",
+          "R0122",
+          "R0136",
+          "R0143",
+          "R0157",
+          "R0164"
+        ],
+        "counterevidence_refs": [
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0111",
+          "R0113",
+          "R0034",
+          "R0035",
+          "R0036",
+          "R0125",
+          "R0132"
+        ],
+        "judgment": "not_established",
+        "retained_observation": "All seven skill returns report grasp_contact=false and no detected/held grasp. Nevertheless, the first call changes Door D from closed to open. Later images establish hand excursions and upper-front/right-cavity proximity, not continuous fixture-contact states. No timer grasp or subsequent loss is visible.",
+        "implication": "A hypothesis must not start from 'no contact ever,' 'slip,' 'release,' or 'lost timer grasp.' The counterevidence defeats treating the grasp flags as a universal test for fixture interaction; it does not itself prove timer contact. The observed withdrawals and returns survive without a possession claim."
+      },
+      {
+        "premise_id": "P03",
+        "statement": "The manual move established a usable timer-engagement pose that was then lost during the post-staging learned calls.",
+        "event_ids": [
+          "E02",
+          "E07",
+          "E08",
+          "E09",
+          "E10"
+        ],
+        "question_ids": [
+          "Q001",
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0183",
+          "R0216",
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0135",
+          "R0142",
+          "R0136",
+          "R0143",
+          "R0138",
+          "R0145",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0146",
+          "R0147",
+          "R0148"
+        ],
+        "counterevidence_refs": [
+          "R0183",
+          "R0129",
+          "R0044",
+          "R0045",
+          "R0046",
+          "R0047"
+        ],
+        "judgment": "limited",
+        "retained_observation": "The Planner's presumed target was [2.414,-0.3632,1.3088]. move_to reached the commanded offset point within 0.00434 m. Recorded end-effector distances to that same projected point are approximately 0.148 m at step 4, 0.272 m at step 5, and 0.259 m at step 6. The first post-staging endpoint recedes and lowers; the next partly returns in y but lowers further. A separate visible elevated excursion and downward return occurs at 47.7–51.3 s, without an exact tool-time join.",
+        "implication": "Coordinate attainment and later endpoint recession are supported. The projection does not verify knob identity; move_to reports positional arrival, not correct finger orientation, a usable engagement pose, or contact. Endpoint recession does not show continuous retreat: the next endpoint partly returns, and video also contains a return. The broad claim of losing an already usable pose must remain conditional; no distance threshold for timer engagement is available."
+      },
+      {
+        "premise_id": "P04",
+        "statement": "The planned base correction is known either to have failed to move the robot at all or to have executed a useful nonzero navigation-loop approach.",
+        "event_ids": [
+          "E11",
+          "E12",
+          "E13"
+        ],
+        "question_ids": [
+          "Q002"
+        ],
+        "evidence_refs": [
+          "R0193",
+          "R0195",
+          "R0221",
+          "R0142",
+          "R0149",
+          "R0150",
+          "R0148",
+          "R0153",
+          "R0155",
+          "R0199",
+          "R0222",
+          "R0157",
+          "R0159"
+        ],
+        "counterevidence_refs": [
+          "R0150",
+          "R0142",
+          "R0149"
+        ],
+        "judgment": "limited",
+        "retained_observation": "Step-6/7 base xy differs by about 0.087 m, with changed viewpoints. navigate_to reports zero steps, moved=0.0 and a 0.497156 m final distance using the new position as both start and endpoint. The Planner describes a short approach, re-localizes, and switches to the full-body skill; its next endpoint remains unsuccessful.",
+        "implication": "The two records constrain different boundaries and do not locate the displacement within the call. Neither absence of all motion nor successful execution of the intended correction is established. No separate hypothesis that navigation caused the task failure is warranted: its physical effect on timer engagement is unmeasured. Q002 remains unresolved rather than being promoted to a diagnosed navigation defect."
+      }
+    ],
+    "hypotheses": [
+      {
+        "premise_ids": [
+          "P01",
+          "P02",
+          "P03"
+        ],
+        "claim": {
+          "claim_id": "H01",
+          "statement": "Conditional on Target T correctly identifying the timer and the intended staging offset being usable, failure of the learned motion to acquire or maintain an effective timer-engagement pose may explain the unsuccessful post-staging attempts. The reached staging coordinate is followed by farther/lower endpoints and only a partial return, without sampled task completion. This supports a candidate limitation in control engagement, not a proven contact-loss mechanism or a claim that the timer was never touched.",
+          "status": "Suspected",
+          "evidence_refs": [
+            "R0183",
+            "R0216",
+            "R0128",
+            "R0129",
+            "R0135",
+            "R0142",
+            "R0132",
+            "R0139",
+            "R0146",
+            "R0136",
+            "R0143",
+            "R0138",
+            "R0145",
+            "R0157",
+            "R0159",
+            "R0164",
+            "R0166"
+          ],
+          "counterevidence_refs": [
+            "R0108",
+            "R0111",
+            "R0113",
+            "R0129",
+            "R0133",
+            "R0044",
+            "R0045",
+            "R0046",
+            "R0047",
+            "R0142"
+          ],
+          "alternatives": [
+            "The presumed target does not identify the actionable timer feature, or the chosen offset/orientation is not a usable approach. In that case recession from T is not evidence of losing a valid engagement opportunity.",
+            "The hand briefly contacts or partially turns the timer between supplied observations, but does not produce the required setting. Endpoint distance and terminal grasp flags would miss that interval.",
+            "The hand movement reflects clearance seeking, reach/orientation constraints, or interference with the open door or another fixture. None of these physical causes is established by the supplied views or force-free records.",
+            "The visible motion is ordinary learned-policy repositioning rather than the source of failure; an unobserved requirement of timer activation or a mismatch between physical state and terminal feedback could account for noncompletion. There is no positive evidence selecting this explanation.",
+            "Later partial returns and renewed approaches may temporarily restore useful proximity. Their failure could concern rotational action rather than acquisition of a pose."
+          ],
+          "uncertainty": "No verified timer-angle trajectory, finger-to-control geometry, contact history, or skill-internal action rationale is supplied. Greater end-effector distance is not a measured failure threshold. The first call's door opening despite negative returned grasp flags is counterevidence to interpreting those flags as absence of all fixture contact. The reached manual coordinate and the later partial returns also prevent a simple 'never approached' account. Control attribution is limited: the Planner selects the task prompt, localization and manual staging; move_to reaches its position target; subsequent endpoint changes occur across the recorded learned arm calls. The underlying cause cannot be assigned to a particular VLA internal policy, controller, collision, or feedback defect. Video excursions cannot be assigned precisely to individual tools.",
+          "source_basis": "mixed"
+        },
+        "falsifier": "A synchronized, verified timer trajectory showing that the required setting was attained during the post-staging attempts would falsify insufficient effective engagement as the explanation for those attempts' noncompletion and direct attention to terminal semantics or later regression. Demonstrated sustained correct engagement with failure solely in the required rotation would narrow or reject the pose-acquisition/maintenance explanation. Showing that T is not the actionable timer feature would invalidate this hypothesis's localization premise rather than establish a retreat mechanism. A full intra-call trajectory showing recovery of an adequate pose would refute any stronger claim of uninterrupted retreat, though that stronger claim is not made here.",
+        "required_validation": "Validate the timer feature and its rotation axis in current observations; obtain synchronized finger/knob geometry, timer joint or visible angle changes, and task-condition feedback over the approach, excursion and return. Compare them with tool boundaries and commanded motion to distinguish acquisition failure, intermittent contact, insufficient rotation and a feedback discrepancy. These measurements are unavailable for this fixed historical run; no validation or counterfactual trial has been performed.",
+        "intervention_candidate": "A conditional test, not a demonstrated improvement: after independently verifying the timer feature and a collision-free approach, use a newly localized, bounded staging pose with suitable orientation and an independently started task attempt, monitoring actual knob change and task feedback rather than relying on grasp flags or end-effector distance alone. Do not add a blind closer move or assume the door must be closed. This run already tried positional staging and continuation without success, so repeating that intervention unchanged is not supported as a remedy.",
+        "online_input_requirements": "At the actual decision boundaries, the Planner received endpoint images, robot/tool feedback and false success values. Before move_to it had the step-3 projection and stated the 0.150 m offset (R0183, R0216); after arrival it reported reaching the staging position and resumed the task (R0217). After the next unsuccessful return it chose one unchanged continuation (R0218), and after two post-staging calls it read global memory and pursued another recovery route (R0219, R0191). The offline 0.148/0.272/0.259 m comparison is calculated from available records; no historical message shows the Planner computed or used those distances. The detailed video excursions are offline evidence, not demonstrated Planner-visible inputs. Testing the candidate would require online verification of target identity/orientation and synchronized control-state feedback beyond these endpoint reports. The later memory read supplies no evidence that earlier decisions used that guidance, and no skill-internal observation or reasoning is available."
+      }
+    ],
+    "causal_status": "Hypothesis_only",
+    "missing_evidence": [
+      "Q001 remains unknown: exact timer identity, initial/final angle, transient rotation and contact. Negative returned grasp flags are not continuous fixture-contact measurements.",
+      "Q003 remains unknown: whether the manually reached coordinate was an actionable timer-engagement pose, and whether the later endpoint recession mattered for contact or rotation. The numerical target is a projected point, not an established control plane.",
+      "Q002 remains unknown: timing and attribution of the step-6/7 base displacement relative to a navigate_to result reporting zero loop steps and movement. No intra-call navigation trajectory or boundary explanation is supplied.",
+      "No precise video/tool synchronization exists (R0003). Sparse approximately 1.2-second supplied samples cannot reveal all brief approaches, contacts, reversals or regressions; identical rereads would not densify them.",
+      "Continuous wrist/navview observations, higher-resolution control markings, finger/fixture contacts or forces, timer-joint state and full simulator state are unavailable. All available endpoint views were already considered; no supplementary evidence request was made.",
+      "Task progress is empty/missing, and only sampled success endpoints are delivered. The physical timer activation requirement and continuous satisfaction history cannot be reconstructed from those booleans alone.",
+      "No original fixed complete subgoal plan, VLA-internal policy trace, synchronized low-level command/contact history, or tested counterfactual intervention is available. The door-opening endpoint and unsuccessful benchmark endpoint remain supported despite the unresolved mechanism."
+    ]
+  }
+}
+
+## Original stage L1 response
+L1 submitted in English. No later stages submitted.
+
+## Original stage L2 response
+L2 submitted in English. No later stages submitted.
+
+## Original stage L3 response
+L3 submitted in English. No later stages submitted.

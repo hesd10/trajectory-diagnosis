@@ -1,0 +1,107 @@
+# C014 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was **“Open the cabinet door.”** The manipulated object is the upper wooden door with a vertical silver handle above the countertop—not the lower drawers or neighboring cabinet. Its identity is supported by the images and the robot’s repeated approaches to that handle (R0001; R0104; R0111–R0118).
+
+Evidence includes step-linked images and robot/tool feedback for steps 0–17, Planner statements, and sampled video frames spanning 0–251.75 seconds. **Video seconds cannot be assigned exactly to tool steps** (R0002–R0003). The first video frame is not guaranteed to be a reset state.
+
+There is no door-joint trajectory, continuous wrist imagery, contact-force record, or precise scene geometry. Consequently, visible opening and closing can be diagnosed, but exact grasp mechanics, hinge forces, and opening angles cannot. Historical experience and the Planner’s saved summary are claims, not independent verification.
+
+## Chronological process and important findings
+
+### 1. Inspection and target localization
+
+The Planner inspected step 0, read previous cabinet-opening experience, and selected the upper cabinet’s handle (R0226–R0231; R0274–R0277). Four back-projected points produced a median position of approximately **(0.439, −1.156, 1.572)**. The projection tool reported all points valid; this establishes returned coordinates, not independently verified handle segmentation (R0231).
+
+The historical experience favored full-body `rldx_skill` over an arm-only skill. However, that account described a different starting base position and a previous successful run; neither its success nor its quoted opening threshold establishes this episode’s outcome or exact grading rule (R0229 versus R0100).
+
+The initial images show a closed-looking door, the robot arm in front of it, and a bowl, scoop-like utensil, and countertop appliance below. These countertop objects remain background objects; no deliberate manipulation of them is evident (R0104–R0106).
+
+### 2. Initial engagement and genuine, temporary opening: steps 1–4
+
+The Planner issued four consecutive `rldx_skill` calls with the unchanged task instruction (R0232–R0239).
+
+- **Step 1:** The end effector rose from about 1.273 m to 1.543 m and approached the handle. Images support close handle proximity. Feedback reported `grasp_detected:true`, `grasped:true`, and `held_apart:true`, but also `grasp_contact:false` and `grasp_obj:null`. Thus, a grasp-like configuration was reported, but a confirmed object-specific grasp was not established (R0100; R0107–R0112).
+- **Step 2:** The door was visibly swung outward, exposing the cabinet interior and a small red object. This is real physical progress, even though endpoint grasp detection and task success were false (R0115; R0117–R0120).
+- **Step 3:** The door was less open, with the gripper near the handle’s lower portion (R0125–R0127).
+- **Step 4:** The door looked closed or nearly flush again, and the arm had moved away from the handle toward the left/lower workspace (R0132–R0134).
+
+The Planner correctly recognized partial opening followed by regression, but its step-1 assertion that the gripper had reached and grasped the handle was stronger than the mixed grasp feedback alone warranted (R0279–R0282).
+
+**Video evidence independently shows the same general failure pattern:** repeated approaches and withdrawals at 0–26.5 s; outward door movement at 29.15 s and a pronounced opening at 31.8 s; reduced opening by 34.45 s; and a return toward a closed-looking configuration by 55.65–63.6 s (R0004–R0028). These are video observations, not exact timestamps for the steps above.
+
+### 3. First manual recovery: step 5, followed by renewed skill attempts
+
+After detecting regression, the Planner refreshed the localization to approximately **(0.494, −1.152, 1.580)** and chose an open-gripper staging pose beside and below the handle (R0240–R0242; R0282–R0283).
+
+The step-5 `move_to` reached within **0.0105 m** of its target after 27 control steps and returned `ok:true`. The images show the arm repositioned below the handle; they do not show a resulting door opening. This was successful positioning, not task success (R0136–R0141).
+
+The next skill call, step 6, ended with the arm farther away and no detected grasp. Step 7 brought it back near the handle, but steps 7–8 still returned no grasp detection and no task success (R0143–R0162). The Planner continued because it interpreted the returned views as improved alignment, then acknowledged the lack of new door movement (R0284–R0287).
+
+In the video, approximately **68.9–92.75 s** contains substantial low or off-target arm motion while the door remains closed-looking. By **98.05–121.9 s**, the arm repeatedly returns to the handle region without a sustained opening (R0030–R0050). The first recovery therefore restored access only intermittently; it did not establish reliable manipulation.
+
+### 4. Intermittent reopening, then a prolonged plateau: steps 9–14
+
+At step 9, the door was slightly ajar and the gripper lay near the lower handle. The two finger positions were markedly asymmetric, approximately **0.040 and −0.0095**, compatible with unequal finger motion or a constraint. Neither those values nor the image identifies the contact force or proves a secure grasp (R0163–R0168).
+
+At step 10, the arm had withdrawn and the door again looked closed (R0174). Steps 11–12 recovered a small opening, but steps 13–14 did not retain or extend it consistently (R0181; R0188; R0195; R0202). All these skill endpoints reported no detected grasp and `success:false` (R0164–R0201).
+
+The Planner continued after apparent improvements and later acknowledged that the last two calls had not increased opening (R0288–R0293).
+
+The video makes the non-monotonic progress especially clear:
+
+- **124.55–127.2 s:** another outward opening.
+- **129.85–145.75 s:** the opening diminishes and the arm withdraws.
+- **153.7–166.95 s:** repeated near-handle poses with limited door motion.
+- **169.6–209.35 s:** a modest opening persists temporarily, then gradually diminishes while the gripper stays near the lower handle area (R0051–R0083).
+
+This later phase is not simply repeated failure to reach the cabinet. It is a **near-handle manipulation plateau with insufficient sustained outward motion**.
+
+### 5. Second manual recovery: step 15
+
+The Planner localized the visible handle again, obtaining a median near **(0.513, −1.145, 1.607)**, and requested a pose offset by approximately 0.12 m in the world-x direction, described as “in front” of the handle (R0262–R0264; R0294).
+
+Unlike the first manual move, this command returned **`ok:false` after 200 steps**, ending **0.0565 m** from the target. The achieved end-effector height was about 1.556 m rather than the requested 1.607 m (R0205–R0206). The reason for that shortfall is not recorded.
+
+Nevertheless, the step-15 images show a larger door opening than at step 14 (R0202; R0209–R0211). Thus, **a failed positioning command coincided with useful door displacement**. This contradicts any simple equation of tool failure with absence of physical progress. It also means the intended free-space repositioning cannot be assumed to have been contact-free.
+
+The video separately shows renewed opening at **212–217.3 s**, followed by renewed loss of angle (R0084–R0088).
+
+### 6. Final retries and termination: steps 16–17
+
+The Planner resumed the same skill twice. Both calls reached their chunk limit without a detected grasp or task success. The door opening diminished, and the final image shows the arm withdrawing leftward from a closed-looking or only minimally ajar door (R0213–R0225).
+
+The video’s final segment similarly shows diminishing opening through **222.6–249.1 s**, then withdrawal at **251.75 s** (R0088–R0099). Exact mechanical closure cannot be measured from these views.
+
+The run ended after **15 skill calls and two manual moves**, with no recorded reset. The Planner saved a report and invoked `finish` with status `stuck` (R0270–R0273). These are termination/reporting actions, not a later verification stage. Final benchmark feedback remained **`success:false`**, and the environment had not reported termination (R0222; R0269).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most supported process explanation: engagement did not produce sustained opening
+
+The robot could reach the correct handle region and move the door substantially, but repeatedly lost opening angle or stalled near the handle. This supports an engagement/trajectory-maintenance problem more strongly than complete target misidentification or inability to reach the cabinet.
+
+However, **“the grip slipped” remains a hypothesis**, not a directly measured mechanism. The Planner used that explanation (R0289), but the evidence also permits shallow hooking, one-sided contact, pushing against the handle or panel, or an unsuitable wrist trajectory. Door motion despite negative grasp detection shows that the grasp indicator does not capture every effective interaction.
+
+### Why did the door return?
+
+If engagement was released, passive door dynamics could have reduced the opening. Alternatively, subsequent robot motion could have pushed it back. Both are compatible with the images. No force or hinge-state evidence distinguishes passive return, active closing contact, or their combination.
+
+### Why did the second manual move stop short?
+
+Collision/contact, kinematic limitations, or controller convergence limits are plausible conditional explanations. The simultaneous door displacement makes interaction with the door/handle plausible, but does not establish which constraint prevented target attainment (R0206; R0209–R0211).
+
+### Planner decisions versus skill and tool behavior
+
+The Planner repeatedly selected the same full-task skill, sometimes after genuine progress and sometimes after a plateau. It made two explicit staging interventions but otherwise relied on continuation to recover (R0279–R0296). This documents limited strategic change, not proof that any particular alternative would have succeeded.
+
+Each **individual skill execution** applied 40 chunks of eight actions—320 actions—and returned `status:"cap"` with `ok:true`. The effective prompt stayed unchanged. These are completed capped executions, not successful cabinet openings (e.g., R0108; R0199; R0220). Likewise, `peak_lift` is not evidence of door-opening progress or an object lift.
+
+Offline raw records show `vla_desync:true` initially and after manual moves, then false after subsequent skill calls. Without documented semantics, this cannot be diagnosed as a persistent synchronization fault or assumed to have been Planner-visible (R0227; R0243–R0245; R0265–R0267).
+
+## Final synthesis
+
+**The task failed through repeated loss or stagnation of useful door-opening motion, not through complete absence of progress.** The robot reached the intended handle, opened the door intermittently, and recovered partial opening after setbacks. Neither the repeated skill continuations nor the two manual staging moves produced a sustained successful opening.
+
+Narrowly supported avoidance lessons are to distinguish **handle proximity from verified engagement**, **tool completion from task success**, and **temporary opening from retained progress**. Repeated unchanged calls should not be interpreted as recovery merely because the gripper remains near the handle. The evidence does not support prescribing a particular grip, force, hinge trajectory, or base adjustment as a verified remedy.

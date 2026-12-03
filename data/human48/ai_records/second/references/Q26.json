@@ -1,0 +1,409 @@
+{
+  "case_id": "Q26",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The first skill transferred the pan from the left counter into the left sink basin; sponge placement and water activation remained unfinished.",
+      "necessary_components": [
+        "The task requires placing both objects in the sink before turning on water.",
+        "The pan moves from the left counter to the left basin.",
+        "The sponge remains outside the sink and water is still off at this stage."
+      ],
+      "auxiliary_evidence": [
+        "Initial images show empty basins.",
+        "Initial progress flags are all false; step 1 reports only pan placement complete."
+      ],
+      "importance": "Establishes the starting situation, required order and first successful placement.",
+      "evidence": [
+        "TASK.json and R0001: task and ordering requirement.",
+        "R0104–R0106 and R0111–R0113: initial pan location, subsequent pan placement and sponge on the right counter.",
+        "R0102, R0108–R0109: initial progress and first-skill result.",
+        "R0004, R0007–R0012: visual transfer into the left basin."
+      ],
+      "time_scope": "tool_steps 0–1; independently, video PTS 0–17.15 s, with placement visible by 15 s. Exact cross-domain mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F01",
+        "F02"
+      ],
+      "unsupported_interpretations": []
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "The sponge was carried from the right counter into the sink region, initially registered in-sink while still held, and was subsequently released into the pan before the hand approached the faucet.",
+      "necessary_components": [
+        "Sponge transport follows pan placement and starts at the right counter.",
+        "The in-sink feedback at step 2 does not yet mean the sponge has been released.",
+        "The sponge remains in the pan in the left basin as the empty hand withdraws toward the faucet."
+      ],
+      "auxiliary_evidence": [
+        "Step 2 reports grasp_contact and grasped true alongside sponge_in_sink true.",
+        "Step 3 reports grasp_contact and grasped false despite grasp_detected remaining true; inspected pixels independently establish release."
+      ],
+      "importance": "Preserves the second placement and prevents premature interpretation of the progress predicate as completed release.",
+      "evidence": [
+        "R0111, R0014, R0016, R0018–R0020: right-counter pickup region and carried sponge approaching the pan.",
+        "R0115–R0120: simultaneous in-sink feedback and held-sponge state.",
+        "Video frames 680, 700, 720, 740, 760, 770, 780 and 800: release is obscured during lowering but the sponge remains in the pan as the hand withdraws.",
+        "R0122–R0123, R0125, R0127, R0023 and R0027: released placement and subsequent faucet-area approach."
+      ],
+      "time_scope": "tool_steps 1–3. Independently, video PTS approximately 17–49.3 s; release bracketed approximately 34–38.5 s. Exact release instant and cross-domain mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F03",
+        "F04"
+      ],
+      "unsupported_interpretations": []
+    },
+    {
+      "event_id": "K03",
+      "dimension": "MAIN",
+      "core_event": "Continued full-task skill attempts during the faucet phase failed to activate water while both objects remained placed.",
+      "necessary_components": [
+        "The same full-task skill is repeated after object placement.",
+        "Water remains off at the returned states.",
+        "The pan and sponge placements are preserved."
+      ],
+      "auxiliary_evidence": [
+        "The two calls each return status=cap after 40 chunks and 320 applied steps.",
+        "Their ok=true results describe tool execution, not successful faucet activation."
+      ],
+      "importance": "Identifies the first sustained lack of progress on the remaining task rather than a failure to place the objects.",
+      "evidence": [
+        "R0129–R0130 and R0136–R0137: repeated commands, capped results and unchanged progress.",
+        "R0132–R0133 and R0139–R0140: faucet-area hand configurations and preserved placement.",
+        "R0276–R0277: historical intent to continue faucet operation and then reassess."
+      ],
+      "time_scope": "tool_steps 4–5; corresponding action records at stream lines 289 and 323. No video-time assignment.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F05"
+      ],
+      "unsupported_interpretations": [
+        "The evidence establishes a specific physical reason for faucet nonactivation."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "A manual hand repositioning reached its requested target, but subsequent full-task skill retries still did not activate water.",
+      "necessary_components": [
+        "A manual move_to intervention changes the hand approach before skills resume.",
+        "The hand-position command succeeds.",
+        "The resumed skill attempts leave water off."
+      ],
+      "auxiliary_evidence": [
+        "Faucet-area back-projection precedes the intervention.",
+        "The move returns approximately 0.0054 m final position error.",
+        "Two subsequent skill calls end at their caps."
+      ],
+      "importance": "Distinguishes successful repositioning from unsuccessful task recovery.",
+      "evidence": [
+        "R0234–R0235 and R0277–R0279: localization and intended approach adjustment.",
+        "R0143–R0144 and R0146–R0147: reached hand target, resulting images and unchanged water progress.",
+        "R0150–R0151, R0157–R0158, R0153 and R0160: resumed skills without water activation."
+      ],
+      "time_scope": "tool_steps 5–8; intervention at stream line 387, resumed calls at 419 and 454. Video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F06"
+      ],
+      "unsupported_interpretations": [
+        "Reaching the requested position proves a usable lever-contact configuration."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "The closer-base navigation attempt changed the base pose but returned stuck just outside the requested distance tolerance.",
+      "necessary_components": [
+        "Navigation is attempted to improve the faucet approach.",
+        "The stored base pose moves closer between the preceding and resulting states.",
+        "Navigation nevertheless reports failure and stuck status outside its tolerance."
+      ],
+      "auxiliary_evidence": [
+        "The target is xy=[3.129,-0.121]; final distance is approximately 0.664 m versus a 0.65 m tolerance.",
+        "The result follows 300 steps.",
+        "The reported moved value of approximately 0.0045 m uses an internal start position different from the stored step-8 pose; it is not total step-to-step displacement."
+      ],
+      "importance": "Preserves a distinct failed recovery while avoiding the incorrect conclusion that the base never moved.",
+      "evidence": [
+        "R0156 and R0163: changed stored base position and orientation.",
+        "R0164 and R0244: navigation target, tolerance and stuck result.",
+        "R0162 and R0167–R0169: changed scene viewpoint after navigation.",
+        "R0281–R0283: intended closer approach and subsequent reassessment."
+      ],
+      "time_scope": "tool_steps 8–9; navigation result at stream line 520. No exact video alignment.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F07"
+      ],
+      "unsupported_interpretations": [
+        "A particular collision or obstruction caused the navigation failure."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "MAIN",
+      "core_event": "After navigation, control switched from rldx_skill to rldx_arm for further faucet attempts, without water activation.",
+      "necessary_components": [
+        "The control-mode change follows the navigation attempt.",
+        "Arm-skill attempts continue the original task.",
+        "Water remains off after those attempts."
+      ],
+      "auxiliary_evidence": [
+        "Wrist-camera back-projection precedes the mode change.",
+        "The two arm calls return capped results with base_clip=0.1.",
+        "The recorded base drift is nonzero."
+      ],
+      "importance": "Shows another recovery strategy was tried rather than uninterrupted repetition of the original control mode.",
+      "evidence": [
+        "R0246–R0247 and R0168: wrist-camera localization query and associated view.",
+        "R0171–R0172 and R0178–R0179: arm-mode calls and unchanged water progress.",
+        "R0174–R0175 and R0181–R0182: resulting hand configurations.",
+        "R0284–R0285: historical faucet-operation intent."
+      ],
+      "time_scope": "tool_steps 9–11; stream lines 556–617. Video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F08"
+      ],
+      "unsupported_interpretations": [
+        "Arm mode immobilized the base.",
+        "Back-projected points establish actual lever engagement."
+      ]
+    },
+    {
+      "event_id": "K07",
+      "dimension": "MAIN",
+      "core_event": "A manual faucet approach failed to reach its target, followed by a successful upward hand movement that still did not activate water.",
+      "necessary_components": [
+        "The approach was intended to place closed fingers beside the faucet lever and returned unsuccessful.",
+        "A subsequent command actually raises the end effector.",
+        "Water remains off after the upward movement; lever engagement is not established."
+      ],
+      "auxiliary_evidence": [
+        "The approach ends approximately 0.021 m from its target after 200 steps.",
+        "Recorded end-effector height increases approximately 0.108 m.",
+        "The upward move returns ok=true."
+      ],
+      "importance": "Separates unsuccessful approach, successful hand motion and unsuccessful faucet actuation.",
+      "evidence": [
+        "R0184–R0186: approach command, resulting pose and water progress.",
+        "R0191–R0193: raised end-effector pose, successful move result and water still off.",
+        "R0188–R0190 and R0195–R0197: faucet-area proximity and changed hand position, without verified contact.",
+        "R0287–R0288: historical closed-finger approach and upward-test intentions."
+      ],
+      "time_scope": "tool_steps 12–13; stream lines 694 and 721. No video-time assignment.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F09"
+      ],
+      "unsupported_interpretations": [
+        "The hand necessarily collided with or lifted the lever.",
+        "Successful end-effector movement means successful faucet actuation."
+      ]
+    },
+    {
+      "event_id": "K08",
+      "dimension": "MAIN",
+      "core_event": "Renewed arm-skill attempts after the manual trial did not recover the faucet phase; the execution ended with both objects placed and water still reported off.",
+      "necessary_components": [
+        "Arm skills resume after the manual upward trial.",
+        "The sponge remains in the pan in the left sink basin.",
+        "The last recorded progress leaves water activation incomplete."
+      ],
+      "auxiliary_evidence": [
+        "Both final arm calls reach the 40-chunk cap.",
+        "Final success feedback is false.",
+        "No water stream is visible in the inspected late images."
+      ],
+      "importance": "Establishes the final partial outcome and failure of the last recovery attempt without implying loss of earlier progress.",
+      "evidence": [
+        "R0199–R0200 and R0206–R0208: resumed arm calls and final progress/success feedback.",
+        "R0202–R0203 and R0209–R0211: late state images preserve the sponge-in-pan relationship.",
+        "R0090, R0094, R0098 and R0099: independently sampled late video shows the same placement."
+      ],
+      "time_scope": "tool_steps 14–15; stream lines 760–790. Independently, late video samples span 184.35–203.65 s. Exact mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F10"
+      ],
+      "unsupported_interpretations": [
+        "Sampled endpoints exclude every possible transient water state between observations."
+      ]
+    },
+    {
+      "event_id": "K09",
+      "dimension": "LOCAL",
+      "core_event": "The hand made a substantial rightward excursion away from the faucet, left the image, then returned over the right basin toward the faucet.",
+      "necessary_components": [
+        "Rightward withdrawal away from the faucet region.",
+        "The hand passes beyond the right image boundary.",
+        "The hand reappears and returns toward the sink and faucet."
+      ],
+      "auxiliary_evidence": [
+        "Adjacent samples refine the out-of-view interval to approximately 98–100 s and reappearance to approximately 101–102 s."
+      ],
+      "importance": "Captures a visible interruption and return in the manipulation trajectory, rather than portraying continuous faucet engagement.",
+      "evidence": [
+        "R0046–R0055: retreat, disappearance and return sequence.",
+        "Video frames 1960, 1980, 2000, 2020, 2040, 2160 and 2180: neighboring samples confirm the excursion and return."
+      ],
+      "time_scope": "Native video PTS approximately 90–109.35 s only. Tool-step attribution unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "S01"
+      ],
+      "unsupported_interpretations": [
+        "The excursion proves target confusion, collision or a particular controller failure."
+      ]
+    },
+    {
+      "event_id": "K10",
+      "dimension": "BOUNDARY",
+      "core_event": "Offline wrappers show vla_desync changing around manual interventions and subsequent skills, but its implementation meaning and causal relevance remain unresolved.",
+      "necessary_components": [
+        "The flag is set after manual interventions and cleared following subsequent skill calls.",
+        "Observed flag changes must be distinguished from an established synchronization mechanism or explanation of faucet failure."
+      ],
+      "auxiliary_evidence": [
+        "True values occur at steps 6, 9, 12 and 13; subsequent false values occur at steps 7, 10 and 14.",
+        "The wrapper also reports true at step 0."
+      ],
+      "importance": "Prevents a recorded marker from becoming an unsupported diagnosis or an unsupported claim of internal recovery.",
+      "evidence": [
+        "R0233, R0237, R0239, R0241, R0245, R0249, R0251, R0257, R0259 and R0261: confirmed flag sequence around action types.",
+        "R0215: initial true marker.",
+        "R0003: no recorded action-frame cursor or per-frame tool identifier; it does not define vla_desync."
+      ],
+      "time_scope": "tool_steps 5–14 and associated stream lines 323–760; step 0 is contextual. No video-time assignment.",
+      "assessability": "UNRESOLVED",
+      "old_ids": [
+        "S02"
+      ],
+      "unsupported_interpretations": [
+        "The flag proves image/action timestamp misalignment caused faucet failure.",
+        "The supplied evidence establishes frame-history invalidation followed by reseeding or rebuilding.",
+        "Offline wrapper fields necessarily reflect Planner knowledge."
+      ]
+    }
+  ],
+  "old_mapping": [
+    {
+      "old_id": "F01",
+      "action": "MERGE",
+      "new_ids": [
+        "K01"
+      ],
+      "reason": "Keep task order and initial pan location with the first transfer; initial boolean values are verification, not separate required facts."
+    },
+    {
+      "old_id": "F02",
+      "action": "MERGE",
+      "new_ids": [
+        "K01"
+      ],
+      "reason": "Combine baseline and first placement while preserving destination and remaining work."
+    },
+    {
+      "old_id": "F03",
+      "action": "MERGE",
+      "new_ids": [
+        "K02"
+      ],
+      "reason": "Combine sponge transport and release, retaining the consequential held-but-in-sink intermediate state."
+    },
+    {
+      "old_id": "F04",
+      "action": "MERGE",
+      "new_ids": [
+        "K02"
+      ],
+      "reason": "Complete the sponge-placement sequence and retain subsequent faucet approach; release timing remains bracketed."
+    },
+    {
+      "old_id": "F05",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K03"
+      ],
+      "reason": "Retain repeated faucet nonactivation; exact call budgets and raw flags are auxiliary."
+    },
+    {
+      "old_id": "F06",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K04"
+      ],
+      "reason": "Retain reached hand target followed by failed recovery; numerical error does not need repetition."
+    },
+    {
+      "old_id": "F07",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K05"
+      ],
+      "reason": "Retain actual pose change and stuck outcome outside tolerance; coordinates and distances verify this distinction."
+    },
+    {
+      "old_id": "F08",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K06"
+      ],
+      "reason": "Retain ordered control-mode change and failed recovery; localization details and base_clip are auxiliary."
+    },
+    {
+      "old_id": "F09",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K07"
+      ],
+      "reason": "Retain failed approach, upward hand movement and nonactivation without claiming lever contact."
+    },
+    {
+      "old_id": "F10",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K08"
+      ],
+      "reason": "Retain final retries and partial outcome, separating visual placement from water/success feedback."
+    },
+    {
+      "old_id": "S01",
+      "action": "RETAIN",
+      "new_ids": [
+        "K09"
+      ],
+      "reason": "Pixels confirm a substantial withdrawal and return, distinct from the MAIN recovery summaries."
+    },
+    {
+      "old_id": "S02",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K10"
+      ],
+      "reason": "Retain observed flag transitions and the evidence boundary; remove the unsourced implementation definition and mark semantics unresolved."
+    }
+  ],
+  "viewed_evidence": [
+    "TASK.json read directly; supplied original task, alignment, action/result, robot-pose, progress and historical intent records inspected.",
+    "Direct read_records checks: R0108–R0109, R0115–R0116, R0122–R0123, R0129–R0130, R0136–R0137, R0143–R0144, R0150–R0151, R0156–R0158, R0163–R0164, R0171–R0172, R0178–R0179, R0184–R0186, R0191–R0193, R0199–R0200, R0206–R0208, R0215, R0233, R0237, R0239, R0241, R0245, R0247, R0249, R0251, R0257, R0259, R0261 and R0263.",
+    "Original state pixels viewed: R0104–R0106, R0111–R0113, R0118–R0120, R0125, R0127, R0132–R0133, R0139–R0140, R0146–R0147, R0153, R0160–R0162, R0167–R0169, R0174–R0175, R0181–R0182, R0188–R0190, R0195–R0197, R0202–R0203 and R0209–R0211.",
+    "Indexed video pixels viewed: R0004, R0007–R0012, R0014, R0016, R0018–R0020, R0023, R0027, R0046–R0055, R0090, R0094, R0098 and R0099.",
+    "Additional original video frames viewed: 680, 700, 720, 740, 760, 770, 780, 800, 1960, 1980, 2000, 2020, 2040, 2160 and 2180."
+  ],
+  "limitations": [
+    "Video PTS, tool steps and stream/wall-clock locations remain separate; frame zero is not established as the reset state.",
+    "Visual review used selected original 256×256 images and neighboring frames, not every video frame. Arm occlusion limits contact and release timing judgments.",
+    "Water and completion feedback are not pixel evidence; sampled images cannot exclude all intervening transient states.",
+    "Continuous depth, audio, contact force, precise 3D scene graph and an original fixed complete subgoal plan are unavailable.",
+    "Lever engagement, physical causes of failed actuation/navigation and the implementation semantics of vla_desync remain unresolved.",
+    "Historical Planner text supports intent, not physical truth. Embedded prior-execution memory/recipe and generated audit/finish summaries were not used as factual support."
+  ],
+  "protocol_issues": []
+}

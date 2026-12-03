@@ -1,0 +1,193 @@
+{
+  "case_id": "C172",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot grasps and removes the task lid from an upper cabinet shelf; the saucepan is already on the stove burner.",
+      "necessary_components": [
+        "The manipulated object is the task lid, initially separate from the saucepan on an upper shelf.",
+        "The lid is successfully taken into the gripper and removed from the shelf.",
+        "The saucepan-on-burner condition is already satisfied rather than achieved by this manipulation."
+      ],
+      "auxiliary_evidence": [
+        "The lid is a gray disk with a black central knob.",
+        "Tool steps 1 and 2 report a held object named saucepan_auxiliary; this identifier does not mean the saucepan body was lifted.",
+        "Several approaches near the lid precede its removal."
+      ],
+      "importance": "Establishes the starting relationship and genuine acquisition progress before the later failure.",
+      "evidence": [
+        "R0104-R0106: initial shelf lid.",
+        "R0111-R0113 and R0118-R0120: lid at the gripper and subsequently empty shelf.",
+        "R0108 and R0115: positive grasp/contact feedback.",
+        "R0102 and R0164: saucepan already on burner.",
+        "Video R0004-R0019: approach and shelf extraction."
+      ],
+      "time_scope": "Tool steps 0-2; video approximately 0-18 seconds covers approach and extraction. Exact video-to-tool mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The saucepan itself was picked up.",
+        "The reported peak_lift is an exact measurement of lid displacement."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "While repositioning away from the shelf toward the stove, the robot loses the carried lid; it falls below the gripper and ends up on the floor beside the oven instead of covering the saucepan.",
+      "necessary_components": [
+        "The previously acquired lid is carried away from the shelf during repositioning.",
+        "The lid separates from the gripper and descends before placement.",
+        "Its subsequent location is the floor near the oven, not the saucepan."
+      ],
+      "auxiliary_evidence": [
+        "Step 2 reports the lid held, whereas step 3 reports no current grasp or contact.",
+        "At step 3, grasp_detected remains true despite grasped being false.",
+        "Later localization returns a near-floor height of approximately 0.08 m."
+      ],
+      "importance": "Identifies the decisive loss of progress and the new recovery problem.",
+      "evidence": [
+        "R0118-R0119: lid still carried after withdrawal from the shelf.",
+        "Original video frames 852-860, especially 855-858: lid visibly descends beneath the gripper.",
+        "R0115 versus R0122: held-to-unheld feedback transition.",
+        "R0147, R0154 and R0160-R0161: matching lid on the floor beside the oven.",
+        "R0188: final near-floor localization."
+      ],
+      "time_scope": "Held at tool step 2 and unheld at step 3; floor location directly visible by step 6. Video descent occurs approximately 42.7-43.0 seconds, with floor impact occluded. Exact cross-clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A specific friction failure, collision or commanded release is established as the cause.",
+        "The retained grasp_detected value proves continued holding at step 3."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "After losing the lid, the robot continues the same arm routine repeatedly without reacquiring it.",
+      "necessary_components": [
+        "The arm-routine continuations occur after the held-to-unheld transition.",
+        "These continuations fail to restore contact or a held lid."
+      ],
+      "auxiliary_evidence": [
+        "Two subsequent rldx_arm calls return no grasp/contact and status cap.",
+        "The end effector remains around cabinet/stovetop working height at the returned states."
+      ],
+      "importance": "Shows that the robot does not stop immediately after the drop and that unchanged continuation fails before a different recovery is attempted.",
+      "evidence": [
+        "R0122: preceding loss of current grasp.",
+        "R0129 and R0136: repeated arm commands with no grasp/contact.",
+        "R0132-R0134 and R0139-R0141: returned scene and empty-gripper views.",
+        "R0200-R0202: contemporaneous statements identifying unsuccessful continuation."
+      ],
+      "time_scope": "Tool steps 4-5, following step 3; command-result stream lines 296 and 336. Video mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "An ok return means the lid was recovered or the task completed."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "With the main camera obstructed by a cabinet door, the robot lowers its empty arm; the changed wrist view exposes the previously dropped lid and enables a revised recovery attempt.",
+      "necessary_components": [
+        "After unsuccessful arm continuations, the cabinet door obstructs the main view.",
+        "A deliberate downward motion actually lowers the empty end effector.",
+        "The resulting wrist view provides new visual access to the dropped lid before the next recovery tactic."
+      ],
+      "auxiliary_evidence": [
+        "The commanded downward displacement is 0.20 m, with returned end-effector height changing from approximately 1.45 to 1.26 m.",
+        "A wrist-camera localization of the saucepan precedes the lowering.",
+        "The controller explicitly states that the lowered wrist view reveals the lid."
+      ],
+      "importance": "Preserves the meaningful viewpoint and recovery-state change, distinct from the floor destination already established in K02.",
+      "evidence": [
+        "R0139 and R0146: cabinet-obstructed main view before and after lowering.",
+        "R0140 versus R0147: wrist view changes from stovetop to lower oven/floor area.",
+        "R0143 and R0182: successful downward motion.",
+        "R0202-R0204: stated restaging rationale and subsequent recognition of the lid."
+      ],
+      "time_scope": "Tool steps 5-6; stream lines 381-474 contain the observation, lowering and revised intent. Exact video mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The cabinet physically immobilized the robot.",
+        "The lowering itself recovered the lid."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "LOCAL",
+      "core_event": "After lowering the arm, the robot switches to the announced full-body recovery routine, but repeated attempts still fail to regain the lid.",
+      "necessary_components": [
+        "The recovery tactic changes after the downward restage, from the earlier arm routine to the full-body attempt.",
+        "The new routine is continued rather than immediately abandoned.",
+        "Neither returned attempt establishes renewed contact or a grasp of the lid."
+      ],
+      "auxiliary_evidence": [
+        "The command changes from rldx_arm to rldx_skill.",
+        "Two calls return status cap with no grasp/contact.",
+        "Wrist images continue to show separation between the robot and the lid."
+      ],
+      "importance": "Distinguishes a failed change of recovery strategy from merely repeating the original action.",
+      "evidence": [
+        "R0204-R0205: explicit full-body recovery intent and continuation.",
+        "R0150 and R0157: changed command and unsuccessful grasp/contact feedback.",
+        "R0154 and R0161: lid remains separate from the gripper."
+      ],
+      "time_scope": "Tool steps 7-8; command-result stream lines 479 and 517, after step 6. Exact video mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Changing the routine guarantees a controller reset or any particular internal recovery mechanism."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "MAIN",
+      "core_event": "The execution ends explicitly as stuck, with no accepted lid placement and the saucepan still uncovered on its burner.",
+      "necessary_components": [
+        "The terminal disposition is stuck, not successful completion.",
+        "Final task feedback reports the lid-placement condition unsatisfied.",
+        "The saucepan remains on the burner and visibly uncovered."
+      ],
+      "auxiliary_evidence": [
+        "All recorded task-progress states leave lid_on_saucepan false.",
+        "Final success is false.",
+        "The finish result records termination of the attempt; it is not visual proof or successful task acceptance."
+      ],
+      "importance": "Establishes the final outcome without confusing successful tool execution with successful task completion.",
+      "evidence": [
+        "R0158-R0159 and R0186: final task-progress and success feedback.",
+        "R0160-R0162 and video R0099: uncovered saucepan on the stove.",
+        "R0191-R0192, stream line 607: explicit finish with status stuck."
+      ],
+      "time_scope": "Final tool state 8 and finish at stream line 607; final video frame 2282 at 114.1 seconds independently supports the visible endpoint. Exact clock alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The task succeeded because individual motion calls returned ok.",
+        "Faster boiling was demonstrated."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json and the supplied original record index, including task, state feedback, commands, localizations, contemporaneous robot text and finish records.",
+    "Tool read_records checks: R0108, R0115, R0122, R0129, R0136, R0143, R0150, R0157, R0164, R0178, R0180, R0182, R0184, R0186, R0188, R0191-R0192 and R0202-R0204.",
+    "All three original state-camera images at tool steps 0-8: R0104-R0106, R0111-R0113, R0118-R0120, R0125-R0127, R0132-R0134, R0139-R0141, R0146-R0148, R0153-R0155 and R0160-R0162.",
+    "Original video images R0004-R0019, R0024, R0029, R0031-R0044, R0049, R0054, R0059, R0064, R0069, R0074, R0079, R0084, R0089, R0094 and R0099.",
+    "Additional decoded original video frames: 720-950 at increments of 10; 841-859 at increments of 2; 852-868 at increments of 2; and 874. Video metadata was also inspected."
+  ],
+  "limitations": [
+    "Video PTS, tool steps and stream/wall time are separate clocks with unknown exact alignment.",
+    "The physical cause of lid separation is UNRESOLVED. The execution's own word slipped does not independently establish a friction, collision or release mechanism.",
+    "The floor impact is occluded in inspected frames; visible descent and subsequent floor views establish the transition without resolving exact landing contact.",
+    "Low-resolution images and substantial cabinet occlusion limit continuous visual verification. Continuous depth, force, audio and precise 3D scene information are unavailable.",
+    "Feedback identifiers and flags are not pixel evidence. No unsupported implementation meaning is assigned to grasp_detected or vla_desync, and offline records are not automatically treated as controller knowledge.",
+    "Water temperature and boiling-rate improvement were not established."
+  ],
+  "protocol_issues": []
+}

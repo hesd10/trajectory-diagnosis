@@ -1,0 +1,169 @@
+{
+  "case_id": "C287",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The initial attempt approached the whisk on the upper shelf but withdrew without acquiring it, despite continuation of the same drawer-placement instruction.",
+      "necessary_components": [
+        "The task concerned a whisk and a long wooden utensil on the shelf above the counter, with the open drawer as the instructed destination.",
+        "The initial manipulation targeted the whisk handle.",
+        "The gripper approached the handle, then withdrew; the returned states reported no detected grasp."
+      ],
+      "auxiliary_evidence": [
+        "Two full-task skill calls ended at their execution caps.",
+        "A bottle beside the utensils helps identify the shelf but is not a required task object."
+      ],
+      "importance": "Establishes the actual acquisition target and distinguishes unsuccessful reaching from progress toward drawer placement.",
+      "evidence": [
+        "R0001: task instruction.",
+        "R0104-R0106: initial shelf arrangement; the navigation image clearly shows both utensils.",
+        "R0111-R0112 versus R0118-R0120: approach to the whisk followed by withdrawal, with the utensils still on the shelf.",
+        "R0174 and R0176, stream lines 194 and 234: unchanged task instruction, capped calls and negative grasp feedback.",
+        "R0004-R0008 and R0028-R0032: video approach and subsequent withdrawal."
+      ],
+      "time_scope": "Tool steps 0-2; corresponding visual pattern appears during approximately 0-32 video seconds. Exact video-to-tool mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The endpoint grasp flags alone prove that no transient contact occurred anywhere within either call."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "A measured staging correction successfully repositioned the gripper above and in front of the whisk handle, but renewed skill attempts still failed to acquire it.",
+      "necessary_components": [
+        "The whisk handle was re-localized after the initial unsuccessful attempt.",
+        "A separate positioning move successfully raised and advanced the gripper to a staging position above and in front of that handle.",
+        "The same full-task skill was then resumed and continued.",
+        "The gripper lowered toward the whisk but remained open at the returned states, without a detected grasp."
+      ],
+      "auxiliary_evidence": [
+        "The positioning move reported approximately 8 mm final error.",
+        "The handle was clearly visible near the center of the staged wrist image.",
+        "The raw desynchronization flag changed around the positioning move; its implementation or causal effect is not established."
+      ],
+      "importance": "Shows a substantive recovery attempt that succeeded geometrically but did not solve acquisition, rather than an entirely unchanged sequence of retries.",
+      "evidence": [
+        "R0178: renewed handle-position measurements at tool step 2.",
+        "R0180: successful positioning command and resulting higher end-effector position at step 3.",
+        "R0125-R0126: staged arm and wrist view of the whisk.",
+        "R0132-R0133 and R0139-R0141: subsequent lowered approaches with the whisk still on the shelf.",
+        "R0182 and R0184: resumed task calls with negative grasp feedback."
+      ],
+      "time_scope": "Tool steps 2-5, stream lines 271-381, after K01 and before the scripted fallback. Exact video correspondence is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Successful staging constituted a successful grasp.",
+        "The desynchronization flag identifies the physical cause of the unsuccessful retries."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "The wrist-localized scripted grasp fallback failed during its approach, leaving the whisk unacquired while the robot's pose and base position shifted.",
+      "necessary_components": [
+        "The fallback targeted the same whisk handle using fresh wrist measurements.",
+        "The scripted grasp reported failure at the approach stage, not a successful grasp followed by a drop.",
+        "The returned gripper remained open and the whisk remained on the shelf.",
+        "The robot's base position and viewing pose changed during this attempt."
+      ],
+      "auxiliary_evidence": [
+        "The approach returned after 200 steps with approximately 7.3 cm reported final distance.",
+        "The recorded base translation between steps 5 and 6 was approximately 6 cm."
+      ],
+      "importance": "Identifies the distinct failure stage of the fallback and the changed pose that prompted further perception and recovery decisions.",
+      "evidence": [
+        "R0186: wrist measurements used for the fallback target.",
+        "R0188: scripted_grasp command, approach-stage failure and returned robot state.",
+        "R0184 versus R0188: base-position and orientation changes.",
+        "R0140-R0141 versus R0146-R0148: changed viewpoint, open gripper and whisk still on the shelf.",
+        "R0062-R0065 and R0068-R0072: video shows the higher, more upright arm posture without visible utensil transport."
+      ],
+      "time_scope": "Tool steps 5-6, stream lines 419-455. The comparable video posture change is visible around 65.55-76.9 seconds, without an exact tool-frame join.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A reach limit, collision or particular controller defect is the established cause of the approach failure."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "After the failed fallback, the robot abandoned a proposed forward adjustment and tried the arm-focused skill; the empty arm withdrew downward and later rose again without acquiring a utensil.",
+      "necessary_components": [
+        "Following re-localization, a navigation-view floor-height query returned no matches.",
+        "The recorded decision was to use an arm-focused retry rather than the proposed forward-base adjustment.",
+        "The arm first withdrew to a lower position away from the shelf, then rose toward the shelf region during the follow-up.",
+        "Neither returned arm-skill state reported a grasp."
+      ],
+      "auxiliary_evidence": [
+        "The floor-height query covered heights from 0 to 0.12 m.",
+        "The arm calls reported a base constraint parameter but also nonzero base drift; the base was not literally motionless."
+      ],
+      "importance": "Explains the final recovery choice and prevents the late withdrawal and upward motion from being mistaken for utensil transport.",
+      "evidence": [
+        "R0190-R0192: renewed wrist localization and empty floor-height query result.",
+        "R0148: navigation image shows the shelf and counter, without exposed walkable floor ahead.",
+        "R0213-R0214: contemporaneous proposal and subsequent decision, used as evidence of intent rather than physical diagnosis.",
+        "R0194 and R0196: arm-focused calls and negative grasp feedback.",
+        "R0153-R0154 versus R0160-R0161: lower withdrawn arm followed by a higher pose.",
+        "R0073-R0076 and R0092-R0096, R0098-R0099: video withdrawal and late rise."
+      ],
+      "time_scope": "After tool step 6 through step 8, stream lines 496-578. Video independently shows withdrawal around 78-81 seconds and a late rise around 100-107.4 seconds; exact mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The empty query proves that no traversable floor exists outside the observed region.",
+        "The arm-focused mode kept the physical base completely fixed."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "The execution ended stuck, with both utensils still on the shelf and drawer placement unachieved according to the final task feedback.",
+      "necessary_components": [
+        "The final images still show the whisk and long wooden utensil on the source shelf.",
+        "Final task feedback reports that the utensil-in-drawer condition and overall success were not achieved.",
+        "The execution explicitly finished with status stuck after the unsuccessful recovery attempts."
+      ],
+      "auxiliary_evidence": [
+        "The final recorded environment state was tool step 8.",
+        "The environment termination flag remained false even though the execution issued a finish command."
+      ],
+      "importance": "Separates the observed final object disposition, formal task outcome and execution stopping status.",
+      "evidence": [
+        "R0106 versus R0162: both identifiable utensils are on the shelf initially and finally.",
+        "R0160-R0161 and R0099: final arm and shelf views.",
+        "R0158-R0159 and R0196: final placement and success feedback.",
+        "R0199-R0200, stream line 623: finish command and returned stuck status."
+      ],
+      "time_scope": "Final tool step 8 and subsequent finish at stream line 623; final video frame 2148 at 107.4 seconds is a separate clock.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The task completed because individual skill calls returned ok.",
+        "The final feedback is itself a visual inspection of the drawer interior."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json read completely; supplied task, alignment, action, feedback and contemporaneous execution records inspected.",
+    "Raw records retrieved directly: R0174, R0176, R0178, R0180, R0182, R0184, R0186, R0188, R0190-R0192, R0194, R0196, R0199-R0200, R0213-R0214.",
+    "Original state-image pixels viewed: R0104-R0106, R0111-R0112, R0118-R0120, R0125-R0126, R0132-R0133, R0139-R0141, R0146-R0148, R0153-R0155, R0160-R0162.",
+    "Original video-frame pixels viewed: R0004-R0008, R0012, R0016, R0020, R0024, R0028-R0036, R0040, R0044, R0048, R0052, R0056, R0060-R0065, R0068-R0076, R0080, R0084, R0088, R0092-R0096, R0098-R0099."
+  ],
+  "limitations": [
+    "Video was sampled across the execution, not inspected frame by frame; transient occluded contact cannot be excluded.",
+    "Video presentation time, tool steps and stream lines have no exact recorded alignment.",
+    "The viewed images do not provide an adequate unobstructed inspection of the drawer interior. Final shelf disposition and task feedback are separate evidence layers.",
+    "Continuous depth, contact forces, complete simulator states and a precise 3D scene graph are unavailable; the physical cause of acquisition failure remains unresolved.",
+    "Object identities are visually tracked utensil categories, not verified simulator object identifiers.",
+    "Historical robot explanations were not treated as established physical causes. Embedded cross-task memory and the saved self-summary were not used to establish reference events."
+  ],
+  "protocol_issues": []
+}

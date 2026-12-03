@@ -1,0 +1,161 @@
+{
+  "case_id": "C078",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot grasps the loaded pan and lifts it from the stove.",
+      "necessary_components": [
+        "The manipulated object is the task pan, initially on the stove with the vegetable inside.",
+        "The robot achieves a grasp and raises the pan before transporting it toward the plate."
+      ],
+      "auxiliary_evidence": [
+        "The vegetable is visually distinctive and orange.",
+        "Feedback identifies the grasped object as vegetable_container and reports positive grasp/contact."
+      ],
+      "importance": "Establishes genuine initial progress rather than an execution that never acquired the pan.",
+      "evidence": [
+        "R0105-R0106: initial pan and vegetable on the stovetop.",
+        "R0111-R0112: raised pan and handle at the gripper.",
+        "R0178 and R0186: transition from pan-on-stove to a reported grasp with the pan off the stove.",
+        "Original video frames 120,160,200,240,300,320: approach and upward pan movement."
+      ],
+      "time_scope": "Tool steps 0-1; video observations within approximately 0-16 s. Exact video-to-tool mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": []
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "The robot moves the pan rightward to the plate area, then disengages without completing the vegetable transfer.",
+      "necessary_components": [
+        "After lifting, the pan moves from the stove toward the plate on the adjacent right-hand countertop.",
+        "The pan ends upright and overlapping the plate in the camera projection, no longer held by the robot.",
+        "The visible vegetable remains inside the pan rather than being dumped onto the plate."
+      ],
+      "auxiliary_evidence": [
+        "At step 2, grasp_detected remains positive but current grasp/contact feedback is negative; this does not establish continued holding.",
+        "The gripper subsequently withdraws while the pan remains stationary."
+      ],
+      "importance": "Separates transporting the loaded pan from the requested pouring operation and identifies the transition that creates the need to re-grasp.",
+      "evidence": [
+        "R0119 and R0126: upright loaded pan above/overlapping the plate in wrist views.",
+        "R0188: current grasp absent and vegetable-on-plate condition unmet at step 2.",
+        "Original video frames 320,400,420,440,460,480,500,520,560,580,600,620,640,650,660,680,700: rightward transport, intervening occlusion and withdrawal leaving the pan at the plate area."
+      ],
+      "time_scope": "Tool steps 1-3, with loss of current holding reported by step 2; video approximately 16-35 s brackets transport and withdrawal. Exact release instant and cross-clock mapping are unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Projection overlap proves that the plate physically supports the pan.",
+        "The disengagement was necessarily an accidental slip or necessarily a deliberate placement.",
+        "Moving the pan over the plate constitutes a completed pour."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "After stalled continuations, an open-gripper arm restaging move succeeds geometrically but does not restore a pan grasp.",
+      "necessary_components": [
+        "Repeated full-task continuations first fail to regain the pan or advance the transfer.",
+        "The robot re-localizes the handle and moves the open gripper to a staging point above it.",
+        "Subsequent full-task attempts still fail to secure the pan; the vegetable remains inside."
+      ],
+      "auxiliary_evidence": [
+        "The intended staging clearance is approximately 15 cm above the localized handle.",
+        "The move reports reaching its target, whereas later grasp feedback remains negative.",
+        "The gripper closes during the renewed attempts without a reported grasp."
+      ],
+      "importance": "Shows an actual recovery intervention and distinguishes successful arm positioning from successful recovery of the task.",
+      "evidence": [
+        "R0192 and R0194: stalled continuations without detected grasp or task progress.",
+        "R0133, R0196 and R0230: handle view, localization and stated above-handle staging intention.",
+        "R0198 and R0139-R0140: executed open-gripper move and changed arm position.",
+        "R0200, R0202, R0146-R0147 and R0153-R0154: renewed attempts without grasp recovery, with the vegetable still in the pan."
+      ],
+      "time_scope": "Tool steps 3-7; localization and restaging at stream lines 443-490, followed by attempts at lines 528 and 563. No exact video-time join is asserted.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Reaching the staging coordinate means the pan was recovered.",
+        "A closed gripper alone demonstrates a grasp."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "A subsequent base approach changes the robot's heading but fails to reach the requested approach distance.",
+      "necessary_components": [
+        "This base repositioning follows the unsuccessful arm-restaging recovery and targets an approach toward the pan area.",
+        "The robot changes heading/viewpoint.",
+        "Navigation finishes outside the requested distance tolerance, so the intended closer approach is not achieved."
+      ],
+      "auxiliary_evidence": [
+        "Returned distance is approximately 0.78 m against a 0.60 m tolerance.",
+        "Navigation reports failure despite its stuck flag being false.",
+        "The new agent view exposes both pan and plate more clearly."
+      ],
+      "importance": "Prevents interpreting the second recovery intervention as a successfully achieved approach and explains the changed geometry of later attempts.",
+      "evidence": [
+        "R0206: navigation target, unmet tolerance and changed base orientation.",
+        "R0153 compared with R0160 and R0162: changed viewpoint with pan and plate visible.",
+        "Original video frames 1900,1940,1960,2000: heading/viewpoint transition."
+      ],
+      "time_scope": "Tool step 8, stream line 651; viewpoint transition visible around video 95-100 s. Exact clock mapping remains unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The navigation failure proves a collision or mechanical obstruction.",
+        "The navigation stuck flag determines the execution's final status."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "Further attempts from the changed heading do not recover the pan, and the execution ends stuck with both requested outcomes unfinished.",
+      "necessary_components": [
+        "After base repositioning, renewed full-task attempts still do not establish a pan grasp.",
+        "At the endpoint, the vegetable remains in the pan and the pan remains at the plate-side counter rather than returned to the stove.",
+        "Task-success feedback remains negative, and the execution explicitly finishes with status stuck."
+      ],
+      "auxiliary_evidence": [
+        "Controller calls return normally at their cap; tool-level success is not task completion.",
+        "The last environment result is not marked terminated; the separate finish call ends the execution."
+      ],
+      "importance": "Defines the final outcome and shows that neither recovery intervention ultimately enabled pouring or stove return.",
+      "evidence": [
+        "R0212 and R0214: post-navigation attempts without grasp, with vegetable-on-plate and pan-on-stove conditions unmet and success false.",
+        "R0167-R0168 and R0174-R0175: loaded pan remains off the stove at the plate area.",
+        "Original video frames 2300,2400,2500,2600,2700,2800,2884: final arm activity without pan recovery.",
+        "R0217-R0218: explicit finish status stuck; their narrative summaries are not used as independent physical evidence."
+      ],
+      "time_scope": "Tool steps 9-10 and finish at stream line 825; final video observations approximately 115-144.2 s. Exact video-to-tool mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Normal controller return establishes task completion.",
+        "The robot later returned the pan to the stove beyond the supplied endpoint."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json read completely; supplied task, record index and alignment metadata inspected.",
+    "Raw records retrieved: R0178, R0186, R0188, R0192, R0194, R0196, R0198, R0200, R0202, R0206, R0212, R0214, R0217, R0218 and R0230.",
+    "Original state-image pixels viewed: R0104-R0106, R0111-R0112, R0118-R0120, R0125-R0126, R0132-R0133, R0139-R0140, R0146-R0147, R0153-R0154, R0160-R0162, R0167-R0168 and R0174-R0175.",
+    "Original video metadata inspected; decoded frames viewed at every 100 frames from 0 through 2800, plus 2884.",
+    "Additional original video frames viewed: 20,60,120,160,240,320,420,440,460,480,520,560,580,620,640,650,660,680,1240,1280,1320,1360,1940,1960."
+  ],
+  "limitations": [
+    "Video was sampled with denser inspection around transitions, not inspected frame by frame throughout. Arm occlusion and 256-by-256 imagery limit contact judgments.",
+    "UNRESOLVED: exact disengagement instant, intentional release versus slip, and whether the plate or countertop physically supports the resting pan.",
+    "Video PTS, tool steps and stream/wall time are separate clocks with no exact recorded join.",
+    "Continuous depth, contact force, audio and a precise 3D scene graph are unavailable. No physical failure mechanism or implementation meaning is inferred from vla_desync.",
+    "Feedback and historical robot statements are distinguished from pixel evidence; offline information is not automatically attributed to the robot's knowledge."
+  ],
+  "protocol_issues": [
+    "The supplied index embeds cross-task memory content in R0182 despite the no-memory restriction. It was not retrieved or used to construct this reference."
+  ]
+}

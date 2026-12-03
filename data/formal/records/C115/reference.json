@@ -1,0 +1,172 @@
+{
+  "case_id": "C115",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "Initial opening attempts move the arm near the sink and cabinet fronts, then stall in a low pose without opening the dishwasher.",
+      "necessary_components": [
+        "The robot initially faces the sink, with the dishwasher to its right.",
+        "The arm moves through changing heights before ending lowered below the dishwasher handle.",
+        "Repeating the opening skill from this position produces little further movement and no visible door opening."
+      ],
+      "auxiliary_evidence": [
+        "The first two skill returns reach their action caps and report no detected grasp.",
+        "End-effector height falls from approximately 1.30 m initially to approximately 0.74 m at both returned endpoints."
+      ],
+      "importance": "Establishes that the execution begins with substantial arm motion followed by stagnation, rather than a successful approach or complete immobility.",
+      "evidence": [
+        "R0104-R0106: initial sink-facing camera views.",
+        "R0111-R0113 and R0118-R0120: low arm endpoints and unchanged closed front.",
+        "R0004-R0032, video frames 0-641: initial arm motion followed by a prolonged nearly stationary pose.",
+        "R0180 and R0182, stream lines 165 and 206: repeated task commands, capped returns and no detected grasp.",
+        "R0184: handle-region point heights above the returned end-effector height."
+      ],
+      "time_scope": "Tool steps 0-2. Separate video observations span approximately 0-32.05 s; exact video-to-tool alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The robot successfully grasped or pulled the handle during these attempts.",
+        "The arm was stationary throughout the initial phase."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "A localization-guided base adjustment initially goes opposite the intended direction; navigation does not resolve the lateral offset, and a reversed-sign strafe subsequently moves the robot toward the dishwasher.",
+      "necessary_components": [
+        "The adjustment targets the dishwasher handle to the right of the sink.",
+        "The first intended rightward strafe actually moves left.",
+        "The intervening navigation call accepts the position as within tolerance without centering the dishwasher.",
+        "A subsequent corrected-sign strafe moves right and brings the dishwasher more directly in front of the robot."
+      ],
+      "auxiliary_evidence": [
+        "Measured lateral displacements are approximately 0.047 m left and then 0.491 m right.",
+        "Navigation reports zero steps and zero moved distance, although consecutive state records show a forward-position change; its summary does not establish absolute physical immobility.",
+        "Repeated back-projection queries support the handle-targeting intent; their exact counts and coordinates are not essential."
+      ],
+      "importance": "Preserves the wrong-direction action and recovery sequence, which would disappear in a generic statement that the base was repositioned.",
+      "evidence": [
+        "R0184, R0188 and R0192: localization returns before and during repositioning.",
+        "R0220-R0221 and R0223-R0224: contemporaneous rightward intent, recognition of the reversed movement and corrective intent.",
+        "R0186, R0190 and R0194: measured left movement, within-tolerance navigation result and subsequent right movement.",
+        "R0118, R0125, R0132 and R0139, with corresponding navigation views: changing alignment relative to sink and dishwasher.",
+        "Original video frames 640, 646, 652, 658, 664, 670, 676 and 682: adjacent views of the repositioning sequence."
+      ],
+      "time_scope": "After tool step 2 through step 5, stream lines 253-481. Separate visual repositioning occurs around video 32-34.35 s; exact cross-domain mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The first strafe moved right as intended.",
+        "Navigation success meant the dishwasher was centered.",
+        "The navigation interval involved absolutely no physical pose change."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "MAIN",
+      "core_event": "Opening attempts after base repositioning remain stalled, with the gripper below handle height and the dishwasher still closed.",
+      "necessary_components": [
+        "These attempts occur after the rightward base correction.",
+        "The arm remains nearly motionless in a low configuration below the localized handle.",
+        "Continuing the opening skill does not produce visible door movement or a reported grasp."
+      ],
+      "auxiliary_evidence": [
+        "Both returned end-effector heights are approximately 0.740 m, compared with handle-region returns near 0.84 m.",
+        "Both skill calls again reach their action caps."
+      ],
+      "importance": "Shows that improved base alignment did not restore manipulation progress and explains the subsequent arm-restaging attempt.",
+      "evidence": [
+        "R0139-R0141, R0146-R0148 and R0153-R0155: closely similar low-arm views after repositioning.",
+        "R0034-R0062, video 34.35-66.35 s: prolonged near-stationarity with no visible opening.",
+        "R0196 and R0202: handle-region height measurements.",
+        "R0198 and R0200, stream lines 513 and 548: repeated commands, low end-effector endpoints and no detected grasp."
+      ],
+      "time_scope": "Tool steps 5-7. Separate video evidence covers approximately 34.35-66.35 s; exact video-to-tool alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Repositioning the base immediately enabled a handle grasp."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "A commanded upward-and-backward arm restage fails and leaves the gripper substantially lower rather than raised.",
+      "necessary_components": [
+        "The restage follows the low-arm stall and is intended to raise and withdraw the gripper for clearance.",
+        "The movement fails to reach its commanded target.",
+        "The resulting gripper position is lower than before the command, worsening the intended height correction."
+      ],
+      "auxiliary_evidence": [
+        "Requested height is 0.94 m from a starting height near 0.74 m; the returned height is approximately 0.504 m.",
+        "The tool reports failure with approximately 0.608 m remaining target distance after its bounded movement."
+      ],
+      "importance": "Distinguishes an unsuccessful recovery that moves in the wrong vertical direction from a successful preparatory lift.",
+      "evidence": [
+        "R0229, stream line 630: explicit lift-and-withdraw intent.",
+        "R0200 and R0204: pre-command pose, requested target, failed result and lower endpoint.",
+        "R0153-R0154 versus R0160-R0161: changed arm configuration and lower wrist view.",
+        "R0062-R0072: arm motion during the later restaging portion of the video."
+      ],
+      "time_scope": "Tool step 7 to step 8, command at stream line 633. Separate video observations around 66.35-77.8 s show the configuration change; exact command-frame mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The scripted lift successfully reached its target.",
+        "A particular collision, joint limit or controller defect is established as the cause."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "Renewed opening attempts recover arm height and produce repeated arm motion, but the dishwasher remains closed and the execution finishes as stuck.",
+      "necessary_components": [
+        "The opening skill is resumed after the failed low-ending restage.",
+        "The arm rises again, with returned gripper positions above the localized handle height, and continues moving rather than remaining in the previous low stall.",
+        "This pose recovery does not become a successful door opening.",
+        "Final task feedback remains unsuccessful and the controller explicitly finishes with status stuck."
+      ],
+      "auxiliary_evidence": [
+        "Returned gripper heights are approximately 0.968 m and 0.963 m.",
+        "The final two skill returns report no detected grasp and reach their action caps.",
+        "Across the execution there are six opening-skill calls, arranged around the corrective interventions.",
+        "The final environment return is not marked automatically terminated; the later finish call records the controller's stop."
+      ],
+      "importance": "Separates recovery of robot motion from recovery of task progress and preserves the actual terminal outcome.",
+      "evidence": [
+        "R0204, R0206 and R0208: low endpoint followed by higher endpoints, renewed task commands and unsuccessful feedback.",
+        "R0160-R0161, R0167-R0168 and R0174-R0176: low-to-raised arm configuration and final closed dishwasher view.",
+        "R0072-R0099, video 77.8-108.7 s: later arm movement, including repeated rises and falls, without visible door opening.",
+        "R0211-R0212, stream line 764: explicit finish request and returned stuck status."
+      ],
+      "time_scope": "Tool steps 8-10, followed by finish at stream line 764. Separate late video evidence spans approximately 77.8-108.7 s; exact cross-domain alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Arm-height recovery demonstrates task completion.",
+        "The execution ended with a successful opening or automatic success termination."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json and the supplied original record index, including task, alignment metadata, state records, commands, feedback and contemporaneous robot text.",
+    "All 96 indexed original video images R0004-R0099.",
+    "All 33 original agentview, wrist and navigation state images for tool steps 0-10.",
+    "Additional original video frames 640, 646, 652, 658, 664, 670, 676 and 682.",
+    "Tool-read raw records R0180, R0182, R0184, R0186, R0188, R0190, R0192, R0194, R0196, R0198, R0200, R0202, R0204, R0206, R0208 and R0211-R0212.",
+    "Tool-read task/video metadata R0001-R0002 and intent records R0220-R0221, R0223-R0224 and R0229-R0230."
+  ],
+  "limitations": [
+    "Video PTS, tool steps and stream/wall time remain separate clocks; no exact command-frame mapping is established.",
+    "Every indexed video sample and eight additional frames were inspected, not every frame of the continuous video.",
+    "The arm and image boundaries partly obscure the dishwasher and gripper. No detected grasp is feedback, not proof that no transient physical contact ever occurred.",
+    "The physical cause of the stalls and failed restage is UNRESOLVED. Contact forces, continuous depth, precise scene geometry and full simulator states are unavailable.",
+    "Empty task_progress fields do not establish zero progress. Task-success feedback and explicit finish status are distinguished from visual door state.",
+    "Observed vla_desync flag changes do not establish their implementation meaning or a causal mechanism.",
+    "Historical robot statements support intent and stopping decisions, not independent physical truth; no diagnosis reports or prior references were used."
+  ],
+  "protocol_issues": []
+}

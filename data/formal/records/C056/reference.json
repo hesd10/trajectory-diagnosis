@@ -1,0 +1,190 @@
+{
+  "case_id": "C056",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot transfers the avocado first and then the bread from the counter onto the plate.",
+      "necessary_components": [
+        "Both task objects move from the counter to the plate, avocado before bread.",
+        "The bread is held over the plate before placement.",
+        "Combined food placement becomes accepted and remains accepted through the last recorded state."
+      ],
+      "auxiliary_evidence": [
+        "The avocado is visibly on the plate by tool step 1; bread is held at step 2; food_on_plate becomes true at step 3."
+      ],
+      "importance": "Establishes the successful task phase and the progress preserved despite later failures.",
+      "evidence": [
+        "R0104-R0105: initial avocado, bread and plate.",
+        "R0006-R0010: avocado pickup, transport and placement.",
+        "R0118-R0119: bread held above the plate containing the avocado.",
+        "R0018-R0019 and R0125: both foods visible on the plate after withdrawal.",
+        "R0246, R0248, R0250 and subsequent progress records through R0290: object feedback and persistent food-placement acceptance."
+      ],
+      "time_scope": "Video approximately 0-42 s; tool steps 0-3 establish placement, with acceptance retained through step 18. Exact video/tool-step alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": []
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "The cabinet approach requires repositioning: explicit navigation exposes the jam, a subsequent navigation leg stops short, and resumed full-task motion eventually brings the gripper to the jar.",
+      "necessary_components": [
+        "After food placement, full-task calls reposition the robot without acquiring the jam.",
+        "An explicit approach changes the view to reveal the jam inside the open upper cabinet.",
+        "The following navigation attempt moves the base but fails to reach its requested tolerance.",
+        "Continued full-task control subsequently reaches the cabinet jar."
+      ],
+      "auxiliary_evidence": [
+        "The unsuccessful navigation returns about 1.09 m remaining against a 0.75 m tolerance; these numbers verify the shortfall rather than define the event.",
+        "Localization returns and exact call counts are supporting details."
+      ],
+      "importance": "Distinguishes a recoverable approach difficulty from either an uninterrupted successful approach or a permanent navigation blockage.",
+      "evidence": [
+        "R0252-R0254: repositioning calls without detected grasp or new task predicates.",
+        "R0139, R0146 and R0256-R0260: cabinet localization, successful approach and newly exposed jar.",
+        "R0153 and R0264: moved base but unsuccessful navigation result.",
+        "R0160, R0167-R0168, R0268 and R0270: subsequent approach and gripper beside the jam."
+      ],
+      "time_scope": "Tool steps 4-9, stream lines 293-559; corresponding visual approach phase approximately 50-126 s. Exact clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A specific collision caused the navigation shortfall.",
+        "The unsuccessful navigation produced no movement."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "MAIN",
+      "core_event": "Attempted jam extraction removes the jar from the upper cabinet but leaves it tipped at the much lower sink edge/divider instead of delivering it beside the plate.",
+      "necessary_components": [
+        "The displaced object is the task jam jar previously inside the cabinet.",
+        "It leaves the cabinet shelf during the grasp/extraction attempt and is no longer retained by the gripper afterward.",
+        "It ends sideways at the boundary between the sink basin and drainboard, not at the requested plate-side destination."
+      ],
+      "auxiliary_evidence": [
+        "Step 10 records a detected jam grasp but no current grasp/contact.",
+        "Later localization places the exposed jar substantially below its earlier cabinet-shelf location.",
+        "Exact loss time and contact mechanism are not required to establish the visible transfer."
+      ],
+      "importance": "Identifies the decisive failed transport and the new location that subsequent recovery must address.",
+      "evidence": [
+        "R0168 and R0046-R0048: upright cabinet jar before extraction.",
+        "Original video frames 2540-2680, inspected at selected intervals: jar near the gripper followed by disappearance behind the arm and appearance at the sink boundary.",
+        "R0052-R0055 and R0174: tipped jar at the sink edge, separate from the withdrawn gripper.",
+        "R0272: jam detection without a retained grasp; both jam-placement predicates remain unsatisfied.",
+        "R0260 and R0284: cabinet-height versus later sink-height localization."
+      ],
+      "time_scope": "Video extraction approximately 123.2-134.45 s; loss is partly occluded around 131-133.5 s. Tool states 9-10 bracket the extraction outcome; exact alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A particular mechanical slip, collision or deliberate release is established.",
+        "The jar was successfully placed beside the plate.",
+        "The jar fell to the floor or disappeared into the basin."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "With the jam still misplaced, the robot closes the cabinet leaves, but accepted closure is unstable and is not satisfied at the end.",
+      "necessary_components": [
+        "Cabinet closing occurs before successful jam placement.",
+        "The right leaf swings toward shut, followed by the left leaf.",
+        "Closure is accepted, subsequently lost, regained, and finally lost again in the recorded feedback.",
+        "Late images show nearly shut doors; the final negative closure predicate does not establish a large visible reopening."
+      ],
+      "auxiliary_evidence": [
+        "cab_closed is true at step 13, false at 14, true at 15-17, and false at 18.",
+        "The arm continues working around the handles while the jar remains at the sink edge."
+      ],
+      "importance": "Prevents transient fixture progress from being mistaken for a completed, preserved final subgoal and separates visual appearance from formal acceptance.",
+      "evidence": [
+        "R0061-R0064: right cabinet leaf moves toward shut.",
+        "R0068-R0072: left leaf subsequently closes while the jam remains below.",
+        "R0195, R0202, R0209 and R0230: late cabinet appearance remains close to shut.",
+        "R0278, R0280, R0282, R0286, R0288 and R0290: closure acceptance reversals and final unsatisfied condition."
+      ],
+      "time_scope": "Video closing sequence approximately 159.65-187.65 s, followed by handle-area activity through the late execution. Feedback sequence spans tool steps 13-18. Exact mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The cabinet remained accepted as closed after its first closure.",
+        "Final feedback proves that the doors were widely open.",
+        "The precise physical cause of the acceptance reversals is known."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "LOCAL",
+      "core_event": "A late recovery lowers the empty gripper toward a hover near the stranded jam, but resumed full-task attempts do not recover it.",
+      "necessary_components": [
+        "After lingering near the cabinet handles, the robot re-localizes the exposed jar at the sink.",
+        "An explicit arm movement lowers the gripper to free space above/near the jar.",
+        "Subsequent full-task execution fails to pick up or deliver the jar; it remains at the sink edge after the arm withdraws."
+      ],
+      "auxiliary_evidence": [
+        "The move_to command succeeds at approximately 1.18 m end-effector height, above the jar localization near 0.97 m.",
+        "Two subsequent calls return without detected grasp.",
+        "The logged vla_desync flag changes around the explicit movement; no implementation or causal meaning is inferred."
+      ],
+      "importance": "Shows that the misplaced jar received a distinct recovery attempt, rather than simply being abandoned immediately after extraction.",
+      "evidence": [
+        "R0209 and R0284: handle-area pose and renewed jar localization.",
+        "R0216-R0217 and R0286: successful lower arm positioning.",
+        "R0223, R0230 and R0087-R0099: subsequent arm activity, withdrawal and jar still at the sink.",
+        "R0288-R0290: no recovered grasp or jam-placement progress."
+      ],
+      "time_scope": "Tool steps 15-18, including localization at stream line 856 and explicit movement at 894; late video approximately 226.85-266.05 s. Exact clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Successful arm positioning was successful jam recovery.",
+        "The flag change proves a particular controller-reset mechanism."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "MAIN",
+      "core_event": "The execution explicitly finishes as stuck, without task success.",
+      "necessary_components": [
+        "The final recorded environment result is unsuccessful.",
+        "The controller ends the attempt with an explicit stuck finish rather than reporting completion."
+      ],
+      "auxiliary_evidence": [
+        "Final feedback retains food placement but not jam placement or cabinet closure.",
+        "The last action result still has robocasa_terminated false; the subsequent finish record supplies the explicit stopping status."
+      ],
+      "importance": "Separates partial progress and unsuccessful recovery from the actual terminal outcome.",
+      "evidence": [
+        "R0290: final tool step 18 has success false.",
+        "R0293-R0294, stream line 1032: finish request and return record status stuck."
+      ],
+      "time_scope": "After tool step 18, at stream line 1032. No exact correspondence to a video frame is established.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": []
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json read in full; supplied task and clock metadata inspected.",
+    "Original sampled video pixels R0004-R0099, covering 0-266.05 s.",
+    "Additional original video frames 2540, 2560, 2580, 2600, 2620, 2640, 2650, 2660, 2670 and 2680.",
+    "State-image pixels R0104, R0105, R0111, R0118, R0119, R0125, R0139, R0146, R0153, R0160, R0167, R0168, R0174, R0175, R0181, R0188, R0195, R0202, R0209, R0216, R0217, R0223, R0230 and R0231.",
+    "Tool-fetched raw records R0246, R0248, R0250, R0252, R0254, R0256, R0258, R0260, R0264, R0268, R0270, R0272, R0274, R0276, R0278, R0280, R0282, R0284, R0286, R0288, R0290, R0293 and R0294."
+  ],
+  "limitations": [
+    "Video seconds, tool steps and stream lines are separate clocks; exact alignment is unknown.",
+    "The 256-pixel images and arm occlusion limit contact judgments. Exact jam release timing and physical cause remain UNRESOLVED.",
+    "Sink-edge location is visually supported; precise support contacts and detailed three-dimensional geometry are not established.",
+    "Closure predicates establish acceptance changes, not exact door angles or their physical causes.",
+    "Robot-written summaries were not used as independent proof of physical events. Offline records were not automatically treated as Planner knowledge."
+  ],
+  "protocol_issues": [
+    "The supplied index embeds cross-task memory in R0244 despite the no-memory restriction. That material was excluded, not fetched, and not used to construct this reference."
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "case_id": "C093",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot picks up the vegetable container first and carries it from the counter to the freezer, leaving the fish container behind.",
+      "necessary_components": [
+        "The transported container is the task's tomato-and-broccoli container, not the fish container.",
+        "It is lifted from the countertop and carried toward the freezer.",
+        "This reverses the requested fish-first order; the fish container remains on the counter during departure."
+      ],
+      "auxiliary_evidence": [
+        "The first action return identifies the grasped object as veg_tupperware.",
+        "The first action reaches its execution cap while still reporting a grasp."
+      ],
+      "importance": "Establishes the actual object selected, the achieved transport, and the departure from the requested sequence.",
+      "evidence": [
+        "TASK.json and R0001: fish-first instruction and container identities.",
+        "R0105-R0106: initial vegetable and fish containers on the counter.",
+        "R0013-R0022: vegetable-container pickup and transport; fish tray remains behind.",
+        "R0024 and R0111: arrival at the freezer with the vegetable tray.",
+        "R0137, tool step 1: grasped object identified as veg_tupperware."
+      ],
+      "time_scope": "Video approximately 4.55-10.1 s; tool-step evidence spans 0-1. Exact video-to-tool alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The fish container was transported first.",
+        "The initial depth queries establish the cause of the object-selection error."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "After holding the loaded vegetable tray outside the closed freezer, the robot loses it and the tray falls to the floor.",
+      "necessary_components": [
+        "The vegetable tray is held elevated in front of the closed freezer doors, not inside an exposed rack.",
+        "The tray separates from the raised hand and descends to the floor at the freezer's base.",
+        "The freezer has not been opened before this fall."
+      ],
+      "auxiliary_evidence": [
+        "The tray changes orientation near the door handles before falling.",
+        "The next tool endpoint reports no grasped object."
+      ],
+      "importance": "Identifies the decisive transport failure and distinguishes it from a rack-placement attempt inside an open freezer.",
+      "evidence": [
+        "R0024, R0028, R0032 and R0035-R0036: elevated tray outside closed doors.",
+        "Original video frames 323, 325, 327, 329, 331 and 333: tray separates and falls while the hand stays raised.",
+        "R0039-R0041 and R0118-R0120: tray at floor level beside the freezer.",
+        "R0137 versus R0139: grasp-positive endpoint followed by no grasp."
+      ],
+      "time_scope": "Holding phase approximately 10.1-16.15 video seconds; descent approximately 16.25-16.65 s; floor aftermath visible by 17.65-18.7 s. Tool endpoints 1-2 bracket the change independently; exact alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The tray was successfully placed on a rack.",
+        "A particular collision, intentional release command, or grip-slip mechanism is established."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "Vegetable containment deteriorates after the fall: the broccoli is visible outside the fallen tray.",
+      "necessary_components": [
+        "The previously loaded vegetable container no longer retains both vegetables.",
+        "The green broccoli is visible beside, rather than within, the tray's outline on the floor.",
+        "This containment loss persists in the later observations."
+      ],
+      "auxiliary_evidence": [
+        "Feedback changes veg2_in_tupperware from true at step 1 to false at steps 2-3, while veg1_in_tupperware remains true.",
+        "The feedback identifier-to-food-name mapping is not independently specified."
+      ],
+      "importance": "The failure involves spilled contents, not merely a misplaced but intact loaded container, changing the recovery requirements.",
+      "evidence": [
+        "R0111 and R0137: both vegetables remain in the carried tray at the first endpoint.",
+        "R0119-R0120: broccoli visibly outside the floor-level tray.",
+        "R0126-R0127: the separated arrangement persists.",
+        "R0139 and R0141: one vegetable-containment predicate remains lost."
+      ],
+      "time_scope": "Containment changes between tool steps 1 and 2 and remains degraded at step 3. The fall occurs around 16.25-16.65 video seconds, but the precise spill instant is occluded and not established.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Both vegetables are formally reported outside the tray.",
+        "The exact spill mechanism or instant is known."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "The robot backs away and makes further empty-handed arm motions, but a continued full-task attempt does not recover the fallen container.",
+      "necessary_components": [
+        "After the drop, the robot retreats from the freezer and continues moving its arm without carrying the tray.",
+        "A further identical full-task call follows the failed state.",
+        "The tray is not successfully reacquired and remains on the floor through the final observation."
+      ],
+      "auxiliary_evidence": [
+        "The final action endpoint reports no detected grasp or grasped object.",
+        "The final call reaches its execution cap.",
+        "The reported peak_lift value does not identify a recovered payload."
+      ],
+      "importance": "Shows that execution continued after the failure but did not achieve recovery; the run did not simply stop at the drop.",
+      "evidence": [
+        "R0040, R0044, R0052 and R0056: post-drop retreat with the tray remaining below.",
+        "R0064, R0068, R0072, R0076 and R0080: subsequent empty-handed arm repositioning.",
+        "R0084, R0088, R0092, R0096 and R0099: persistent unrecovered floor state.",
+        "R0139-R0141: repeated full-task command and final no-grasp endpoint.",
+        "R0125-R0127: final empty hand and fallen tray."
+      ],
+      "time_scope": "Post-fall video approximately 18.15-47.95 s; recovery continuation is tool step 3 following step 2. Its exact video boundaries are unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The final lift statistic proves that the tray was recovered.",
+        "Endpoint grasp feedback proves that no transient contact occurred anywhere during the call."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "Neither requested rack placement is accepted, and the controller ends the execution as stuck.",
+      "necessary_components": [
+        "The fish-container placement on the second-highest rack remains unachieved.",
+        "The vegetable-container placement on the highest rack remains unachieved.",
+        "Final task feedback reports failure, and the finish status is stuck rather than success."
+      ],
+      "auxiliary_evidence": [
+        "Both rack predicates remain false at every recorded endpoint.",
+        "The final raw state does not report simulator termination.",
+        "Final images show the freezer still closed, but formal acceptance comes from feedback rather than pixels."
+      ],
+      "importance": "Fixes the terminal outcome and prevents partial transport or a completed tool call from being mistaken for task completion.",
+      "evidence": [
+        "R0129, R0137, R0139 and R0141: both requested rack predicates remain false.",
+        "R0141, tool step 3: success is false.",
+        "R0144-R0145, stream line 339: finish requested and returned with status stuck.",
+        "R0125-R0127 and R0099: final visible scene is consistent with noncompletion."
+      ],
+      "time_scope": "Final task state at tool step 3, followed by finish at stream line 339. Last video observation is 47.95 s; no exact cross-clock mapping is available.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Tool-level ok feedback means that the task succeeded."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json, read completely; supplied task and alignment records R0001-R0003.",
+    "Raw records read through the evidence tool: R0129-R0131, R0134-R0135, R0137, R0139 and R0141; finish status fields from R0144-R0145.",
+    "Original state pixels: R0104-R0106, R0111-R0113, R0118-R0120 and R0125-R0127.",
+    "Original video-image pixels: R0004, R0008, R0012-R0022, R0024, R0028, R0032, R0035-R0041, R0044, R0048, R0052, R0056, R0060, R0064, R0068, R0072, R0076, R0080, R0084, R0088, R0092, R0096 and R0099.",
+    "Additional original video frames decoded and viewed: 323, 325, 327, 329, 331, 333, 335, 337, 340 and 350."
+  ],
+  "limitations": [
+    "Video PTS, tool steps and stream lines are separate clocks; similar scenes do not establish exact synchronization.",
+    "Images are 256-by-256 with intermittent arm occlusion. Exact release, impact contacts and spill timing are not established.",
+    "Continuous depth, contact forces and a precise 3D scene graph are unavailable. The physical cause of grasp loss remains unknown.",
+    "The fish container is visible during departure but is not continuously visible afterward; its final rack outcome is supported by task feedback.",
+    "Historical robot narration and its self-written audit were not used as independent physical verification.",
+    "The vla_desync flag changes in the records, but its implementation meaning and any causal role are not established."
+  ],
+  "protocol_issues": [
+    "The supplied index embeds cross-task memory in R0133 despite the review's memory exclusion. That content was excluded from reference construction; no referenced memory file was accessed."
+  ]
+}

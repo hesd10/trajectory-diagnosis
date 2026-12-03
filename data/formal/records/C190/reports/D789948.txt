@@ -1,0 +1,122 @@
+# C190 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move **the container holding the fish to the freezer’s second-highest rack**, then move **the container holding both lemon and eggplant to the highest rack**. Moving the food separately would not satisfy these container-and-content requirements (R0001).
+
+The evidence includes sampled video frames, step-0–9 state images, robot/tool feedback, task predicates, and historical Planner commentary. Video seconds and tool steps are **not exactly aligned**; the chronology below uses them separately (R0002–R0003). The low-resolution views and absence of continuous wrist imagery, contact forces, and precise object poses limit diagnosis of grasp loss and insertion blockage. Historical summaries are treated as claims, not independent verification.
+
+**Main finding:** the execution first removed and transported the vegetables individually, breaking their required containment relations. It later successfully transported the fish container toward the freezer but did not insert or release it onto the required rack.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and localization
+
+At step 0, the fish is visibly inside a shallow rectangular container, with the vegetable container beside it (R0104–R0106). Task feedback reports all three food-containment conditions true and both destination-rack conditions false (R0102).
+
+The Planner inspected the scene, requested two batches of back-projected points, and read general historical guidance (R0170–R0177). Both point batches returned valid coordinates. This establishes successful geometric queries, but not independently correct object segmentation: identifying one point group as the fish container was the Planner’s interpretation (R0206–R0207).
+
+The Planner then delegated the complete two-container instruction to `rldx_skill`, rather than issuing separate container-specific actions (R0178).
+
+### 2. First deviation: eggplant transported without its container
+
+In the early video, the arm reaches into the vegetable-container area while the fish container stays on the counter; the exact pickup is partly occluded (R0005–R0009, **1.5–7.6 s**).
+
+By **step 1**, the evidence is much clearer:
+
+- The close view shows an eggplant immediately in front of the gripper (R0112).
+- Tool feedback identifies the grasped object as `vegetable2`, with contact and grasp flags true (R0108).
+- `veg2_in_tupperware` has changed from true to false; the other food-containment conditions remain true (R0109).
+
+Together, these support identifying `vegetable2` as the eggplant and establish removal of a food item rather than transport of its container. This also departs from the requested fish-container-first order.
+
+The freezer door is visibly open by **9.1 s**, with the racks clearer at **16.65–19.7 s** (R0010, R0015–R0017). The supplied views do not establish the exact opening action or whether the door was already open outside the initial camera view.
+
+The Planner explicitly recognized the wrong-object grasp but chose another identical full-task call because grasp contact was active (R0208; R0180). Thus, the mistake was not merely discovered retrospectively.
+
+### 3. Eggplant left loose on a shelf; robot returns toward the counter
+
+At **21.2–28.8 s**, the arm reaches into the freezer. At **30.3–34.85 s**, a dark eggplant-shaped object is visible resting directly on the lower of the two exposed upper shelves, without a container (R0018–R0027).
+
+Step-2 images confirm the loose eggplant on that shelf (R0118–R0120). The tool reports no current grasp/contact, while the eggplant-containment and both rack-placement predicates remain false (R0115–R0116). This was a successful transport and apparent release of an individual item, but not completion of either requested placement.
+
+The Planner acknowledged the loose placement and queried two visible surfaces. Back-projection returned approximately **1.339 m and 1.006 m** in height; calling them the upper rack surfaces was the Planner’s interpretation (R0182–R0185; R0209–R0210). No subsequent recorded direct motion used these coordinates: the next command again passed the unchanged full-task prompt to the same skill (R0186).
+
+The robot then moves away from the freezer and back toward the counter (R0026–R0038, **33.35–51.5 s**). At step 3, no grasp is reported and no task predicate improves (R0122–R0123). The Planner allows another continuation to reach a container (R0211).
+
+### 4. Second deviation: lemon removed, carried away, and lost to the floor
+
+The arm approaches the yellow item in the vegetable container at **53.05–57.6 s**. By **59.1–60.6 s**, the lemon is visibly carried beside the gripper while the vegetable container remains on the counter, apparently empty (R0039–R0044).
+
+At step 4:
+
+- The close view clearly shows the lemon (R0133).
+- Tool feedback reports a contact-positive grasp of `vegetable1` (R0129).
+- Both vegetable-containment predicates are now false (R0130).
+
+This supports mapping `vegetable1` to the lemon. The Planner again recognizes the broken containment relations but continues the unchanged policy while contact is active, hoping it will recover the arrangement (R0212).
+
+The robot carries the lemon through the aisle and turns back toward the freezer/counter area (R0045–R0049, **62.15–68.2 s**). At **71.2 s**, a yellow object consistent with that lemon is visible on the floor below the counter/freezer area (R0051). This strongly supports loss of the carried lemon to the floor, but the sampled views do not distinguish slipping, commanded release, or another contact event.
+
+By step 5, the tool reports the lemon is no longer grasped; both vegetable-containment predicates remain false (R0136–R0137). The Planner notices loss of the hold but does not explicitly identify the floor location in its commentary (R0213). No vegetable recovery is subsequently demonstrated.
+
+### 5. Partial recovery: the fish container is grasped and transported
+
+The robot returns to the fish container and spends several seconds approaching and adjusting around it (R0053–R0059, **74.25–83.35 s**). By **84.85–87.9 s**, the rectangular container has been lifted from the counter and moves with the robot toward the freezer (R0060–R0062).
+
+Step-6 images corroborate transport of the container with the fish still inside (R0146–R0148), and the containment predicate remains true (R0144). This is genuine progress on the intended object, unlike the earlier individual-vegetable transfers.
+
+The grasp telemetry is less definitive than the images: step 6 reports `grasped: true` and a lift of 0.277, but `grasp_contact: false` and `grasp_obj: null` (R0143). These fields should not be treated as either proof of no payload or precise identification of the grasp. The visual evidence supports the carried fish container.
+
+### 6. Persistent stall at the freezer opening
+
+The robot approaches the exposed racks at **90.9–95.45 s**. From approximately **97 s through 143.95 s**, the container remains beside the gripper at the front/right of the opening, with no visible completed seating or release (R0064–R0099). The loose eggplant remains on the shelf.
+
+Steps 7–9 independently support a prolonged stall:
+
+- Reported base displacement is only **0.005, 0.007, and 0.003**, respectively.
+- Reported peak lift is **0, 0, and 0.001**.
+- Both rack predicates remain false (R0150–R0151, R0157–R0158, R0164–R0165).
+
+This is not absolute immobility. End-effector height falls from approximately **1.223 at step 6 to 1.122 at step 9**, and gripper opening narrows (R0142, R0149, R0156, R0163). Those adjustments nevertheless produce no demonstrated insertion.
+
+The Planner describes the container as held outside the freezer, recognizes successive continuations without insertion progress, and allows three further calls before stopping (R0214–R0217). Step 9 finally identifies contact with `meat_tupperware`, but that late contact report does not establish successful rack placement (R0164).
+
+The recorded ending is an audit write followed by `finish(status="stuck")` (R0200–R0203). Final task feedback reports:
+
+- Fish still in its container.
+- Both vegetables outside their container.
+- Neither required container on its target rack.
+- Overall success false (R0165–R0166).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Wrong-object selection is strongly supported; its internal cause is not
+
+The two individual-food grasps, emptying vegetable container, and containment-predicate regressions establish a repeated **content-versus-container selection error**. A plausible explanation is that the policy grounded the food names more strongly than the instruction to transport their enclosing container. Alternatively, grasp accessibility or visual targeting could have favored the exposed contents.
+
+The unchanged effective prompt and `prompt_overridden: false` argue against a tool-side instruction substitution (R0108, R0129). Later successful pickup of the fish container also argues against a universal inability to manipulate containers. The evidence cannot isolate language interpretation from perception or action-selection failure.
+
+### Continuation preserved activity, but not necessarily task progress
+
+The Planner’s repeated calls were deliberate: it cited active contact and preservation of policy history after recognizing the vegetable errors (R0208–R0212). This resembles guidance it had read about maintaining productive continuity (R0177), but that resemblance does not prove the guidance caused the decisions.
+
+The critical distinction is that **contact with the wrong item was treated as a reason to continue despite loss of required relations**. Later, maintaining the fish-container hold was more task-relevant, but three nearly stationary continuations still produced no placement. No explicit corrective subgoal, reset, or manual motion appears in the supplied action trace.
+
+### The lemon’s loss mechanism and the insertion blockage remain uncertain
+
+The floor-visible lemon and later no-grasp report support payload loss, not its cause. There is insufficient evidence to attribute it to weak grip, opening commands, acceleration, or collision.
+
+Likewise, the late stall could conditionally reflect poor container alignment, insufficient clearance near the door/frame/shelf, a constrained grasp, or a policy repeatedly selecting ineffective local actions. The open freezer and earlier successful loose-item placement show that some access was possible, but do not establish adequate clearance for the larger container. No force or collision evidence identifies a specific obstruction.
+
+### Tool completion, skill execution, and grading are different outcomes
+
+All nine skill invocations report `ok: true` but end at `status: "cap"` after 40 chunks/320 applied steps (R0108–R0164). This indicates bounded executions completed without a reported tool error—not that a grasp, placement, or task succeeded. Each invocation contains substantial robot behavior; a call boundary is not a single physical action.
+
+The benchmark predicates remained unsuccessful throughout, and the Planner’s final “stuck” report agrees with that ending. The audit and finish responses are administrative completion records, not a later physical verification stage.
+
+## Final synthesis
+
+This run shows **early task-relation damage followed by incomplete recovery**: the eggplant was placed loose in the freezer, the lemon was removed and apparently dropped onto the floor, and only afterward was the correct fish container transported toward its destination. That transport succeeded, but insertion and release stalled through the end.
+
+The narrowly supported avoidance lesson is to distinguish **task-relevant progress from mere contact or motion**: wrong-object grasps and lost containment should not count as productive continuation, and repeated held-object calls with no placement progress should trigger reassessment. The evidence does **not** justify a particular insertion nudge, collision remedy, or floor-recovery maneuver.

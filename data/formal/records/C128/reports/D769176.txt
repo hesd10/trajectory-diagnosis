@@ -1,0 +1,122 @@
+# C128 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was **“Preheat the oven by turning the temperature knob”** (R0001). The visible appliance has two round controls flanking a central display, above a closed oven door. Successful manipulation would require identifying and rotating the temperature control; neither a specific temperature nor a required rotation is supplied.
+
+The evidence includes tool steps 0–10, Planner statements, returned images, and sampled frames spanning a 101.25-second agent-view recording. **Video seconds and tool steps cannot be aligned exactly** (R0002–R0003). The first video frame is not guaranteed to be the reset state.
+
+There is no measured knob angle, oven temperature, continuous contact-force record, or continuous wrist video. Accordingly, proximity, wrist rotation, and completed calls cannot establish that the knob turned or heating began. Offline fields are not assumed to have been available to the Planner.
+
+## Chronological process and findings
+
+### 1. Initial inspection and localization
+
+At step 0, the arm is raised in front of the appliance, partly obscuring the control panel. The two controls, display, door, and surrounding cabinetry are visible; there is no carried object (R0104–R0106; video R0004, 0.0 s).
+
+The Planner decided that both controls were reachable and chose arm-only operation to keep the base steady (R0215–R0216). Two back-projection queries returned valid point clusters:
+
+- Approximately **(0.622, −4.342, 1.286)**.
+- Approximately **(0.619, −3.860, 1.284)**.
+
+These establish successful geometric query results, not independently verified temperature-control identities (R0179–R0182). The Planner also read a historical policy-memory file; that file is evidence of information consulted, not proof that its recommendations were applicable or followed successfully (R0183–R0184).
+
+### 2. First two arm-only calls: motion without confirmed control operation
+
+At steps 1 and 2, the Planner issued the same full-task instruction to `rldx_arm`, choosing one continuation after the first capped result (R0185, R0187, R0218).
+
+Each individual call applied **320 action steps in 40 chunks**, returned `ok: true`, and ended with `status: "cap"`. Both reported no detected grasp/contact and no grasped object; benchmark success remained false (R0108–R0117).
+
+There was substantial robot motion:
+
+- End-effector height fell from approximately **1.287 m at step 0 to 0.807 m at step 1**.
+- At step 2 it was approximately **0.954 m**, with the gripper nearly closed, despite no reported grasp (R0100, R0107, R0114–R0115).
+
+The early video independently shows the hand moving down and toward image-right, away from control height by roughly **2–4 s**. It remains largely below/right of the panel, with small movements and periods of little visible change, through roughly **32 s** (R0006–R0034). No clear knob rotation or door opening is visible.
+
+Thus, this phase contains active execution but no demonstrated task-relevant state change. The Planner explicitly recognized “no reported contact or visible knob progress” after the two calls (R0219). This supports its subsequent recovery decision, although terminal contact flags cannot exclude every brief intermediate touch.
+
+### 3. First recovery: successful waypoint positioning near the first control
+
+The Planner re-localized the control it called the “marked left control.” The returned location closely matched the earlier first cluster (R0189–R0190, R0219–R0220).
+
+It then executed **three `move_to` calls**, not a knob-turn command:
+
+| Step | Commanded position | Reported endpoint error |
+|---|---|---:|
+| 3 | (0.792, −3.865, 1.065), gripper opened | 5.1 mm |
+| 4 | (0.799, −4.103, 1.176) | 8.2 mm |
+| 5 | (0.802, −4.342, 1.286) | 2.0 mm |
+
+All returned `ok: true` (R0122, R0129, R0136). The final position was approximately 18 cm in positive world-x from the localized point, matching the Planner’s intended stand-off (R0222). This verifies positioning relative to the returned coordinates, **not collision-free travel, correct grasp orientation, or contact with the control**.
+
+The step images show the arm being raised and repositioned toward the panel (R0125, R0132, R0139). Independently, video around **33–37 s** shows a larger upward sweep back toward control height (R0035–R0039). These are compatible observations, but not an exact step-to-video alignment.
+
+### 4. Two further arm-only calls: recovery does not produce a turn
+
+From the staged pose, the Planner invoked `rldx_arm` again at step 6 and continued it at step 7 (R0197, R0199). Both calls again exhausted 40 chunks/320 actions, reported no grasp/contact, and left success false (R0143–R0152).
+
+The step-6 image places the hand near and below the image-right control. The Planner interpreted this as the skill moving beneath the right-hand control and elected to preserve continuity (R0146, R0224). At step 7, the hand is farther toward the image-right edge, rather than visibly holding a knob (R0153).
+
+The video shows a similar broader pattern: after the panel-height excursion around **36–38 s**, the arm moves rightward/downward; by approximately **49–64 s**, it repeatedly holds or adjusts the hand below the right-side control region. It then withdraws farther right around **65–68 s** (R0038–R0044, R0050–R0068). There is no clearly observable sustained knob engagement.
+
+The first recovery therefore succeeded as arm repositioning, but did not establish successful manipulation.
+
+### 5. Second recovery: new staging and switch to the full-body skill
+
+After the next unsuccessful pair, the Planner selected the other localized control and changed execution mode (R0225).
+
+A fresh query returned approximately **(0.619, −3.860, 1.283)**, closely matching the earlier second cluster (R0201–R0202). At step 8, an open-gripper move targeted **(0.769, −3.860, 1.283)**—a nominal 15 cm positive-x offset—and reached within 8.6 mm (R0157).
+
+The returned wrist image clearly shows a dial with surrounding markings (R0161). The Planner called it the temperature dial (R0227). That is stronger visual grounding than the earlier distant view, but the supplied image does not independently resolve all labeling or definitively reconcile the Planner’s earlier left/right control descriptions.
+
+At steps 9 and 10, the Planner used `rldx_skill`, intending to permit stance adjustment, then gave it one continuation (R0205, R0207, R0228). Both calls again returned:
+
+- 40 chunks and 320 applied actions;
+- `ok: true`, `status: "cap"`;
+- no reported grasp/contact;
+- benchmark success false (R0164–R0173).
+
+Although the tool mode changed, reported base drift was only **0.001 m and 0.002 m**. The records therefore show no substantial stance recovery during these calls.
+
+In the late video, approximately **69–101.2 s**, the hand makes repeated small approaches, withdrawals, and orientation changes near/below the image-right panel area. No unambiguous knob rotation or appliance-state change appears (R0069–R0099). The final step images likewise show proximity and a visible marked dial, not a demonstrated grasp-and-turn sequence (R0174–R0176).
+
+### 6. Termination and grading
+
+The Planner stopped after **six VLA calls and two staging episodes comprising four explicit waypoint moves**. It saved a “stuck” audit and issued `finish(status="stuck")` (R0209–R0212, R0229).
+
+The final benchmark state was **`success: false`** (R0173). Progress fields were empty/unknown, not a measured zero-progress score (R0172). The final raw result also reported `robocasa_terminated: false`; the Planner’s finish decision was distinct from environment termination (R0208).
+
+The saved audit and finish response are records of that decision, **not independent later verification**.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most strongly supported: failure to establish effective knob manipulation
+
+The recurring pattern is positioning or hovering near the appliance without a confirmed grasp-and-turn relationship. Early execution moves below the controls; later execution returns near the panel but repeatedly adjusts without visible fixture progress. Terminal grasp reports and task grading agree with this interpretation.
+
+However, “no effective manipulation demonstrated” is narrower than “no physical contact ever occurred.” Brief touches could be missed by sampled images or terminal feedback, and an attached knob may not behave like a freely grasped object in the detector.
+
+### Alignment or orientation difficulty is plausible, not proven
+
+The waypoint calls reached their commanded positions accurately, yet the subsequent skills did not convert those positions into a successful turn. That is consistent with difficulty in final approach, wrist orientation, finger placement, or maintaining contact.
+
+Counterevidence limits a simple localization-failure explanation: repeated point queries were geometrically consistent, and a marked dial became clearly visible in the wrist image (R0190, R0202, R0161). Nevertheless, point accuracy alone does not verify surface normal, grasp pose, or functional identity. No evidence identifies a particular collision, friction problem, or kinematic limit.
+
+### Control identity remains partly uncertain
+
+The Planner first staged near a “marked left control,” later staged near the “right-hand control,” and then identified a marked temperature dial in the wrist view (R0219, R0225–R0227). This could represent improved identification, uncertainty between controls, or viewpoint-dependent descriptions.
+
+The record does **not** establish that the wrong knob was turned: no turn of either knob is confirmed. Misidentification therefore remains a possible contributor, not a demonstrated root cause.
+
+### Caps and synchronization flags do not explain the physical failure by themselves
+
+Every VLA call ended at its configured cap. This establishes a repeated execution-budget endpoint, not a tool crash or successful skill completion. Additional runtime might theoretically have helped, but repeated continuations produced no demonstrated improvement.
+
+Offline `vla_desync` is true after analytic moves and false after VLA calls (R0192–R0208). Without its operational definition, it cannot establish stale perception or a synchronization fault. Likewise, the Planner’s claims about preserving skill history do not independently verify the skill’s internal memory.
+
+## Final synthesis
+
+This was **persistent failure to convert approach and staging into verified control actuation**, rather than failure to issue commands or reach waypoint targets. The robot made substantial early motion, recovered toward the panel, and later remained near a control, but neither staging episode nor the switch to full-body execution produced a confirmed knob turn. Benchmark success stayed false.
+
+The narrowly supported lesson is to distinguish **position reached, control identified, effective contact, knob rotation, and task success**. Repeated capped calls and visual proximity should not substitute for evidence of those transitions. The supplied record supports that verification distinction, but not a specific corrective pose, turn direction, or mechanical repair.

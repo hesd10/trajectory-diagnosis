@@ -1,0 +1,146 @@
+{
+  "case_id": "C224",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The initial arm-skill attempts leave the gripper below the oven's right-hand temperature knob without a discernible knob turn.",
+      "necessary_components": [
+        "The task target is the right-hand temperature control on the oven panel.",
+        "The initial attempt and its continuation leave the gripper below that control, beside the oven door.",
+        "These attempts do not establish visible temperature-knob actuation."
+      ],
+      "auxiliary_evidence": [
+        "Both panel controls were initially queried for localization.",
+        "The two arm calls returned capped execution with no detected grasp/contact.",
+        "Returned end-effector heights were approximately 0.98 and 0.94 m, versus localized control height near 1.29 m; the qualitative below-control relationship matters, not the exact values."
+      ],
+      "importance": "Establishes the initial execution failure as an unsuccessful control approach rather than successful preheating or failure to reach the oven.",
+      "evidence": [
+        "R0001 and TASK.json: temperature-knob task.",
+        "R0104: oven panel and its two end controls; R0133: wrist view identifies the approached right-hand control by its temperature-scale markings.",
+        "R0111-R0112 and R0118-R0119: returned gripper poses below the control, facing the door region.",
+        "R0177 and R0179, stream lines 129 and 190: repeated arm commands, returned poses, capped execution and negative grasp/contact feedback.",
+        "Viewed video frames 0, 21, 42, 63, 126, 189, 251, 314, 377, 440, 503, 566, 629 and 650: early rightward/downward approach and repeated below-control positioning without a discernible turn."
+      ],
+      "time_scope": "Tool steps 1-2, before the first explicit repositioning. Early video observations span 0-32.5 s; exact video-to-tool mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Negative returned grasp/contact flags prove that no physical touch occurred anywhere during either call."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "The first recovery raises the gripper to a position in front of the temperature knob, but resumed arm operation closes the gripper below the knob and subsequently moves lower again.",
+      "necessary_components": [
+        "After the initial unsuccessful attempts, the same right-hand knob is re-localized.",
+        "Explicit repositioning raises the gripper from below the controls to approximately knob height while remaining in front of the panel.",
+        "Arm-skill operation resumes from that improved approach position.",
+        "The gripper then closes below the knob near the handle/upper-door region and finishes the continuation lower again, without an established knob turn."
+      ],
+      "auxiliary_evidence": [
+        "The repositioning uses two move_to waypoints, both reported reached.",
+        "Returned end-effector height rises from about 0.94 to 1.11 and 1.29 m, then falls to about 1.14 and 1.03 m during the renewed arm attempts.",
+        "The renewed calls are capped and report no detected grasp/contact.",
+        "Raw vla_desync changes accompany the intervention and resumed skill, but do not establish an internal mechanism."
+      ],
+      "importance": "Shows a real corrective approach and its failed outcome; omitting it would make the execution appear to be uninterrupted repetition from an unchanged pose.",
+      "evidence": [
+        "R0181, stream line 230: renewed localization of the right-hand control.",
+        "R0185 and R0187, steps 3-4: upward waypoint commands and reached poses.",
+        "R0125-R0126 and R0132-R0133: repositioning, with the temperature control clearly visible from the wrist at the higher approach.",
+        "R0189 and R0191, steps 5-6: resumed arm commands, closed gripper values and progressively lower returned poses.",
+        "R0139-R0140 and R0146-R0147: gripper below the knob near the door/handle region, then lower and reoriented.",
+        "Viewed video frames 671-754 and selected frames 817-1320: approach change followed by renewed below-control manipulation."
+      ],
+      "time_scope": "Tool steps 3-6, following the step-2 localization query and preceding the second recovery. Video corroboration is separate; exact mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Gripper closure establishes a successful knob grasp.",
+        "The robot demonstrably grasped the oven handle.",
+        "The recorded desynchronization flag proves a particular controller reset or explains the failure."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "A second recovery reopens and raises the gripper near the same knob, then switches to the full-body skill, but the subsequent attempts again finish below the control without a discernible turn.",
+      "necessary_components": [
+        "This recovery follows the unsuccessful renewed arm-only attempts.",
+        "The same temperature knob is re-localized, and the gripper is reopened and raised back to control height in front of it.",
+        "The execution switches from the arm skill to the full-body skill and continues that skill.",
+        "The later returned poses are again below the knob, so the recovery does not establish knob actuation."
+      ],
+      "auxiliary_evidence": [
+        "The second approach command places the gripper approximately 10 cm in front of the localized control.",
+        "The full-body phase comprises two capped calls with negative returned grasp/contact feedback.",
+        "Late base-pose changes and the shifting agent view corroborate that the later execution is not entirely stationary."
+      ],
+      "importance": "Preserves the second distinct recovery strategy and its failure, rather than presenting the final unsuccessful state as the result of arm-only repetition.",
+      "evidence": [
+        "R0193, stream line 431: re-localization of the same control.",
+        "R0195, step 7: move_to with an opening command and a raised returned end-effector pose.",
+        "R0153-R0154: restored approach near the temperature knob with separated fingers.",
+        "R0197 and R0199, steps 8-9: rldx_skill commands, lower returned poses and capped negative grasp/contact feedback; supplied R0217 identifies the intended base-and-arm retry.",
+        "R0160-R0161 and R0167-R0169: later gripper positions below the control.",
+        "Viewed video frames 1341-1446 and selected frames 1509-1991: renewed approach followed by lower positioning through the ending."
+      ],
+      "time_scope": "Tool steps 7-9, after the second localization query. Late video observations cover approximately 67.05-99.55 s; exact video-to-tool mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Changing the skill mode successfully recovered temperature-knob manipulation.",
+        "The small base changes establish a collision or another specific physical failure cause."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "The execution stops as stuck without accepted task completion.",
+      "necessary_components": [
+        "Final environment feedback does not report task success.",
+        "The execution explicitly finishes with status stuck rather than reporting successful preheating."
+      ],
+      "auxiliary_evidence": [
+        "Success is false at every supplied state checkpoint.",
+        "The final skill call returns ok with status cap; this is not task-success feedback.",
+        "The final raw environment state has robocasa_terminated false, followed by a separate finish operation.",
+        "Task-progress objects are empty and do not quantify partial progress."
+      ],
+      "importance": "Distinguishes unsuccessful voluntary stopping from successful completion, an execution-tool error, or an environment success termination.",
+      "evidence": [
+        "R0166 and R0199, step 9 / stream line 539: final success false, capped call and environment not terminated.",
+        "R0202-R0203, stream line 579: finish requested and returned with status stuck."
+      ],
+      "time_scope": "Final tool step 9 followed by finish at stream line 579. No exact corresponding video timestamp is established.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The oven was successfully preheated.",
+        "The final ok flag means the task succeeded.",
+        "The evidence measures the oven's actual internal temperature."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json in full; supplied task/alignment metadata and meaningful robot, command, feedback and termination records. Historical robot prose was treated as execution claims, not independent physical verification.",
+    "Raw records inspected through read_records: R0173, R0175, R0177, R0179, R0181, R0185, R0187, R0189, R0191, R0193, R0195, R0197, R0199, R0202 and R0203.",
+    "Original state pixels viewed: R0104-R0106, R0111-R0112, R0118-R0119, R0125-R0126, R0132-R0133, R0139-R0140, R0146-R0147, R0153-R0154, R0160-R0161 and R0167-R0169.",
+    "Original video-frame pixels viewed: R0004-R0007, R0010, R0013, R0016, R0019, R0022, R0025, R0028, R0031, R0034-R0040, R0043, R0046, R0049, R0052, R0055, R0058, R0061, R0064, R0066-R0073, R0076, R0079, R0082, R0085, R0088, R0091, R0094, R0097 and R0099."
+  ],
+  "limitations": [
+    "Video was inspected at selected original frames, not every frame. Small or transient knob motion and intermittent contact remain unresolved; no discernible turn is not proof of exactly zero rotation.",
+    "Returned grasp/contact flags are endpoint feedback, not a continuous contact-force history. The physical cause of unsuccessful actuation is unresolved.",
+    "Continuous wrist/nav views, depth, contact force, full simulator states and a precise scene graph are unavailable. No direct knob-angle or oven-temperature measurement was supplied.",
+    "Video seconds, tool steps and stream/wall time are separate clocks. Offline raw fields are not automatically evidence of Planner knowledge.",
+    "Empty task-progress feedback does not establish zero partial progress; formal non-completion and visible motion were assessed separately."
+  ],
+  "protocol_issues": [
+    "The supplied index embeds cross-task memory text in R0183 despite the no-memory restriction. That content was excluded from reference construction, and no memory file was accessed."
+  ]
+}

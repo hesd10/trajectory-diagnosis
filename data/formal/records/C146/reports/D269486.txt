@@ -1,0 +1,146 @@
+# C146 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move the **chicken drumstick and potato from separate plates into the bowl, then place the loaded bowl in the refrigerator** (R0001).
+
+The supplied images, tool results and progress flags support a clear partial-success trajectory: **both foods entered the bowl, and the robot carried it to the open refrigerator, but never completed placement or released it there**.
+
+Important limits:
+
+- Video seconds and tool steps are separate timelines; their exact correspondence is unknown (R0002–R0003). The chronology below compares corresponding phases without assigning exact step-to-video boundaries.
+- The video evidence supplied here consists of sampled, low-resolution frames. Continuous depth, force measurements and precise object geometry are unavailable.
+- Historical Planner statements establish its interpretations and decisions, not physical truth. Offline raw-result fields are not automatically evidence of what it knew.
+- Skill `ok: true` means the execution returned successfully, not that the task succeeded. The skill calls consistently ended with `status: "cap"`.
+
+## Chronological process and important findings
+
+### 1. Initial scene and selection of the full-task skill
+
+The initial images show a drumstick on the left white plate, a potato on the right plate, and an empty patterned bowl between them. Stools occupy the space along the robot-facing counter edge (R0004, 0.0 s; R0104–R0106, step 0). Initial grading marks neither food in the bowl and the bowl outside the fridge (R0102).
+
+The Planner inspected the scene, read a historical task-memory file, and back-projected image points before invoking the full-task skill (R0212–R0222). The memory described a different seed using **cucumber**, not potato; it was not verification of this episode (R0215). The executed prompt correctly retained **potato** throughout.
+
+The Planner judged the potato reachable and the chicken and bowl to require repositioning (R0268–R0269). That was its reachability interpretation, not a measured impossibility.
+
+### 2. Successful potato transfer
+
+The first visible manipulation proceeds normally. The gripper approaches the right plate, lifts the potato, moves over the bowl and deposits it. The potato is visibly inside the bowl by approximately **15.45 s** (R0005–R0011, 2.2–15.45 s).
+
+At **step 1**, the close-up clearly shows the potato inside the bowl, while progress changes to `vegetable_in_bowl: true`; chicken and refrigerator placement remain false (R0112; R0109). The tool reports a detected vegetable grasp during execution but no remaining grasp or contact at return (R0108). This is consistent with a completed pick-and-release, not a failed grasp.
+
+The Planner explicitly recognized this progress and chose to continue the same full-task skill, citing preservation of motion history (R0271). Whether that history mechanism worked as intended is not independently established.
+
+### 3. First stall: withdrawal without acquiring the chicken
+
+After the potato transfer, sampled frames show the empty gripper withdrawing toward the counter edge and the robot moving farther from the work surface. The chicken remains on its plate and the bowl stays on the counter (R0012–R0025, approximately **17.65–46.3 s**).
+
+The corresponding trace phase contains two further skill executions:
+
+- **Step 2:** base displacement reported as 0.294 m; no detected grasp.
+- **Step 3:** another 0.160 m displacement; again no detected grasp.
+- Neither execution adds task progress (R0115–R0124).
+
+The Planner first allowed another continuation, then identified two calls without further contact or progress and decided to reposition (R0272–R0274). Thus this phase is more specifically a **failure to initiate the next food acquisition**, not a lost potato or failed chicken release.
+
+### 4. Partial navigation recovery, followed by another stall
+
+The Planner re-localized the chicken and requested navigation toward its position with a 0.65 m tolerance (R0228–R0230).
+
+At **step 4**, navigation moved the base but did not meet its stopping criterion: final distance was approximately **0.857 m**, with `ok: false` after 300 steps. Its separate `stuck` field was false (R0129). These fields are compatible: the navigation target was not reached, although the tool did not classify the base as stuck.
+
+The changed viewpoint reveals the open refrigerator to the left. The chicken remains on its plate and the potato remains in the bowl (R0132–R0134; video R0026–R0028, **48.5–52.9 s**). No refrigerator-opening action is shown; it is already open when revealed.
+
+Despite the improved base position, **steps 5 and 6** again return without detected grasp or additional progress (R0136–R0145). Frames over approximately **52.9–94.8 s** show an extended near-static posture, with the empty gripper near the counter/stool area rather than acquiring the chicken (R0028–R0047).
+
+The Planner recognized this second unsuccessful pair and switched to explicit arm staging (R0276–R0278).
+
+### 5. Arm staging followed by successful chicken loading and bowl acquisition
+
+At **steps 7 and 8**, two `move_to` commands raised and advanced the empty gripper toward a position above the chicken plate. Both reached their requested coordinates closely, with final errors of approximately **7.3 mm** and **2.4 mm** (R0150, R0157). The step images confirm the changed approach posture; the chicken is still on its plate before the next skill call (R0153–R0162).
+
+These movements were staging operations, not food transfers: task flags remained unchanged through step 8 (R0151, R0158).
+
+The next **single full-task VLA execution, step 9**, then achieves two transitions:
+
+1. Chicken becomes registered inside the bowl.
+2. The gripper acquires the bowl itself.
+
+The result identifies `grasp_obj: "bowl"` with contact and grasp true, and both food-containment flags are true (R0164–R0165). The close-up shows the chicken and part of the potato within the bowl (R0168).
+
+Video frames support the sequence: the arm rises toward the plate around **97 s**, the chicken leaves the plate by approximately **103.6 s**, and the gripper subsequently works over the bowl before lifting it (R0048–R0057, **97–116.85 s**). The exact chicken-release instant is partly occluded.
+
+This is a genuine recovery after the earlier stalls. Its temporal association with arm staging is strong, although it does not alone prove why staging helped.
+
+### 6. Loaded-bowl transport succeeds; refrigerator placement stalls
+
+At **step 10**, the skill carries the bowl away from the counter. The reported base displacement is **1.513 m**, with bowl grasp maintained and both foods still registered inside (R0171–R0172). Video frames show the bowl moving with the gripper toward the refrigerator during approximately **116.85–127.85 s** (R0057–R0062).
+
+The step-10 views show an open refrigerator and the loaded bowl still outside its interior (R0174–R0176).
+
+Thereafter, the main failure persists:
+
+- **Steps 11–15** repeatedly invoke the unchanged full-task skill.
+- Each returns with bowl contact and grasp maintained.
+- Both foods remain registered in the bowl.
+- `bowl_in_fridge` stays false and `gripper_far` stays false (R0178–R0208).
+
+The video shows modest positional and orientation adjustments near the refrigerator opening, followed by long periods of little visible movement. The bowl remains beside the opening through the final frame at **209.45 s**, with no visible shelf placement or release (R0063–R0099, **130.1–209.45 s**). Late lifting is visible, but does not resolve placement (R0090–R0099).
+
+The Planner continued because it interpreted maintained contact as a secure grasp worth preserving, later explicitly acknowledging that placement was stalled (R0283–R0287). Tool evidence supports retained grasp; it does not quantify grasp security or insertion clearance.
+
+### 7. Termination and grading
+
+The Planner ultimately saved a report and called `finish(status="stuck")` (R0262–R0265, R0288). This was a reporting decision, not a successful manipulation or a subsequent verification stage.
+
+Final recorded grading is:
+
+| Condition | Final value |
+|---|---|
+| Chicken in bowl | True |
+| Potato/vegetable in bowl | True |
+| Bowl in fridge | False |
+| Gripper far | False |
+| Overall success | False |
+
+These values come from **step 15**, independently of the Planner’s summary (R0207–R0208).
+
+One summary detail needs qualification: R0262 describes “six subsequent” stalled calls after carrying the bowl. The trace instead shows **six calls after bowl acquisition, steps 10–15**, of which step 10 performs substantial transport; **five calls, steps 11–15, follow arrival**.
+
+## Explanations, competing evidence and unresolved issues
+
+### Early acquisition stalls: approach configuration is plausible, but obstruction is unproven
+
+If the initial arm/base configuration was unfavorable for chicken acquisition, the withdrawal, unproductive base repositioning and subsequent success after overhead staging fit that explanation. The chicken remained available throughout, and changing the arm posture preceded successful acquisition (R0125–R0168).
+
+However:
+
+- No force or collision evidence proves contact with the counter or stools.
+- Navigation explicitly reported `stuck: false` (R0129).
+- A policy-level failure to transition from potato placement to chicken acquisition could also explain the inactivity.
+
+The evidence therefore supports **configuration-sensitive recovery**, not a confirmed physical blockage.
+
+### Final stall: insertion/approach failure, rather than loss of the load
+
+If the bowl’s approach pose or refrigerator-clearance geometry was unsuitable, the persistent holding near the opening and repeated small adjustments would be consistent with that. Alternatively, the VLA may have failed to select or execute the insertion-and-release phase despite maintaining a valid grasp.
+
+Counterevidence limits stronger conclusions:
+
+- The refrigerator is visibly open; a closed door does not explain the failure (R0176, R0183).
+- The bowl stays held, and food-containment flags remain true, arguing against a dropped load as the terminal failure (R0178–R0207).
+- Images do not establish a specific bowl–door, bowl–frame or arm–shelf collision.
+
+This is **not merely a failure to retreat after successful placement**: the bowl never becomes registered inside the fridge, and the views continue to show it outside.
+
+### Repetition prolonged the plateau, but did not establish its cause
+
+The Planner repeatedly chose unchanged full-task continuation despite recognizing stalled placement (R0284–R0287). Those calls produced no new task transition. This supports identifying an ineffective continuation strategy during the final phase, but not asserting that a particular alternative would have succeeded.
+
+All skill calls reaching their action cap is also insufficient to diagnose a timeout-only failure: repeated additional executions still failed to place the bowl. Likewise, offline `vla_desync` flags appear around manual interventions but return false on subsequent skill calls; their undocumented semantics do not establish synchronization failure as the cause (R0245–R0251).
+
+## Final synthesis
+
+This episode contains **successful potato loading, two early no-progress intervals, successful recovery through arm staging, successful chicken loading and loaded-bowl transport, then persistent refrigerator-placement failure**.
+
+The narrowly supported lesson is to distinguish **retained grasp from progress toward placement**. Once repeated executions preserve the same incomplete state, reassessing the approach and placement relation is better justified than treating contact alone as evidence that continuation is working. The supplied evidence does not justify prescribing a specific clearance correction, waypoint or release action.

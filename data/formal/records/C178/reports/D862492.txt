@@ -1,0 +1,118 @@
+# C178 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move the **middle plastic bottles to the plastics group** and the **middle glass bottles to the glass group**—not merely to pick up a bottle or approach a group (R0001).
+
+The evidence contains tool-step states and images, Planner commentary, tool calls/results, and sampled frames from a 128-second agent-view recording. Video seconds and tool steps have **no established exact correspondence**, so they are described separately below. Video frame zero is not guaranteed to be the reset state (R0002–R0003). Missing continuous wrist imagery, depth, force data, object poses, and the original complete subgoal plan limit identification of contacts and causes.
+
+The strongest finding is **successful acquisition of one plastic bottle followed by prolonged transport and holding without a completed placement**. This is supported by images and tool feedback, not just the final “stuck” label.
+
+## Chronological process and important findings
+
+### 1. Inspection and grounding before action
+
+At tool step 0, the island contains two prominent dark, red-necked bottles near the middle, green/brown bottles toward the left, and smaller blue-toned bottles toward the right; some objects overlap or are obscured by the robot (R0104–R0106). The early video shows the same broad arrangement (R0004–R0006, 0–2.7 s). These are visual descriptions; material identities and designated group membership are not fully established by appearance alone.
+
+The Planner interpreted the central bottles as glass, the left green bottles as a destination group, and the right bottles as plastics (R0199). It inspected the state, read a prior-task summary, and requested five batches of pixel back-projections. All 15 queried points returned valid coordinates, but those results did not independently label object identities or destination membership (R0163–R0176).
+
+The prior summary claimed success for a **different, seed-0, reset-based multi-attempt run**, including 55 manual commands. It is not evidence that this execution succeeded, nor a demonstrated reproducible plan for it (R0165–R0166).
+
+Initial grading reported `on_table=true`, both sorting predicates false, and overall success false (R0102–R0103).
+
+### 2. First skill invocation: approach, but no confirmed acquisition
+
+The Planner delegated the entire original task to `rldx_skill`, expecting the full-body controller to sort bottles and reposition along the counter (R0200; R0177).
+
+In the video, the robot moves toward the right-hand bottles and lowers its arm near the dark-blue bottle, with a prolonged close approach around 13–22 s (R0014–R0020). At tool step 1, the close view shows that bottle still on the countertop between the approaching fingers (R0112).
+
+The first invocation returned:
+
+- `ok=true`, but `status="cap"`;
+- 40 chunks and 320 applied action steps;
+- no detected grasp or grasp contact;
+- `on_table=true`, with neither sorting predicate satisfied (R0108–R0110).
+
+Thus the first call made approach progress, **not a verified pick or sorting success**. `all_far` changed from true to false, which the Planner treated as encouraging and used to justify continuing (R0202). Without the predicate’s definition, that change does not establish correct grouping.
+
+### 3. Second invocation: plastic bottle acquired and lifted
+
+The second invocation provides the first explicit acquisition evidence. At tool step 2, the feedback identifies `bottle_plastic2`, with grasp contact, grasp detection, and holding all true; reported peak lift is 0.325 (R0115). The close image shows the dark-blue capped bottle prominently between the fingers, away from its countertop position (R0119). This corroborates the reported grasp rather than relying solely on the detector.
+
+The video shows arm withdrawal and departure from the island after approximately 23 s, with the island receding through roughly 35 s (R0021–R0030). The exact grasp instant cannot be fixed from these sampled, partly occluded frames.
+
+At step 2, `on_table` becomes false and remains false thereafter; both sorting predicates remain false (R0116). In conjunction with the held-bottle image, this is consistent with an object being carried. It is **not evidence that a bottle fell to the floor**.
+
+The Planner recognized the acquisition and continued the same full-task prompt “through placement” (R0203). However, the record does not establish whether `bottle_plastic2` was originally a middle target or a bottle already belonging to the right-hand destination group.
+
+### 4. Large excursion away from the sorting surface
+
+At tool step 3, the base has moved substantially: reported `base_drift` is 2.884, and the robot is beside the refrigerator/oven cabinetry rather than the island. The same bottle remains detected as held and is visible in the close image (R0121–R0127).
+
+The video independently shows departure across the kitchen around 35–43 s, followed by an extended interval near the refrigerator and oven (R0030–R0052, 35–64.65 s). The arm stays raised, with part of the dark-blue bottle visible near the right edge in some frames. No placement is visible.
+
+This is the first **clearly established major task-divergent phase**: the robot is carrying a bottle away from the sorting surface without evidence of a destination placement. It does not establish the exact moment or internal reason the controller went wrong.
+
+The Planner explicitly noticed that the base had moved away while still holding the bottle. It continued, citing alleged execution rules requiring another full-task call while an object was held (R0204). That statement documents the Planner’s rationale; it does not independently establish that such a rule existed or that continuing was required.
+
+The fourth invocation produced little net relocation (`base_drift=0.137`), retained the same grasp, and ended at the cap with unchanged grading (R0129–R0134). The Planner then acknowledged lack of sorting improvement and allowed another attempt to return to the table (R0205).
+
+### 5. Return to the island: navigation recovery, not placement recovery
+
+The fifth invocation moves the base back toward the island/window-side region, with reported `base_drift=3.919`. The dark-blue bottle remains held (R0135–R0141).
+
+The video shows the robot turning away from the appliances, travelling along the wall, and bringing the island back into view around 69–80 s (R0055–R0064). This is meaningful partial recovery: the robot returns to the relevant workspace rather than remaining at the oven.
+
+Nevertheless, no placement follows. The Planner describes the return as another opportunity to place the bottle and continues the same prompt (R0206). The fifth-call endpoint still has both sorting predicates false and `on_table=false` (R0137–R0138).
+
+### 6. Final three invocations: persistent holding and limited repositioning
+
+At steps 6–8, the tool repeatedly reports the same held object, `bottle_plastic2`. Base displacement per invocation is smaller—0.118, 0.216, and 0.162—and no sorting predicate changes (R0143–R0145, R0150–R0152, R0157–R0159). The close images show the same dark-blue bottle at each endpoint (R0147, R0154, R0161).
+
+The video shows a long near-stationary interval facing the island’s green-bottle end, roughly 85–108 s, followed by gradual repositioning that brings the central red-necked pair back into view through the end (R0067–R0099). There is no visible completed release or transfer of those central bottles.
+
+The final step images still show the held blue bottle and bottles distributed across the island (R0160–R0162). They support continued incompletion, but are not precise enough to prove that every unheld object retained exactly its initial pose.
+
+The Planner recognized repeated non-placement, authorized one final continuation, and then saved and finished the run as “stuck” (R0207–R0209; R0193–R0196). Those write/finish calls record the conclusion; they are **not a later physical verification stage**.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Main failure: acquisition did not transition into placement
+
+The evidence most strongly locates the persistent failure **after acquisition**, in destination-directed transport and/or placement. Holding is corroborated repeatedly, whereas release, tabletop support, and correct grouping are never established after step 2 (R0115–R0159; R0119–R0161).
+
+A weak or slipping grasp is therefore a less supported primary explanation. There is no observed drop, and the same bottle remains visible at successive endpoints. However, endpoint observations cannot prove uninterrupted contact at every intervening instant.
+
+### Possible destination confusion or control stall
+
+If the controller lost the destination or failed to advance from carrying to placing, the oven excursion and later prolonged holding near the island would fit that explanation. The return to the island is counterevidence to a complete inability to navigate back, but not to a placement-policy stall.
+
+The evidence cannot distinguish among destination confusion, a learned holding/repositioning loop, unsuitable approach geometry, or other internal control failures. There is no force or collision evidence sufficient to diagnose jamming or a physical obstruction. The reported `base_drift` establishes displacement, not whether that displacement was unintended by the low-level policy.
+
+### Possible selection of a destination-group bottle
+
+The picked dark-blue bottle was on the right, where the Planner believed the plastics group was located (R0199; R0112). **If it was already a group member**, picking it up would have disturbed the destination instead of moving a middle target. This is a plausible additional error, not a confirmed one: the supplied evidence does not map `bottle_plastic2` to its initial task role.
+
+### Planner persistence prolonged an unresolved condition
+
+All eight invocations used the same full-task prompt. No targeted placement command, manual recovery, or reset appears in the supplied execution sequence (R0177–R0192). Continuing after the newly confirmed grasp was a reasonable attempt to allow transport to finish. Later continuations followed explicit recognition of displacement away from the table and repeated lack of progress (R0204–R0208).
+
+Thus Planner-level persistence extended the stalled process. It does not explain why the VLA first departed from the task or prove that any particular alternative would have succeeded. Claims about preserving controller history are Planner statements, not verified observations of hidden state.
+
+### Tool completion and grading are distinct
+
+Each invocation returned `ok=true` while also ending with `status="cap"` after 320 action steps. This demonstrates bounded execution, **not skill completion or task success** (R0108, R0115, R0122, R0129, R0136, R0143, R0150, R0157).
+
+Across all observed steps:
+
+- `plastic_ok` and `glass_ok` remain false;
+- overall success remains false;
+- `on_table` changes to false at step 2 and never recovers.
+
+These grading results agree with the persistent held-object evidence. They do not identify the controller’s internal cause. Likewise, the offline initial `vla_desync=true`, followed by false values during execution, is insufficient to attribute this failure to desynchronization (R0164, R0178–R0192).
+
+## Final synthesis
+
+This run achieved a real bottle grasp and later returned to the workspace, but **never converted carrying into a verified placement**. A substantial excursion to the appliance area was followed by prolonged holding and small repositioning near the island. Neither sorting goal was achieved at any recorded endpoint.
+
+The narrowly supported avoidance lesson is to distinguish **grasp retention and successful tool return from task progress**, and to reassess repeated capped continuations once destination-directed progress has stopped. Any future recovery would first need to establish the held bottle’s original role and intended destination. The evidence does not support prescribing a particular release pose, reset, or motion correction.

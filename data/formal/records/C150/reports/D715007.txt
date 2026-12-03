@@ -1,0 +1,131 @@
+# C150 trajectory diagnosis
+
+## Task and evidence limits
+
+The task required **two lunches, each containing exactly one corn cob and one chicken drumstick in a tupperware on the nearby counter** (R0001).
+
+The supplied evidence includes sampled video frames, step-indexed camera images, robot/tool feedback, task grading, and historical Planner commentary. Video seconds and tool steps are **not exactly aligned**; the chronology below uses each independently (R0002–R0003). The 256×256 images, occlusions, missing continuous wrist/depth/contact data, and absence of a complete object-state history limit conclusions about contact mechanics and exact object identities.
+
+Historical Planner statements and the saved audit are interpretations, not independent verification. In particular, the second target container is never positively identified in the supplied views.
+
+## Chronological process and important findings
+
+### 1. Initial inspection: food identified, destinations incompletely established
+
+At step 0, two refrigerator shelves each visibly hold one corn cob and one drumstick. The refrigerator is already open; neither container is initially shown on the counter in these views (R0104–R0106; video R0004–R0009, 0–11 s). Both container-validity flags and overall success are false (R0102–R0103).
+
+The Planner inspected the scene, read task notes, and back-projected several food-region pixel groups before initiating the full-task skill (R0205–R0217). It explicitly acknowledged that the containers were outside the current view (R0257).
+
+These projection calls returned valid coordinates, but validity does not establish semantic object identification. One sampled group mixes a point near the robot with substantially lower points, consistent with different visible surfaces being sampled (R0216). No explicit Cartesian motion based on those initial coordinates follows; the Planner instead delegates retrieval and packing to the VLA.
+
+**Important planning limitation:** food sources were established more clearly than the two destinations. There is no recorded identification and assignment of both target containers before packing begins.
+
+### 2. First corn: successful retrieval and counter placement
+
+The robot approaches the lower shelf, withdraws, travels to the counter, and lowers its gripper over a shallow gray container beside the toaster. A corn cob is visibly left inside by approximately 24–26 s (R0010–R0016, 13.25–26.45 s).
+
+Step evidence independently supports this sequence:
+
+- Step 1 reports a grasp of `vegetable0`, with contact and holding true; the wrist image shows the corn close to the gripper (R0108, R0112).
+- Step 2 reports the same object detected during the call but no longer held at its end. Images show one corn in the counter container (R0115, R0118–R0120).
+
+Neither lunch is yet graded valid, which is consistent with placing only its corn component—not evidence that the corn placement failed (R0116–R0117).
+
+### 3. First drumstick: prolonged approach, then one valid lunch
+
+The robot returns to the refrigerator and makes repeated, small approach adjustments around the lower drumstick. The sampled video shows little apparent progress during portions of approximately 48–66 s, followed by withdrawal and a return to the counter (R0026–R0037).
+
+At steps 3 and 4, the gripper is open and the skill reports no detected grasp; wrist images show the drumstick increasingly close to the fingers (R0122, R0129, R0126, R0133). Continuing was not immediately productive, but it subsequently yielded a successful transfer:
+
+- Step 5 records a detected grasp of `meat1`, followed by release (R0136).
+- The counter container visibly contains one corn and one drumstick (R0139, R0141; video R0039–R0041, 77.15–81.6 s).
+- `tupper1_valid` becomes true, while `tupper0_valid` and overall success remain false (R0137–R0138).
+
+This is genuine partial task progress. The visual counter container is strongly associated with `tupper1` by this transition, although no explicit object-to-container ID mapping is supplied.
+
+### 4. Return for remaining food: the second corn leaves its shelf
+
+The first lunch remains valid through steps 6–8 (R0144, R0151, R0158). The robot repositions toward the upper shelf, where the remaining corn and drumstick are both visible at step 7 (R0154–R0155).
+
+The sampled video shows the corn on the upper shelf at about 103.6–110.25 s, followed by an occluded reach. By subsequent clearer views, only the drumstick is evident there (R0051–R0061, 103.6–125.65 s). Step 8’s wrist image likewise centers on the remaining drumstick, without the corn visible (R0161).
+
+Later, a corn cob is clearly visible on the floor beside the open refrigerator door at steps 10–12 (R0175, R0182, R0189). This strongly supports displacement of the remaining corn from its shelf to the floor. However:
+
+- The actual fall is not clearly shown.
+- Shelf disappearance alone does not establish the precise time of falling.
+- No successful grasp of this corn is recorded in the intervening calls (R0150, R0157).
+
+Thus, an unsuccessful interaction near the upper shelf is a plausible context for the displacement, but a specific collision, slip, or release mechanism is unverified.
+
+### 5. Second drumstick: transport succeeds, distribution regresses
+
+The robot retrieves the upper drumstick and brings it to the **same counter container already holding a corn and drumstick**. The carried drumstick is visible around 132–134.5 s; the gripper lowers into that container, and two drumsticks are subsequently visible alongside the corn (R0064–R0070, 132.3–145.5 s).
+
+Step 9 provides strong corroboration:
+
+- The skill records a grasp of `meat0` during the call, with no object held at completion (R0164).
+- The overhead image shows one corn and two drumsticks in the same container (R0169).
+- The previously true `tupper1_valid` becomes false; both containers are now invalid (R0165–R0166).
+
+This is the clearest task-level regression: **successful physical transfer to an inappropriate destination for the required distribution**.
+
+The Planner recognized both the lost validity and the apparent double-drumstick placement, but chose to continue the unchanged full-task skill in the hope that it would redistribute the food (R0267; R0237).
+
+There is an unresolved grading detail: `no_duplicates` remains true even when two drumsticks are visibly together (R0165). Without the predicate’s definition, it cannot be interpreted as certifying one item per category per container. The images and loss of container validity remain the stronger evidence for the distribution error.
+
+### 6. Recovery: successful arm adjustment, unsuccessful task recovery
+
+Steps 10 and 11 produce no detected grasp and no improvement in either container-validity flag (R0171–R0180). The video shows a prolonged interval of little visible manipulation near the refrigerator, while the counter contents remain unchanged (R0071–R0084, 147.7–176.4 s).
+
+After those calls, the Planner explicitly changes strategy: localize the floor corn, lower the empty arm slightly, then resume the full-task skill (R0269–R0271).
+
+The wrist back-projection returns points approximately 0.04 m above the floor (R0241–R0242). At step 12:
+
+- `move_delta` commands `[0.05, -0.08, -0.2]`.
+- The end effector reaches the requested offset with approximately 0.0028 m residual distance.
+- Its final height is still approximately 0.993 m, well above the localized corn.
+- The corn remains visible beside the door, and task grading is unchanged (R0184–R0189).
+
+Accordingly, this was a successful **re-staging motion**, not a successful corn retrieval or a move directly to the corn.
+
+The next two full-task calls again report no detected grasp and no packing improvement (R0192–R0201). During the late video, the arm reaches around the refrigerator and then rises and rotates, without a visible food transfer (R0089–R0099, 187.4–209.45 s).
+
+At step 13, a rectangular empty bin or container-like structure is visible low inside the refrigerator (R0196). The Planner calls it an empty container (R0272), but the evidence does not establish that it is the second task tupperware rather than refrigerator storage.
+
+The run ends with both containers invalid and success false. The Planner saves an audit and finishes as `stuck`; those actions record its conclusion, not a later physical check (R0200–R0201, R0251–R0254).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Destination tracking is the strongest supported task-level problem
+
+The VLA successfully transported three food items, but the second drumstick went into the already completed lunch. The Planner had recognized the valid first lunch yet continued issuing the same broad task prompt without a recorded second-container assignment (R0263–R0267).
+
+**Conditional explanation:** the VLA may have repeatedly selected the familiar visible container because the other destination was not established or available in its current observations. Alternatively, it may have failed to preserve task-progress information despite recognizing the scene. The evidence does not expose its internal representation, so these mechanisms cannot be distinguished.
+
+The first successful lunch is counterevidence to a general inability to grasp, carry, or place food. The failure is more specifically about completing and preserving the required distribution.
+
+### The corn displacement is real; its mechanism is not established
+
+The remaining corn is on the shelf at step 7 and on the floor in later observations. An accidental disturbance during upper-shelf reaching is plausible, but there is no clear contact sequence proving that the gripper, arm, or door knocked it off. A failed pickup or loss of support is also possible. The record does not justify a more precise onset or mechanism.
+
+### Repetition worked initially but failed as recovery
+
+Continuing after the lower-drumstick approach eventually succeeded, so repeated calls were not uniformly futile. After the distribution regression, however, unchanged calls neither redistributed the meat nor retrieved the floor corn. The bounded arm adjustment changed the pose but did not produce a grasp in the two subsequent attempts.
+
+This supports **ineffective recovery in this run**, not a claim that floor retrieval was physically impossible or that the robot was irreversibly stuck.
+
+### Tool completion, VLA execution, and task grading differ
+
+There were **13 executions of the same full-task VLA skill**, plus one direct arm adjustment—not one uninterrupted skill call (R0217–R0249).
+
+Each VLA execution returned `ok: true` but also `status: cap`, after 40 chunks and 320 applied steps. These results indicate bounded execution completion, not completion of the requested lunches. Likewise:
+
+- `grasp_detected: true` with `grasped: false` can describe a grasp followed by release.
+- `peak_lift` alone does not prove an object was lifted: the final call reports 0.682 while detecting no grasp (R0199).
+- Raw `vla_desync` flags appear initially and after the manual move, but are false after subsequent VLA calls. Their undocumented meaning and timing do not establish a causal desynchronization fault (R0206, R0244, R0246, R0250).
+
+## Final synthesis
+
+The robot **completed one lunch, then invalidated it by adding the second drumstick to the same container**. Separately, the remaining corn ended up on the floor. Subsequent repeated skill calls and one accurately executed arm adjustment recovered neither the distribution nor the corn. Final grading reports neither lunch valid.
+
+The narrowly supported avoidance lesson is to **establish both destination identities, preserve a verified completed lunch, and reassess assignments after each release—especially after validity regresses**. This run also shows why successful motion execution or a capped skill return should not substitute for checking object placement. The evidence supports those process safeguards, but not a specific collision repair, floor-grasp trajectory, or guaranteed recovery method.

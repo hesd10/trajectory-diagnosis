@@ -1,0 +1,186 @@
+{
+  "case_id": "C040",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot picks up the task fish from the fridge shelf and lifts it leftward toward the freezer.",
+      "necessary_components": [
+        "The object is the fish initially visible on the right-hand fridge shelf.",
+        "Both compartments are already open.",
+        "The fish moves upward off its shelf with the gripper, then left toward the freezer side."
+      ],
+      "auxiliary_evidence": [
+        "The first skill return reports grasp detection for refrigerated_item and peak_lift 0.368, but does not report a maintained grasp at return."
+      ],
+      "importance": "Establishes genuine initial manipulation progress rather than an entirely unsuccessful pickup attempt.",
+      "evidence": [
+        "R0105-R0106: initial fish and open compartment layout.",
+        "R0005-R0013 and supplemental video frames 180,195,210,225,240,255,270: fish leaves the shelf and travels upward and left with the gripper.",
+        "R0108/R0184: first-call grasp-detection and lift feedback."
+      ],
+      "time_scope": "Video approximately 1.55-13.9 seconds, with clear lifting around 9-13 seconds; first skill return is tool_step 1. Exact cross-clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "This lift alone establishes successful freezer placement."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "After the lift, the fish falls away from the elevated gripper region and disappears below shelf level.",
+      "necessary_components": [
+        "The falling object is the same fish carried from the fridge.",
+        "Its downward movement occurs after the upward-leftward carry.",
+        "It descends beside the central divider, below its original shelf level, rather than remaining with the raised gripper."
+      ],
+      "auxiliary_evidence": [
+        "The gripper remains elevated while the fish descends.",
+        "The original fish shelf is subsequently visibly empty."
+      ],
+      "importance": "Identifies the decisive loss during the transfer, which coarse snapshots and grasp-detection feedback alone would miss.",
+      "evidence": [
+        "Supplemental video frames 294-303, specifically 297,298,299,300,301,302,303: fish appears successively lower beside the divider.",
+        "Supplemental frames 305-310: fish disappears from the visible shelf region while the arm remains raised.",
+        "R0120 and R0127: the original fridge shelf no longer contains the fish."
+      ],
+      "time_scope": "Video approximately 14.7-15.5 seconds; exact finger-release time and tool-step mapping are unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A particular collision, deliberate release, or grip defect is established as the cause.",
+        "The visible fall establishes a landing on the kitchen floor."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "Following stalled continuations, an explicit arm-clearance adjustment succeeds, but resuming the task does not immediately recover the fish transfer.",
+      "necessary_components": [
+        "Continued task calls before the adjustment produce no new detected grasp or accepted task progress.",
+        "The arm is raised and retracted beside the open door.",
+        "The full-task skill resumes afterward, without a new detected fish grasp or accepted freezer placement in the next return."
+      ],
+      "auxiliary_evidence": [
+        "The commanded displacement is [-0.08,0,0.15], and the motion return reports success.",
+        "The recorded vla_desync flag changes from false to true after the adjustment and back to false after resumption; this does not establish an internal mechanism.",
+        "A shelf-area back-projection query precedes the adjustment."
+      ],
+      "importance": "Distinguishes a real recovery intervention from uninterrupted repetition, while separating successful arm repositioning from successful task recovery.",
+      "evidence": [
+        "R0186 and R0188: no detected grasp or changed task conditions in the preceding continuations.",
+        "R0216-R0218: recorded clearance intent, not independent proof of physical success.",
+        "R0191-R0192: commanded and achieved upward/retracting motion.",
+        "R0125-R0134: before/after arm and door views.",
+        "R0194 and R0139-R0141: resumed action with transfer still unaccepted."
+      ],
+      "time_scope": "Tool_steps 2-5; adjustment at step 4, stream_line 359, resumption at step 5. Exact video mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The adjustment recovered the fish.",
+        "The flag transition proves a specific controller reset or synchronization mechanism."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "Door handling progresses in sequence: the freezer swings nearly shut first, then the fridge closes, but only fridge closure is accepted.",
+      "necessary_components": [
+        "The left freezer door moves substantially toward closed while the right fridge remains open.",
+        "The right fridge door subsequently moves shut and becomes registered closed.",
+        "Freezer closure remains unaccepted despite its near-closed visual appearance."
+      ],
+      "auxiliary_evidence": [
+        "Fridge closure first appears in the recorded progress at step 8 and persists through step 10.",
+        "The freezer closure flag remains false in every recorded state."
+      ],
+      "importance": "Preserves meaningful door progress and its order without incorrectly treating the nearly closed appearance as satisfaction of both closure requirements.",
+      "evidence": [
+        "R0047-R0053: left freezer door swings toward shut before the right fridge door.",
+        "R0067-R0071: right fridge door subsequently swings shut.",
+        "R0139-R0155: tool-step views corroborate the ordered door changes.",
+        "R0151, R0158, R0165, R0172: fridge closure becomes accepted while freezer closure does not."
+      ],
+      "time_scope": "Video approximately 66-102 seconds for the principal door motions; tool_steps 5-8 show the transition and steps 8-10 the accepted closure state. Exact cross-clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Both doors are formally accepted closed.",
+        "The pixels establish an exact freezer seal or latch condition."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "Further attempts make no additional accepted progress, and the execution explicitly finishes stuck rather than successful.",
+      "necessary_components": [
+        "Retries continue after fridge closure, with no established recovery or accepted freezer placement of the fish.",
+        "The final task feedback remains unsuccessful.",
+        "The controller ends the run with status stuck."
+      ],
+      "auxiliary_evidence": [
+        "Late images show arm movements at the appliance exterior rather than a visible fish retrieval.",
+        "Both distractors remain registered in place.",
+        "The final environment return is not marked terminated; the explicit finish call ends the controller run."
+      ],
+      "importance": "Separates partial door progress from task completion and records the actual unsuccessful stopping outcome.",
+      "evidence": [
+        "R0200, R0202, R0204: unchanged final task conditions, no new detected grasp, and success false.",
+        "R0071-R0099 and R0160-R0176: late exterior-door activity without visible fish recovery.",
+        "R0207-R0208, stream_line 631: explicit finish with status stuck."
+      ],
+      "time_scope": "Tool_steps 8-10 followed by finish at stream_line 631; late video approximately 103.55-146.85 seconds. Exact video-to-tool mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The task completed successfully.",
+        "The simulator itself reported a terminal failure state."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "BOUNDARY",
+      "core_event": "The fallen fish's final resting place and physical support remain unresolved.",
+      "necessary_components": [
+        "The uncertainty concerns the same fish after its visible downward disappearance.",
+        "Neither a final floor landing nor supported placement on a freezer shelf is established."
+      ],
+      "auxiliary_evidence": [
+        "Freezer-placement feedback remains negative, but that feedback does not locate the fish physically."
+      ],
+      "importance": "Prevents the observed fall or failed acceptance from being expanded into an unsupported final-location claim.",
+      "evidence": [
+        "Supplemental frames 297-310: downward trajectory is visible, but terminal contact is not.",
+        "R0120, R0127, R0134, R0141: subsequent open-compartment views do not establish a resting fish.",
+        "R0160-R0176: later doors obscure the interiors.",
+        "R0172: final placement feedback supplies no physical location."
+      ],
+      "time_scope": "After approximately 15 seconds through the video end; subsequent tool snapshots through step 10. Exact cross-clock mapping is unknown.",
+      "assessability": "UNRESOLVED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The fish is definitely on the floor.",
+        "The fish is definitely resting inside a particular compartment or drawer."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json read completely; supplied original task, metadata, state, feedback, tool-call and historical robot-text records inspected.",
+    "All 96 indexed original video images R0004-R0099 viewed.",
+    "All three original camera images at every tool_step 0-10 viewed: R0104-R0106, R0111-R0113, R0118-R0120, R0125-R0127, R0132-R0134, R0139-R0141, R0146-R0148, R0153-R0155, R0160-R0162, R0167-R0169, R0174-R0176.",
+    "Supplemental original video frames viewed: 180,195,210,225,240,255,270,285,286,290,294,295,297,298,299,300,301,302,303,305,306,307,309,310,314,315,330,345,360,375,390,405.",
+    "Tool-read records: R0178-R0182, R0184, R0186, R0188-R0192, R0194, R0196, R0198, R0200, R0202, R0204, R0207-R0208, R0216-R0218; original video metadata also checked."
+  ],
+  "limitations": [
+    "Video seconds, tool steps and stream lines are separate clocks with no exact recorded mapping.",
+    "Images are 256 by 256; the arm, divider and doors obscure important contact and landing regions.",
+    "Continuous wrist/nav views, continuous depth, contact forces, audio and a precise complete 3D state are unavailable.",
+    "Historical robot commentary establishes stated intent or belief, not physical truth. Privileged records are not automatically evidence of Planner knowledge.",
+    "Observed fish loss does not establish its precise release mechanism or eventual support."
+  ],
+  "protocol_issues": []
+}

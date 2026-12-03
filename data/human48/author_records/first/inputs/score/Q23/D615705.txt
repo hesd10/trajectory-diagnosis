@@ -1,0 +1,112 @@
+# Q23 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to pick up the mug from the counter and place it under the coffee-machine dispenser (R0001). The target is the light-colored handled mug; the machine’s slotted drip tray is the intended placement region. The taller utensil container behind and to the right is a separate, uninvolved object (R0104–R0106).
+
+The evidence includes sampled frames from a 145.3-second agent-view recording, tool-step images, robot states, tool feedback, and historical Planner commentary. **Video seconds cannot be mapped exactly to tool steps or wall time** (R0002–R0003). Accordingly, the timelines below corroborate one another without assigning precise call boundaries to video frames.
+
+The images are low resolution, with frequent arm occlusion. Continuous wrist imagery, contact forces, continuous depth, and precise object poses are unavailable. Planner descriptions and stored historical notes are claims, not independent physical verification. In particular, the prior-run success and proposed failure mechanisms in R0180 do not establish what happened in this run.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and localization
+
+At tool step 0, the mug stands upright on the counter immediately in front of the machine, outside the drip tray; its handle points toward image-right. The tray is empty (R0104–R0106). The opening video frame shows the same general arrangement, but is not guaranteed to be the reset state (R0002, R0004, 0.0 s).
+
+The Planner inspected the state, read prior task notes, and requested two batches of back-projected points (R0177–R0184). The returned median coordinates were:
+
+- Points interpreted as the mug: approximately **(0.5264, −1.0997, 0.987)**.
+- Points interpreted as the tray: approximately **(0.4197, −1.1175, 0.9624)**.
+
+These are sampled surface locations, not verified object centers or a complete placement pose. Their object assignments are supported by the Planner’s accompanying interpretation, not by the back-projection operation alone (R0213–R0214). The subsequent skill received the full task sentence, not those coordinates (R0185).
+
+### 2. Early movement toward the tray, followed by loss of the upright configuration
+
+The video shows meaningful initial progress:
+
+- At approximately **3.05–4.6 s**, the gripper approaches the upright mug (R0006–R0007).
+- At **6.1–7.65 s**, the mug has moved upward and toward the tray/dispenser region while the gripper remains alongside it (R0008–R0009). This supports a pickup/transport attempt, but does not establish a stable released placement.
+- By **9.15–12.25 s**, the mug is again upright on the counter to the machine’s right, away from the tray (R0010–R0012).
+- It becomes obscured during another close approach at **13.75–15.3 s** and is clearly lying on its side by **16.8 s** (R0013–R0015).
+
+Thus, the first clear sideways observation is at 16.8 s; the exact tipping instant and contact sequence are not visible. The earlier movement away from the tray also means this was not simply an immediate, single topple at the initial approach.
+
+Separately, the **first VLA call, ending at step 1**, returned `grasp_detected:true`, `grasp_obj:"obj"`, and `peak_lift:0.152`, but ended with `grasped:false` and `grasp_contact:false`. Its images show the mug on its side beside the empty tray (R0108, R0111–R0113). The Planner recognized the tipped state and continued the same full-task skill, stating an intention to preserve its history (R0215).
+
+**The first call therefore ended in a materially worse object configuration, despite accomplishing initial object movement.** Neither the positive grasp-detection flag nor the reported lift proves successful placement.
+
+### 3. Repeated VLA execution did not restore an upright, placeable mug
+
+The Planner issued five more unchanged full-task calls, ending at steps 2–6 (R0187–R0196).
+
+| Tool step | Execution evidence | Physical/task interpretation |
+|---|---|---|
+| **2** | Grasp detected, but not held at return; success false (R0115–R0117). | Mug remains sideways beside the machine (R0118–R0120). |
+| **3** | No detected or retained grasp; nearly closed gripper (R0121–R0124). | The mug is still sideways; proximity did not become a verified grasp (R0125–R0127). |
+| **4** | `grasped:true` and `held_apart:true`, but `grasp_obj:null` and `grasp_contact:false` (R0129). | This is ambiguous evidence of acquisition, not confirmation of a secure mug grasp. Images still show the sideways mug near the gripper (R0132–R0134). |
+| **5–6** | Neither call reports a detected or retained grasp; both remain unsuccessful (R0136–R0145). | Close-up images continue to show the mug lying on the counter (R0140, R0147). |
+
+The Planner interpreted step 4’s reported grasp and lift as renewed progress and continued without manual intervention. After steps 5 and 6 failed to secure the mug, it changed strategy (R0218–R0220). Those decisions are distinguishable from the VLA’s internal motions: the Planner repeatedly selected the same composite skill, while the skill generated the individual approaches and gripper actions.
+
+The video independently shows prolonged local retries rather than sustained transport to the dispenser. From approximately **18.35–58.1 s**, the arm repeatedly approaches and adjusts around the sideways mug, often obscuring it (R0016–R0042). At **59.65, 65.75, and 85.6 s**, the exposed mug is still on its side to the right of the machine (R0043, R0047, R0060). Small changes of position occur, but no lasting upright placement is established.
+
+### 4. Manual recovery cleared the gripper, not the mug’s orientation
+
+After step 6, the Planner requested wrist-camera back-projection. The returned median was approximately **(0.2993, −0.8581, 0.9969)**, which it interpreted as the mug’s location (R0197–R0198, R0221).
+
+It then issued the run’s only manual motion: open the gripper and move to **(0.379, −0.858, 1.177)** (R0199). At step 7:
+
+- The end effector rose from roughly **z = 0.998 to 1.170**.
+- The gripper opened.
+- The reported final distance to the command target was **0.0081 m**, with `ok:true` (R0142, R0149–R0150).
+
+This was a successful positional movement according to the motion tool. It was **not a successful object recovery**: the mug remained sideways on the counter, visibly separate from the raised gripper, and task success remained false (R0152–R0155). The Planner’s “re-stage” concerned the robot’s approach posture, not a demonstrated repositioning or righting of the mug.
+
+The raw result also recorded `vla_desync:true` after this manual motion (R0200). That diagnostic flag does not, by itself, prove a history reset or harmful internal mechanism.
+
+### 5. Three further skill calls failed to recover placement
+
+The Planner restarted the same full-task skill and then continued it twice more, ending at steps 8–10 (R0201–R0206, R0222–R0224).
+
+Step 8 reported a detected grasp, but no retained grasp or grasp contact at return. Steps 9 and 10 reported no detected or retained grasp (R0157, R0164, R0171). The corresponding images show the mug still sideways beside the machine, not on the tray (R0161–R0162, R0168–R0169, R0174–R0176).
+
+In the later video, the arm repeatedly covers the same working region. Whenever the mug is clearly exposed—around **114.65–120.8 s**, and finally **145.25 s**—it remains sideways to the machine’s right (R0079–R0083, R0099). There is no visible lasting recovery.
+
+At step 10, task feedback is `success:false`, `contact_check:false`, and `gripper_obj_far:true` (R0172–R0173). The Planner saved a report and finished with status `stuck` (R0207–R0210, R0225). This is the recorded termination decision, not an independent later verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Physical acquisition and placement
+
+**An unstable acquisition, transfer, or release is a plausible explanation for the early setback.** The mug initially moves toward the dispenser area, then returns to the adjacent counter and becomes sideways. However, the evidence cannot distinguish slipping, commanded release, pushing, or collision-induced tipping. The critical interaction is partly occluded, and no force or continuous object-pose record is supplied (R0008–R0015).
+
+The later persistent problem is more directly supported: **the skill repeatedly failed to turn the sideways configuration into a secure pickup and stable placement.** Continued side-lying images and mostly negative endpoint grasp states support this conclusion. Transient object movement and intermittent grasp detections are counterevidence to complete inactivity, but not to the absence of sustained recovery.
+
+### Tool indicators versus physical success
+
+All **nine VLA calls** returned `ok:true`, but each exhausted **40 chunks / 320 action steps** and ended with `status:"cap"` rather than task success (R0108, R0115, R0122, R0129, R0136, R0143, R0157, R0164, R0171). These were completed, capped executions—not nine successful pick-and-place operations.
+
+The varying grasp fields may describe different tests or different portions of a call. Their definitions are not provided. In particular:
+
+- `grasp_detected:true` does not establish a retained endpoint grasp.
+- Step 4’s positive `grasped`/`held_apart` flags coexist with absent identified-object/contact confirmation.
+- `peak_lift` is not independently established here as the mug’s measured vertical displacement.
+
+Likewise, `contact_check:false` should not be read as “no physical contact ever occurred.” The progress predicate’s exact semantics are unavailable.
+
+### Planner continuation and the manual intervention
+
+Repeated full-task calls plausibly prolonged an ineffective recovery pattern. The Planner did inspect outcomes and eventually change the approach posture; it did not falsely declare success (R0215–R0225). Nevertheless, intermittent grasp/lift indicators were treated as reasons to continue despite persistent sideways imagery.
+
+The manual intervention cannot explain the **initial** failure: six unsuccessful calls and the sideways mug preceded it. Although `vla_desync:true` followed that motion, later calls again returned `vla_desync:false` (R0200–R0206). The record therefore does not establish that history disruption caused the later failures.
+
+Small recorded base drift could have affected alignment, but there is no demonstrated causal link. Nor does this run establish the tight-placement-threshold explanation mentioned in the prior notes: the final mug is visibly sideways and outside the tray, not merely a slightly offset upright placement (R0180 versus R0174–R0176).
+
+## Final synthesis
+
+The run achieved **initial approach and mug displacement toward the dispenser region**, but did not establish stable placement. The mug subsequently became sideways beside the machine. Repeated executions produced local motion and intermittent acquisition signals without sustained recovery. A manual open-gripper raise successfully changed the arm’s posture, but left the unfavorable mug configuration unchanged; three further calls also failed.
+
+The physical endpoint and recorded grading agree: **the mug remained sideways on the counter, the tray was empty, and task success was false**. The strongest supported process diagnosis is failed stabilization/placement followed by unsuccessful recovery from the sideways state—not tool-call failure, and not a proven specific collision or desynchronization mechanism.
+
+A narrowly supported avoidance lesson is to require observable improvement in object pose or secure retention before interpreting grasp/lift flags as recovery progress. This evidence does not establish a particular replacement grasp, reset procedure, or motion that would have succeeded.

@@ -1,0 +1,127 @@
+{
+  "case_id": "C143",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot picks up one of the two chicken drumsticks from the pan, leaving the other behind.",
+      "necessary_components": [
+        "The acquired object is a task drumstick originally in the pan.",
+        "One drumstick is lifted and retained by the gripper; the other remains in the pan when the robot departs."
+      ],
+      "auxiliary_evidence": [
+        "Tool feedback identifies the acquired object as chicken_drumstick2 and reports grasp contact and lift."
+      ],
+      "importance": "Establishes successful acquisition of one item rather than failure to grasp or acquisition of both.",
+      "evidence": [
+        "R0104–R0106: initial camera views show two drumsticks in the pan.",
+        "R0008–R0014, inspected frames 67,84,101,118,135,151,168: approach, pickup and departure with one drumstick; another remains in the pan.",
+        "R0151, tool step 1: corroborating grasp and lift feedback."
+      ],
+      "time_scope": "Video pickup occurs approximately 3.35–8.4 seconds, with departure evident by 8.4 seconds. Tool step 1 confirms acquisition; exact video-to-tool mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": []
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "The robot carries the acquired drumstick away from the stove to the near end of the dining counter, short of the two plates farther along it.",
+      "necessary_components": [
+        "Transport follows the pickup and retains the same drumstick.",
+        "The destination reached is the dining-counter end, not either plate.",
+        "Both target plates are farther along the counter from the held drumstick."
+      ],
+      "auxiliary_evidence": [
+        "After arrival, back-projection queries return locations for the two visible plate regions.",
+        "The first skill return reports substantial base displacement."
+      ],
+      "importance": "Distinguishes meaningful transport progress from completed delivery and identifies where progress stops.",
+      "evidence": [
+        "R0013–R0020, inspected frames 151–269: movement away from the pan toward the dining counter.",
+        "R0111–R0113: agent, wrist and navigation views show the held drumstick near the counter end and both plates farther away.",
+        "R0151: changed robot base pose and retained grasp.",
+        "R0153 and R0155: subsequent plate-region localization returns."
+      ],
+      "time_scope": "Video approximately 7.55–13.45 seconds; arrival is evident by 12.6 seconds. Tool step 1 and stream lines 200–249 provide separate corroboration, without an exact clock alignment.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Reaching the dining counter constitutes placement on a plate."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "Repeated continuations of the same task skill fail to recover progress: the robot remains near the counter end holding the drumstick, making only small pose changes instead of advancing to a plate.",
+      "necessary_components": [
+        "The previously productive transport changes into a prolonged stall near the counter end.",
+        "The same task skill is repeatedly continued.",
+        "The drumstick remains held during the stalled phase, and the continuations do not produce meaningful onward transport."
+      ],
+      "auxiliary_evidence": [
+        "There are four follow-up calls after the initial call; each returns status cap.",
+        "Reported base displacement during these continuations is small.",
+        "The arm and drumstick change orientation slightly, so the robot is not literally motionless."
+      ],
+      "importance": "Explains the failed recovery process rather than presenting the run as stopping immediately after arrival.",
+      "evidence": [
+        "R0157,R0159,R0161,R0163: repeated identical task commands, retained grasp feedback and closely clustered base poses at steps 2–5.",
+        "R0118–R0120,R0125–R0127,R0132–R0134,R0139–R0141: all continuation endpoint views preserve the held-object/counter-end relationship.",
+        "Inspected video frames 269,320,387,471,555,640,724,808,892,976,1060,1145,1229,1313,1397,1481,1599: persistent counter-end position with small changes."
+      ],
+      "time_scope": "Video approximately 13.45–79.95 seconds; tool continuations are steps 2–5, stream lines 286–402. Their exact video boundaries are unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A collision, unreachable target, controller defect or synchronization mechanism is established as the cause.",
+        "The held drumstick was dropped during the stall."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "The execution finishes as stuck without delivering a drumstick to either plate; final task feedback does not report success.",
+      "necessary_components": [
+        "Neither plate receives a drumstick by the recorded endpoint.",
+        "Final task feedback indicates failure to complete the task.",
+        "The execution explicitly finishes with status stuck."
+      ],
+      "auxiliary_evidence": [
+        "Both plate counters remain zero at every recorded tool state.",
+        "The final state reports success=false and robocasa_terminated=false; the later finish return records the execution-level stuck status."
+      ],
+      "importance": "Defines the actual outcome and prevents successful grasp or transport from being mistaken for task completion.",
+      "evidence": [
+        "R0139–R0141 and R0099/frame 1599: endpoint views show no drumstick on either plate.",
+        "R0163, tool step 5: both plate counters are zero and success is false.",
+        "R0166–R0167, stream line 444: finish invocation and return explicitly record stuck."
+      ],
+      "time_scope": "Final tool state 5, followed by finish at stream line 444; final inspected video frame is 1599 at 79.95 seconds. Exact cross-clock correspondence is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The task was completed successfully.",
+        "The simulator itself reported successful termination."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json, read completely.",
+    "Supplied original record index, including commands, state feedback, metadata and historical robot narration; narration and saved self-summary were not treated as independent physical confirmation.",
+    "Original raw records fetched through read_records: R0143,R0145,R0147,R0149,R0151,R0153,R0155,R0157,R0159,R0161,R0163,R0167.",
+    "Original state-image pixels: R0104–R0106,R0111–R0113,R0118–R0120,R0125–R0127,R0132–R0134,R0139–R0141.",
+    "Original video-frame pixels: R0004,R0006,R0008–R0020,R0023,R0027,R0032,R0037,R0042,R0047,R0052,R0057,R0062,R0067,R0072,R0077,R0082,R0087,R0092,R0099."
+  ],
+  "limitations": [
+    "Video was inspected at selected original frames, not every frame; grasp acquisition is partly occluded, so no exact contact instant is asserted.",
+    "Video presentation time, tool steps and stream/wall time have no established exact mapping.",
+    "Low-resolution imagery and missing continuous depth, contact force and precise scene geometry leave the physical cause of the stall unresolved.",
+    "The remaining drumstick is visible in the pan during departure; its later state is outside the inspected counter-facing views.",
+    "Feedback object identifiers and task-acceptance fields are distinguished from visual object tracking; plate-number-to-visual-plate correspondence is not required here.",
+    "The recorded vla_desync flag change does not establish its implementation meaning or a causal mechanism for this execution."
+  ],
+  "protocol_issues": []
+}

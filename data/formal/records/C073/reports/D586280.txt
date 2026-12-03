@@ -1,0 +1,126 @@
+# C073 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to place the **boxed food on the digital scale for weighing and close the cabinet** (R0001). The scene contains an orange/beige rectangular food box, a separate red cylindrical container, an upper cabinet above a double sink, and a scale beside a black countertop appliance (R0104–R0106).
+
+This diagnosis uses only the supplied images, tool records, feedback, and historical Planner statements. The video lasts 160.45 seconds, but **video time cannot be mapped exactly to tool steps**; corresponding events below are associated by sequence, not by an asserted timestamp conversion (R0002–R0003). Images are low resolution, with occlusions and no continuous wrist footage, contact-force measurements, or complete object trajectories. Planner explanations are evidence of its interpretation, not independent confirmation.
+
+## Chronological process and findings
+
+### 1. Initial inspection and localization
+
+At step 0, the box and red container stand in the open cabinet, with the scale on the counter left of the sink. Task feedback reports the box upright, not on the scale, and the cabinet not closed (R0102, R0104–R0106).
+
+The Planner identified the box, scale, and cabinet door, requested three batches of pixel back-projections, and judged the box within reach before starting the full-task skill (R0186–R0191, R0224–R0225). Those queries returned valid surface coordinates. However, coordinate validity alone does not establish that each sampled surface belonged to the intended object.
+
+The recorded skill call supplied the **entire task instruction**, rather than an explicit box-only grasp or cabinet-only operation (R0192). Consequently, subsequent object selection and movement within that call belonged to the VLA skill execution, not to separately recorded Planner commands.
+
+### 2. First skill execution: a real grasp, but of the distractor
+
+The initial motion reaches into the cabinet. By approximately **6.75–10.15 seconds**, the box has changed from upright to lying on its side on the shelf. The robot withdraws holding the red container above the sink instead of transporting the box (R0008–R0011).
+
+Step 1 supports that distinction:
+
+- Tool feedback identifies the grasped object as `obj_distractor`, with contact and holding indicators true.
+- Images show the red container at the gripper and the box still lying in the cabinet.
+- Task feedback changes `obj_upright` to false but leaves placement and cabinet closure false (R0108–R0113).
+
+Thus, the first execution achieved physical contact and transport, but not acquisition of the requested box. The box’s tipping occurred during this early interaction; the precise contact that tipped it is not visible clearly enough to identify.
+
+The Planner correctly distinguished the held red container from the target box, but chose to continue the same full-task instruction, stating that it wanted to preserve motion history (R0227). That statement establishes its decision rationale, not the skill’s internal memory behavior.
+
+### 3. Distractor deposited near the scale; cabinet moved toward closed
+
+During approximately **23.65–33.75 seconds**, the robot moves the red container to the scale/appliance area and withdraws (R0018–R0024). The step-2 close view shows the container lying across the region between the scale platform and the appliance’s drip tray (R0119). Its exact support relationship is uncertain; it should not be described confidently as a correctly completed weighing placement.
+
+At step 2, feedback retains a distractor grasp detection but reports no current grasp/contact. The target remains off the scale and non-upright (R0115–R0117). The Planner recognizes that only the red container has moved and continues the full-task skill again (R0228).
+
+The next visible operation substantially swings the cabinet door toward closed around **43.9–47.3 seconds** (R0030–R0032). Step-3 images corroborate the changed door position, while task feedback still reports `cabinet_closed: false` (R0123, R0125–R0127).
+
+This was genuine fixture-motion progress, but not confirmed closure. The Planner acknowledged that distinction and continued, intending both to finish the fixture motion and retrieve the box (R0229). The record contains no separate Planner-issued door-closing command: this sequencing arose within repeated full-task VLA executions.
+
+### 4. Target approached, briefly detected in grasp, then falls into the sink
+
+The arm subsequently reaches toward the box through the remaining cabinet opening. Around **55.7–65.85 seconds**, it stays near the shelf and door edge (R0037–R0043). At step 4, a close image shows the box immediately ahead of the gripper, and `gripper_obj_far` changes to false. Nevertheless, the tool reports no detected grasp or grasp contact (R0129–R0134). This is supported progress toward acquisition, not yet a successful pickup.
+
+The decisive loss occurs around **67.55–70.9 seconds**:
+
+- At 67.55 seconds, the orange box appears below the shelf edge near the raised gripper.
+- By 69.25–70.9 seconds, it is down in the right sink basin (R0044–R0046).
+
+Step 5 records `grasp_detected: true` for `obj`, but `grasped: false`, `grasp_contact: false`, and a nearly closed gripper at return. The accompanying image clearly places the box in the right basin, away from the scale (R0135–R0141). The Planner interprets this as a brief target grasp followed by a drop (R0231).
+
+Together, these sources strongly support **failed retention during attempted box retrieval**. They do not prove that a stable load-bearing grasp existed before the fall: transient finger contact, an insecure grasp, or displacement from the shelf could also produce this combination of images and feedback. No successful carried transfer toward the scale is established.
+
+### 5. Continued skill attempts do not recover the box
+
+The Planner initially continues the full-task instruction to permit recovery. After a no-contact execution, it allows one more uninterrupted attempt (R0231–R0232).
+
+Steps 6 and 7 both return no detected grasp/contact, with the box still off the scale and cabinet closure still false (R0143–R0145, R0150–R0152). The box remains visibly in the right basin in step-6 imagery (R0148).
+
+Across roughly **72.6–111.45 seconds**, the sampled video shows prolonged activity near the sink with little effective arm progress, while the viewpoint shifts leftward relative to the work area (R0047–R0070). Robot states confirm substantial base displacement: its x-coordinate decreases from about 0.999 at step 5 to 0.666 at step 7; the step-7 tool reports 0.259 m of base drift (R0135, R0149–R0150).
+
+This was not a total absence of motion. Rather, movement continued without renewed object acquisition or task completion. The Planner recognized the two no-contact returns and the displacement away from the sink before changing strategy (R0233).
+
+### 6. Explicit recovery: navigation fails, arm repositioning succeeds locally
+
+The Planner samples the sink area and uses the resulting horizontal location as a navigation goal (R0206–R0208, R0234). The returned samples are basin-region coordinates; they do not independently establish a precise box grasp pose.
+
+At step 8, navigation fails its own criterion:
+
+- Requested tolerance: 0.65 m.
+- Final distance: approximately 0.761 m.
+- Return: `ok: false`, `stuck: true`, after 300 steps (R0157).
+
+The Planner attributes the stop to the counter (R0235). Counter obstruction is plausible from the scene, but the tool establishes only insufficient navigation progress—not the exact collision or constraint responsible.
+
+The Planner then samples the sink again and commands an open-gripper arm move toward a higher approach position (R0210–R0212, R0236). This move **does succeed as a positioning operation**: the end effector finishes approximately 0.011 m from its requested point after 14 steps, with the gripper open (R0164). Task feedback remains unchanged (R0165–R0166).
+
+This is an important separation: the recovery achieved its arm-positioning target, but did not grasp the box, place it on the scale, or close the cabinet.
+
+### 7. Two fresh full-task attempts fail to restore contact
+
+After repositioning, the Planner runs the full-task skill twice more, describing these as fresh recovery attempts (R0237–R0238). Steps 10 and 11 both report no detected grasp or contact, and no placement or closure progress (R0171–R0173, R0178–R0180).
+
+The late video shows limited arm repositioning around **128.3–148.6 seconds**, followed by a largely unchanged configuration through **160.4 seconds**. No box transfer to the scale is visible (R0080–R0099). The box’s final exact pose is partly occluded, so the last frame alone is not a complete physical inventory.
+
+The Planner records the run as stuck and invokes `finish` with that status (R0218–R0221, R0239). These are reporting/termination actions, not an independent verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Wrong-object acquisition was the first clear task deviation
+
+The red-container grasp is supported by tool identity, images, and the Planner’s own recognition (R0108, R0111–R0113, R0227). A VLA object-selection or instruction-grounding error is therefore plausible.
+
+However, the evidence does not reveal whether the skill confused the two objects or deliberately moved the container as an intermediate action. The Planner had identified the box correctly before execution, and the skill later approached it, which argues against a persistent Planner-level identity misunderstanding. Whatever the internal intent, the early operation failed to advance the requested placement and coincided with the box becoming non-upright.
+
+### Box retention failed; the mechanical cause is unknown
+
+The box’s descent into the sink is well supported (R0044–R0046, R0141). If a grasp existed, inadequate grip stability, unfavorable box orientation, or interference during extraction could explain the loss. Alternatively, the gripper may have pushed or briefly pinched the box without securing it.
+
+The nearly closed returned gripper and transient grasp detection do not distinguish these mechanisms. Nor does the cabinet’s narrowed opening prove that the door caused the loss. Force data and sufficiently detailed contact views are absent.
+
+### Recovery may have been limited by geometry or policy behavior
+
+A box inside a basin presents a different approach problem from a box on a cabinet shelf. Base displacement, failed navigation, and subsequent no-contact executions are consistent with difficulty reaching or visually reacquiring it (R0148–R0157, R0171, R0178). Alternatively, the full-task policy may simply have failed to select an effective recovery action.
+
+The successful arm repositioning is counterevidence to complete actuator immobility, but it does not demonstrate that the box was reachable from that staging. Likewise, valid basin back-projections do not establish target localization.
+
+### Tool completion, VLA execution, and task grading diverged
+
+There were **nine recorded full-task skill invocations**: steps 1–7 and 10–11. Each returned `ok: true` but `status: cap`, with 40 chunks and 320 applied action steps—not a task-success termination (R0108–R0150, R0171, R0178). These are repeated executions of one skill interface, not nine verified subgoal completions.
+
+The feedback also distinguishes detected grasp events from current holding: steps 2 and 5 report detection without a returned grasp. A `peak_lift` value is not, by itself, proof of target lifting; step 3 reports a substantial value while reporting no grasp (R0122).
+
+Finally, the raw `vla_desync` flag is true around manual operations and false after the later skill calls (R0209, R0213, R0215, R0217). Without its operational definition, it cannot establish stale perception or explain the failure.
+
+## Final synthesis
+
+The supported trajectory is:
+
+**distractor pickup and relocation → incomplete cabinet closing → box approach and failed retention into the sink → ineffective continuation → unsuccessful navigation but successful local arm repositioning → two further no-contact attempts.**
+
+At the final recorded step, the benchmark still reports the box off the scale, non-upright, and the cabinet not closed; overall success is false (R0179–R0180). This agrees with the observed lack of target placement, rather than merely reflecting the Planner’s “stuck” label.
+
+Narrowly supported avoidance measures are to verify target identity after acquisition, distinguish transient contact from retained grasp, and require renewed target localization and feasible access before treating repositioning as recovery. The evidence supports those checks, but not a particular grip-force adjustment, collision fix, or guaranteed recovery path.

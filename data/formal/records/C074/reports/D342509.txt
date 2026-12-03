@@ -1,0 +1,93 @@
+# C074 trajectory diagnosis
+
+## Task and evidence limits
+
+The requested task was to pick the jam, place it on the digital scale for weighing, and close the cabinet (R0001).
+
+The evidence supports **partial completion followed by unsuccessful recovery**: the jam reached the scale but remained sideways; the cabinet eventually closed; subsequent actions did not correct the jam’s orientation.
+
+This diagnosis uses the supplied images, tool/state records, and historical Planner statements. Video seconds and tool steps are separate timelines with **no established exact correspondence** (R0002–R0003). The supplied video frames are sampled views of a 260.45-second recording, not continuous contact evidence. Missing depth, force measurements, detailed object poses, and continuous wrist imagery prevent a definitive account of grasp stability, collisions, or controller failure. Historical Planner explanations and its final report are evidence of its interpretation—not independent verification.
+
+## Chronological process and important findings
+
+### 1. Inspection and localization
+
+The initial images show two upright containers on an open upper-cabinet shelf: a red-lidded, red-and-white container and a taller brown/orange jar. A digital scale sits on the counter below, with a black coffee machine to its right (R0004, video 0.0 s; R0104–R0106, step 0). The red-and-white container is supported as the target jam by its subsequent manipulation, target-object feedback, and Planner identification; the brown/orange jar corresponds to the subsequently reported distractor.
+
+Initial grading recorded the target upright, not on the scale, and the cabinet not closed (R0102–R0103). The Planner inspected the scene, requested three batches of pixel back-projections, and chose the full-task arm skill because it considered the jam and scale reachable (R0226–R0234; R0280–R0281). The back-projections returned valid coordinates, but validity alone does not independently establish which object or surface each selected pixel represented.
+
+### 2. Correct target transfer, but an unsuccessful placement orientation
+
+In the video sequence, the arm reaches toward the red-lidded container at approximately 2.75–8.2 s, removes it from the shelf, and lowers toward the scale by approximately 13.7 s (R0005–R0009). The first returned skill state reports:
+
+- a grasp of target `obj`;
+- `packaged_food_on_digital_scale: true`;
+- `obj_upright: false`;
+- `gripper_obj_far: false`;
+- cabinet still open and overall success false.
+
+These are the results of **one skill invocation**, not separate Planner-commanded pick and place operations (R0108–R0110, step 1). The endpoint still reports grasp contact, so this is not evidence of a fully released, stable placement at that instant.
+
+By video 21.95 s, the arm has withdrawn and the red container is visibly sideways at the scale; step-2 close imagery confirms that orientation (R0012; R0119). Thus, the initial transfer accomplished the destination relation but not the required final pose. The evidence locates loss of uprightness between the initial state and step 1, without resolving whether the jar rotated during transport, was lowered sideways, or tipped during contact/release.
+
+The Planner explicitly recognized both the orientation problem and the open cabinet, but elected to repeat the identical full-task prompt because the first call had made progress (R0283).
+
+### 3. Unrequested manipulation of the other jar
+
+The next arm-skill invocation reports grasping `obj_distractor`, not the target (R0115, step 2). The step-2 imagery shows the brown/orange jar near the gripper while the red jam remains sideways at the scale (R0119–R0120). In the video, the arm returns toward the shelf around 24.65–27.4 s; the shelf is empty by 30.15 s, and the brown/orange jar is beside the scale by 41.1 s (R0013–R0019).
+
+By step 3, the tool reports that the distractor is no longer grasped, and images show it lying on the counter to the scale’s right (R0122; R0125–R0127). This was an additional object transfer, **not a correction of the jam’s pose**. The target’s on-scale predicate remained true and its upright predicate remained false (R0116, R0123).
+
+The Planner noticed the other jar being held and later released, yet continued the same full-task skill while anticipating correction and cabinet closure (R0284–R0285). There is no recorded explicit Planner command to pick that distractor. Its selection occurred within the skill execution.
+
+### 4. Extended cabinet manipulation with intermittent visible progress
+
+After moving the jars, the arm shifts toward the cabinet. The sampled video shows repeated approaches and retreats around the left door edge from approximately 52–123 s, with changing door angles rather than a clean, single closing motion (R0023–R0049). A substantial inward swing is visible around 126.1–128.85 s, but the cabinet remains visibly open afterward (R0050–R0053).
+
+Across steps 4–10, the Planner repeatedly dispatches `rldx_arm` with the unchanged whole-task prompt. Cabinet closure remains false at every returned endpoint, and the jam remains on the scale but non-upright (R0129–R0173). The Planner’s statements cite door motion as the reason to continue (R0286–R0291).
+
+This was not wholly motionless failure: the images support real door movement. However, movement did not satisfy the closure condition, and the sampled video shows a prolonged period of little visible scene change around 134–162 s (R0053–R0063). The Planner eventually acknowledged that the last two calls showed no clear improvement (R0292).
+
+All these arm-skill calls returned `ok: true` but also `status: "cap"`, with 40 chunks and 320 applied action steps. **They exhausted their configured execution allotment; they did not report task completion.** Likewise, absence of an object-grasp report during cabinet work does not mean absence of door contact.
+
+### 5. Failed scripted retraction, followed by cabinet recovery
+
+The Planner re-localized scene points and requested a short retraction to `[4.82, -0.93, 1.4]`, describing it as a free-space reset (R0254–R0258; R0292–R0293). At step 11, `move_to` returned `ok: false` after 200 steps, with a final target distance of approximately **0.281 m** (R0178). The cabinet remained open and the jam remained sideways (R0179; R0181–R0183).
+
+The Planner then switched from `rldx_arm` to `rldx_skill`, explicitly intending to allow base as well as arm adjustment (R0294). At the next endpoint, step 12, the cabinet-closed predicate became true, while the jam’s orientation stayed false (R0185–R0187). The step-12 images corroborate closed cabinet doors (R0188–R0190).
+
+Separately, the video shows the arm working across the doors around 175–184 s, with both doors appearing closed by approximately 186.4 s (R0068–R0072). This supports genuine cabinet recovery, without establishing an exact frame-to-call boundary.
+
+### 6. Orientation correction stalls; second scripted move diverges
+
+After closure, the Planner identified upright placement as the remaining requirement and issued two further full-task skill calls (R0295–R0297). Neither reported a detected object grasp or changed any task predicate (R0192–R0201, steps 13–14). Video frames around 189–217 s show arm repositioning while the jars remain in essentially the same arrangement (R0073–R0083).
+
+The Planner then localized what it identified as the jam and requested an intermediate waypoint at `[4.397, -0.651, 1.3]` (R0266–R0268; R0298). This second `move_to` failed more severely: after 200 steps the end effector was at approximately `[4.823, -1.911, 0.940]`, **1.378 m from the requested waypoint** (R0206, step 15). Compared with the preceding pose, the endpoint was substantially farther from the goal. This supports the Planner’s description of divergence, although not its cause (R0198; R0299).
+
+The step-15 images show the arm displaced away from the intended counter approach; the jam and closed cabinet remain unchanged (R0209–R0211). The late video likewise shows the arm withdrawing largely from the task workspace around 219–225 s (R0084–R0086), without assigning that motion to an exact tool boundary.
+
+### 7. Final recovery attempts and termination
+
+Two final `rldx_skill` calls changed the arm pose but reported no detected object grasp and no task-progress improvement (R0212–R0222, steps 16–17). Final images still show the jam sideways at the scale, the distractor beside it, and closed cabinet doors (R0223–R0225; video 260.4 s, R0099).
+
+The Planner wrote a report and terminated with `status: "stuck"` (R0274–R0277; R0301). Those actions recorded its conclusion; they were not additional physical tests. Its statement that recovery made “no object contact” is stronger than the available telemetry: the records establish no reported grasp contact/detection and no visible successful manipulation, not the absence of every possible incidental touch.
+
+## Explanations, competing evidence, and unresolved issues
+
+- **Persistent placement defect:** The clearest unresolved physical problem is orientation, not failure to reach the scale. From step 1 onward, the target’s on-scale predicate stays true while uprightness stays false. Close images support a sideways jar (R0109; R0119; R0221–R0225). A poorly oriented grasp, rotation during lowering, or tipping on contact could each explain this; the evidence does not distinguish them.
+
+- **Distractor selection inside the skill:** A target-selection error or inappropriate repetition of a picking phase could explain the second jar transfer. An incidental or internally selected clearance action is another possibility, but no evidence establishes such an intention. Initial acquisition of the correct red container argues against a simple, persistent inability to distinguish the two objects (R0108, R0115, R0122).
+
+- **Planner continuation versus skill behavior:** The Planner knowingly repeated the whole-task prompt despite the sideways target and distractor manipulation. This allowed eventual cabinet progress but did not produce orientation repair. It is plausible that continued execution favored cabinet behavior over revisiting placement; the skill’s internal subgoal state is unavailable. The Planner’s claimed preservation of “active skill history” does not prove how that history operated (R0284).
+
+- **Cabinet difficulty and tool-mode change:** Constrained approach geometry, ineffective contact, or arm-only control could have contributed to the repeated door attempts. Closure after switching tools is consistent with a beneficial change in execution conditions, but does not prove that base freedom caused recovery: the successful step-12 call reports only 0.007 m base drift, and earlier attempts had already moved the doors substantially (R0185; R0050–R0052).
+
+- **Scripted movement failures:** Obstruction, reachability/orientation constraints, or controller/frame problems are possible explanations for the two failed `move_to` calls. None is demonstrated. Valid back-projected points and a Planner label of “free space” do not establish a collision-free trajectory. The offline `vla_desync` flag appears after both scripted moves and clears after subsequent skill calls, but its meaning is unspecified; it cannot be treated as a proven cause (R0259, R0261, R0269, R0271).
+
+## Final synthesis
+
+This run achieved two substantial outcomes: **target transfer to the scale and eventual cabinet closure**. Its first placement introduced—or failed to resolve—a non-upright target pose. An unnecessary distractor transfer followed, then prolonged cabinet work. Cabinet recovery succeeded after a failed retraction and tool-mode change, but orientation recovery never succeeded; a later scripted waypoint move markedly displaced the arm from its intended approach.
+
+At step 17, uprightness was the only false predicate among the four supplied progress fields, and overall grading remained false (R0221–R0222). No readable weight measurement or independently verified weighing result is supplied.
+
+The narrowly supported avoidance lessons are to distinguish **on-scale placement from acceptable orientation**, **visible motion from subgoal completion**, and **a capped, successfully executed tool call from physical success**. This case also supports checking returned pose error before treating a scripted repositioning as a successful reset. It does not support a specific grasp, collision, or controller repair without additional evidence.

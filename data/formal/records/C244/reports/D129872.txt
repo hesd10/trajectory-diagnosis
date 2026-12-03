@@ -1,0 +1,141 @@
+# C244 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move **both the orange and tangerine from the fridge into the tupperware on the counter** (R0001).
+
+The evidence supports a partial completion: both fruits leave the fridge, one enters the tupperware, and the other remains at or beside the coffee-machine drip tray despite recovery attempts.
+
+This diagnosis uses the supplied video frames, step images, tool feedback and historical Planner statements. Important limits:
+
+- Video seconds and tool steps have **no established exact correspondence**; they are cited separately (R0002–R0003).
+- The images are low-resolution, with intermittent occlusion. Continuous wrist views, force measurements and precise object trajectories are unavailable.
+- `fruit1` is associated with the first, lower-shelf retrieval; `fruit0` with the subsequent upper-shelf retrieval. The evidence does not securely establish which identifier means “orange” versus “tangerine.”
+- Planner statements are interpretations, not independent verification. Offline-only fields are not assumed to have been available to the Planner.
+
+## Chronological process and findings
+
+### 1. Initial inspection and first retrieval
+
+The fridge is already open in the initial supplied view. Two citrus-colored fruits occupy separate shelves; no fridge-opening operation needs to be inferred (R0104–R0106, step 0; R0004, 0 s). The Planner localizes visible points and delegates the complete task to the full-body VLA skill rather than issuing separate pick-and-place subgoals (R0340–R0344; R0448–R0449).
+
+The first execution produces genuine retrieval progress:
+
+- Step 1 reports `grasp_obj: fruit1`, contact and grasp true, and `peak_lift: 0.211` (R0108).
+- The returned wrist image shows fruit immediately at the gripper, while the lower shelf is empty and the upper fruit remains (R0111–R0113).
+- Video frames show withdrawal from the fridge followed by travel toward the stove-side counter, approximately 9.9–23.15 s (R0007–R0011).
+
+The Planner continues the same skill, describing the first fruit as securely lifted (R0451). The grasp evidence supports possession at that checkpoint, though “securely” does not establish subsequent retention.
+
+### 2. First consequential error: delivery to the coffee-machine tray
+
+The first fruit is taken to the **wrong receiving location**. Around 26.45 s the hand is positioned at the coffee machine; by 29.75 s fruit is visible on its drip tray. At 33.05 s, the separate tupperware is visible on the opposite side of the stove (R0012–R0014).
+
+Step evidence confirms this distinction:
+
+- Step 2 ends with `grasped: false`, no grasp contact and an open-width gripper after substantial base displacement (R0115).
+- Returned images show fruit on the coffee-machine tray rather than in the tupperware (R0118–R0120).
+
+Thus, retrieval and transport succeeded, but the required **fruit-inside-tupperware relationship did not**. The sampled frames do not establish the exact opening instant or distinguish a controlled wrong-location release from a short loss of retention during the final approach.
+
+At this point the Planner says the first fruit was released at the counter and continues toward the remaining transfer; it does not yet explicitly diagnose the wrong receptacle in that statement (R0452). The misplaced fruit was nevertheless visible in the delivered step images.
+
+### 3. Return to the fridge, prolonged stall, then successful approach correction
+
+The robot returns to the remaining upper-shelf fruit. Video frames from approximately 39.65–79.3 s show little change in the fruit or robot approach (R0016–R0028).
+
+The trace distinguishes return travel from subsequent nonprogress:
+
+- Step 3 moves the base back substantially but reports no grasp (R0122).
+- Steps 4–5 report no detected grasp or contact, with base drift only 0.050 m and 0.011 m respectively (R0129, R0136).
+- The upper-shelf fruit remains visible in the returned images (R0125–R0141).
+
+The Planner first continues the same skill, then identifies excessive stand-off as a possible problem and chooses to move closer (R0453–R0456). Step 6 navigation reaches 0.594 m from its requested target, within the 0.600 m tolerance (R0143).
+
+This correction is followed by recovery: step 7 reports a grasp of `fruit0`, and the returned images show fruit at the hand outside the now-empty shelves (R0150, R0153–R0155). Video independently shows the upper fruit removed and carried away around 85.9–99.15 s (R0030–R0034).
+
+### 4. Second fruit placed correctly; recovery of the first does not begin automatically
+
+The second transfer reaches the intended container. The hand approaches the tupperware around 102.45 s, and a fruit is clearly inside it by 105.75 s (R0035–R0036). Step 8 images likewise show one fruit within the container; tool feedback records that `fruit0` is no longer held (R0157, R0160–R0162).
+
+This is supported physical progress, not merely a Planner claim. However, whole-task success remains false (R0159).
+
+The Planner recognizes that only one fruit is packed and continues the full-task skill to recover the misplaced fruit (R0460–R0461). Steps 9–10 produce no detected grasp or contact and little base displacement (R0164, R0171). Video frames around 112.35–145.4 s show the robot lingering beside the open fridge while the packed fruit remains in the container (R0038–R0048).
+
+The VLA therefore completes one valid placement but does not independently transition into effective recovery of the earlier misplacement.
+
+### 5. Navigation recovery encounters limited motion, then reaches the fruit area
+
+The Planner switches to explicit localization and navigation along the counter (R0462–R0471).
+
+Several distinct outcomes occur:
+
+- **Steps 11–12:** navigation and a turn reposition the robot, but the fridge door remains prominent in the views (R0178, R0185, R0181–R0190).
+- **Step 13:** navigation reports `stuck: true`, moving only about 0.051 m over 300 steps and stopping 1.180 m from the target (R0192).
+- **Step 14:** a backward command returns `ok: true` but produces only about 9 mm of planar movement—call completion, not effective clearance (R0199).
+- **Step 15:** the robot moves 0.558 m but still fails to reach the navigation tolerance; importantly, this call reports `stuck: false` (R0206).
+- **Step 16:** an outward-offset waypoint succeeds, moving 0.843 m and finishing within 0.147 m of its target (R0213).
+
+The Planner attributes the initial blockage to the fridge door (R0467). Door proximity and restricted views make obstruction plausible, but the records do not identify the actual contact body. Video shows limited progress beside the door and stove around 148.7–178.45 s (R0049–R0058).
+
+Access improves, but position and orientation are not equivalent: at step 16 the fruit is at the edge of the agent view while the robot faces more along the counter (R0216–R0218).
+
+### 6. Full-body VLA leaves the recovery area; constrained VLA also fails to engage
+
+From the recovered position, the Planner invokes the full-task skill again (R0472). Instead of grasping the nearby fruit:
+
+- Step 17 reports **2.324 m of base drift**, with no detected grasp or contact (R0220).
+- Step 18 again reports no grasp/contact (R0227).
+- Images place the robot near the sink-side counter, away from the fruit (R0223–R0232).
+
+Video shows the corresponding broad departure toward the sink around 181.75–188.35 s, followed by lingering there through approximately 211.5 s (R0059–R0068). This is a different failure from the earlier nearly stationary stall: substantial motion occurs, but not toward the needed transfer.
+
+The Planner explicitly recognizes the departure, repeats the skill once, then returns manually (R0473–R0474). Its statement that a second attempt was “required” records its rationale; it does not establish an actual requirement.
+
+Steps 19–21 restore access through navigation and an offset waypoint. Step 19 moves substantially but misses tolerance; steps 20–21 succeed (R0234, R0241, R0248). Images again show the uncollected fruit on the drip tray (R0237–R0239, R0251–R0252).
+
+The Planner then constrains base motion using `rldx_arm`. Steps 22–23 still produce no detected grasp or contact, despite keeping the fruit nearby (R0255, R0262). Video around 234.65–261.05 s shows the fruit remaining on the tray without effective retrieval (R0075–R0083). Restricting base movement therefore prevents a large departure but does not solve engagement.
+
+### 7. Scripted fallback reaches the fruit but fails to retain it
+
+The Planner next uses short Cartesian moves and wrist-based localization (R0481–R0485). Steps 24–25 reach their requested hand positions with approximately 2 mm and 11 mm endpoint errors (R0269, R0276).
+
+**First fallback grasp, steps 26–27.**  
+The scripted grasp returns `ok: true`, and the finger positions narrow to roughly ±0.027 m (R0283). The Planner initially interprets the separated fingers after lifting as consistent with possession (R0486). However, after withdrawal the fruit is visibly still on the tray (R0293–R0295); the Planner corrects its interpretation (R0487).
+
+This is a clear distinction between **executing a grasp routine** and **retaining the object**. The evidence does not establish whether the fruit was briefly lifted, merely displaced, or never securely enclosed.
+
+**Deeper retry, steps 28–31.**  
+The next grasp uses a lower target offset. It fails during descent after 200 steps, with a 0.034 m remaining error (R0297). The fruit is visible between the fingers near the tray (R0301). The Planner says descent stopped against the tray, but the tool feedback itself establishes only descent failure, not the contact cause (R0489).
+
+Manual closure and lift then execute successfully as motions (R0304, R0311). The Planner briefly reports that the tray appears empty and fruit remains at the fingers (R0492). After withdrawal, however, step 31 images show the fruit beside the tray’s outer edge, not carried away (R0321–R0323). Video around 264.4–284.2 s similarly shows close manipulation followed by the fruit remaining at the coffee machine (R0084–R0090).
+
+The fallback therefore changes the fruit’s position but does not achieve a sustained transfer.
+
+### 8. Final nonprogress and recorded outcome
+
+Two final arm-only executions use `base_clip: 0`. Both report zero base drift, no detected grasp/contact and capped execution (R0325, R0332). The fruit remains beside the drip tray in final step images and through the last supplied video frame at 313.95 s (R0335–R0337; R0091–R0099).
+
+The Planner records and finishes as `stuck` (R0442–R0445, R0496). Final benchmark success is false (R0334). Empty progress fields mean **unknown structured progress**, not absence of the visually established partial completion (R0333).
+
+## Explanations, competing evidence and unresolved issues
+
+- **Initial destination error:** Target confusion or an incorrect learned placement sequence could explain approaching and releasing at the coffee-machine tray. An accidental loss during that approach remains possible. The directed approach to the machine favors wrong-location placement over an unrelated drop during travel, but neither internal target selection nor release mechanics is recorded.
+
+- **Upper-shelf stall:** Excessive stand-off plausibly contributed because closer navigation was followed by a successful grasp. However, that intervention also changed viewpoint and execution context, so reach distance alone is not proven causal (R0143, R0150).
+
+- **Navigation difficulty:** Physical obstruction or an unsuitable direct approach is consistent with minimal motion near the door and later success using outward-offset waypoints. Exact collision geometry is unavailable; not every unsuccessful navigation call was actually classified as stuck.
+
+- **Recovery-policy failure:** Repeated unchanged full-task prompts fail to engage the displaced fruit, including after manual repositioning. A mismatch between the recovery scene and the learned task sequence is plausible. Poor orientation, visibility or reach configuration are competing explanations. The successful scripted approaches show that the area was not wholly inaccessible.
+
+- **Fallback retention failure:** Shallow enclosure, wrist alignment, contact with the machine/tray, or inadequate friction could explain the result. None is verified. Finger separation and successful hand motion are insufficient possession tests, as the step 27 and 31 images demonstrate.
+
+- **Execution versus grading:** Each VLA call runs to its reported cap of 40 chunks/320 applied steps; `ok: true` does not certify a completed subgoal. Likewise, `peak_lift` alone cannot establish retained fruit motion—step 32 reports 0.164 despite no detected grasp (R0325). Offline `vla_desync` flags change across manual and VLA operations, but their semantics and causal relevance are not established (for example R0435, R0439).
+
+## Final synthesis
+
+The trajectory contains **successful retrieval, one wrong-location delivery, a recoverable fridge-approach stall, one correct placement, difficult but partly successful navigation recovery, and persistent recovery-grasp failure**.
+
+The strongest supported final account is: one fruit was packed; the other was displaced from the fridge to the coffee-machine tray and later toward its edge, but never successfully transferred to the tupperware. The packed fruit was last clearly observed still inside the container during the later return toward the coffee machine; the final close-up does not independently recheck it (R0069–R0072, 214.8–224.7 s).
+
+Narrowly supported avoidance measures are to verify the actual receiving container after release, verify fruit motion with the hand after lift and withdrawal rather than relying on finger width, and distinguish repeated capped execution from recovery progress. The evidence does not justify a specific force setting, wrist angle or collision-free grasp prescription.

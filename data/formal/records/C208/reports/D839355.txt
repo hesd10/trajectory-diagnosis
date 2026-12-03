@@ -1,0 +1,120 @@
+# C208 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was **“Lower the heat of the kettle”** (R0001). The recorded grading criterion concerns the stove’s heat-control knob: the reported low range is **0.35–1.3963**, while the initial knob value is **3.4569**, with `knob_at_low=false` (R0102, step 0). This is a heat-setting task, not evidence of a measured change in kettle temperature.
+
+The images show a blue kettle on the front-right burner, a raised control panel behind the cooktop, and an oven door/handle below it. The kettle remains upright on that burner in the supplied views (R0010, 5.35 s; R0099, 84.4 s; R0105, step 0).
+
+Evidence includes sampled video frames, tool-step images, robot states, tool results, and historical Planner statements. **Video seconds cannot be mapped exactly to tool steps** (R0002–R0003). Force, continuous depth, detailed contact state, and continuous wrist imagery are unavailable. Consequently, proximity and failed movement can support an obstruction hypothesis, but cannot establish the precise contact mechanism. Historical summaries are interpretations, not independent verification.
+
+## Chronological process and important findings
+
+### 1. Inspection and localization: sensible preparation, unverified control identity
+
+The Planner inspected step 0 and announced an intention to identify the stove controls (R0149; R0173–R0175). It then requested two batches of pixel back-projections. Both returned valid coordinates, with median positions approximately:
+
+- `[3.8875, -1.7273, 0.9781]`
+- `[4.3059, -1.3402, 1.1102]`
+
+(R0151–R0154, step 0.)
+
+These results establish successful geometric queries, **not semantic confirmation that a particular point was the kettle or its corresponding knob**. The Planner interpreted the kettle as nearby and the controls as farther away, then selected the full-task skill to permit stance adjustment (R0176).
+
+At this point, the arm was elevated: the recorded end-effector height was about **1.302 m** (R0100). Early video frames likewise show the arm above and partly occluding the cooktop/control area (R0004–R0007, 0–2.65 s).
+
+### 2. First skill execution: substantial motion, no heat-setting progress
+
+The first `rldx_skill` invocation received the original task wording without override (R0155; R0108, step 1). It applied **320 action steps in 40 chunks**, reached `status="cap"`, and returned `ok=true`.
+
+Physically, the endpoint changed substantially:
+
+- End-effector height fell from approximately **1.302 m to 0.840 m**.
+- Reported base drift was **0.172 m**.
+- The returned image placed the arm low near the oven front rather than at the raised controls.
+
+(R0100, R0107–R0108, R0111, steps 0–1.)
+
+The video independently shows the arm moving down and toward the right/front of the stove over approximately **3.55–8 s**, leaving the kettle visible and still upright (R0008–R0013). This supports a descent into the front-of-oven region, but does not identify an exact collision onset.
+
+Despite the motion, the knob remained **3.4569**, and task success remained false (R0109–R0110). Thus, `ok=true` indicated execution completion, not successful heat reduction.
+
+The grasp fields were also inconclusive: `grasp_detected=true` and `grasped=true` appeared alongside `grasp_contact=false` and `grasp_obj=null` (R0108). They do not establish a grasp of the kettle, knob, or oven handle.
+
+### 3. Second skill execution: continuation without useful displacement
+
+The Planner explicitly recognized the unchanged knob setting and chose another identical skill call, describing this as preserving motion history (R0178; R0157). That rationale is recorded, but the internal history mechanism is not independently established.
+
+The second invocation again consumed **40 chunks/320 action steps** and ended at the cap with `ok=true` (R0115, step 2). Compared with step 1, the end effector moved only about **1.6 cm** between recorded endpoints and remained at roughly **0.850 m** height (R0107, R0114). The knob and grading were unchanged (R0116–R0117).
+
+The returned close-up views are dominated by nearby gray and black surfaces rather than a clearly visible knob interaction (R0112, R0119, steps 1–2). In the video, the arm’s visible configuration is nearly stationary over approximately **8–32 s**, with the kettle and burner appearance unchanged (R0013–R0040). This is consistent with stalled or ineffective manipulation, although sampled images cannot exclude small intervening actions.
+
+### 4. Manual recovery: attempted lift largely fails; retreat makes partial progress
+
+After two unsuccessful skill calls, the Planner identified the hand as low against the stove front and re-localized what it considered the controls (R0179). Another back-projection returned a median height of **1.1074 m** (R0159–R0160). The Planner then commanded a vertical lift at nearly the current horizontal coordinates (R0180).
+
+**Lift, step 3:** target `[3.693, -1.746, 1.13]`.
+
+- Actual endpoint: approximately `[3.702, -1.738, 0.858]`.
+- Height gain from step 2: only **8.5 mm**, against a requested rise of about **28 cm**.
+- Final target error: **0.272 m**.
+- Result: `ok=false` after **200 steps**.
+
+(R0114, R0121–R0122.)
+
+This directly establishes failure to achieve the requested lift. The Planner’s explanation that the stove front blocked it is plausible, but remains a causal interpretation (R0181).
+
+**Retreat, step 4:** target `[3.522, -1.738, 0.898]`, with `gripper=-1`.
+
+- Actual endpoint: approximately `[3.623, -1.721, 0.845]`.
+- The hand shifted about **8 cm** from the preceding endpoint, but became slightly lower.
+- Final target error: **0.116 m**.
+- Result: `ok=false` after **200 steps**.
+
+(R0121, R0128–R0129.)
+
+The Planner accurately acknowledged partial movement without target attainment before restarting the skill (R0182). Neither recovery command changed the target knob state (R0123–R0124, R0130–R0131).
+
+**Additional visual anomaly:** during approximately **45.3–52.4 s**, the oven’s upper door/handle region appears displaced outward, exposing a slotted upper edge or gap; it appears closer to its earlier configuration again around **54.2–56.85 s** (R0055–R0068). A similar exposed edge is visible in the step-4 image (R0132). This is consistent with possible incidental oven-door movement, but camera motion and occlusion limit certainty. No door-joint state confirms opening, and these video times cannot be assigned exactly to either recovery command.
+
+### 5. Two further skill executions: return to a low-front posture and persistent stall
+
+The third skill invocation followed the partial retreat (R0165, step 5). It again reached the **40-chunk/320-step cap**. The end effector returned to approximately `[3.708, -1.813, 0.834]`, while the knob remained unchanged (R0135–R0138).
+
+The Planner observed renewed proximity to the oven front and allowed one more continuation (R0183). The fourth invocation again reached the cap; its endpoint differed from step 5 by only about **1.2 mm**, although orientation and base pose changed somewhat (R0142–R0143). The final knob value remained **3.4569**, with `knob_at_low=false` and `success=false` (R0144–R0145).
+
+Both calls again reported positive grasp flags without a named object or grasp contact (R0136, R0143). Late video frames show the hand remaining low near the right side of the oven handle/front, with little visible change from approximately **57.75–84.4 s** (R0069–R0099). No successful knob engagement or kettle relocation is visible.
+
+### 6. Termination: accurately reported noncompletion
+
+The Planner saved a summary and called `finish(status="stuck")` (R0169–R0172; R0184). That administrative completion is separate from physical task completion.
+
+The final failure assessment is supported by the recorded task state, not merely by the Planner’s summary. Across **all recorded steps 0–6**, the target knob value stayed at **3.4569**, and task success remained false (R0102–R0145, respective progress/success records). These endpoint observations do not prove that no transient movement ever occurred between samples, but they show no retained progress.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most strongly supported: ineffective access to the controls
+
+The repeated low endpoints, proximity to oven-front geometry, near-zero late displacement, and failed vertical recovery support a diagnosis of **persistent failure to reach and manipulate the intended control**. This is more specific than simply “task failed.”
+
+If the hand or arm was mechanically constrained by the oven front or handle, that would explain the failed lift and repeated stationary execution. However, contact forces and collision identities are absent. Kinematic limits, controller behavior, or an unfavorable arm configuration could also produce poor target attainment.
+
+### Possible incidental engagement with oven geometry
+
+The apparent door-edge displacement and nearby hand make incidental pushing, hooking, or pulling plausible. None is confirmed. Positive grasp flags cannot resolve the question because every skill result reports `grasp_contact=false` and `grasp_obj=null` (R0108, R0115, R0136, R0143).
+
+The evidence therefore supports **possible interaction with unintended oven geometry**, not a definite handle grasp or proven entrapment.
+
+### Localization or skill-targeting error remains possible
+
+Valid back-projections do not verify knob identity or burner-to-knob correspondence. No supplied record establishes which physical knob the skill selected internally. Conversely, the visible failure occurs largely before any clear control-panel manipulation, so a wrong-knob diagnosis is less directly supported than an access/control failure.
+
+### Synchronization is not an established cause
+
+Offline raw records show `vla_desync=true` initially and after manual moves, but false after skill calls (R0150, R0156, R0158, R0162–R0168). Without a definition or causal trace, this flag does not prove stale observations or explain the stall. Its offline availability also does not establish what the Planner knew.
+
+## Final synthesis
+
+The robot inspected the scene, executed the same full-task skill twice, attempted a lift and retreat, then executed two further skill calls. **The arm moved into—and repeatedly remained in—the low oven-front region rather than achieving verified knob manipulation.** Recovery produced limited displacement but did not restore effective access. The kettle stayed upright on its burner, and every recorded target-knob reading remained outside the low range.
+
+The narrowly supported avoidance lesson is to distinguish **call completion and grasp heuristics from demonstrated task progress**. Here, renewed retries were not accompanied by verified clearance or knob engagement. Checking those conditions before another identical continuation is warranted; prescribing a particular escape motion, knob rotation, or controller repair is not supported by this evidence.

@@ -1,0 +1,185 @@
+{
+  "case_id": "N01",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The coffee machine starts with a cup already positioned beneath its dispenser; the requested operation is button activation.",
+      "necessary_components": [
+        "The target is the countertop coffee machine in front of the robot.",
+        "A cup is already upright beneath the dispenser on the drip tray."
+      ],
+      "auxiliary_evidence": [
+        "The cup is orange.",
+        "A toaster is beside the machine."
+      ],
+      "importance": "Establishes that cup placement is already satisfied, rather than an unperformed transfer being the obstacle.",
+      "evidence": [
+        "TASK.json and R0001: button-press task.",
+        "R0104–R0106 original pixels: machine and cup arrangement at tool step 0."
+      ],
+      "time_scope": "Tool step 0. Video frame 0 shows the same arrangement but is not a reset-state guarantee; exact clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": []
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "The early arm attempts approach the machine's front-right area, then withdraw to the right without registered activation.",
+      "necessary_components": [
+        "The gripper approaches and changes orientation beside the machine's front controls.",
+        "It subsequently retreats to the right, largely out of the agent view.",
+        "The initial task attempts reach their action limits with the machine still reported off and the gripper reported far from the button at their endpoints."
+      ],
+      "auxiliary_evidence": [
+        "Two initial rldx_arm calls each return status cap.",
+        "Exact action counts and endpoint coordinates verify the attempts but are not required."
+      ],
+      "importance": "Distinguishes an unsuccessful approach-and-withdrawal sequence from inactivity or successful pressing.",
+      "evidence": [
+        "R0006, R0008, R0010, R0012, R0014, R0016, R0018 and R0020–R0034 sampled pixels: approach followed by retreat and an extended away interval.",
+        "R0111–R0112 and R0118–R0119: endpoint camera views.",
+        "R0168 and R0170: capped initial attempts, off-state and unsuccessful feedback."
+      ],
+      "time_scope": "Tool steps 1–2; independently, early video samples approximately 2–32 seconds show the approach/withdrawal pattern. Exact video-to-step mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A visually close approach proves that a button was physically depressed."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "A first recovery repositions the hand near and above the machine, but renewed task attempts still fail to activate it.",
+      "necessary_components": [
+        "After the initial failures, machine geometry is queried again and a separate positioning move is executed.",
+        "The hand is staged higher, in front of and above the machine rather than directly at the lower control-level position used later.",
+        "Subsequent task attempts again end without activation, with endpoint feedback still reporting the gripper far from the button."
+      ],
+      "auxiliary_evidence": [
+        "The repeated geometry returns are nearly unchanged.",
+        "The move reaches its requested pose within approximately one centimetre.",
+        "The retry command changes from rldx_arm to rldx_skill; both subsequent calls reach their caps."
+      ],
+      "importance": "Preserves the first deliberate recovery and its failure, rather than presenting all motions as one unchanged attempt.",
+      "evidence": [
+        "R0172 and R0174: repeated localization followed by a completed positioning move.",
+        "R0118, R0125–R0126: hand moves from the right-side pose to the higher staging pose.",
+        "R0132–R0133 and R0139–R0140: subsequent hand positions.",
+        "R0176 and R0178: renewed attempts remain off and unsuccessful.",
+        "R0035–R0038 and sampled R0040–R0066 pixels: middle-phase approaches and repositioning."
+      ],
+      "time_scope": "Tool steps 2–5, including the recovery move at step 3; stream lines 224–335. Middle video observations are approximately 32–64 seconds, without an exact step join.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Successful execution of the positioning move means the coffee task succeeded."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "A later, lower staging move briefly achieves button proximity, but the following arm attempt withdraws and loses that progress without activation.",
+      "necessary_components": [
+        "After the middle attempts fail, localization shifts to the front control-panel region.",
+        "The hand moves down and toward that region, lower than the previous staging pose.",
+        "Feedback changes from far to near the button while the machine remains off.",
+        "The next arm attempt moves away from the panel and endpoint feedback returns to far, still without activation."
+      ],
+      "auxiliary_evidence": [
+        "The panel estimate is approximately height 1.217, compared with the earlier staging height approximately 1.328.",
+        "The gripper_button_far sequence is true at step 5, false at step 6, and true at step 7; the qualitative transition, not the literal booleans, is necessary.",
+        "The positioning move itself reports successful arrival."
+      ],
+      "importance": "Captures the execution's temporary progress and its reversal, showing why the second recovery did not resolve the failure.",
+      "evidence": [
+        "R0180 and R0182: later geometry return and lower positioning move.",
+        "R0139–R0140 versus R0146–R0147: higher hand pose followed by proximity to the machine's front panel.",
+        "R0137, R0144 and R0151: far-to-near-to-far feedback with no activation.",
+        "R0153–R0154 and R0184: subsequent withdrawal and failed capped attempt.",
+        "Original video frames 1304, 1312, 1320, 1328, 1336, 1344, 1352 and 1360: downward approach followed by retreat."
+      ],
+      "time_scope": "Tool steps 5–7; stream lines 372–453. Video frames 1304–1360, or 65.2–68.0 seconds, resolve the visible approach/retreat; later samples show greater separation. Exact cross-clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Near-button feedback establishes contact or a completed press.",
+        "The temporary proximity was maintained through the subsequent attempt."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "The final continuation also reaches its action limit, and the execution is explicitly finished as stuck with no registered coffee-machine activation.",
+      "necessary_components": [
+        "Another task attempt follows the loss of button proximity.",
+        "The final attempt ends at its action limit with the machine reported off and task success false.",
+        "The execution then finishes with status stuck, not success."
+      ],
+      "auxiliary_evidence": [
+        "The complete action sequence contains six task-skill calls and two positioning moves.",
+        "Final camera views retain the cup beneath the dispenser; no coffee stream is discernible in the inspected final pixels."
+      ],
+      "importance": "States the actual terminal outcome and distinguishes action execution from task completion.",
+      "evidence": [
+        "R0186, R0158 and R0159: final capped attempt, off-state and unsuccessful feedback at step 8.",
+        "R0189–R0190: finish request and return explicitly record stuck.",
+        "R0160–R0161 and R0094, R0096, R0098–R0099: final visual state."
+      ],
+      "time_scope": "Tool step 8, followed by finish at stream line 538. Final video observation is frame 1961 at 98.05 seconds; exact mapping to the finish call is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The tool's ok result indicates successful coffee serving.",
+        "The off-state feedback alone is pixel evidence of liquid absence."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "BOUNDARY",
+      "core_event": "Whether any close approach physically contacted or depressed the intended button, and why activation failed, remains unresolved.",
+      "necessary_components": [
+        "Visible proximity and projected overlap do not establish physical button depression.",
+        "The available feedback establishes lack of registered activation, not its physical cause."
+      ],
+      "auxiliary_evidence": [
+        "The continuous camera is low-resolution agentview; wrist views are discrete.",
+        "Contact force and continuous depth are unavailable."
+      ],
+      "importance": "Prevents converting a confirmed failed activation into an unsupported contact diagnosis or machine malfunction claim.",
+      "evidence": [
+        "R0010, R0037–R0038, R0146–R0147 and original frames 1320–1328: close approaches with insufficiently resolved contact geometry.",
+        "R0182 and R0184: proximity changes without activation.",
+        "TASK.json and R0002: modality and camera limitations."
+      ],
+      "time_scope": "Close approaches across the execution, especially tool step 6 and video approximately 66.0–66.4 seconds; these domains are not exactly aligned.",
+      "assessability": "UNRESOLVED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The robot definitely never touched any button.",
+        "A valid press occurred but the machine malfunctioned.",
+        "A particular controller or synchronization mechanism caused the failure."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json in full; supplied task, metadata, robot states, feedback, tool calls and historical execution text.",
+    "Directly retrieved raw records R0166, R0168, R0170, R0172, R0174, R0176, R0178, R0180, R0182, R0184, R0186, R0189 and R0190.",
+    "Original state-image pixels R0104–R0106, R0111–R0112, R0118–R0119, R0125–R0126, R0132–R0133, R0139–R0140, R0146–R0147, R0153–R0154 and R0160–R0161.",
+    "Original video-image records: every even-numbered R record from R0004 through R0098, plus R0035, R0037, R0067, R0069 and R0099.",
+    "Original video metadata and decoded frames 1288, 1296, 1304, 1312, 1320, 1328, 1336, 1344, 1352 and 1360."
+  ],
+  "limitations": [
+    "Video was inspected through distributed samples and denser recovery frames, not every frame.",
+    "Video PTS, tool steps and stream/wall-clock times remain separate; no exact alignment is available.",
+    "The exact intended button icon and physical contact mechanism are not reliably resolved.",
+    "Historical robot explanations were treated as statements of intent or belief, not independent physical verification.",
+    "Recorded vla_desync changes do not establish an implementation definition or causal mechanism.",
+    "Offline record availability does not by itself establish Planner knowledge."
+  ],
+  "protocol_issues": []
+}

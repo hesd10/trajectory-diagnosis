@@ -1,0 +1,117 @@
+# C056 trajectory diagnosis
+
+## Task and evidence limits
+
+The requested sequence was to place the avocado and bread on the plate, retrieve the jam from the cabinet and place it beside the plate, then close the cabinet (R0001).
+
+The evidence supports **successful food placement, unsuccessful jam transport and recovery, and cabinet closure that was achieved but not preserved**. This conclusion rests on images and recorded task predicates, not merely the Planner’s final “stuck” label.
+
+The supplied video samples cover approximately 0–266 seconds at low resolution. Tool steps and video timestamps have no established exact correspondence; they are cited separately below (R0002–R0003). Missing continuous wrist views, contact forces, detailed object poses and intermediate action records limit diagnosis of the jam’s release. Historical Planner statements describe its interpretation, not independently verified mechanics. Offline-only fields are not assumed to have been available to it.
+
+## Chronological process and important findings
+
+### 1. Initial localization and productive food placement
+
+Initially, the plate was empty and the avocado lay separately on the counter; another supplied view showed the bread farther to the side (R0104–R0106, step 0). The Planner inspected the scene, requested several pixel back-projections and a world-map query, then selected the full-task VLA skill because it considered the counter items reachable and the jam occluded (R0233–R0242; R0297–R0298). Those coordinate queries supplied geometry, not independently established object identities.
+
+The early manipulation was productive:
+
+- **Avocado:** At approximately 5.6–11.2 seconds, the gripper approached the green object and carried it toward the plate. By 14–16.8 seconds, it was visibly on the plate and the arm withdrew (R0006–R0010). Step 1 images independently show the avocado on the plate (R0111–R0113).
+- **Bread:** The arm subsequently returned to the plate area. The approach and release are partly occluded in the sampled video, but both food items are visible on the plate by approximately 39.2–42 seconds (R0013–R0019). Step 2 provides stronger grasp evidence: the tool reports `grasp_obj: bread`, `grasped: true` and `grasp_contact: true`, and the close view shows bread immediately above the plate (R0115, R0119).
+- **Completed food placement:** At step 3, the bread was no longer held, both foods were visibly on the plate, and `food_on_plate` became true (R0122–R0127).
+
+The Planner continued the identical full-task skill across these calls, explicitly citing the avocado placement and held bread (R0300–R0302). This continuation preserved useful progress. Step 1’s `grasped: false` is not evidence of avocado failure: the returned images show it already released onto the plate. Likewise, `food_on_plate: false` at step 1 does not contradict avocado placement because the combined food goal was still incomplete (R0108–R0109, R0111–R0113).
+
+### 2. Slow transition to the cabinet, followed by partial navigation recovery
+
+After food placement, progress stalled at the transition to jam retrieval. The video shows a prolonged interval of folded-arm posture and viewpoint/base movement rather than object manipulation, approximately 45–81 seconds (R0020–R0033). At steps 4–5, the VLA reported no detected object grasp, while base displacement increased from about 0.153 to 0.310 m per call; neither jam predicate changed (R0129–R0137).
+
+The Planner first allowed another continuation, then recognized repeated lack of new contact and chose a localized reposition (R0303–R0305):
+
+1. **Step 6 navigation:** The call reached its requested tolerance: final distance 0.622 m against a 0.65 m tolerance, with `ok: true` (R0143). The new view exposed the open cabinet and its contents (R0146).
+2. **Step 7 navigation:** A second approach toward the measured jam location did **not** reach its requested tolerance. It ended after 300 steps, at 1.094 m from the target against a 0.75 m tolerance, with `ok: false`, despite moving about 0.346 m. Its `stuck: false` flag does not negate this navigation failure (R0150).
+
+The open door occupied substantial foreground space in the step 7 views (R0153–R0155). The Planner interpreted it as lying between the robot and the jam, refreshed the target coordinates and returned control to the full-body skill (R0308).
+
+This intervention produced partial recovery. At steps 8–9, the viewpoint cleared the door and the arm reached the shelf area; the jam was clearly visible in the step 9 close view (R0160–R0169). The video likewise shows the cabinet becoming more accessible around 100.8–117.6 seconds, followed by a shelf-level reach around 120.4–128.8 seconds (R0040–R0050). Navigation therefore delayed the task but did not permanently prevent access.
+
+### 3. Jam extraction ended with the jar displaced onto the sink divider
+
+The target jam is supported as the orange-brown cylindrical jar with a dark lid shown at step 9, distinct from the small yellow object that remained on the shelf (R0168; R0046–R0052).
+
+The critical transition is:
+
+- Around **123.2–131.6 seconds**, the gripper approached and overlapped the jar’s shelf location; the jar was partly obscured by the hand and arm (R0048–R0051).
+- By **134.45 seconds**, the jar was no longer on the shelf and was visible lying at the narrow boundary between the sink basin and draining board (R0052).
+- It remained there in subsequent samples, rather than being transported to the plate (R0053–R0061, approximately 137–160 seconds).
+
+The corresponding tool evidence localizes the failed extraction to **step 10**, without establishing an exact video alignment. That single VLA execution reported a jam grasp detection, but ended with `grasped: false`, `grasp_contact: false` and a nearly closed gripper (`gripper_qpos: 0.001`). It also reported `peak_lift: 0.061`; that metric alone cannot establish a securely held jar or a successful transport (R0171). Step 10 images directly show the displaced jar on its side at the sink divider (R0174, R0176). Both jam-placement predicates remained false (R0172).
+
+The Planner immediately interpreted this as a lift followed by loss of grip and selected another continuation to attempt recovery (R0311). **Loss of a secure grasp is plausible, but the evidence establishes the displacement and unsuccessful delivery more strongly than the exact release mechanism.** The sampled images do not resolve the release instant or demonstrate whether slipping, contact with surrounding geometry, an unstable initial grasp or gripper action caused it.
+
+### 4. Recovery shifted toward cabinet operation instead of retrieving the jar
+
+The next continuations did not recover the jam. At steps 11–12, no object grasp was detected, and both jam predicates remained false (R0178–R0186). Images continued to show the jar at the sink divider (R0181, R0183, R0188–R0190).
+
+Meanwhile, the skill operated the cabinet:
+
+- The right-hand door swung toward closed around **162.45–165.25 seconds** (R0062–R0063).
+- The other door subsequently moved inward around **182.05–187.65 seconds**, leaving both doors visually near closed (R0069–R0071).
+- At **step 13**, `cab_closed` became true while both jam predicates were still false (R0193).
+
+This is genuine fixture progress, but it occurred before the required jam placement. The Planner knowingly continued, first citing door movement as progress and then identifying jam placement as the remaining goal (R0312–R0314). There is no separate Planner-issued “close cabinet” command here: cabinet manipulation occurred inside repeated executions of the unchanged full-task VLA prompt.
+
+The closure was unstable. `cab_closed` changed from true at step 13 to false at step 14, then true again at step 15 (R0193, R0200, R0207). The arm remained near the handles, and the Planner described the door as slightly disturbed (R0195–R0211; R0315–R0316). The video shows prolonged activity near the cabinet around 190–227 seconds while the jar stays below at the sink (R0072–R0085).
+
+Importantly, the object-grasp flags do not measure all fixture contacts: door movement can occur even when `grasp_detected` is false.
+
+### 5. A localized re-stage succeeded geometrically but failed to restore jam manipulation
+
+After step 15, the Planner localized the exposed jar and requested an empty-gripper hover above it (R0283–R0285; R0316–R0317). The sampled surface coordinates were near `[4.010, -1.154, 0.966]`; the commanded hover was `[3.985, -1.154, 1.18]` (R0284–R0285).
+
+At **step 16**, `move_to` reached within approximately 4.7 mm of its commanded position and returned `ok: true` (R0213). This demonstrates endpoint accuracy, **not** successful grasp alignment or recovery. The jar remained on the divider, and the food and cabinet predicates remained true at this point (R0214, R0218).
+
+The Planner then issued two more unchanged full-task skill calls (R0287, R0289). Neither reported an object grasp, and neither changed the jam predicates (R0220–R0228). Late video samples show the arm moving away while the jar remains at the sink divider through 266.05 seconds (R0095–R0099).
+
+The final recorded state was:
+
+| Condition | Final result |
+|---|---|
+| Avocado and bread on plate | True |
+| Jam on counter | False |
+| Jam close to plate | False |
+| Cabinet closed | False |
+| Gripper sufficiently far from objects | True |
+| Overall success | False |
+
+These are the step 18 benchmark results, not inferred from the Planner’s report (R0228–R0229). The Planner then saved a report and finished as “stuck”; those operations did not provide an additional physical verification stage (R0291–R0294).
+
+## Explanations, competing evidence and unresolved issues
+
+### Jam grasp/transport failure was the decisive physical breakdown
+
+A transient grasp followed by loss during extraction fits the jar’s displacement, step 10 grasp detection and empty terminal gripper. However, a poorly secured grasp, knock-off or collision-assisted displacement also fits the available observations. Force, finger-command and intermediate object-pose evidence is missing, so “slipped” should remain an interpretation rather than a proven mechanical cause (R0171, R0174–R0176; R0311).
+
+### Cabinet/sink geometry plausibly complicated access, but does not fully explain failure
+
+The failed navigation tolerance and door occlusion support an access problem (R0150, R0153–R0155). Counterevidence is that subsequent VLA motion reached the jar’s shelf location (R0167–R0169). The approach problem was therefore partly overcome; it cannot by itself explain why the jar was not retained.
+
+### The recovery sequence did not reliably return to the unmet jam goal
+
+Repeated post-displacement calls produced cabinet manipulation or arm motion without jam recovery. This is consistent with the VLA continuing a later task phase or failing to adapt to the jar’s changed pose. The Planner’s decision to preserve continuity prolonged this pattern, although some continuations produced real door progress rather than complete inactivity (R0311–R0316).
+
+The late re-stage changed the arm position but still did not produce a grasp. Possible explanations include difficult sideways-object geometry, unsuitable gripper orientation, limited useful visibility or continued selection of the cabinet phase. The records cannot distinguish these mechanisms.
+
+### Cabinet predicate changes should not be exaggerated into large reopening
+
+Late images show doors near closed, whereas the final closure predicate is false (R0230, R0232; R0228). A small angular deviation or closure-threshold crossing could explain this. Continued nearby arm motion may have contributed, but the precise contact and onset are not established.
+
+### Tool execution, skill outcome and task grading are distinct
+
+All 15 VLA invocations returned `ok: true` but stopped at `status: cap`, each applying 320 action steps. Early capped calls produced useful food placement; later capped calls did not recover the jam (for example R0108, R0115, R0122, R0220, R0227). Thus neither the cap nor `ok` independently establishes physical success or failure. The navigation and hover tools also require their own endpoint interpretation, separate from the benchmark’s task predicates.
+
+## Final synthesis
+
+This was **successful food placement followed by a partly recovered cabinet approach, unsuccessful jam extraction, and persistent failure to reacquire the displaced jar**. Cabinet closure was achieved during the unsuccessful recovery sequence but was not preserved at the final recorded step. The placed foods remained intact.
+
+The narrowly supported avoidance lesson is to distinguish productive continuation from repeated execution that changes the wrong part of the scene: verify jam retention and delivery before treating cabinet closure as completion progress, and reassess recovery when repeated calls leave the jar unchanged. The evidence does not support prescribing a particular grasp, force setting or collision-avoidance maneuver.

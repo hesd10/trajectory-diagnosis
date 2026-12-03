@@ -1,0 +1,92 @@
+# C165 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to open the microwave, put the bowl containing the waffle inside, close the door, and turn the microwave on (R0001).
+
+The evidence covers five executions of the same full-task VLA skill, one manual repositioning move, perception calls, returned states/images, and sampled frames from an 82.1-second agent-view recording. **Video seconds cannot be assigned exactly to tool steps** (R0002–R0003). The first video frame is not guaranteed to be the reset state.
+
+The supplied images support assessment of gross movement, but not reliable contact forces, finger engagement, door-latch state, or precise door angle. There is no door-open progress field. Historical Planner descriptions are interpretations, not independent physical verification; offline-only fields are not assumed to have been known to the Planner.
+
+## Chronological process and findings
+
+### 1. Initial inspection: correct task objects, no transport yet
+
+At tool step 0, benchmark feedback reports the waffle already in the bowl, the bowl outside the microwave, and the microwave off (R0102–R0103). Images show the robot immediately in front of the microwave, whose black vertical handle is beside the right-hand control panel. The arm initially obscures much of the bowl on the adjacent right-hand counter (R0104–R0106; video R0004–R0006, 0–1.75 s).
+
+The Planner inspected the state and requested four back-projected points. All returned valid coordinates, but the tool did not identify their object semantics (R0149–R0152). The Planner interpreted the microwave as reachable and selected the full-task skill (R0175–R0176). This establishes a plausible initial approach, not verified handle localization or grasp feasibility.
+
+### 2. First skill execution: substantial arm motion, ambiguous grasp feedback
+
+The first `rldx_skill` call used the complete task instruction unchanged. It applied 320 action steps across 40 chunks and ended with `status: "cap"` and `ok: true` (R0108; R0153–R0154). Thus, it reached its execution limit; it did not report task completion.
+
+Its grasp-related feedback was mixed:
+
+- `grasp_detected`, `grasped`, and `held_apart` were true.
+- `grasp_contact` was false, and `grasp_obj` was null.
+- Reported `peak_lift` was 0.162, but no identified lifted object was supplied.
+
+These fields do **not** establish that the robot securely grasped either the handle or bowl. The step-1 image still shows the bowl on the counter, and benchmark task conditions are unchanged (R0109–R0111).
+
+In the early video, the gripper moves around the handle/control-panel boundary, remains near it for several seconds, then withdraws toward the right around 14.7–16.4 s (R0005–R0023). Small changes in door-edge position are visible, but no clear, sustained opening exposing usable access is established. The bowl and waffle become unobscured and remain on the counter.
+
+The Planner explicitly noticed the discrepancy between reported grasp interaction and lack of task progress, then chose another same-prompt call to “preserve its motion history” (R0178). Preservation of internal history is the Planner’s stated rationale, not independently demonstrated by these records.
+
+### 3. Second and third executions: repeated approach becomes a persistent stall
+
+At steps 2 and 3, the same full-task skill again consumed 40 chunks/320 action steps per call and ended at the cap. Both reported no detected grasp, no grasp contact, and no identified grasped object. Reported peak lift decreased to 0.008 and 0.002 respectively (R0115, R0122).
+
+The end-effector positions at these two endpoints differ by only about 2 mm, although the base moved and rotated slightly (R0114, R0121). This supports **little net endpoint progress**, not complete immobility throughout either call.
+
+The video independently shows the gripper returning near the lower handle/right-side panel region by approximately 20.75–25.05 s, followed by a long near-static interval through 48.35 s (R0028–R0060). No bowl transport or substantial door opening is visible. Step-2 and step-3 images similarly place the gripper beside the appliance front, with the bowl still outside (R0118–R0127).
+
+The Planner first authorized another continuous attempt, then recognized repeated stalling and chose to re-localize and reposition (R0179–R0180). Benchmark feedback remained unchanged at both endpoints (R0116–R0117, R0123–R0124). This is the clearest sustained failure phase; an exact physical onset cannot be inferred.
+
+### 4. Recovery attempt: repositioning succeeds, task state does not change
+
+After step 3, two back-projection calls returned valid point sets. The Planner labeled their median coordinates as the handle and bowl locations (R0159–R0162, R0181). Those labels remain Planner interpretations: valid back-projection establishes sampled surface coordinates, not necessarily a correct handle grasp point or bowl center.
+
+The Planner then commanded an open-gripper move to `[1.45, -2.54, 1.5]`. The robot reached within approximately 2.1 mm of that target in 33 steps, with a substantially wider gripper opening (R0128–R0129; R0163–R0164). This is supported **motion-level recovery**: the end effector was raised and displaced away from its preceding stalled endpoint.
+
+The step-4 image shows the hand displaced to the right of the handle (R0132). The video also contains a withdrawal around 49.25–50.1 s (R0061–R0062), consistent with repositioning, although it cannot be assigned conclusively to this call.
+
+Nothing was loaded or activated during the move (R0130–R0131). Successful waypoint arrival therefore did not recover the task.
+
+### 5. Two post-repositioning executions: approach changes, failure persists
+
+The Planner restarted the full-task skill and then continued it once more (R0182–R0183). Steps 5 and 6 again reached the 40-chunk/320-step cap with `ok: true`, but reported no detected grasp or grasp contact (R0136, R0143).
+
+The video shows renewed approach and wrist reorientation around 51.8–60.45 s, another withdrawal around 61.3–62.2 s, and a return to the handle/panel vicinity through the end (R0064–R0099). Later poses differ from the earlier plateau, so this was not simply an unchanged robot configuration. Nevertheless, there is no visible bowl pickup or insertion, and no clearly completed door-opening sequence.
+
+Step-5 and step-6 images likewise show the gripper beside the handle/control area rather than carrying the bowl (R0139–R0148). Final benchmark feedback remains:
+
+| Condition | Final value |
+|---|---|
+| Waffle in bowl | True |
+| Bowl in microwave | False |
+| Microwave on | False |
+| Task success | False |
+
+Sources: R0144–R0145, step 6.
+
+The Planner then saved an audit and finished with status `stuck` (R0169–R0172, R0184). These are reporting actions, not later verification or additional manipulation.
+
+## Explanations, competing evidence, and unresolved issues
+
+**Most supported interpretation: unsuccessful engagement at the microwave-opening stage.** Repeated positioning beside the handle, absent verified grasp contact, long low-progress intervals, and failure to transport the bowl support this interpretation. The unchanged task predicates alone would not diagnose door opening, but the images add evidence that usable access was never established.
+
+**If the gripper was misaligned with the handle,** closing beside it rather than around it could explain the later near-closed gripper states without a detected grasp. Repeated convergence near the same region after repositioning is compatible with a policy-level targeting or approach problem. However, the evidence cannot distinguish this from an unsuitable wrist orientation, obstructed approach, intermittent engagement followed by release, or ineffective pulling after contact. There is no basis to declare a mechanically jammed door.
+
+**The first positive grasp signal is unresolved.** It could reflect transient engagement or a detection heuristic responding to gripper separation; the record does not expose the detector’s implementation. Conversely, `grasp_contact: false` should not be generalized into proof that no physical contact occurred anywhere during the call. What is established is that no identified, sustained grasp produced visible task advancement (R0108–R0111).
+
+**Localization error is possible but not demonstrated.** The sampled coordinates were geometrically valid, while object labels came from the Planner. Moreover, the subsequent skill calls received only the unchanged task text, not explicit grasp coordinates. Consequently, the back-projection results cannot be shown to have caused the VLA’s repeated approach.
+
+**Execution caps explain when calls stopped, not why manipulation failed.** All five skill calls exhausted the same budget. Additional execution time might have allowed another movement, but repeated caps, unchanged predicates, and recurrence after repositioning weaken a simple “one call was too short” explanation.
+
+**Desynchronization is not an established cause.** Offline records show `vla_desync: true` initially and after the manual move, but false after skill calls (R0150, R0154–R0158, R0164–R0168). Without its operational definition or internal state, this flag cannot establish stale perception or a failed restart.
+
+## Final synthesis
+
+This run made real approach and repositioning movements but **did not establish successful microwave access or begin verified bowl transport**. Five full-task VLA executions repeatedly returned to the handle/control-panel vicinity; a geometrically successful open-gripper repositioning changed the approach without resolving the manipulation failure. The waffle remained in its bowl, the bowl remained outside, and the microwave remained off.
+
+The narrow supported lesson is to keep **tool execution success, waypoint arrival, grasp heuristics, and task success separate**. A future diagnostic should verify handle engagement and actual door displacement before treating repeated capped calls as progress. This evidence does not justify prescribing a particular grasp offset, pulling force, or replacement trajectory.

@@ -1,0 +1,211 @@
+{
+  "case_id": "C280",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot initially repositions and approaches the counter fork without transferring either utensil.",
+      "necessary_components": [
+        "The target fork and spoon start on the counter above an already-open drawer containing utensils.",
+        "The requested order is fork to the drawer's left side, then spoon to its right side, grouped by type.",
+        "The early motion brings the gripper near the fork but does not complete a pickup or placement."
+      ],
+      "auxiliary_evidence": [
+        "Initial back-projection queries return utensil-region heights above the drawer-region heights.",
+        "Early skill returns report no detected grasp."
+      ],
+      "importance": "Establishes the starting arrangement, intended sorting relationship and approach-only progress before manipulation.",
+      "evidence": [
+        "TASK.json and R0001: task order and destinations.",
+        "R0104–R0106, R0111, R0118–R0119: initial arrangement and subsequent approach.",
+        "R0180, R0182, R0184: localization returns.",
+        "R0186 and R0188: early action results without grasp detection."
+      ],
+      "time_scope": "Tool steps 0–2, stream lines 49–168. Independently sampled video frames 0–658 show the early approach; exact video-to-tool mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": []
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "The first fork manipulation attempt ends with the fork still on the counter rather than placed in the drawer.",
+      "necessary_components": [
+        "The manipulated target is the counter fork.",
+        "The gripper works around the fork and then withdraws.",
+        "The fork remains on the counter after this attempt, before the later recovery."
+      ],
+      "auxiliary_evidence": [
+        "R0190 reports grasp_detected for counter_fork and peak_lift 0.28, but no endpoint grasp.",
+        "Recorded fork and spoon positions change slightly during this episode."
+      ],
+      "importance": "Distinguishes an unsuccessful manipulation episode from both mere approach and successful fork placement.",
+      "evidence": [
+        "R0028–R0040 and supplemental video frames 650–760 and 860–950: fork-area manipulation followed by withdrawal.",
+        "R0125: fork and spoon visible on the counter after the attempt.",
+        "R0190: detected-grasp feedback and unsuccessful endpoint."
+      ],
+      "time_scope": "Tool step 3, stream line 208. The first visible interaction and withdrawal occur broadly around video 32.9–48.0 seconds; exact tool alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The reported peak_lift alone establishes a sustained physical lift of the fork."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "After further stalled continuation, the robot re-localizes the fork, manually stages its open gripper above it and switches to a base-limited arm attempt.",
+      "necessary_components": [
+        "Repeated continuation after the first fork attempt makes no placement progress.",
+        "The recovery targets the same counter fork rather than switching to the spoon.",
+        "Manual movement brings the open gripper to a hover above the fork before renewed arm control with limited base movement."
+      ],
+      "auxiliary_evidence": [
+        "The recovery uses two move_to waypoints, both returning successful motion results.",
+        "The hover is above the newly returned fork-region height.",
+        "vla_desync changes from false at step 5 to true at steps 6–7, then false at step 8; this is only a recorded flag transition."
+      ],
+      "importance": "Explains the meaningful intervention between the two fork episodes and prevents describing the run as uninterrupted repetition.",
+      "evidence": [
+        "R0192 and R0194: continuation without new detected grasp or placement progress.",
+        "R0196: renewed localization.",
+        "R0198 and R0200: manual waypoint commands and results.",
+        "R0132, R0139, R0146, R0153–R0154: stalled configuration followed by fork-directed hover.",
+        "R0202: subsequent arm command with base_clip 0.1."
+      ],
+      "time_scope": "Tool steps 4–7 and the step-8 invocation; stream lines 242–420. Exact video mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The flag transition proves a particular controller reset, synchronization mechanism or physical failure cause."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "The renewed fork attempt moves the fork toward the counter lip, leaving its handle projecting over the open drawer rather than completing the intended placement.",
+      "necessary_components": [
+        "This is the counter fork again, after the manual hover recovery.",
+        "The fork shifts toward the front edge during the renewed manipulation.",
+        "After the gripper withdraws, the fork's head remains over the counter while its handle extends beyond the lip over the drawer opening.",
+        "This visible edge-overlapping arrangement is not a completed placement with the drawer's fork group."
+      ],
+      "auxiliary_evidence": [
+        "R0202 again reports a detected counter_fork grasp, peak_lift 0.25 and no endpoint grasp.",
+        "The recorded fork position changes substantially in one horizontal coordinate."
+      ],
+      "importance": "Captures the recovery's limited effect and the important distinction between projecting over the drawer and being placed inside it.",
+      "evidence": [
+        "R0065–R0074 and supplemental frames 1790–1880: renewed approach, fork displacement and withdrawal.",
+        "R0160–R0161: post-attempt fork arrangement, including a clearer wrist view.",
+        "R0202: second fork-directed action result."
+      ],
+      "time_scope": "Tool step 8, stream line 420. Visible renewed interaction spans approximately video 83.65–94.6 seconds, with edge-overlap remaining afterward; exact tool alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The fork is fully inside or supported by the drawer merely because its handle overlaps the opening in projection.",
+        "The precise release mechanism or contact support is established."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "Later attempts make no further transfer progress; the spoon remains on the counter and the execution finishes stuck and unsuccessful.",
+      "necessary_components": [
+        "Subsequent arm attempts do not resolve the fork's incomplete transfer.",
+        "The counter spoon is not transferred to the drawer's right-side spoon group.",
+        "The final recorded task result is unsuccessful, and the execution explicitly finishes with status stuck."
+      ],
+      "auxiliary_evidence": [
+        "The last arm returns report no detected grasp.",
+        "Final feedback retains spoons_close false and all_not_on_counter false.",
+        "The simulator termination flag remains false, separately from the execution's finish call."
+      ],
+      "importance": "States the failed recovery outcome, the uncompleted second utensil subtask and the actual stopping status.",
+      "evidence": [
+        "R0167–R0168 and R0174–R0175: unchanged fork-edge arrangement and spoon on the counter.",
+        "R0076, R0082, R0088, R0094 and R0099: later sampled video states without completed transfer.",
+        "R0204 and R0206: later action results and final success false.",
+        "R0209–R0210: explicit stuck finish."
+      ],
+      "time_scope": "Tool steps 9–10 and finish at stream line 529; later video observations approximately 98.7–130.25 seconds. Exact cross-clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The execution completed the requested type clustering.",
+        "A successful tool return or execution finish means task success."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "BOUNDARY",
+      "core_event": "The all_in_drawer feedback is already true before manipulation and remains true despite the visible counter utensils, so it cannot establish successful transfer.",
+      "necessary_components": [
+        "The positive all_in_drawer field is present at the initial state, not newly achieved by placement.",
+        "It coexists with all_not_on_counter false and visible utensils on the counter.",
+        "This feedback must be distinguished from physical placement and formal task acceptance."
+      ],
+      "auxiliary_evidence": [
+        "forks_close is also true initially and at the end; it is not evidence that the fork was successfully transferred.",
+        "All recorded task-success states remain false."
+      ],
+      "importance": "Prevents misleading progress fields from reversing the observed execution outcome.",
+      "evidence": [
+        "R0178 with R0104: initial positive drawer predicate while both target utensils are on the counter.",
+        "R0186, R0188, R0190, R0192, R0194, R0198, R0200, R0202, R0204 and R0206: predicate persistence.",
+        "R0174–R0175: final visible arrangement."
+      ],
+      "time_scope": "Recorded tool states 0–10; no assertion about unrecorded intermediate predicate values.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The field's implementation or geometric test is known from its name alone."
+      ]
+    },
+    {
+      "event_id": "K07",
+      "dimension": "BOUNDARY",
+      "core_event": "Whether the fork episodes involved sustained off-counter grasp-and-carry, rather than brief contact or displacement, remains unresolved.",
+      "necessary_components": [
+        "The uncertainty concerns the physical grasp and lift during the two fork episodes, not their observable unsuccessful endpoints.",
+        "Positive grasp-detection and peak_lift feedback do not by themselves resolve the physical trajectory.",
+        "The inspected images show near-counter interactions and occlusion but do not clearly establish sustained fork carriage."
+      ],
+      "auxiliary_evidence": [
+        "Endpoint feedback reports no held object after either episode.",
+        "Historical robot commentary describes lifts, but that commentary is not independent physical verification."
+      ],
+      "importance": "Preserves the evidence boundary without turning either reported lift or an alternative failure mechanism into mandatory truth.",
+      "evidence": [
+        "R0190 and R0202: positive detection and lift-related feedback without a supplied measurement definition.",
+        "R0028–R0039, R0065–R0074 and supplemental interaction frames: inspected physical views.",
+        "R0125 and R0160–R0161: unsuccessful endpoints remain assessable independently."
+      ],
+      "time_scope": "Within tool steps 3 and 8; corresponding visual interaction windows broadly 32.9–48.0 and 83.65–94.6 video seconds. Exact mapping and transient contact timing are unknown.",
+      "assessability": "UNRESOLVED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A definite slip, deliberate release, collision or controller defect caused the failed transfers.",
+        "The fork certainly never experienced any transient lift."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json; supplied original record payloads and metadata.",
+    "Tool-read raw records R0178, R0180, R0182, R0184, R0186, R0188, R0190, R0192, R0194, R0196, R0198, R0200, R0202, R0204, R0206 and R0210.",
+    "Original state-image pixels R0104–R0106, R0111, R0118–R0119, R0125, R0132, R0139, R0146, R0153–R0154, R0160–R0161, R0167–R0168 and R0174–R0175.",
+    "Original video-image pixels R0004, R0010, R0016, R0022–R0040, R0046, R0052, R0058, R0064–R0074, R0076, R0082, R0088, R0094 and R0099.",
+    "Supplemental original video frames 650–760 in increments of 10; 860–950 in increments of 10; 1790, 1800, 1820, 1840, 1850, 1860, 1870 and 1880."
+  ],
+  "limitations": [
+    "Video, tool-step and stream-line clocks have no exact recorded alignment; frame zero is not guaranteed to be the reset state.",
+    "Visual inspection sampled original frames rather than every frame. Small utensils, arm occlusion and 256-pixel images limit transient-contact judgments.",
+    "Continuous wrist/depth history, contact forces, precise 3D support relationships and full simulator states are unavailable.",
+    "The common evidence does not reliably define peak_lift or vla_desync implementation semantics. Offline records are not automatically evidence of Planner knowledge."
+  ],
+  "protocol_issues": []
+}

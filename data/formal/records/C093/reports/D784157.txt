@@ -1,0 +1,106 @@
+# C093 trajectory diagnosis
+
+## Task and evidence limits
+
+The task required **the fish-containing meat container on the second-highest freezer rack, followed by the tomato-and-broccoli container on the highest rack** (R0001).
+
+The evidence comprises supplied video frames from a 48-second, low-resolution agentview recording, four tool-step snapshots, tool results, and historical Planner statements. **Video seconds and tool steps are not exactly aligned**; the chronology below uses each separately rather than assigning precise call boundaries to video frames (R0002–R0003). Continuous wrist imagery, contact forces, and precise object geometry are unavailable. Historical summaries are interpretations, not independent verification.
+
+## Chronological process and findings
+
+### 1. Initial inspection and localization
+
+At tool step 0, both containers’ contents satisfied containment predicates, but neither rack-placement predicate was true (R0102–R0103). The supplied views show tomato and broccoli in the left tray and a fish-containing tray partly visible to its right (R0105–R0106).
+
+The Planner inspected the scene, requested two batches of wrist-camera back-projections, and read handling notes (R0128–R0135). The projection tool returned valid coordinates for all seven sampled pixels. That establishes successful coordinate lookup, **not independently verified container identity or grasp geometry**. The Planner stated that both containers were reachable and intended the full-task skill to begin with the fish container (R0148–R0149).
+
+No separate manual motion command appears in the supplied sequence. Subsequent physical actions were delegated to three calls of the same full-task VLA skill (R0136, R0138, R0140).
+
+### 2. First VLA execution: successful vegetable pickup, but wrong task order
+
+In the video, the arm approaches the vegetable tray around **0–4.55 seconds**, then lifts it around **5.05–6.05 seconds**. Both red and green contents remain visibly aboard during transport away from the counter toward the refrigerator/freezer (R0004–R0023, 0–9.6 s).
+
+This is genuine manipulation progress, but it differs from the requested fish-first sequence and the Planner’s stated expectation. At tool step 1, the skill explicitly reports a grasp of `veg_tupperware`, not the meat container; all food-containment predicates remain true, while both rack predicates remain false (R0108–R0110).
+
+The first call ended with:
+
+- `ok: true`, but `status: cap`;
+- 40 chunks and 320 applied action steps;
+- positive grasp/contact indicators for the vegetable container (R0108).
+
+Thus, it reached its execution cap while holding a relevant object; it did **not** complete either placement.
+
+The Planner recognized that the vegetable container had been selected and chose to continue the identical task call, describing the transport and retained contents as productive progress (R0151). This was a deliberate continuation decision, not evidence that the Planner still believed the fish was held.
+
+### 3. Closed-door approach and loss of the loaded container
+
+The vegetable tray reaches the front of the **closed** refrigerator/freezer by approximately **9.1–9.6 seconds**. Through **16.15 seconds**, the arm raises and reorients it close to the door and handle area without exposing any rack (R0022–R0036). The tool-step-1 images likewise show the loaded tray immediately in front of the closed appliance (R0111–R0113).
+
+The important physical transition occurs between the supplied frames at **16.15 and 16.65 seconds**:
+
+- At 16.15 s, the tray remains at gripper height.
+- At 16.65 s, the gripper is visibly empty and the tray appears much lower, near the bottom of the image.
+- By approximately **17.65–18.7 s**, the tray and vegetables are visible at floor level in front of the appliance (R0036–R0041).
+
+These frames support a fall following loss of support, not a rack placement. They do not resolve whether the initiating event was a commanded release, slipping, or contact-induced displacement.
+
+The separate tool-step sequence brackets the deterioration between steps 1 and 2. Step 2 reports no detected grasp, an open gripper, and a change of `veg2_in_tupperware` from true to false. Both rack predicates remain false (R0115–R0117). Returned images show the tray tipped at the freezer’s base, with vegetable contents at or beside it (R0118–R0120).
+
+**One vegetable’s containment was lost according to the benchmark.** The supplied predicate names do not establish whether `veg2` means tomato or broccoli; the low-resolution views do not justify a definitive mapping.
+
+### 4. Second-call outcome and limited recovery attempt
+
+The second full-task call also exhausted 40 chunks/320 steps with `ok: true` and `status: cap`, despite ending without a detected grasp and with worsened containment (R0115). Its successful tool return therefore describes execution, not successful manipulation.
+
+After seeing this result, the Planner explicitly acknowledged the floor fall, spilled vegetable, and incomplete placements, then authorized **one additional continuation to test recovery** (R0152; R0140). The record does not show an intervening manual salvage action or a revised recovery-specific prompt.
+
+In the later video, the floor objects remain in place while the robot adjusts its arm. Around **29.25–38.35 seconds**, it bends and reorients the arm in front of the appliance, but no reacquisition or door opening is visible. From roughly **38.85 seconds to the end**, the scene changes little (R0062–R0099).
+
+At tool step 3:
+
+- no grasp/contact is detected;
+- base drift is only 0.004;
+- both placement predicates remain false;
+- `veg2_in_tupperware` remains false (R0122–R0124).
+
+The reported `peak_lift: 0.49` is **not evidence of a recovered payload**: the same result reports no grasp, and the images still show the container on the floor (R0122, R0125–R0127). Likewise, terminal contact flags cannot alone prove that no transient contact occurred anywhere within the call. The supported conclusion is **no demonstrated successful recovery or task-predicate improvement**.
+
+### 5. Termination and grading
+
+The Planner saved an audit and ended the run as `stuck` (R0142–R0145, R0153). That is the Planner’s termination decision. Separately, benchmark success was false at every recorded step, and neither required placement predicate ever became true (R0103, R0110, R0117, R0124).
+
+The final state preserves meat containment and one vegetable-containment predicate, but not the other. The fish container’s precise final location is not shown; there is no supplied evidence of its pickup or placement.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Object-order divergence
+
+The VLA selected vegetables despite receiving the unchanged fish-first instruction; the tool reports no prompt override (R0108, R0136).
+
+If this reflects object-selection or sequencing confusion, the initial prominence of the vegetable tray could be relevant. However, the skill may instead have reordered subtasks without confusing object identities. Its internal reasoning is unavailable. The evidence establishes **sequence divergence**, not a specific perception failure.
+
+### Missing destination access
+
+The loaded tray was brought against a closed appliance, and no rack became accessible in the supplied views. This supports a failure to establish the access prerequisite before attempting further destination-side manipulation (R0022–R0036; R0111–R0113).
+
+If the skill treated the door-front pose as a placement location, an inappropriate release could explain the fall. Alternatively, it may have been attempting some other maneuver and lost its grasp. There is insufficient evidence to identify intended door interaction or a particular collision.
+
+### Grasp loss versus deliberate release
+
+The empty gripper and rapid tray descent support loss of support. The step-2 open-gripper state is compatible with release, but it is measured after the event and does not establish when opening occurred (R0036–R0039; R0114–R0115).
+
+Counterevidence to an immediately defective grasp is the earlier sustained lift and transport with both vegetables retained. That does not rule out a marginal grasp becoming unstable during later reorientation.
+
+### Planner continuation versus skill execution
+
+The first continuation had a reasonable progress signal: a held task object with contents intact. Nevertheless, it left the fish-first deviation and closed-door access problem unresolved. The second continuation was explicitly a recovery trial after damage, not ordinary forward progress (R0151–R0152).
+
+The failure-producing physical motions occurred within VLA executions; the supplied record does not show Planner-issued manual motions causing the drop. Nor does it establish that reaching a call cap itself caused release.
+
+An initial raw `vla_desync: true` flag becomes false in subsequent results. Without documented semantics or supporting symptoms, it cannot be assigned causal responsibility (R0129, R0137–R0141).
+
+## Final synthesis
+
+This run achieved **vegetable-container pickup and transport**, but selected it before the requested fish container, reached a closed freezer without establishing rack access, then lost the tray and one vegetable’s containment. A further full-task continuation did not recover the objects or complete either placement.
+
+The narrowly supported avoidance lesson is to distinguish **holding/transport progress from destination readiness**, and to reassess object order, access, and containment at call boundaries rather than treating `ok: true` as success. The evidence supports those checks, but not a specific safe grasp correction, door-opening maneuver, or floor-recovery trajectory.

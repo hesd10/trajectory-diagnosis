@@ -1,0 +1,120 @@
+# C016 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was **“Lower the heat of the kettle”** (R0001). The recorded grading criterion concerns the target burner knob: its low-heat range is bounded by **0.35 and 1.3963**. Initially, its value was **2.0755**, with `knob_at_low=false` and `success=false` (R0102–R0103, step 0). This is a control-setting task; the evidence does not measure kettle or water temperature.
+
+The supplied images show a light-colored kettle on the front-right cooking zone, a stove-front control panel, and the robot working near that panel. The kettle remains visibly upright on the same zone in the sampled sequence (R0005–R0099, 0.9–84.4 s).
+
+Important limits:
+
+- Video seconds, tool steps, and wall-clock times have **no established exact alignment** (R0002–R0003).
+- The supplied video frames are low-resolution samples. Continuous wrist imagery, contact forces, and full simulator states are unavailable.
+- Planner statements are interpretations, not physical ground truth. Offline-only fields are not automatically evidence of what the Planner knew.
+- There is no independent later verification.
+
+## Chronological process and findings
+
+### 1. Initial inspection and localization
+
+The Planner identified the kettle as occupying the front-right burner and chose an arm-focused approach with limited base movement (R0177–R0178). This object–burner relationship is supported by the initial overhead image and early video frames (R0105, step 0; R0005–R0007, 0.9–2.65 s).
+
+It inspected the environment, read historical strategy notes, and requested two batches of pixel back-projections (R0149–R0156). Both batches returned valid coordinates. However, **valid depth projection establishes sampled surface locations, not that those surfaces are the correct heat control**. The records do not establish a verified burner-to-knob association before execution.
+
+In the video, the arm moves from a raised position toward the stove-front/right-side area during the opening seconds (R0004–R0008, 0–3.55 s). This is normal approach progress, not yet successful heat adjustment.
+
+### 2. First arm-skill execution: panel reached, target unchanged
+
+The first `rldx_arm` call received the unchanged full-task prompt. This individual VLA execution applied **320 action steps in 40 chunks**, ending with `status="cap"` and `ok=true` (R0108, step 1).
+
+The end effector moved substantially downward, from approximately z=1.309 at step 0 to z=0.790 at step 1, while the base moved little (R0100, R0107). Thus, the skill executed a substantial approach.
+
+Its grasp feedback was ambiguous:
+
+- `grasp_detected=true`, `grasped=true`, and `held_apart=true`;
+- but `grasp_contact=false` and `grasp_obj=null` (R0108).
+
+These flags do **not** establish a successful grasp of the target burner knob. The returned close-up shows a knob with **TIME** labeling and a numbered scale, placing the wrist near a timer control rather than demonstrating identification of the kettle’s burner control (R0112, step 1).
+
+The Planner nevertheless described the gripper as having reached “a stove knob” and continued to preserve the apparent contact attempt (R0180). That was plausible as a general panel-contact interpretation, but insufficiently specific to the required control.
+
+The target knob remained **2.0755**, and success stayed false (R0109–R0110).
+
+### 3. Two arm continuations: persistent local activity without task progress
+
+The Planner issued two further identical `rldx_arm` calls (R0159, R0161). Each again used 40 chunks and 320 action steps, reached its cap, and returned `ok=true`. Both ended with no detected grasp or grasp contact (R0115, R0122, steps 2–3).
+
+The endpoint positions changed little between these two calls—approximately **5 mm**—although wrist orientation changed (R0114, R0121). The close-ups remained centered on the TIME-labeled control (R0119, R0126). The target heat setting was unchanged at both endpoints (R0116–R0117, R0123–R0124).
+
+The video independently shows prolonged small adjustments near the right/front panel, with no visible kettle displacement or clear burner-color change across roughly **10.65–47.95 s** (R0016–R0058). These observations support persistent local manipulation, but cannot be assigned exactly to individual calls.
+
+By the end of step 3, the Planner explicitly recognized that the wrist view was centered on the timer and that the recent attempts had not produced detected contact or heat change (R0182). This was a meaningful diagnostic correction, but it had not yet changed the physical outcome.
+
+### 4. Manual retraction: intended recovery did not reach its goal
+
+The Planner back-projected three wrist pixels near the control, obtaining a median position of approximately **[3.2779, −0.6698, 0.8076]** (R0163–R0164). It then requested a **12 cm negative-y displacement**, describing this as retreating from the stove before a fresh approach (R0183; R0165).
+
+The motion tool reported:
+
+- `ok=false`;
+- **80 steps**;
+- residual `final_dist≈0.108 m` (R0129, step 4).
+
+The recorded end-effector displacement was only about **1.6 cm in the requested negative-y direction**, accompanied by upward and lateral movement. The base also shifted several centimeters (R0121, R0128). Therefore, this was **not a completed 12 cm retreat**.
+
+The returned close-up still showed the timer and neighboring control at close range (R0133). The target knob remained unchanged (R0130–R0131).
+
+The video contains a broader arm/view adjustment around **48.85–56.85 s**, followed by renewed panel proximity (R0059–R0068). Without alignment metadata, that interval cannot be identified precisely as the manual motion or a particular subsequent skill phase.
+
+### 5. Switch to full-body skill: renewed execution, same unresolved target
+
+After the failed retreat, the Planner proposed that the arm might be constrained near the panel and switched to `rldx_skill` so base movement would be available (R0184).
+
+Two calls followed. Each individual VLA execution again applied 320 action steps, reached its 40-chunk cap, and returned `ok=true`, but neither reported a grasp or grasp contact (R0136, R0143, steps 5–6). The `base_clip` field changed from 0.1 in arm calls to null, yet reported base drift was only **0.004 m per call**. The mode switch therefore did not produce a substantial recorded stance change.
+
+The returned close-ups still showed the TIME control and an adjacent temperature-marked dial (R0140, R0147). These images establish continued activity in that panel area, not successful engagement with the target burner knob.
+
+Late video samples show small wrist/arm changes and then prolonged near-stationary positioning; the kettle remains upright over the red zone (R0069–R0099, 57.75–84.4 s). The final target value was still **2.0755**, with `knob_at_low=false` and `success=false` (R0144–R0145).
+
+### 6. Termination
+
+The Planner saved an audit and ended the run as **`stuck`** (R0171–R0174). This agrees with the final task feedback. Saving the audit and completing `finish` were administrative outcomes, not additional manipulation or independent verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Wrong-control localization is the strongest supported explanation
+
+The wrist repeatedly observed a TIME-labeled knob while the target burner value did not change (R0112, R0119, R0126, R0140, R0144). **If the skill was directing its manipulation toward that visible timer**, control misidentification would explain why local activity failed to lower the kettle’s heat.
+
+However, camera centering alone does not prove the exact finger-contact location or the VLA’s intended target. The evidence supports persistent proximity to the wrong control area more strongly than it supports any particular contact or rotation mechanism. No timer state is supplied, so timer adjustment is also unverified.
+
+### A physical or controller constraint is plausible, but not established
+
+The failed retreat and persistent panel proximity are consistent with obstruction, an unfavorable arm configuration, or controller limitations (R0129, R0133). The Planner’s “constrained” explanation remains conditional (R0184).
+
+There is no force, collision, joint-limit, or controller-error evidence that distinguishes those possibilities. Nonzero arm movement and subsequent wrist reorientation also argue against treating the robot as completely immobilized.
+
+### Ambiguous grasp feedback encouraged continuation
+
+The first call’s positive grasp indicators could reasonably have suggested an ongoing interaction, but they lacked object identity and contradicted the negative grasp-contact field (R0108). Combined with the unchanged target value and visible TIME label, they were weak evidence of productive burner manipulation.
+
+Later negative grasp flags likewise do not prove that no incidental fixture contact occurred; they establish only what those reported detectors returned.
+
+### Neither call completion nor mode switching demonstrated recovery
+
+All five VLA calls returned `ok=true`, but all reached their cap and all ended without target-state improvement. The manual motion explicitly failed. The distinction is:
+
+- **Planner:** selected continuations, attempted retreat, changed skill mode, then stopped.
+- **Tools:** executed calls and returned status/telemetry.
+- **VLA executions:** produced motion but no verified target adjustment.
+- **Task grading:** remained unsuccessful at every recorded endpoint.
+
+Offline `vla_desync` flags were true initially and after manual motion, but false after the VLA calls (R0150, R0158–R0170). With no defined causal interpretation, they do not establish desynchronization as the failure cause.
+
+## Final synthesis
+
+The robot successfully approached the stove panel but remained engaged around timer/adjacent controls without a verified change to the kettle’s burner. Repeated arm executions produced local motion rather than task progress. A deliberate retreat failed, and two subsequent full-body executions did not resolve the control-selection or engagement problem.
+
+The strongest supported outcome is **persistent failure to adjust the target control**, not a demonstrated kettle-handling failure or proven mechanical jam. Every recorded target value remained 2.0755.
+
+Narrowly supported avoidance lessons are to distinguish the burner control from the visibly labeled timer before treating proximity as progress, avoid interpreting ambiguous grasp flags as target engagement, and verify that a recovery displacement actually occurred before treating the next attempt as a fresh approach. The evidence does not justify a specific replacement motion or mechanical repair.

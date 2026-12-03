@@ -1,0 +1,121 @@
+# C185 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move the **countertop shaker and condiment bottle into the open cabinet, beside their respective counterparts** (R0001). Merely lifting them to shelf height would not satisfy that spatial relationship.
+
+The initial images show:
+- A tan/orange pump-style bottle and a small green shaker on the counter.
+- A green shaker and red squeeze bottle already in the cabinet.
+- A red round object and tall silver cylinder nearby, neither identified as a task target (R0104–R0106; video R0004, 0.0 s).
+
+The evidence supports identifying **`obj1` as the countertop bottle and `obj2` as the countertop shaker**, through the grasp reports, accompanying images, and Planner descriptions—not through an explicit object-ID dictionary (R0108, R0111, R0231; R0122, R0126, R0233).
+
+Video seconds and tool steps are separate timelines with **no exact recorded alignment** (R0002–R0003). The supplied video frames are low-resolution samples, often obscured by the arm; continuous wrist imagery, force data, and precise object trajectories are unavailable. Accordingly, release versus slip, exact contact events, and the cause of failed placement cannot be established directly. Historical Planner statements are treated as interpretations, not ground truth.
+
+## Chronological process and important findings
+
+### 1. Inspection and localization led to an arm-only strategy
+
+The Planner inspected step 0, read a prior-task summary, and back-projected four sets of image points (R0184–R0195). That prior summary claimed success for another seed and a reset-based exploration attempt; it was **not evidence that this run would succeed**, nor a complete executable plan (R0187).
+
+The back-projections returned valid coordinates for all sampled points. The Planner interpreted them as the two countertop targets and two cabinet counterparts, judged them within arm reach, and selected `rldx_arm` with the complete task instruction (R0228–R0229; R0196). Valid depth samples establish sampled surface positions, not semantic identity, collision-free reachability, or a feasible insertion pose.
+
+At step 0, both cabinet-membership checks and both counterpart-proximity checks were false (R0102–R0103).
+
+### 2. First bottle attempt: lifting occurred, but the bottle ended on its side
+
+In the video, the arm approaches the countertop objects during approximately **1.7–8.5 s**, then rises toward cabinet height during **10.2–15.3 s**. The bottle becomes visible lying horizontally on the counter by approximately **18.7 s** (R0005–R0015). Occlusion prevents identifying the precise separation event.
+
+The first recorded skill execution, **step 1**, reports:
+- `grasp_detected: true`, `grasp_obj: obj1`;
+- `peak_lift: 0.457`;
+- but at return, `grasped: false`, `grasp_contact: false`, and an open gripper (R0108).
+
+The returned image independently shows the bottle on its side below the raised arm; neither target was graded as in the cabinet or close to its counterpart (R0111; R0109–R0110).
+
+This is the **first clearly documented failure to retain progress toward placement**: a target was manipulated and lifted, but no cabinet placement resulted. The records do not distinguish deliberate opening over the counter from slipping or another contact-induced loss.
+
+The Planner correctly recognized the incomplete placement and continued the same full-task skill, explicitly seeking to preserve its history (R0231).
+
+### 3. Further arm-only execution secured the shaker, then returned it to the counter
+
+At **step 2**, the skill reported no detected grasp and no lift. The bottle remained horizontal beside the upright shaker (R0115; R0119). The Planner nevertheless allowed another uninterrupted attempt (R0232).
+
+At **step 3**, there was genuine local progress: the tool reported `obj2` grasped with contact, `held_apart: true`, and `peak_lift: 0.481`; the wrist image shows the shaker close to the gripper above the counter (R0122, R0126). However, cabinet and proximity checks remained false (R0123–R0124). “Securely grasped,” in the Planner’s description, was stronger than what this single endpoint could establish about future retention (R0233).
+
+At **step 4**, the gripper was open and no longer holding `obj2`. Images show the shaker back on the counter beside the horizontal bottle; the task checks remained false (R0129–R0134). Thus the step-3 grasp did not become a completed transfer.
+
+The video separately shows prolonged countertop maneuvering at approximately **20–46 s**, another elevated-arm sequence around **47.6–51.0 s**, and the shaker visible again on the counter by **52.7–54.4 s** (R0016–R0036). These observations fit the general grasp–raise–return pattern, without establishing exact step boundaries.
+
+The Planner recognized the return to the counter but continued the same task-level instruction rather than issuing a distinct placement operation (R0234).
+
+### 4. Two no-grasp executions prompted a manual approach-position recovery
+
+At **steps 5 and 6**, the tool reported no detected grasp and no retained object (R0136, R0143). Step 6 nevertheless reported `peak_lift: 0.443`. That combination demonstrates why **the lift scalar alone cannot establish a successfully grasped object transfer**; its precise measurement semantics are not supplied.
+
+Video samples across approximately **59–95 s** show repeated approaches, wrist reorientation, and withdrawal around the same countertop cluster, while the bottle remains horizontal and the shaker remains outside the cabinet (R0039–R0060). Step-6 images confirm that arrangement (R0146–R0148).
+
+The Planner then changed strategy:
+1. Re-localized points it described as the fallen bottle.
+2. Requested an open-gripper `move_to` at `[0.534, -0.834, 1.18]`, approximately 19 cm above the returned median surface height.
+3. Switched from `rldx_arm` to `rldx_skill`, intending to permit base adjustment (R0208–R0212; R0236–R0238).
+
+The manual move **did achieve its requested endpoint**, returning a position error of approximately **8 mm** over 19 steps (R0150). That is a successful positioning operation, not object-placement success: all placement relationships remained false at step 7 (R0151–R0152).
+
+### 5. The recovery restored shaker grasping, but not cabinet placement
+
+At **step 8**, the new skill again grasped `obj2`, with contact and `peak_lift: 0.507`. The images show the shaker near the cabinet opening, but the cabinet-membership and proximity checks still remained false (R0157–R0162).
+
+Importantly, although the Planner described staging above the **bottle**, the subsequent grasp was of the **shaker** (R0237; R0157, R0161). This was not necessarily a wrong-object action: both objects were valid targets, and the skill still received the full task rather than a bottle-specific subgoal. It does limit any claim that the intervention repaired bottle grasping specifically.
+
+The next invocation returned **no images, text results, or joined state step** (R0214–R0215). The Planner attributed this to a dropped environment connection and retried (R0240). Subsequent normal output supports recovery of communication, but the empty result does not independently prove the failure mechanism or whether any physical action occurred.
+
+At **step 9**, `obj2` was no longer held, the gripper was open, and the shaker was back beside the horizontal bottle on the counter (R0164, R0168–R0169). Placement checks remained false (R0165–R0166).
+
+The video independently shows another rise toward the cabinet at approximately **112.1–117.2 s**, followed by the shaker visible on the counter again around **118.9–120.6 s** (R0070–R0075). The recovery therefore restored an intermediate capability—grasping and raising the shaker—but did not resolve transfer into the cabinet.
+
+### 6. Final retries produced no retained grasp or placement
+
+At **steps 10 and 11**, the skill again reported no detected grasp and no held object (R0171, R0178). The final images show the bottle horizontal and the shaker still on the counter, with their counterparts remaining in the cabinet (R0175–R0176, R0182–R0183).
+
+The late video likewise shows repeated countertop approaches and withdrawals without a visible completed transfer, through **161.35 s** (R0076–R0099). Final grading remained false for both cabinet memberships, both counterpart-proximity relationships, and overall success (R0179–R0180).
+
+The Planner saved an audit and finished with status **`stuck`** (R0222–R0225). That conclusion is consistent with the terminal images and grading; it is not an independent later verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### The strongest diagnosis is failed transfer/placement, followed by unsuccessful reacquisition
+
+This was not simply an inability to touch or lift objects. The bottle was initially manipulated, and the shaker was positively reported held at steps 3 and 8. The recurring breakdown was that these intermediate successes did not produce stable placement inside the cabinet. Later attempts also failed to reacquire either object reliably (R0108, R0122, R0157, R0171, R0178).
+
+Several mechanisms remain possible:
+
+- **Premature commanded release or unstable grasp:** Raised-object states followed by open, empty grippers and objects on the counter support either explanation. They do not distinguish them. No finger-action sequence or force trace establishes slipping versus intentional release.
+- **Insufficient insertion or unsuitable approach geometry:** The robot repeatedly reached cabinet height without satisfying cabinet membership. If the object remained outside the shelf footprint when released, that would explain its return to the counter. However, precise clearance, contact, and object-position evidence is insufficient to establish a collision, reach limit, or exact geometric error.
+- **Difficulty recovering after the bottle tipped:** The horizontal bottle presented a changed grasp configuration, and later images show prolonged attempts around its body and pump neck. This could contribute to reacquisition failure, but cannot alone explain unsuccessful shaker placement while the shaker was already held (R0119, R0140, R0168, R0182).
+- **Repeated task-level continuation without placement-specific correction:** The Planner repeatedly resent the unchanged full-task instruction despite recognizing returns to the counter. That demonstrably failed to produce lasting progress here. It does not prove that an alternative prompt or decomposition would have succeeded.
+
+### Tool completion, skill execution, and task grading were different outcomes
+
+There were **ten state-producing VLA executions**: six arm calls and four `rldx_skill` calls, plus one empty-return invocation. Every state-producing VLA call returned `ok: true` but also **`status: cap`**, with 40 chunks and 320 applied action steps (R0108–R0178).
+
+Consequently:
+- `ok` did not mean the objects were placed.
+- A capped individual execution could end while holding an object, as at steps 3 and 8.
+- The cap may have interrupted an unfinished sequence, but repeated continuation still did not complete placement. The evidence does not establish the cap as the root cause.
+- No sampled task state recorded successful cabinet membership or counterpart proximity.
+
+### Neither base restriction nor the connection interruption explains the whole run
+
+The initial arm calls used `base_clip: 0.1`; later calls used `base_clip: null`. Yet later reported base drift remained only about **0.001–0.002 m per call**, and the failure pattern persisted (R0157, R0164, R0171, R0178). Thus permitting base movement was not the same as achieving meaningful repositioning, and its effectiveness was not demonstrated.
+
+The empty-return invocation occurred after earlier unsuccessful transfers, so it cannot explain the initial bottle or shaker failures. There is also no evidence that it caused the later shaker return.
+
+Raw records mark `vla_desync: true` initially and after the manual move, but false after the recorded VLA executions (R0185, R0211, R0213). Without documented semantics, those flags do not establish a persistent synchronization fault.
+
+## Final synthesis
+
+**The robot repeatedly achieved partial manipulation—most clearly grasping and raising the shaker—but never converted it into verified cabinet placement.** The bottle tipped onto its side early and remained there. One manual approach-position correction succeeded geometrically and enabled another shaker grasp, yet the same unsuccessful transfer pattern returned. Final retries ended without a grasp.
+
+The narrowly supported avoidance lesson is to **separate grasp acquisition, retained transport, cabinet insertion, and stable release when judging progress**. Neither lift height nor a successful tool return established placement in this run. Any follow-up should focus on the transition from raised grasp to object release and shelf support; the supplied evidence does not justify a specific grip-force, collision-clearance, or controller correction.

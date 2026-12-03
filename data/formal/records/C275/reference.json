@@ -1,0 +1,163 @@
+{
+  "case_id": "C275",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The execution began at an already-open fridge, with the cucumber on the upper shelf and cream cheese on the shelf below.",
+      "necessary_components": [
+        "The fridge was already open.",
+        "The cucumber was above the cream cheese, on separate shelves."
+      ],
+      "auxiliary_evidence": [
+        "Initial back-projections returned higher coordinates for the cucumber than for the cream cheese.",
+        "The cucumber was the mottled elongated object; the cream cheese was the pale narrow bar."
+      ],
+      "importance": "Establishes the starting prerequisites and distinguishes ingredient retrieval from an unobserved fridge-opening operation.",
+      "evidence": [
+        "TASK.json and R0001: requested ingredients and destination.",
+        "R0104-R0106, tool step 0: inspected agent, wrist and navigation pixels show the open fridge and ingredient layout.",
+        "R0159 and R0161, stream lines 94 and 96: initial localization returns corroborate the height difference."
+      ],
+      "time_scope": "Tool step 0; initial video frame 0 independently shows the same layout. Exact video-to-tool mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The robot opened the fridge during this execution."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "Repeated cucumber pickup attempts failed to establish sustained retrieval: early grasp detections were followed by unsuccessful returns and then a prolonged no-detection stall beside the upper shelf.",
+      "necessary_components": [
+        "The attempted object was the cucumber.",
+        "Early calls reported a vegetable grasp detection but ended without a held object or reported grasp contact.",
+        "Later continuations reported no grasp detection and showed little meaningful motion.",
+        "The cucumber remained in the upper-shelf area rather than being carried away."
+      ],
+      "auxiliary_evidence": [
+        "Steps 1 and 2 reported grasp_detected=true, grasped=false and grasp_contact=false; steps 3 and 4 reported no detection.",
+        "Four full-task calls ended at their execution caps.",
+        "Reported peak_lift values are diagnostics, not independently verified cucumber displacement."
+      ],
+      "importance": "Preserves the change from apparently promising feedback to stalled retrieval, rather than describing either uninterrupted success or uniformly absent interaction.",
+      "evidence": [
+        "R0165 and R0167, steps 1-2: early detection outputs alongside unsuccessful terminal grasp states.",
+        "R0169 and R0171, steps 3-4: subsequent no-detection returns.",
+        "R0111-R0134 state images: cucumber remains at the upper shelf across returned observations.",
+        "R0006-R0048 and sampled R0052, R0056, R0060, R0064-R0066: repeated approaches give way to a nearly unchanged shelf-side posture."
+      ],
+      "time_scope": "Tool steps 1-4, stream lines 167-273. Video shows repeated approaches approximately 2-30 seconds and a near-static phase approximately 31-64 seconds; exact alignment to individual calls is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A detected grasp proves successful cucumber extraction.",
+        "Terminal no-contact feedback proves that no interaction occurred anywhere within the preceding call."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "After the stall, the robot re-localized the cucumber, raised and repositioned its open, unloaded gripper above it, and switched to arm-labelled calls while retaining the full task prompt.",
+      "necessary_components": [
+        "This intervention followed the unsuccessful continuations.",
+        "The cucumber was re-localized before the direct positioning move.",
+        "The gripper moved upward to an above-cucumber approach position without carrying an ingredient.",
+        "Subsequent calls used the arm-labelled action with the unchanged full task prompt."
+      ],
+      "auxiliary_evidence": [
+        "The positioning result reported success and a final distance of about 5 mm.",
+        "End-effector height increased from approximately 1.424 to 1.585 m.",
+        "The recorded vla_desync flag changed from false to true after the direct move and back to false at the next call; its implementation meaning is not established here."
+      ],
+      "importance": "Shows a deliberate recovery intervention rather than an uninterrupted sequence of identical retries.",
+      "evidence": [
+        "R0173, stream line 307: fresh cucumber-region back-projection.",
+        "R0171 and R0175, steps 4-5: successful direct positioning and increased end-effector height.",
+        "R0132-R0141: inspected before-and-after views show the raised gripper and cucumber remaining below it.",
+        "R0177: subsequent arm-labelled command retains the task prompt."
+      ],
+      "time_scope": "Re-localization after step 4, positioning at step 5, followed by the step 6 command; stream lines 307-394. Video independently shows a major upward reposition around 64-67 seconds; exact mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The positioning move itself retrieved the cucumber.",
+        "The flag transition establishes a particular controller-reset mechanism."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "The renewed attempts also failed, leaving both ingredients in the fridge; the execution finished as stuck with placement, activation and overall success unachieved.",
+      "necessary_components": [
+        "Attempts after the reposition still returned no detected or sustained grasp.",
+        "The final views retain the cucumber on the upper shelf and cream cheese below.",
+        "Final task feedback reports the blender-loading and activation conditions unmet and overall success false.",
+        "The execution explicitly finishes with status stuck."
+      ],
+      "auxiliary_evidence": [
+        "Two arm-labelled calls ended at their caps.",
+        "The last environment return still reported robocasa_terminated=false; the later finish result is a separate execution stop.",
+        "The blender is not visible in the inspected views, so its activation state is feedback evidence rather than pixel evidence."
+      ],
+      "importance": "Establishes that recovery did not restore progress and distinguishes the actual unsuccessful stopping point from the requested completed task.",
+      "evidence": [
+        "R0177 and R0179, steps 6-7: unsuccessful grasp returns and unmet task predicates.",
+        "R0146-R0155: inspected final camera views show both ingredients still inside the fridge.",
+        "R0070, R0074, R0078, R0082, R0086, R0090, R0094 and R0099: late video remains at the fridge with no visible ingredient transport.",
+        "R0182-R0183, stream line 469: finish command and returned stuck status."
+      ],
+      "time_scope": "Tool steps 6-7 and subsequent finish at stream line 469. Late video approximately 67-97.7 seconds independently supports continued shelf-side failure; exact mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The blender was visually observed running or switched off.",
+        "An execution-cap return constitutes task completion."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "BOUNDARY",
+      "core_event": "Whether the early cucumber interactions included a brief physically supported lift and subsequent release is unresolved.",
+      "necessary_components": [
+        "The uncertainty concerns the physical interaction during early attempts, not the existence of the reported detections.",
+        "Occluded grasp geometry and diagnostic outputs do not establish a particular lift, slip or release mechanism."
+      ],
+      "auxiliary_evidence": [
+        "Early returns include positive grasp detections and nonzero peak_lift values.",
+        "Closer video samples still partly obscure the cucumber-gripper interface."
+      ],
+      "importance": "Prevents replacing the confirmed failed retrieval with an unsupported lift-and-drop narrative or an absolute claim that contact never occurred.",
+      "evidence": [
+        "R0165 and R0167: mixed grasp diagnostics without a physical support history.",
+        "R0007-R0033: cucumber-gripper interaction remains partly occluded.",
+        "Supplemental original video frames 60, 70, 80, 90, 100, 110, 120 and 130: closer temporal inspection does not resolve support or release."
+      ],
+      "time_scope": "Early interaction phase, tool steps 1-2 and approximately the first 30 video seconds; exact cross-domain mapping is unknown.",
+      "assessability": "UNRESOLVED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The cucumber certainly slipped because of insufficient grip force.",
+        "The returned peak_lift value directly measures cucumber elevation."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json read completely; supplied task, metadata and original record index inspected.",
+    "Raw records read through the evidence tool: R0157, R0159, R0161, R0165, R0167, R0169, R0171, R0173, R0175, R0177, R0179, R0182 and R0183.",
+    "All three original state-camera images at steps 0-7: R0104-R0106, R0111-R0113, R0118-R0120, R0125-R0127, R0132-R0134, R0139-R0141, R0146-R0148 and R0153-R0155.",
+    "Original video-image pixels: R0004, R0006-R0048, R0052, R0056, R0060, R0064-R0068, R0070, R0074, R0078, R0082, R0086, R0090, R0094 and R0099.",
+    "Additional original video frames: 60, 70, 80, 90, 100, 110, 120 and 130."
+  ],
+  "limitations": [
+    "Video presentation time, tool steps and stream lines are separate clocks with no exact recorded mapping.",
+    "Video inspection was sampled, not an examination of every frame; images are 256 by 256 pixels and interactions are partly occluded.",
+    "Continuous depth, contact force, audio and a precise scene graph are unavailable; physical grasp support and failure mechanism remain unresolved.",
+    "Task feedback is not visual evidence, and offline records are not automatically evidence of Planner knowledge.",
+    "Embedded historical memory and execution-authored summaries were not used as independent factual authority; no external memory or method reports were accessed."
+  ],
+  "protocol_issues": []
+}

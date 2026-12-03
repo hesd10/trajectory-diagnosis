@@ -1,0 +1,126 @@
+# C092: Trajectory diagnosis
+
+## Task and evidence limits
+
+The task required opening the blender, placing the tomato, chili pepper, and onion inside, replacing the lid, and pressing the power button (R0001).
+
+The evidence supports **successful ingredient pickup and transport, but no verified insertion, lid removal, or activation**. The central pattern is repeated transport toward an apparently covered blender, followed by ingredients remaining outside it, then unsuccessful recovery.
+
+This diagnosis uses the supplied video frames, step images, tool results, and historical Planner statements. Important limits:
+
+- Video seconds and tool steps have **no established exact correspondence**; they are cited separately below (R0002–R0003).
+- The 256×256 views contain substantial arm occlusion. There is no continuous depth, force, audio, or complete object-state history.
+- Planner explanations are interpretations, not independent confirmation. Offline metadata is not assumed to have been Planner-visible.
+- `ok: true` indicates tool execution, not physical task success. Ingredient and activation predicates are sampled at tool boundaries, not continuously.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and movement around the covered blender
+
+The blender stands upright on the counter beside the sink, with the ingredient plate to its right. Step-1 close-up imagery identifies a round red tomato, tan onion, and curved red chili pepper on that plate; another view shows the red lid with its gray center covering the jar (R0111–R0113).
+
+Initially, the arm obscures much of the work area. During approximately **0–13.7 s**, it moves repeatedly around the blender top. These movements could include attempts to engage the lid, but the frames do not establish a secure lid grasp or removal. By **15.45 s**, the arm has moved aside and the lid remains visibly on the blender (R0004–R0013).
+
+The Planner inspected the scene, queried image-to-world coordinates, read historical guidance, and dispatched the complete task to `rldx_skill` (R0198–R0204; R0246–R0247). The first skill call reached its action cap with no reported grasp and all four task predicates false (step 1, R0108–R0110). It nevertheless produced a useful observation change by exposing the plate, which the Planner recognized (R0249).
+
+**Finding:** Early motion improved visibility but did not establish the prerequisite open-blender state.
+
+### 2. Tomato pickup succeeds; placement does not
+
+The Planner localized additional image points and continued the same full-task skill rather than issuing a separate tomato-placement command (R0206–R0214; R0250).
+
+At **step 2**, the tool reports a tomato grasp, active grasp contact, and a peak lift of 0.458. The close-up shows the tomato beside the still-covered blender top (R0115; R0119–R0120). This is genuine pickup/transport progress, not evidence of insertion.
+
+In the video, the arm works near the plate around **18.85–27.45 s**, then stays near the blender top through roughly **41.15 s**. At **42.85 s**, the tomato is visible outside the jar beside its right side; by **44.55 s**, it rests on the counter in front of the blender (R0015–R0030).
+
+At **step 3**, the gripper is open and no longer holding the tomato; the placement predicate remains false. Images show the tomato outside the blender and the onion and chili still on the plate (R0122–R0127). The Planner explicitly recognized the misplaced tomato but continued because the skill was moving toward the onion (R0252).
+
+**Finding:** The first clearly observable placement failure is the tomato ending on the counter. The images establish the outcome, but not whether release was commanded, the grasp slipped, or contact displaced it.
+
+### 3. Onion pickup repeats the same unsuccessful pattern
+
+At **step 4**, the tool reports an onion grasp and peak lift of 0.410. The close-up places the onion immediately in front of the covered blender top, while the chili remains on the plate (R0129; R0133–R0134).
+
+The corresponding broad video sequence shows plate-side manipulation followed by another prolonged visit to the blender top, approximately **48–68.55 s**. By **70.3–72 s**, the onion is on the front counter near the tomato, while the lid remains on the blender (R0032–R0046).
+
+At **step 5**, the onion is no longer grasped, its insertion predicate remains false, and only the chili is left on the plate (R0136–R0141). The Planner had already noted that the lid appeared closed while the onion was being carried, yet chose to preserve the contact-positive continuation (R0253). It subsequently acknowledged the onion’s counter landing and continued toward the chili (R0254).
+
+**Finding:** This was not a general inability to grasp ingredients. Pickup worked again, but transport did not become successful placement. The unresolved lid prerequisite was now explicitly recognized by the Planner.
+
+### 4. Chili handling empties the plate, not the blender
+
+During approximately **75.45–84 s**, the gripper works over the remaining chili and the plate becomes empty. The arm then returns toward the blender top around **85.7–90.85 s** (R0048–R0057).
+
+At **step 6**, tool feedback reports a detected chili grasp and peak lift of 0.459, but no retained grasp at the endpoint. All insertion predicates and `blender_on` remain false (R0143–R0145).
+
+A particularly informative step-6 view shows:
+
+- the tomato on the countertop near its front edge;
+- the onion and curved red chili at the robot-base perimeter, below the counter work surface;
+- the lid still covering the blender in another view (R0147–R0148).
+
+Later step images retain this general arrangement (R0154, R0161, R0196). The evidence therefore supports displacement of the onion and chili away from the preparation surface toward the robot base. It does **not** resolve their exact fall paths, support contacts, or the moment each left the counter.
+
+**Finding:** Ingredient manipulation degraded the scene: the plate was emptied without any registered insertion, and two ingredients ended near the robot base.
+
+### 5. Repeated low-level motion without renewed grasp or task progress
+
+From roughly **94.3–128.55 s**, the arm repeatedly changes posture near the tomato, the front counter edge, and the blender base. The tomato remains outside and the lid remains visibly in place (R0059–R0079).
+
+At **steps 7 and 8**, both calls reach their caps with no detected grasp and no task-predicate changes (R0150–R0159). The gripper changes from nearly closed to open across these endpoints, but neither state establishes productive object engagement.
+
+The Planner allows one additional continuation after the first unproductive call, then decides to re-stage after the second (R0256–R0257). Its description of “no contact” should be read narrowly: the tool reports no **grasp contact**, not a comprehensive absence of collisions or fixture contact.
+
+### 6. Manual repositioning succeeds geometrically but does not repair the behavior
+
+The Planner re-localizes what it identifies as the lid at approximately **(3.755, −0.468, 1.383)**, then commands two 0.25 m upward moves and a move to **(3.755, −0.468, 1.503)** (R0228–R0235; R0258–R0260).
+
+The motion feedback supports successful repositioning:
+
+- end-effector height rises from about 0.955 to 1.200, then 1.440;
+- the final position is approximately **(3.754, −0.471, 1.514)**;
+- reported final target errors are about 6–12 mm (steps 8–11, R0156, R0164, R0171, R0178).
+
+Step-11 images show the empty gripper above the covered blender, with the lid visible from the close-up view (R0181–R0183). Thus, the staging action largely achieved its commanded geometric objective. It did not open the lid or move an ingredient into the jar.
+
+### 7. Two further full-task calls return to the same unsuccessful region
+
+The Planner then dispatches two more identical full-task skill calls (R0236, R0238). Both reach the cap without a detected grasp or task progress (steps 12–13, R0185–R0194).
+
+The returned views show the gripper again near the tomato and front counter rather than accomplishing lid removal; the lid remains on the blender (R0188–R0197). The late video likewise shows renewed repetitive motions near the tomato through **162.85 s**, with no visible successful loading (R0083–R0099).
+
+The Planner saves a report and finishes with status `stuck` (R0240–R0243). These records document its stopping decision, not an independent verification stage.
+
+## Explanations, competing evidence, and uncertainty
+
+### Most strongly supported: failure to establish and preserve the required operation order
+
+The skill repeatedly transported ingredients toward a blender whose lid appeared to remain in place. Close-up step images corroborate this, independently of the Planner’s account (R0119, R0133, R0148).
+
+**If the lid was seated across the opening as it appears, it would obstruct insertion.** This makes the unopened lid a strong candidate for the shared placement bottleneck. However, the records do not prove that each ingredient physically struck the lid, nor establish the force or release mechanism.
+
+The Planner compounded this unresolved prerequisite by continuing ingredient-handling calls after recognizing failed placements and the apparently closed lid (R0252–R0255). Its stated rationale was preserving productive grasp continuity. That rationale had some support—tomato and onion grasps were real—but **grasp progress was not equivalent to progress through the required task sequence**.
+
+### Additional placement-control problems remain possible
+
+Poor approach alignment, inadequate clearance, early release, or loss of grasp could also have contributed. Ingredients ending outside the jar are compatible with these explanations, but do not distinguish among them.
+
+Counterevidence to a simple “cannot reach or grasp” explanation is substantial: two endpoint grasps, a detected chili grasp, considerable reported lifts, and successful manual positioning above the lid (R0115, R0129, R0143, R0178). None of those successes establishes the precision or contact strategy needed to remove the lid or insert ingredients.
+
+### Re-staging did not change the subsequent action pattern
+
+The manual recovery changed end-effector position, but the next full-task calls returned to the tomato region without grasp progress. This is consistent with a persistent skill-selection or local control problem, rather than insufficient initial height alone.
+
+It does not prove a specific internal VLA failure. The tools expose no internal subgoal state. Likewise, offline `vla_desync` flags change around analytic moves and return to false afterward, but their semantics and causal relevance are not established; the ingredient-placement failures also precede those moves (R0215–R0227, R0231–R0239).
+
+### Tool completion, skill behavior, and grading are distinct
+
+There were **ten full-task VLA invocations**, each applying 320 actions and returning `status: cap`, alongside three manual repositioning moves. These were not ten verified subgoal completions.
+
+All recorded boundary states report the three ingredient predicates and `blender_on` as false. The final benchmark success is false (R0193–R0194). The images support the ingredient failures, but no separate lid-state predicate is supplied. Motion near the blender base does not establish a deliberate or successful power-button press.
+
+## Final synthesis
+
+The run achieved visibility improvement, ingredient pickup, and a geometrically successful recovery repositioning. It failed to convert those operations into loading: the blender remained visibly covered, the tomato ended on the counter, and the onion and chili ended near the robot base. Repeated full-task continuation and later overhead re-staging did not restore progress.
+
+The narrowly supported avoidance lesson is to **verify the opening prerequisite before treating ingredient transport as placement progress**, and to distinguish grasp evidence from insertion evidence. Once repeated placements leave ingredients outside, unchanged full-task continuation should not itself be treated as recovery. The supplied evidence does not justify a specific lid-grasp maneuver, collision correction, or base-adjacent ingredient retrieval strategy.

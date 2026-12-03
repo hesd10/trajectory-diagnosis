@@ -1,0 +1,121 @@
+# C040 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move the fish from the fridge onto any freezer shelf, then close both doors (R0001).
+
+The evidence includes sampled frames from a 146.9-second agent-view recording, tool-step images and robot states, execution feedback, benchmark predicates, and historical Planner commentary. Video seconds and tool steps have **no established exact correspondence**; they are cited separately below. The recording also does not start from a guaranteed reset state (R0002–R0003).
+
+There is no continuous wrist/depth history, contact-force record, or complete object trajectory. Consequently, the evidence can establish an initial fish pickup and subsequent loss of visual tracking, but not the fish’s final location or an exact release/drop event. Planner statements are interpretations, not independent verification.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and localization
+
+At tool step 0, the fish is visible on a right-hand compartment shelf, above a cup-like object. A separate block-like object occupies an upper shelf on the left (R0105–R0106). These appearances are consistent with the Planner identifying the right side as the fridge and the left as the freezer (R0211). The benchmark reports both doors not closed, the fish not in the freezer, and both distractors in place (R0102).
+
+The Planner requested two three-point depth back-projections, interpreted as fish and destination-shelf localization. All six points were valid; their median positions were approximately `[5.566, -1.758, 1.123]` and `[5.583, -1.366, 1.093]` (R0179–R0182). Valid depth samples establish measured surfaces, not independently verified object identities or an unobstructed transfer path.
+
+The Planner judged the fish reachable and delegated the entire task to `rldx_skill`, rather than issuing separate pickup, placement, and door commands (R0212, R0183).
+
+### 2. Initial pickup progresses, but placement becomes unobservable
+
+The early video shows purposeful manipulation:
+
+- At approximately **1.55–7.75 s**, the gripper approaches and adjusts around the fish on its shelf (R0005–R0009).
+- At **9.25–12.35 s**, the fish-shaped object rises with the gripper and moves left toward the divider and opposite compartment (R0010–R0012).
+- At **13.9–17.0 s**, the arm remains near that divider, with the target and contact region substantially obscured (R0013–R0015).
+- By **20.1–23.2 s**, the gripper has withdrawn, and the original fish shelf is visibly empty; the cup-like object remains below it (R0017–R0019).
+
+This supports a real pickup and removal from the original shelf. It does **not** show an identifiable, supported release onto a freezer shelf.
+
+The first skill’s feedback at step 1 is similarly mixed: it reports `grasp_detected: true`, identifies `refrigerated_item`, and records `peak_lift: 0.368`, but ends with `grasped: false` and `grasp_contact: false`. The fish-in-freezer predicate remains false (R0108–R0110). The step-1 images obscure much of the transfer region rather than resolving placement (R0111–R0113).
+
+The critical uncertainty therefore arises during the initial transfer: **pickup is supported, but stable destination placement is not**. No supplied frame establishes exactly when or why the fish ceased being held.
+
+### 3. Two continuations fail to recover the transfer
+
+The Planner continued the same full-task prompt, first citing preservation of motion history and then observing that the fish was absent from its original shelf (R0214–R0215). Those are documented decision rationales; the records do not independently establish how controller history was preserved.
+
+At steps 2 and 3:
+
+- Neither call reports a detected grasp or a held object.
+- Both doors remain unclosed according to the benchmark.
+- The fish-in-freezer predicate remains false (R0115–R0124).
+- The shelf views show the original fish shelf empty, with the cup-like and block-like objects still visible, but no clear fish on the exposed destination shelves (R0120, R0127).
+
+In the video, approximately **23.2–57.2 s** contains a long interval of limited visible progress: the arm is largely low or outside the right edge of the image, while the compartment remains open (R0019–R0041). This is not proof of complete robot inactivity; the visible scene simply shows no recovered fish transfer or completed closure.
+
+### 4. A bounded clearance intervention succeeds geometrically, not semantically
+
+After recognizing two calls without further grasp or task progress, the Planner requested another depth query and decided to move the arm away from the door area (R0216–R0217). The query returned valid surface points, but did not identify the missing fish (R0189–R0190).
+
+At step 4, the sole manual motion requested `dxyz: [-0.08, 0, 0.15]`. The end effector moved from approximately `[4.908, -1.874, 1.274]` to `[4.839, -1.874, 1.425]`; the tool reported a final target distance of about 0.0115 m and `ok: true` (R0121, R0128–R0129).
+
+Thus, the requested repositioning substantially executed. However, every task predicate remained unchanged (R0130–R0131). Calling it a successful *clearance motion* is reasonable; calling it a recovered transfer would not be.
+
+The Planner then restarted the full-task skill (R0218, R0193).
+
+### 5. Door manipulation produces partial recovery while the fish remains unresolved
+
+The subsequent behavior increasingly concerns doors rather than fish handling.
+
+In the video:
+
+- At **58.75–66.45 s**, the apparently empty gripper returns into view and moves toward the left door edge (R0042–R0047).
+- At **68.0–71.1 s**, the left, dispenser-bearing door swings substantially toward the appliance front (R0048–R0050).
+- Through approximately **74.2–97.4 s**, the right compartment remains exposed, with the cup-like object visible and no fish identifiable on its original shelf (R0052–R0067).
+- At **98.95–100.5 s**, the right door swings inward, leaving both fronts visually close to aligned (R0068–R0069).
+
+Separately, tool-step images show the left door substantially swung inward by step 6 and the right door approaching closure by step 7 (R0146–R0148, R0153–R0155). The benchmark still reports both closure predicates false through step 7 (R0144, R0151).
+
+At **step 8**, `fridge_closed` finally changes to true. `freezer_closed` and `item_in_freezer` remain false (R0158). This is genuine partial task progress, not overall completion. No new grasp is detected in any of these calls (R0136, R0143, R0150, R0157).
+
+The Planner explicitly noticed the distinction between nearly closed appearance and unfulfilled benchmark conditions, and continued the skill on that basis (R0219–R0222).
+
+### 6. Final retries remain ineffective
+
+At steps 9 and 10, the same full-task prompt is executed again. Neither call detects a grasp or changes any task predicate (R0164–R0173).
+
+The late video, approximately **102.0–146.85 s**, shows arm and wrist adjustments near the appliance front, with no visible fish recovery or reopening that exposes a new placement attempt (R0070–R0099). The robot is not perfectly stationary: reported base drift is 0.224 m during step 9 and 0.053 m during step 10. These are physical changes without corresponding semantic progress (R0164, R0171).
+
+The Planner then saves a report and finishes with status `stuck` (R0205–R0208, R0224). These actions record the outcome; they are not an additional physical verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Initial grasp versus successful placement
+
+The visual lift and named grasp detection jointly support initial pickup. The endpoint absence of grasp contact does not contradict that pickup: the fish could have been released, slipped, or otherwise lost from the grasp before the call ended (R0010–R0012, R0108).
+
+**If** the fish slipped or was released before achieving shelf support, that would explain its absence from the source shelf and the persistent false placement predicate. **Alternatively**, it could have come to rest in an obscured location or somewhere not satisfying the freezer-placement condition. The supplied evidence cannot select among these possibilities.
+
+In particular, there is no basis to assert a floor drop, a divider collision, or a specific freezer shelf as its final location. The reported `peak_lift` is not proof of placement.
+
+### Occlusion and clearance may have mattered, but the mechanism is unverified
+
+The initial transport passes close to a divider, and the step-1 views are heavily occluded (R0011–R0015, R0112–R0113). **If** clearance was inadequate, contact with appliance geometry could have disrupted the transfer. Equally, the occlusion may merely hide an unsuccessful release elsewhere.
+
+No contact-force or object-pose history establishes a collision. The later successful arm repositioning also does not prove that the original failure was caused by obstruction.
+
+### Visual closure and benchmark closure disagree in degree
+
+The door fronts look nearly closed late in the video, yet the freezer closure predicate never becomes true (R0069–R0099; R0158, R0165, R0172).
+
+**If** a small residual door angle remained, low-resolution frontal views could conceal it while the benchmark correctly rejected closure. A difference between visual appearance and the benchmark’s closure definition is also possible. Without hinge measurements or the predicate definition, neither a latch obstruction nor a grading defect can be established.
+
+### Planner, tool, skill, and grading are distinct
+
+- **Planner:** Chose nine full-task skill calls and one manual clearance move. It recognized missing placement confirmation, but continued largely on the basis of visible door progress rather than recovering the fish’s location (R0214–R0224).
+- **Tool execution:** Every skill call returned `ok: true`, but also `status: "cap"` after 40 chunks and 320 applied steps. This indicates bounded execution, not successful task completion (R0108, R0115, R0122, R0136, R0143, R0150, R0157, R0164, R0171).
+- **Individual VLA execution:** The first call provides evidence of pickup; later calls provide no detected regrasp. Door motions occur, but their detailed low-level intentions are not logged.
+- **Task grading:** Only fridge closure becomes newly satisfied. Placement and freezer closure remain false, while both distractor predicates remain true (R0102, R0172–R0173).
+
+The offline `vla_desync` flag is true initially and after the manual move, then false after skill execution (R0178, R0192, R0194). Its operational meaning is unspecified; it does not establish a synchronization fault as the cause.
+
+## Final synthesis
+
+This was a **partially effective manipulation sequence with an unresolved transfer**, followed by incomplete door closure. The robot picked up and removed the fish from its original shelf, but the evidence never establishes supported freezer placement. Repeated skill calls and a successful clearance repositioning subsequently achieved benchmark-confirmed fridge closure, without recovering the fish or completing freezer closure.
+
+The final supported outcome is: **fish placement unsatisfied, freezer closure unsatisfied, fridge closed, and both distractors retained according to the benchmark** (R0172–R0173).
+
+The narrow procedural lesson is to distinguish pickup, supported release, and door closure as separate verified outcomes. Here, reacquiring the fish’s location after the initial ambiguous transfer would have addressed the central uncertainty; repeated whole-task calls did not. The evidence does not justify prescribing a particular regrasp pose, collision correction, or door-force adjustment.

@@ -1,0 +1,114 @@
+# Q18 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to place **both the baguette and kebab skewer inside the toaster oven**, close its door, and set the timer to start it (R0001).
+
+The supplied evidence includes low-resolution video frames, tool-step images, robot states, tool feedback, and historical Planner commentary. Video seconds and tool steps have **no established exact correspondence**; they are cited separately below (R0002–R0003). Frame zero is not guaranteed to be the reset state. Missing continuous depth, contact forces, and detailed controller information limit explanations of collisions, grasp loss, and motion failure.
+
+Planner statements and its final report are interpretations, not independent verification. Here, however, images and task predicates substantially corroborate its central conclusion: **both foods reached the open door, but loading into the oven remained incomplete.**
+
+## Chronological process and important findings
+
+### 1. Initial inspection: both foods available beside an open oven
+
+The initial supplied views show the baguette and kebab together on a light-blue plate between the sink and toaster oven. The oven door is already lowered, exposing the interior tray; the record does not establish who opened it or when (R0104–R0106, step 0; R0004–R0006, 0–2.55 s).
+
+The Planner inspected the scene, sampled image pixels through back-projection, and chose the full-task VLA skill rather than issuing separate food-placement and appliance-control commands (R0163–R0173; R0207–R0208). The back-projections returned valid surface points, but validity alone does not establish correct semantic identification or a feasible insertion path (R0168, R0170, R0172).
+
+### 2. First VLA execution: baguette transported, but left on the door
+
+In the video, the hand approaches the plate around 2.55–5.1 s, moves toward the oven, and subsequently withdraws. By 15.35 s, the baguette is visibly resting on the lowered door while the kebab remains on the plate (R0006–R0016). The exact release instant is partly obscured.
+
+The first skill call’s endpoint independently shows this same object arrangement (R0111–R0113, step 1). Its feedback reports:
+
+- `grasp_detected: true`, object `baguette`;
+- `peak_lift: 0.288`;
+- no terminal grasp/contact;
+- `ok: true`, but `status: cap`, after 320 action steps (R0108).
+
+Thus, this execution accomplished pickup and transport, **not verified interior placement**. Both placement predicates remained false (R0109), and the open gripper at the endpoint is consistent with release—not evidence that the preceding pickup failed.
+
+The Planner recognized the false predicates but judged the transfer productive and continued the same prompt (R0209). This was a continuation after meaningful physical progress, not yet repetition from an unchanged scene.
+
+### 3. Second VLA execution: kebab transferred to the same incorrect support surface
+
+The hand returns to the remaining food around 16.65–19.2 s. By 20.5 s the plate is empty; by 28.2 s both foods are visible beside one another on the lowered door (R0017–R0026).
+
+Step-2 close views clearly distinguish the foods on the door from the elevated tray inside the cavity (R0118–R0120). The second skill execution reports a detected kebab grasp and `peak_lift: 0.254`, but again ends without a held object and at its 320-step cap (R0115). Neither placement predicate becomes true (R0116).
+
+This establishes the main placement error: **successful transport to the appliance’s vicinity, followed by deposition outside its interior**. The Planner explicitly recognized that distinction before continuing (R0210); the failure was not simply an unnoticed false-positive placement judgment.
+
+### 4. Third and fourth executions: repeated approaches without loading progress
+
+Across approximately 29.45–62.75 s, the foods remain on the door while the hand makes limited approaches near its right/front region. No durable inward transfer is apparent in the supplied frames (R0027–R0053).
+
+The corresponding tool-step sequence contains two additional full-task executions:
+
+- Step 3: no detected grasp, no terminal grasp contact, capped after 320 actions (R0122).
+- Step 4: the same negative grasp/contact outcome and action cap (R0129).
+
+Step images continue to show both foods outside the cavity, with both placement predicates false (R0123, R0125–R0127; R0130, R0132–R0134).
+
+The Planner described the first call as making no visible contact or placement progress, allowed one more uninterrupted attempt, then decided to change stance after the second unproductive call (R0211–R0212). Although the feedback supports an absence of detected food grasp, it does **not** prove that no part of the robot touched the appliance.
+
+### 5. Navigation recovery: changed orientation, failed requested approach distance
+
+The Planner re-sampled an oven surface and requested navigation toward approximately `[2.492, −0.256]`, with a tolerance of 0.65 m (R0181–R0183; R0213).
+
+Navigation returned `ok: false`: after 300 steps, its reported final distance was 0.792 m, outside the requested tolerance. It also returned `stuck: false`, so this was a failed goal-reaching result without a tool-level stuck classification (R0136). Robot states show a substantial orientation change but only a small endpoint translation between steps 4 and 5 (R0128, R0135).
+
+A clear viewpoint change occurs around 64.05–66.6 s; both foods remain on the open door (R0054–R0056). Step-5 images corroborate their unchanged support relationship (R0139–R0141).
+
+The Planner acknowledged the navigation shortfall, re-localized the foods and oven, and nevertheless initiated a fresh full-task attempt from the changed stance (R0185–R0191; R0214–R0215). Re-localization occurred, but a successful approach configuration was not established.
+
+### 6. Fifth and sixth executions: hand moves below the loading surface
+
+Later video frames show the hand descending toward the cabinet/front-edge region below the lowered door, while both foods remain above it (approximately 80.7–96.1 s, R0067–R0079). Subsequent frames show continued low hand positioning without a successful food transfer (R0080–R0091, 97.35–111.45 s).
+
+At step 6, the end-effector height is approximately 0.825 m; at step 7, approximately 0.865 m. The associated close views face the cabinet/counter-edge region rather than the food-loading area (R0142, R0147; R0149, R0154). Both VLA calls terminate at their caps, report no detected grasp, and end with nearly closed grippers (R0143, R0150). Placement predicates remain false (R0144, R0151).
+
+The Planner noticed the low approach after step 6, continued once to see whether the skill would correct it, and then planned a withdrawal after step 7 (R0216–R0217). Thus, the changed stance did not recover loading; it was followed by a different persistent failure configuration.
+
+### 7. Analytic retreat fails; execution stops
+
+The Planner intended to retract the hand approximately 0.18 m toward the robot before raising it (R0218). It issued a `move_to` target of `[2.38, −0.794, 0.865]` (R0199).
+
+The tool returned `ok: false`, with a final target error of 0.158 m after 200 steps (R0157). Comparing endpoint states:
+
+- The end effector moved only about **0.06 m** overall.
+- The base translated about **0.49 m**, predominantly in negative world Y, and also rotated (R0149, R0156).
+
+The late video likewise shows substantial robot/viewpoint displacement while the arm remains extended near the counter edge (R0092–R0099, 112.75–121.7 s). The final images still show food on the lowered door, not a completed loading operation (R0160–R0162).
+
+The Planner then stopped and recorded `stuck` (R0219, R0201–R0204). Final benchmark feedback remained `success: false`, with both food-placement predicates false (R0158–R0159). No successful door closure or timer-setting operation is established.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Incorrect placement depth/support is well supported; its mechanism is not
+
+The repeated door placement could reflect an insufficiently deep approach, premature release, confusion between the door and interior tray, or a reach/collision constraint preventing insertion.
+
+The evidence does not select among these explanations. Both foods reached a stable surface beside the cavity, and the initial grasps worked, which argues against a general inability to recognize or pick up the foods. It does not reveal whether door deposition was unintended or an intermediate staging action that the skill subsequently failed to complete (R0111–R0120).
+
+A purely grading-related explanation is weak: the images themselves show the foods outside the interior tray, consistent with the false predicates. The precise benchmark containment criteria remain unavailable.
+
+### Later geometry may have constrained recovery, but entrapment is unproven
+
+The low hand position, limited end-effector retreat, and large base displacement are compatible with an obstructed or poorly conditioned whole-body motion. They could also arise from controller coordination or reachability limitations without physical trapping.
+
+Neither contact forces nor collision diagnostics are supplied. It would therefore be unjustified to identify a specific snag, assert that the hand was mechanically trapped, or assign the base displacement to a particular controller defect.
+
+### Planner decisions and skill outcomes must remain separate
+
+The Planner correctly recognized missing placement and eventually attempted recovery. Nevertheless, two unchanged-prompt calls after both foods reached the door produced no loading progress, and two further calls after unsuccessful navigation left the hand below the work surface.
+
+All six VLA executions reported `ok: true` **and** `status: cap`; none thereby demonstrated task completion (R0108, R0115, R0122, R0129, R0143, R0150). Conversely, a capped call was not automatically useless: the first two produced real transport progress.
+
+The raw `vla_desync` flags change around analytic actions, but their causal significance is unspecified. They do not establish that desynchronization caused the loading failure, which was already present beforehand (R0174–R0184, R0192–R0200).
+
+## Final synthesis
+
+This run achieved **two pickups and transfers from the plate to the open oven door**, then failed at the transition from external staging to interior loading. Repeated VLA attempts did not correct that relation. Navigation changed the stance without reaching its goal; later skill executions moved the hand below the loading surface; a final retreat failed while substantially displacing the base.
+
+The narrowly supported avoidance lesson is to distinguish **“on the door” from “inside the oven”**, and not treat skill completion, changed viewpoint, or a commanded retreat as successful physical recovery. This record supports checking those outcomes before continuing; it does not establish a safe corrective waypoint or a verified alternative recovery procedure.

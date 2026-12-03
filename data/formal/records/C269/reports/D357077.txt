@@ -1,0 +1,109 @@
+# C269 trajectory diagnosis
+
+## Task and evidence limits
+
+The requested operation was to **lift the pan, pour its vegetables onto the plate, and return the pan to the stove**—not simply move the food to the plate by any method (R0001).
+
+The evidence contains sampled video frames, tool-step images and feedback, and historical Planner statements. The video is 128 seconds long, but its correspondence to tool steps and wall-clock times is explicitly unknown; the timelines below are therefore not aligned exactly (R0002–R0003). Low resolution, occlusion, and missing continuous wrist views, force data, and full simulator states limit conclusions about contact, release, and support.
+
+The scene shows a black pan with a light-colored handle, one clearly distinguishable oblong yellow-brown food item, and a plate on the counter to the left. The task’s plural “vegetables” does not establish additional visible pieces (R0004; R0104–R0106). `vegetable_container` is consistent with the pan in the early grasp feedback, but remains a tool-reported identity.
+
+## Chronological process and important findings
+
+### 1. Inspection and initial delegation
+
+The initial images and benchmark feedback agree that the food was in the pan on the stove, with the plate to the left; `pan_on_stove=true`, `vegetable_on_plate=false`, and `_robot_touched_food=false` (R0102; R0104–R0106).
+
+The Planner inspected the scene and requested three batches of pixel back-projections. All returned valid coordinates, but coordinate validity alone does not verify which object or surface each pixel represented (R0163–R0170). The Planner described these as localization of the pan, plate, and stove, then chose the full-body skill because it judged the objects reachable (R0193–R0194).
+
+Crucially, the recorded skill input contained **only the full task text**, not explicit grasp coordinates or a separately specified pouring trajectory (R0171).
+
+### 2. Successful initial pan acquisition, followed by displacement without pouring
+
+In the video, the arm approaches the pan/handle region over roughly **0–8 seconds**. By approximately **9.45–20.2 seconds**, the pan has moved from the right-front area toward the left/front of the stove, with the food still inside (R0004–R0019).
+
+Tool step 1 supports genuine initial progress: the skill reports contact and grasp of `vegetable_container`, `grasped=true`, and `peak_lift=0.107`. The associated images show the pan near the gripper, including a close view of its handle (R0108; R0111–R0113). The benchmark changes to `pan_on_stove=false`, while food placement remains false (R0109).
+
+This is acquisition and relocation progress, **not evidence of a successful pour**. The Planner continued the same skill, stating that it wanted to preserve motion history; that statement does not independently establish how the skill’s internal history was maintained (R0195).
+
+### 3. Pan hold ends; food remains in the displaced pan
+
+Around **20–31 seconds**, the pan stays near the stove’s front-left edge while the gripper makes adjustments around it. There is no visible transfer of pan contents over the plate (R0019–R0027).
+
+At tool step 2, the gripper is open, with `grasped=false` and `grasp_contact=false`, despite `grasp_detected=true` and the retained `vegetable_container` label (R0114–R0115). The close image confirms that the food remains in the pan (R0119). Both placement and accepted stove return are still false (R0116).
+
+The evidence establishes that the pan is no longer held at this endpoint. It does **not** establish whether it slipped, was deliberately set down, or was released during unsuccessful repositioning. The Planner recognized the forward displacement and continued in hopes of recovering the hold and pouring (R0196).
+
+### 4. Execution shifts to direct food interaction; the first plate excursion does not complete transfer
+
+During approximately **32–49 seconds**, the gripper moves into the pan region and then toward the plate. Importantly, the food is still visibly in the pan during later portions of that excursion, including approximately **43–49 seconds** (R0028–R0040).
+
+At tool step 3:
+
+- `_robot_touched_food` first becomes true in the sampled feedback.
+- The tool labels the grasped object `vegetable` and reports `grasped=true`.
+- Yet `grasp_contact=false`, placement remains false, and the images still show the food in the pan while the arm is near the plate (R0122–R0127).
+
+Thus, **direct food interaction is supported, but a sustained successful food grasp during this first excursion is not**. The grasp summary may describe a transient event or use a detection heuristic; its exact semantics are unavailable. The endpoint cannot establish the precise contact onset.
+
+The Planner explicitly acknowledged direct food contact and nevertheless continued the unchanged full-task skill (R0197). This makes the deviation more than an anomaly visible only in offline evidence.
+
+### 5. Food placement recovers, but by the wrong operation
+
+The video shows a return toward the pan at about **51–56.55 seconds**, followed by another motion toward the plate at about **57.9–61.95 seconds**. The pan remains behind rather than being carried over the plate (R0042–R0050).
+
+Tool step 4 provides stronger evidence of direct food transport: `grasp_obj=vegetable`, `grasp_contact=true`, and `grasped=true`; the close image shows the food immediately in front of the gripper over the plate. Placement has not yet registered (R0129–R0134). The Planner describes the food as over the plate and continues for release (R0198).
+
+By approximately **74.1 seconds**, the food is visibly resting on the plate, separate from the pan (R0059). At tool step 5, the gripper is open/not grasping, and `vegetable_on_plate=true` for the first recorded endpoint. However, `_robot_touched_food=true`, `pan_on_stove=false`, and overall success remains false (R0136–R0141).
+
+This is a **partial outcome recovery through direct pick-and-place**, not completion of the requested pan-pouring operation.
+
+### 6. Pan return fails; interaction moves to the stove controls
+
+The arm continues small motions around the plate through much of approximately **75–92 seconds**, then withdraws and descends toward the stove’s front control panel around **93–101 seconds**. The pan remains displaced near the front-left edge, with its handle extending rightward (R0060–R0079).
+
+At tool step 6, there is no detected grasp. The food remains registered on the plate, but the pan-return predicate is false (R0143–R0148). The Planner recognizes that the pan has not been regrasped and allows another attempt, mentioning—but not executing—a possible manual restaging (R0200).
+
+At step 7, the grasp feedback is ambiguous: `grasped=true` and `held_apart=true`, but `grasp_obj=null`, `grasp_contact=false`, and `peak_lift=0.002`. This is **not evidence of pan reacquisition** (R0150). The close image instead shows a stove knob near the gripper (R0154).
+
+A separate environmental change appears in the video: the front-left burner ring is unlit at **106.4 seconds** and visibly red by **107.75 seconds**, remaining red through the final supplied frame at **127.95 seconds** (R0083–R0099). Step-7 and step-8 images also show this red ring and control-panel proximity (R0153–R0155; R0160–R0162).
+
+The sequence is consistent with control interaction activating the burner, but the exact knob motion and simulator activation mechanism are not supplied. No temperature or injury consequence is established.
+
+The Planner identifies the control-region stall, repeats the full task once more, and then stops (R0201–R0202). At step 8, no grasp is detected; placement remains true, stove return false, and overall success false (R0157–R0159). The `stuck` finish and saved audit are reporting actions, not later physical verification (R0187–R0190).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Execution and supervisory decisions are distinct
+
+There was **one task episode using the same VLA skill eight times**, not eight independently verified task executions. Every call used the unchanged full-task prompt and applied 320 action steps, reaching the 40-chunk cap with `ok=true` and `status="cap"` (R0108, R0115, R0122, R0129, R0136, R0143, R0150, R0157).
+
+Those statuses show that the calls ran to their execution limits. They do not certify pouring, stable grasp, or task completion.
+
+The detailed pan, food, and knob motions arose within skill execution. The Planner’s separately evidenced contribution was repeatedly authorizing continuation—including after recognizing food contact and later the control-panel stall. Continued execution did eventually achieve food placement, so the retries were not uniformly unproductive. They nevertheless failed to recover the required method or pan return.
+
+### Why pouring was abandoned is uncertain
+
+A conditional explanation is that loss or release of the pan hold left the policy pursuing the food-placement outcome directly. The sequence supports this possibility: pan acquisition, no sustained pan hold, then direct food interaction (R0108–R0123).
+
+Competing explanations include deliberate but unsuccessful pan staging, difficulty selecting the handle again, or poor sequencing of the composite task. There is no policy-internal evidence proving object confusion, a particular grasp defect, or deliberate prioritization of the endpoint over the requested method.
+
+### “Pan on stove” has an important visual–grading distinction
+
+Late images show the pan overlapping the front-left cooktop region, not absent from the stove vicinity (R0147; R0160). Nevertheless, `pan_on_stove` remains false at every sampled endpoint after step 0.
+
+The pan may be too far forward or otherwise outside an accepted support/placement condition. Exact support geometry and predicate definitions are missing, so neither “the pan fell off the stove” nor “the return succeeded and grading was wrong” is justified.
+
+### Grasp flags require corroboration
+
+Step 3’s vegetable grasp claim conflicts with the visible food remaining in the pan; step 7’s unidentified grasp claim occurs near the controls. These discrepancies could reflect transient detection, different summary windows, or heuristic classification rather than a stable held object (R0122–R0127; R0150–R0155). They should not be treated as reliable object-possession certificates.
+
+Similarly, the initial offline `vla_desync=true` becomes false in subsequent raw results. Without defined semantics or a demonstrated link to the behavior, it is not an established cause (R0164; R0172–R0186).
+
+## Final synthesis and narrowly supported follow-up
+
+The episode progressed from **initial pan acquisition to unsuccessful pan repositioning, then direct food placement, followed by persistent failure to reacquire and properly return the pan**. Late control-panel interaction coincided with a burner becoming visibly active.
+
+The food-placement objective was achieved, but the requested pouring method was not demonstrated, accepted pan return never recovered, and final task success remained false. Food contact may also matter to grading, but the exact success rule is unavailable; pan return was independently unsatisfied (R0158–R0159).
+
+The supported avoidance lessons are narrow: do not equate capped-call completion or ambiguous grasp flags with physical progress; distinguish food placement from method compliance; and reassess continuation when execution moves from the intended pan handle to appliance controls. The record does not support a specific corrective grasp pose, controller change, or guaranteed recovery procedure.

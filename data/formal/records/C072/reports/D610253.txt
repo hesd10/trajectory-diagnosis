@@ -1,0 +1,121 @@
+# C072 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **rinse the teapot briefly, then place it in the dish rack** (R0001). The observed process never progressed beyond initial contact, loss of possession, and unsuccessful attempts to regain the object.
+
+Evidence includes supplied video frames spanning 0–130.05 seconds, tool-step images and feedback for steps 0–10, and historical Planner commentary. Video time, tool steps, and wall-clock time have **no established exact mapping** (R0002–R0003). Accordingly, the video observations below support the sequence without assigning exact call boundaries to video seconds.
+
+The images are low resolution, and the gripper frequently occludes the teapot. Continuous wrist imagery, contact forces, and full object trajectories are unavailable. Planner statements about lifting, releasing, localization, and preserving skill history are interpretations—not independent proof of those mechanisms.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and target localization
+
+The target is the small **brown, lidded teapot with a handle and spout**, resting on the countertop. The metal dish rack is behind and to its left; the sink is farther left. The large white structures moving over the teapot are robot components, not the target (R0004, 0 seconds; R0104–R0106, step 0).
+
+Initial grading feedback reported no water exposure, zero teapot contact time, no rack placement, and the gripper far from the teapot (R0102–R0103). The Planner identified the scene and requested three batches of back-projected points, interpreted as teapot, sink, and rack localization (R0179–R0184; R0215–R0216). The results supplied valid surface coordinates, but validity alone does not establish that each point represented the intended object or its grasp center.
+
+The Planner then selected the full-body skill with the entire task instruction, reasoning that it could grasp the teapot and reposition toward the sink (R0185; R0216). This was a task-level decision, not an explicit sequence of separately commanded grasp, rinse, and rack-placement operations.
+
+### 2. Initial approach achieved reported contact, but not task progress
+
+In the early video, the arm descends toward the teapot at approximately 1.35–4.1 seconds. The gripper then stays low over it, largely obscuring it, through approximately 15 seconds (R0005–R0015).
+
+The first individual VLA call, ending at **step 1**, reported:
+
+- `grasp_contact: true`, `grasped: true`, and `grasp_obj: "obj"`;
+- a narrowed gripper opening of about 0.009;
+- `peak_lift: 0.01`;
+- `status: "cap"` after 40 chunks and 320 applied action steps (R0108).
+
+The close-up image is consistent with the gripper reaching the teapot (R0112). This supports an initial contact/grasp event, but does not establish a stable transport grasp. Water exposure and rack placement remained false, and contact time remained zero (R0109–R0110).
+
+The Planner continued the identical task call, explicitly intending to preserve motion history (R0218). The records verify that the prompt was repeated, but do not independently establish the claimed history-preservation mechanism.
+
+### 3. Possession was lost by the second call’s endpoint
+
+During approximately 16.45–24.65 seconds, the arm changes pose and moves leftward over the counter. Occlusion prevents reliable reconstruction of the teapot’s complete motion. At 26 seconds the brown object becomes visible below the retreating hand; by 27.4 seconds it is clearly resting on the counter in front of the rack, separated from the gripper (R0016–R0024).
+
+At **step 2**, the second VLA call retained `grasp_detected: true` but ended with `grasp_contact: false`, `grasped: false`, and an open gripper around 0.04. Its reported base drift, 0.13, was substantially larger than in the first call (R0115). Endpoint images confirm the teapot remained on the counter, outside the rack (R0118–R0120). No rinse progress was recorded (R0116–R0117).
+
+The Planner described this as “lifted but … back on the counter” (R0219). **Loss of possession is well supported; the lift height and release mechanism are not.** In particular, `peak_lift: 0.293` cannot safely be treated as measured teapot elevation: later calls report similar positive values even when no grasp was detected (R0122, R0129).
+
+Thus, the trace brackets the change from reported possession at step 1 to no possession at step 2. The video establishes separation by approximately 27.4 seconds, but neither source identifies an exact slip, commanded release, or drop onset.
+
+### 4. Repeated approaches did not restore a grasp
+
+The Planner issued two more unchanged full-body calls at **steps 3 and 4**, first to recover the grasp and then to allow another uninterrupted attempt (R0189, R0191; R0219–R0220).
+
+Both calls exhausted their action caps with no detected grasp or grasp contact and an open gripper. The gripper was classified as near the teapot at their endpoints, but rinse and rack metrics remained unchanged (R0122–R0131).
+
+The video shows a corresponding pattern of approach, low hovering, and withdrawal rather than sustained transport:
+
+- approximately 35.6–43.8 seconds: approach over the teapot, then retreat (R0030–R0036);
+- approximately 47.9–58.85 seconds: another low approach and pause, followed by withdrawal while the teapot remains on the counter (R0039–R0047).
+
+These frames support repeated unsuccessful acquisition. Apparent overlap between fingers and teapot in a single view is not enough to establish a secure grasp.
+
+### 5. First localized repositioning succeeded geometrically, but recovery failed
+
+After two no-contact calls, the Planner requested fresh wrist-image back-projection and chose a higher hover above the presumed teapot center (R0193–R0195; R0221–R0222).
+
+At **step 5**, `move_to` targeted `[2.155, -0.467, 1.179]`, approximately 0.18 above the sampled median surface height. It reached within approximately 0.0048 of the commanded point, with the gripper still open (R0194; R0136). The endpoint images show the hand above the teapot, which remains on the counter (R0139–R0141).
+
+This was successful **end-effector positioning**, not successful grasp recovery. The following full-body calls at **steps 6 and 7** again reached their caps without detected contact or possession; both ended with the gripper classified as far from the teapot (R0143–R0152). The Planner recognized both unsuccessful outcomes before changing the setup again (R0224–R0225).
+
+Across roughly 65.7–95.85 seconds, the video continues to show raising, approaching, and withdrawing around the same counter location, with the teapot visible there between occlusions (R0052–R0074). No transport to the sink or rack is demonstrated.
+
+### 6. A closer hover and arm-focused calls also failed
+
+The Planner re-localized from the current wrist image and selected a hover approximately 0.10 above the sampled surface (R0201–R0203; R0226).
+
+At **step 8**, the second `move_to` reached its target within approximately 0.0024, again leaving the gripper open and the teapot on the counter (R0157; R0160–R0162). This confirms execution of the commanded repositioning, not that the pose was suitable for grasping.
+
+The Planner then switched to `rldx_arm`, retaining the full task prompt. Both arm-focused calls, **steps 9 and 10**, ended capped, without detected grasp or contact. They reported `base_clip: 0.1` and only about 0.001 base drift (R0164, R0171). Therefore, this change did not recover acquisition.
+
+The video shows further approach/withdrawal around 98.55–112.25 seconds, followed by little visible change through 130.05 seconds (R0076–R0099). The final call nevertheless reports 320 applied action steps; a completed action budget does not imply productive movement. Final tool-step views clearly show the teapot still on the counter outside the rack (R0175–R0176).
+
+### 7. Termination and grading
+
+Final feedback remained:
+
+- `in_water: false`;
+- `teapot_contact_time: 0`;
+- `teapot_in_rack: false`;
+- `gripper_far_teapot: true`;
+- `success: false` (R0172–R0173).
+
+The Planner saved a report and finished with status `stuck` (R0209–R0212; R0229). Those records document its conclusion, not a separate verification stage.
+
+In total, the trace contains **six full-body VLA calls, two arm-focused calls, and two positional moves**. Every VLA call returned `ok: true` but also `status: "cap"`. Tool execution therefore completed without establishing task success.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Initial grasp instability or release
+
+A short-lived or unstable grasp is plausible because contact was reported at step 1 and absent at step 2. However, commanded opening, slipping, incidental contact misclassified as grasping, or a brief lift followed by placement cannot be distinguished. The open step-2 gripper establishes the endpoint, not why possession ended. The video’s occlusion and lack of force/action detail prevent a firmer mechanical diagnosis (R0108, R0115; R0016–R0024).
+
+### Persistent grasp-acquisition failure
+
+Later behavior is consistent with an approach/alignment or closure problem: the arm repeatedly reaches the target region but does not secure the object. Endpoint openings remain around 0.04, and grasp detectors remain negative (R0122, R0129, R0143, R0150, R0164, R0171).
+
+If the sampled points or chosen hover poses were unsuitable for the handle or body grasp, repositioning above them would not necessarily help. Conversely, successful millimeter-scale arrival at both commanded positions argues against failure simply to execute `move_to`. It does **not** validate target-center estimation, orientation, clearance, or grasp geometry (R0136, R0157).
+
+### Base movement and skill repetition
+
+The larger step-2 base movement could conditionally have changed reach or viewing geometry. Yet subsequent failures persisted with very little base drift, including the arm-focused calls. Base drift alone is therefore insufficient to explain the persistent failure (R0115, R0143, R0150, R0164).
+
+Repeated full-task calls also failed to escape the approach/withdrawal pattern. This could reflect unsuitable learned grasp behavior or ineffective recovery from the changed object/robot configuration. The evidence does not reveal the VLA’s internal subgoal or establish that prompt repetition caused the failure.
+
+### Synchronization and measurement limits
+
+Offline raw results mark `vla_desync: true` initially and after both positional moves, but false after subsequent skill calls (R0178, R0196, R0204, R0198, R0206). Without flag semantics, this cannot establish a persistent synchronization fault or Planner knowledge of one.
+
+Likewise, positive `peak_lift` values are not proof of object lifting, and `ok: true` is not proof of task completion. The unchanged grading metrics, endpoint images, and visible lack of transport agree on the substantive outcome.
+
+## Final synthesis
+
+The failure occurred **before rinsing or rack placement could be demonstrated**: initial reported grasp contact did not become sustained possession, and repeated acquisition attempts failed afterward. Two accurately executed hover repositionings and a switch to arm-focused control changed the setup but did not restore a grasp.
+
+The narrowly supported avoidance lesson is to distinguish **reaching the target region, detecting contact, maintaining possession, and completing the task**. Here, neither successful positioning nor capped VLA execution justified advancing that interpretation. Any further diagnosis would need to discriminate grasp alignment, closure, and retention; this record does not support a specific mechanical fix or a claim that additional identical retries would succeed.

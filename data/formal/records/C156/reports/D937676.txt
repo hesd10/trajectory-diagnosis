@@ -1,0 +1,1687 @@
+{
+  "L1": {
+    "case_key": "9ac66a38cf3bfb58380389d65b565b2b1220577d2a53714b41f6fb285f2f4f75",
+    "stage": "L1",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "Move the syrup and honey bottles from the already-open cabinet to the counter next to the blue mug (R0001, R0104–R0106). H is the short amber ribbed bottle; S is the tall brown green-capped bottle with a visible Syrup label (R0133). Tracking plus the step-4 feedback/Planner statement supports H=obj2 and S=obj1; these benchmark identifiers are not read from pixels. Task progress and success are benchmark feedback, distinct from tool ok/cap. The fixed package supplies sparse agentview video samples and tool-step multiview endpoints; R0002–R0003 explicitly provide no precise video/tool mapping. Historical global memory (R0220) establishes the prior received by the Planner only. This draft covers the entire execution without assigning a failure mechanism.",
+    "objects": [
+      "H — short amber/golden ribbed, rounded bottle with gray/translucent cap; initially left of S on the cabinet shelf, subsequently upright beside the mug; honey / supported obj2 correspondence.",
+      "S — tall brown rectangular bottle, green cap and pale Syrup label; initially right side of cabinet shelf, later rotated but still upright there; supported obj1 correspondence.",
+      "M — small blue mug with brown visible contents, initially on the white counter below the cabinet; target for both placements.",
+      "Cabinet/shelf — dark open upper cabinet with a projecting dark door and silver handle; original bottle support.",
+      "Counter — white stone surface beneath cabinet; destination support for H and intended destination for S.",
+      "Scene landmarks — red scissors on shelf, utensil crock on left counter, black coffee appliance to the right; not task targets.",
+      "Robot — white articulated arm and two-finger gripper; moving wrist viewpoint and later base/viewpoint change must be separated from bottle motion."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initially, the short amber ribbed bottle H and tall brown green-capped bottle S stand on the open cabinet shelf; blue mug M is on the counter below. Neither bottle has achieved the benchmark counter/close conditions. The Planner reads global strategy memory, inspects step 0, and localizes three image regions before manipulation.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0102",
+          "R0103",
+          "R0219",
+          "R0220",
+          "R0223",
+          "R0224",
+          "R0225",
+          "R0226",
+          "R0227",
+          "R0228",
+          "R0279"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Historical memory is only evidence of the prior received, not physical state. Localization coordinates are sampled surfaces, not exact object centers.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          },
+          {
+            "domain": "stream_line",
+            "start": 48,
+            "end": 89
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "Two full-task rldx_arm calls approach H without transferring either bottle. The wrist views keep H ahead of the fingers; the end-effector moves from its initial lower position to cabinet height, then has nearly the same endpoint after the second call. Fingers are closed at step 1 and open at step 2. Both capped calls report no detected grasp and all bottle-placement predicates remain false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0100",
+          "R0107",
+          "R0108",
+          "R0109",
+          "R0112",
+          "R0114",
+          "R0115",
+          "R0116",
+          "R0119",
+          "R0005",
+          "R0009",
+          "R0010",
+          "R0012",
+          "R0019"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Video samples independently show repeated approach/withdrawal configurations near H; their exact division between the two calls is unknown. No detected grasp is not proof of no momentary contact.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 2
+          },
+          {
+            "domain": "video_seconds",
+            "start": 2.1,
+            "end": 31.85
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "After wrist re-localization of H, the Planner commands a +0.12 m x approach. The end-effector advances from x≈2.898 to 3.014 m, with fingers open. move_delta reports ok:false and a 0.02115 m final target error; bottle-placement predicates remain false. The Planner then switches from rldx_arm to full-task rldx_skill.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0233",
+          "R0234",
+          "R0114",
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0125",
+          "R0126",
+          "R0283",
+          "R0284",
+          "R0237"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The command did produce motion despite its failed tolerance result. Its effect on subsequent success is not a demonstrated cause.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 210,
+            "end": 294
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "H is transferred out of the cabinet toward M: video shows H below its former shelf position with the gripper at 40.35 s, descending beside the gripper at 42.45 s and near the counter at 44.6 s. This supports gripper-associated transport, not merely an arm movement. Independently, the step-4 rldx_skill result records grasp_detected:true for obj2, followed by grasped:false at the endpoint.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0004",
+          "R0022",
+          "R0023",
+          "R0024",
+          "R0025",
+          "R0129"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Q001: exact initial shelf-clearance, finger contacts and release instant are not sampled. Video seconds are not synchronized to the tool call; the record and images support the same transfer without establishing precise intra-call timing.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 38.25,
+            "end": 44.6
+          },
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 4
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "H reaches an upright counter-supported position just to the right of M. At 46.7–48.85 s the gripper separates and rises while H stays beside M; it then approaches S on the shelf. Step 4 independently shows H beside M and a wrist view of S. obj2_close and obj2_on_counter become true while obj1 conditions and overall success remain false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0025",
+          "R0026",
+          "R0027",
+          "R0028",
+          "R0132",
+          "R0133",
+          "R0130",
+          "R0131",
+          "R0285"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "H/obj2 identification is supported jointly by the transfer, feedback and contemporaneous Planner description. The sampled endpoint is known despite uncertain release timing.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 44.6,
+            "end": 50.95
+          },
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 332,
+            "end": 332
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "The next two full-task skill calls continue approaching S without a detected grasp. At step 5 the wrist view is close to its labeled face; at step 6 the arm has withdrawn, revealing the whole upright bottle on the shelf. The end-effector x decreases from about 2.846 to 2.667 m and gripper_obj_far becomes true. H's placement remains valid.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0140",
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0146",
+          "R0147",
+          "R0286",
+          "R0287"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "No shelf clearance or transport of S is established. Terminal contact flags do not describe every instant of either call.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 366,
+            "end": 403
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "The Planner re-localizes S's upper surface after withdrawal and commands an open-gripper move_to near it. Step 7 succeeds with 0.00536 m final error, advancing the end-effector to approximately (2.820,-1.686,1.573). The wrist view is again close to S; S stays on the shelf and H's placement predicates stay true.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0243",
+          "R0244",
+          "R0245",
+          "R0150",
+          "R0151",
+          "R0153",
+          "R0154",
+          "R0288"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Successful positioning is not successful grasping; geometric clearance and contact are not measured.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 406,
+            "end": 461
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "The restarted full-task call withdraws from the step-7 closer pose instead of transferring S. At step 8 the end-effector is back near x=2.654 m, the wrist view again shows the whole bottle on the shelf, gripper_obj_far is true, and no grasp is detected. H remains placed.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0149",
+          "R0156",
+          "R0157",
+          "R0158",
+          "R0160",
+          "R0161",
+          "R0290"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This is a loss of the closer approach configuration, not a regression of an achieved syrup placement.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 522,
+            "end": 522
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "A second continuous call returns toward S from the withdrawn configuration. At step 9 the end-effector is near x=2.853 m and the fingers have closed to qpos≈0.001; S's label-facing body remains in front of the fingers in the wrist image. Feedback reports no detected grasp or contact and no new placement progress. The Planner describes closure in front of S, then requests wrist localization.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0156",
+          "R0163",
+          "R0164",
+          "R0165",
+          "R0168",
+          "R0291",
+          "R0251",
+          "R0252"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Finger closure is established, but exact finger–bottle separation is not metrically established by RGB. This is not evidence of a successful grasp followed by a drop.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 8,
+            "end": 9
+          },
+          {
+            "domain": "stream_line",
+            "start": 558,
+            "end": 561
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "After renewed wrist localization, the Planner commands a forward-and-upward move_to with gripper:-1. Step 10 reaches approximately (2.884,-1.706,1.608), reports ok:true and 0.01063 m target error, and opens the fingers relative to step 9. The wrist image now looks down toward S's cap/shoulders. S remains in the cabinet and H remains placed.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0252",
+          "R0292",
+          "R0170",
+          "R0171",
+          "R0172",
+          "R0174",
+          "R0175",
+          "R0293"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The camera moves with the wrist; the changed close-up framing alone is not object motion or evidence of lift.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 9,
+            "end": 10
+          },
+          {
+            "domain": "stream_line",
+            "start": 561,
+            "end": 639
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "During the next full-task attempt S changes orientation: its labeled face in the step-10 wrist image is replaced by a broad plain face at step 11, with a changed appearance also visible in the cabinet overview and retained in subsequent views. S is still upright in the cabinet at the endpoint; no grasp is detected and obj1 placement conditions remain false. The Planner notices rotation and continues.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0175",
+          "R0181",
+          "R0182",
+          "R0178",
+          "R0179",
+          "R0189",
+          "R0196",
+          "R0294",
+          "R0056",
+          "R0060",
+          "R0065"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Q002: the visible orientation change is retained, but its magnitude, contact mechanism and any brief shelf clearance are unresolved. Wrist motion changes perspective; the independent video comparison is not an exact step alignment. No gripper-supported transport of S is established.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 10,
+            "end": 11
+          },
+          {
+            "domain": "stream_line",
+            "start": 673,
+            "end": 673
+          },
+          {
+            "domain": "video_seconds",
+            "start": 110.45,
+            "end": 129.55
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "The next call keeps the arm close to the reoriented S, but at step 12 S remains upright in the cabinet and there is no additional placement progress. A further continuation ends in another withdrawal at step 13: end-effector x falls from about 2.857 to 2.659 m, the full bottle is visible in the wrist view, and gripper_obj_far becomes true. H stays beside M with its predicates true.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0184",
+          "R0185",
+          "R0186",
+          "R0188",
+          "R0189",
+          "R0191",
+          "R0192",
+          "R0193",
+          "R0195",
+          "R0196",
+          "R0295",
+          "R0296"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The two ordered subepisodes are close-range continuation then withdrawal. No successful syrup transfer, release or return from a held state is demonstrated.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 11,
+            "end": 13
+          },
+          {
+            "domain": "stream_line",
+            "start": 711,
+            "end": 747
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "After re-localizing S and obtaining an empty floor-map query, the Planner attempts navigation toward xy=(2.924,-1.706) with tolerance 0.55 m. Step 14 reports stuck:true, ok:false, 80 steps, about 0.063 m movement and 0.635 m final distance. Robot pose and images show a changed base/viewing angle; S remains upright on the shelf and H remains on the counter. Independent video views between 165.65 and 169.9 s show the cabinet door becoming a broad foreground occluder as the overall perspective changes.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0261",
+          "R0262",
+          "R0263",
+          "R0264",
+          "R0297",
+          "R0198",
+          "R0199",
+          "R0200",
+          "R0202",
+          "R0203",
+          "R0204",
+          "R0082",
+          "R0083",
+          "R0084"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The reason navigation was stuck is unknown. Empty map results are not evidence of obstacle-free floor. Perspective change is not evidence that the cabinet door was actively moved; no precise video/tool alignment is asserted.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 13,
+            "end": 14
+          },
+          {
+            "domain": "stream_line",
+            "start": 750,
+            "end": 793
+          },
+          {
+            "domain": "video_seconds",
+            "start": 165.65,
+            "end": 169.9
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "The Planner explicitly re-localizes S after the viewing-angle change, then runs two further full-task skill calls from the new stance. The arm approaches again, with closed fingers at step 15 and open fingers at step 16, but neither call detects a grasp. S remains upright on the shelf; the independent late-video sequence shows renewed approaches and separations without a visible bottle transfer. H's placement persists.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0298",
+          "R0267",
+          "R0268",
+          "R0299",
+          "R0205",
+          "R0206",
+          "R0207",
+          "R0209",
+          "R0210",
+          "R0300",
+          "R0212",
+          "R0213",
+          "R0214",
+          "R0216",
+          "R0217",
+          "R0218",
+          "R0085",
+          "R0086",
+          "R0088",
+          "R0090",
+          "R0092",
+          "R0095",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The late video samples do not resolve every contact or direction reversal. No observed support change of S is established; fingers opening/closing must not be equated with possession.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 14,
+            "end": 16
+          },
+          {
+            "domain": "stream_line",
+            "start": 827,
+            "end": 890
+          },
+          {
+            "domain": "video_seconds",
+            "start": 172,
+            "end": 201.75
+          }
+        ]
+      },
+      {
+        "event_id": "E15",
+        "statement": "The execution ends incomplete. At step 16 H is on the counter beside M while S is still upright in the cabinet; benchmark obj2_close/on_counter are true, obj1_close/on_counter are false, gripper_obj_far is true and success is false. The Planner saves an incomplete audit and calls finish(status='stuck'); the finish result confirms that status. No reset appears in the supplied action sequence.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0214",
+          "R0215",
+          "R0216",
+          "R0217",
+          "R0099",
+          "R0301",
+          "R0273",
+          "R0274",
+          "R0275",
+          "R0276"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The mug is partly occluded in the final angle, but its relation to H is supported by earlier placement views and retained benchmark predicates. Finish is an execution endpoint, not task success.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 16,
+            "end": 16
+          },
+          {
+            "domain": "video_seconds",
+            "start": 201.75,
+            "end": 201.75
+          },
+          {
+            "domain": "stream_line",
+            "start": 932,
+            "end": 937
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "Initial grounding and historical prior (E01)",
+        "finding": "Compared overview, mug-facing and cabinet-facing initial views. Both bottles are shelf-supported and the cabinet is already open; no opening action is required or observed. Memory and localization are historical inputs, not privileged object-state truth.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0220",
+          "R0224",
+          "R0226",
+          "R0228"
+        ],
+        "remaining_gap": "No complete original fixed subgoal plan or exact object-center geometry."
+      },
+      {
+        "scope": "Initial H approaches and first re-stage (E02–E03)",
+        "finding": "Neighboring early video frames alternate near and withdrawn arm configurations while H remains at the shelf when visible. Step-1/2 wrist views distinguish closed/open fingers from object transport; step-3 view changes as the wrist advances. Robot coordinates confirm actual approach despite move_delta ok:false.",
+        "evidence_refs": [
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0009",
+          "R0010",
+          "R0012",
+          "R0019",
+          "R0112",
+          "R0119",
+          "R0126",
+          "R0122"
+        ],
+        "remaining_gap": "H is occluded in several overviews; transient contacts cannot be reconstructed. Fixed sampling cannot be densified."
+      },
+      {
+        "scope": "H transfer, placement and separation (E04–E05)",
+        "finding": "Existing successive frames show H below the shelf alongside the gripper, descending toward the counter, then upright beside M with the gripper withdrawn. Step-4 multiview observations and obj2 predicates corroborate the endpoint. This is genuine achieved progress, not merely a tool cap or lift statistic.",
+        "evidence_refs": [
+          "R0022",
+          "R0023",
+          "R0024",
+          "R0025",
+          "R0026",
+          "R0027",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0129",
+          "R0130"
+        ],
+        "remaining_gap": "Q001: precise clearance/release timing and contact mechanics unavailable; endpoint and transfer are not in doubt."
+      },
+      {
+        "scope": "S first approach/withdrawal, localized return, second withdrawal and renewed closure (E06–E09)",
+        "finding": "Step-5/6, 6/7, 7/8 and 8/9 neighbor comparisons distinguish separate excursions: close approach, withdrawal, analytic return, skill withdrawal, renewed approach with closed fingers. Whole-bottle wrist views show continued shelf support. The independent 50.95–116.8 s video samples show recurring near/far arm configurations, not successful syrup delivery; H stays beside M.",
+        "evidence_refs": [
+          "R0140",
+          "R0147",
+          "R0154",
+          "R0161",
+          "R0168",
+          "R0135",
+          "R0142",
+          "R0149",
+          "R0156",
+          "R0163",
+          "R0028",
+          "R0031",
+          "R0034",
+          "R0035",
+          "R0043",
+          "R0046",
+          "R0051",
+          "R0059"
+        ],
+        "remaining_gap": "No exact video assignment to individual calls; small contact episodes between samples remain unobserved."
+      },
+      {
+        "scope": "Higher approach, S orientation change, continued attempt and withdrawal (E10–E12)",
+        "finding": "Wrist step-10/11 images change from label-facing to plain-facing S, and later shelf views retain the change. Overview/video comparisons support an orientation change beyond merely closer wrist framing. No supplied image establishes lifting S clear of the shelf or transporting it with the gripper. Step 12 remains close; step 13 is a distinct withdrawal. H placement is preserved.",
+        "evidence_refs": [
+          "R0175",
+          "R0181",
+          "R0182",
+          "R0189",
+          "R0195",
+          "R0196",
+          "R0056",
+          "R0060",
+          "R0065",
+          "R0178",
+          "R0185",
+          "R0192"
+        ],
+        "remaining_gap": "Q002: rotation mechanism, precise support transitions and momentary contact unresolved; cannot call this a grasp-and-drop."
+      },
+      {
+        "scope": "Navigation recovery and renewed localization (E13)",
+        "finding": "Reviewed before/after overviews, other step-14 views, robot base pose, navigation result and sampled video neighbors. Global perspective changes and door occlusion accompany a base turn; S is still at the shelf. Navigation fails its distance target. Fresh localization follows the change instead of reusing old image pixels.",
+        "evidence_refs": [
+          "R0195",
+          "R0198",
+          "R0199",
+          "R0202",
+          "R0203",
+          "R0204",
+          "R0082",
+          "R0083",
+          "R0084",
+          "R0268"
+        ],
+        "remaining_gap": "No evidence identifies why navigation was stuck; floor map has no matched clusters. Door articulation is not established from changing screen position."
+      },
+      {
+        "scope": "New-stance repetitions and final state (E14–E15)",
+        "finding": "Step-15/16 wrist and overview images and late-video neighbors show further approaches with S still upright in the cabinet. The gripper changes aperture without recorded possession. H's placement conditions remain true from step 4 through step 16, with no sampled placement regression. Final benchmark success is false and finish explicitly reports stuck.",
+        "evidence_refs": [
+          "R0209",
+          "R0210",
+          "R0211",
+          "R0216",
+          "R0217",
+          "R0218",
+          "R0086",
+          "R0088",
+          "R0090",
+          "R0092",
+          "R0099",
+          "R0207",
+          "R0214",
+          "R0215",
+          "R0276"
+        ],
+        "remaining_gap": "Final mug visibility is partial; continuous contact/support state between samples is unavailable. No claim of a hidden transient success is justified."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "E01 establishes an already-open cabinet containing H and S above M. The Planner receives global strategy memory and localizes the task regions, but that memory is not physical evidence. E02 comprises two full-task arm calls: the arm reaches cabinet height and repeatedly approaches H without a placement or detected grasp. E03 is a real but tolerance-failing analytic advance after fresh wrist localization; the Planner then starts the full-body skill.\n\nE04–E05 are the productive transfer. In the independent video sequence H leaves its shelf location, moves down with the gripper toward the counter, and is left upright immediately beside M while the gripper withdraws and approaches S. The step-4 view confirms H's new support, the skill records a detected obj2 grasp during that call, and benchmark obj2_close/on_counter become true. The precise clearance and release instants are unresolved (Q001), but neither the transfer nor the achieved endpoint should be weakened. Overall success remains false because the second bottle has not been delivered.\n\nThe remaining process is not one undifferentiated failed attempt. E06 records the close S approach and subsequent withdrawal over steps 5–6. E07 records renewed localization and a successful open-gripper analytic return. E08 is a distinct skill withdrawal from that closer pose. E09 is a renewed approach ending with closed fingers but no detected grasp. E10 follows new wrist localization with an opening, forward/upward correction, changing the approach height. E11 records a real change in S's visible orientation, from its labeled face toward a plain face; the Planner sees this change and continues. That observation does not establish shelf clearance, possession, or a dropped bottle (Q002). E12 contains a close-range continuation at step 12 followed by another withdrawal at step 13. S remains upright in the cabinet at the observed endpoints. Video samples throughout this period show recurring arm approaches and separations; they cannot be allocated precisely to calls. H stays beside M, and its benchmark placement remains true at every supplied endpoint after step 4.\n\nE13 is a different recovery attempt: the Planner re-localizes S, finds no floor-map clusters and commands bounded navigation. The base/viewing angle changes, but navigation reports stuck and fails to reach the requested distance. The cabinet door becomes a larger foreground occluder in the changed perspective; this must not be mistaken for demonstrated door manipulation. E14 records fresh localization after that viewpoint change and two more full-task skill calls. Fingers close and reopen, but S is not visibly transferred and neither call detects a grasp.\n\nE15 ends the process with one bottle delivered and one still on the shelf. Final benchmark feedback is obj2_close/on_counter=true, obj1_close/on_counter=false, gripper_obj_far=true, success=false. The Planner saves an audit and finishes with status stuck. Tool calls returning ok:true with status cap indicate executed capped calls, not completion of the physical task. There is no observed loss of H's achieved placement and no supported episode of successful syrup transport followed by regression. The observed failure is incomplete delivery of S despite repeated approaches and staged recovery; its physical cause is not determined in this L1 draft.",
+    "coverage_gaps": [
+      "Q001 remains unknown: exact honey shelf-clearance and release/contact transitions fall between sparse samples. Successful transfer and final counter support are established.",
+      "Q002 remains unknown: syrup rotation/contact mechanism and any brief support transition are unresolved. There is no positive evidence of shelf clearance or gripper-supported syrup transport.",
+      "R0002–R0003 provide no precise synchronization among video seconds, tool steps and stream lines. Similar-looking frames do not establish a time conversion.",
+      "Fixed evidence capability permits only rereading delivered records. No evidence request was made because existing neighboring images and multiple views were already available and rereading them would not create temporal density; query_updates is therefore empty.",
+      "All meaningful operation phases were reviewed, but approximately 2.1-second video sampling and tool endpoints omit intervening micro-actions and can miss transient contacts. No continuous wrist/navview video, force/contact measurements, full state or high-resolution history is available.",
+      "The cause of the navigation stuck result is unresolved. Neither an empty floor-map response nor viewpoint change establishes collision, a blocked route, or door actuation.",
+      "Moving wrist images affect apparent size and orientation. S's retained orientation change is supported, but exact angular displacement and contact geometry are not measured.",
+      "Final mug visibility is partial due to cabinet-door occlusion. Earlier placement views and persistent benchmark conditions support the endpoint relationship; the final image alone does not supply all geometry."
+    ]
+  },
+  "L2": {
+    "case_key": "9ac66a38cf3bfb58380389d65b565b2b1220577d2a53714b41f6fb285f2f4f75",
+    "stage": "L2",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "The task is to take both the honey bottle H and syrup bottle S from the already-open cabinet and place them on the counter next to blue mug M (R0001, R0104–R0106). H is short, amber and ribbed with a gray/translucent cap; S is tall and brown with a green cap and a readable Syrup label (R0133). Visual tracking, the obj2 grasp/placement feedback at step 4 and the contemporaneous Planner account support H=obj2 and S=obj1, rather than deriving semantic identity from predicates alone (R0129–R0133, R0285). Initial benchmark conditions for both bottles are false; only H's conditions become true. The complete recorded action sequence contains two rldx_arm calls, ten rldx_skill calls, three analytic arm positioning actions and one navigation action. All learned calls receive the same complete task instruction and return status cap; tool ok:true does not mean physical success. Historical memory was received before manipulation (R0219–R0220), not a source of current object facts. Video seconds, tool steps and stream lines remain separate, with no precise synchronization (R0002–R0003).",
+    "objects": [
+      "H — short amber/golden ribbed, rounded bottle with gray/translucent cap; initially left of S on the cabinet shelf, subsequently upright beside the mug; honey / supported obj2 correspondence.",
+      "S — tall brown rectangular bottle, green cap and pale Syrup label; initially right side of cabinet shelf, later rotated but still upright there; supported obj1 correspondence.",
+      "M — small blue mug with brown visible contents, initially on the white counter below the cabinet; target for both placements.",
+      "Cabinet/shelf — dark open upper cabinet with a projecting dark door and silver handle; original bottle support.",
+      "Counter — white stone surface beneath cabinet; destination support for H and intended destination for S.",
+      "Scene landmarks — red scissors on shelf, utensil crock on left counter, black coffee appliance to the right; not task targets.",
+      "Robot — white articulated arm and two-finger gripper; moving wrist viewpoint and later base/viewpoint change must be separated from bottle motion."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initially, the short amber ribbed bottle H and tall brown green-capped bottle S stand on the open cabinet shelf; blue mug M is on the counter below. Neither bottle has achieved the benchmark counter/close conditions. The Planner reads global strategy memory, inspects step 0, and localizes three image regions before manipulation.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0102",
+          "R0103",
+          "R0219",
+          "R0220",
+          "R0223",
+          "R0224",
+          "R0225",
+          "R0226",
+          "R0227",
+          "R0228",
+          "R0279"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Historical memory is only evidence of the prior received, not physical state. Localization coordinates are sampled surfaces, not exact object centers.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          },
+          {
+            "domain": "stream_line",
+            "start": 48,
+            "end": 89
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "Two full-task rldx_arm calls approach H without transferring either bottle. The wrist views keep H ahead of the fingers; the end-effector moves from its initial lower position to cabinet height, then has nearly the same endpoint after the second call. Fingers are closed at step 1 and open at step 2. Both capped calls report no detected grasp and all bottle-placement predicates remain false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0100",
+          "R0107",
+          "R0108",
+          "R0109",
+          "R0112",
+          "R0114",
+          "R0115",
+          "R0116",
+          "R0119",
+          "R0005",
+          "R0009",
+          "R0010",
+          "R0012",
+          "R0019"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Video samples independently show repeated approach/withdrawal configurations near H; their exact division between the two calls is unknown. No detected grasp is not proof of no momentary contact.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 2
+          },
+          {
+            "domain": "video_seconds",
+            "start": 2.1,
+            "end": 31.85
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "After wrist re-localization of H, the Planner commands a +0.12 m x approach. The end-effector advances from x≈2.898 to 3.014 m, with fingers open. move_delta reports ok:false and a 0.02115 m final target error; bottle-placement predicates remain false. The Planner then switches from rldx_arm to full-task rldx_skill.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0233",
+          "R0234",
+          "R0114",
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0125",
+          "R0126",
+          "R0283",
+          "R0284",
+          "R0237"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The command did produce motion despite its failed tolerance result. Its effect on subsequent success is not a demonstrated cause.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 210,
+            "end": 294
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "H is transferred out of the cabinet toward M: video shows H below its former shelf position with the gripper at 40.35 s, descending beside the gripper at 42.45 s and near the counter at 44.6 s. This supports gripper-associated transport, not merely an arm movement. Independently, the step-4 rldx_skill result records grasp_detected:true for obj2, followed by grasped:false at the endpoint.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0004",
+          "R0022",
+          "R0023",
+          "R0024",
+          "R0025",
+          "R0129"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Q001: exact initial shelf-clearance, finger contacts and release instant are not sampled. Video seconds are not synchronized to the tool call; the record and images support the same transfer without establishing precise intra-call timing.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 38.25,
+            "end": 44.6
+          },
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 4
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "H reaches an upright counter-supported position just to the right of M. At 46.7–48.85 s the gripper separates and rises while H stays beside M; it then approaches S on the shelf. Step 4 independently shows H beside M and a wrist view of S. obj2_close and obj2_on_counter become true while obj1 conditions and overall success remain false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0025",
+          "R0026",
+          "R0027",
+          "R0028",
+          "R0132",
+          "R0133",
+          "R0130",
+          "R0131",
+          "R0285"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "H/obj2 identification is supported jointly by the transfer, feedback and contemporaneous Planner description. The sampled endpoint is known despite uncertain release timing.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 44.6,
+            "end": 50.95
+          },
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 332,
+            "end": 332
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "The next two full-task skill calls continue approaching S without a detected grasp. At step 5 the wrist view is close to its labeled face; at step 6 the arm has withdrawn, revealing the whole upright bottle on the shelf. The end-effector x decreases from about 2.846 to 2.667 m and gripper_obj_far becomes true. H's placement remains valid.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0140",
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0146",
+          "R0147",
+          "R0286",
+          "R0287"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "No shelf clearance or transport of S is established. Terminal contact flags do not describe every instant of either call.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 366,
+            "end": 403
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "The Planner re-localizes S's upper surface after withdrawal and commands an open-gripper move_to near it. Step 7 succeeds with 0.00536 m final error, advancing the end-effector to approximately (2.820,-1.686,1.573). The wrist view is again close to S; S stays on the shelf and H's placement predicates stay true.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0243",
+          "R0244",
+          "R0245",
+          "R0150",
+          "R0151",
+          "R0153",
+          "R0154",
+          "R0288"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Successful positioning is not successful grasping; geometric clearance and contact are not measured.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 406,
+            "end": 461
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "The restarted full-task call withdraws from the step-7 closer pose instead of transferring S. At step 8 the end-effector is back near x=2.654 m, the wrist view again shows the whole bottle on the shelf, gripper_obj_far is true, and no grasp is detected. H remains placed.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0149",
+          "R0156",
+          "R0157",
+          "R0158",
+          "R0160",
+          "R0161",
+          "R0290"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This is a loss of the closer approach configuration, not a regression of an achieved syrup placement.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 522,
+            "end": 522
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "A second continuous call returns toward S from the withdrawn configuration. At step 9 the end-effector is near x=2.853 m and the fingers have closed to qpos≈0.001; S's label-facing body remains in front of the fingers in the wrist image. Feedback reports no detected grasp or contact and no new placement progress. The Planner describes closure in front of S, then requests wrist localization.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0156",
+          "R0163",
+          "R0164",
+          "R0165",
+          "R0168",
+          "R0291",
+          "R0251",
+          "R0252"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Finger closure is established, but exact finger–bottle separation is not metrically established by RGB. This is not evidence of a successful grasp followed by a drop.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 8,
+            "end": 9
+          },
+          {
+            "domain": "stream_line",
+            "start": 558,
+            "end": 561
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "After renewed wrist localization, the Planner commands a forward-and-upward move_to with gripper:-1. Step 10 reaches approximately (2.884,-1.706,1.608), reports ok:true and 0.01063 m target error, and opens the fingers relative to step 9. The wrist image now looks down toward S's cap/shoulders. S remains in the cabinet and H remains placed.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0252",
+          "R0292",
+          "R0170",
+          "R0171",
+          "R0172",
+          "R0174",
+          "R0175",
+          "R0293"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The camera moves with the wrist; the changed close-up framing alone is not object motion or evidence of lift.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 9,
+            "end": 10
+          },
+          {
+            "domain": "stream_line",
+            "start": 561,
+            "end": 639
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "During the next full-task attempt S changes orientation: its labeled face in the step-10 wrist image is replaced by a broad plain face at step 11, with a changed appearance also visible in the cabinet overview and retained in subsequent views. S is still upright in the cabinet at the endpoint; no grasp is detected and obj1 placement conditions remain false. The Planner notices rotation and continues.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0175",
+          "R0181",
+          "R0182",
+          "R0178",
+          "R0179",
+          "R0189",
+          "R0196",
+          "R0294",
+          "R0056",
+          "R0060",
+          "R0065"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Q002: the visible orientation change is retained, but its magnitude, contact mechanism and any brief shelf clearance are unresolved. Wrist motion changes perspective; the independent video comparison is not an exact step alignment. No gripper-supported transport of S is established.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 10,
+            "end": 11
+          },
+          {
+            "domain": "stream_line",
+            "start": 673,
+            "end": 673
+          },
+          {
+            "domain": "video_seconds",
+            "start": 110.45,
+            "end": 129.55
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "After S's orientation change, the Planner continues the full-task skill. At step 12 the end-effector is near (2.857,-1.702,1.538), fingers are open, and the wrist view shows S's plain face close ahead; S remains upright in the cabinet with no detected grasp or new placement progress. The Planner explicitly allows another continuation. At step 13 the arm withdraws to approximately (2.659,-1.629,1.533), the entire upright bottle becomes visible in the wrist view, and gripper_obj_far changes to true. H's counter/close conditions remain true throughout these endpoints.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0184",
+          "R0185",
+          "R0186",
+          "R0188",
+          "R0189",
+          "R0191",
+          "R0192",
+          "R0193",
+          "R0195",
+          "R0196",
+          "R0295",
+          "R0296"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "These are ordered, distinct subepisodes: close-range continuation at step 12, then withdrawal at step 13. The withdrawal is a change of arm configuration, not evidence that a held syrup bottle was returned to the shelf. Intermediate contacts and any brief support changes remain unresolved under Q002.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 11,
+            "end": 13
+          },
+          {
+            "domain": "stream_line",
+            "start": 711,
+            "end": 747
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "After re-localizing S and obtaining an empty floor-map query, the Planner attempts navigation toward xy=(2.924,-1.706) with tolerance 0.55 m. Step 14 reports stuck:true, ok:false, 80 steps, about 0.063 m movement and 0.635 m final distance. Robot pose and images show a changed base/viewing angle; S remains upright on the shelf and H remains on the counter. Independent video views between 165.65 and 169.9 s show the cabinet door becoming a broad foreground occluder as the overall perspective changes.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0261",
+          "R0262",
+          "R0263",
+          "R0264",
+          "R0297",
+          "R0198",
+          "R0199",
+          "R0200",
+          "R0202",
+          "R0203",
+          "R0204",
+          "R0082",
+          "R0083",
+          "R0084"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The reason navigation was stuck is unknown. Empty map results are not evidence of obstacle-free floor. Perspective change is not evidence that the cabinet door was actively moved; no precise video/tool alignment is asserted.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 13,
+            "end": 14
+          },
+          {
+            "domain": "stream_line",
+            "start": 750,
+            "end": 793
+          },
+          {
+            "domain": "video_seconds",
+            "start": 165.65,
+            "end": 169.9
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "After the failed navigation, the Planner re-localizes S in the changed view, obtaining a sampled-surface median near (2.924,-1.705,1.625), and restarts the full-task skill. From the step-14 end-effector position near (2.493,-1.720,1.535), the arm approaches to approximately (2.697,-1.627,1.521) at step 15, with closed fingers but no detected grasp. The Planner then continues once more; step 16 ends near (2.749,-1.653,1.511) with open fingers and again no detected grasp. S remains upright on the shelf in both endpoint views, while H retains its placement. Independently, late-video neighbors show renewed near/far arm configurations without a visible syrup transfer.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0298",
+          "R0267",
+          "R0268",
+          "R0299",
+          "R0205",
+          "R0206",
+          "R0207",
+          "R0209",
+          "R0210",
+          "R0300",
+          "R0212",
+          "R0213",
+          "R0214",
+          "R0216",
+          "R0217",
+          "R0218",
+          "R0085",
+          "R0086",
+          "R0088",
+          "R0090",
+          "R0092",
+          "R0095",
+          "R0099",
+          "R0198"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The two recorded calls test the new stance in succession, but cannot be precisely assigned to individual late-video excursions. Localization measures visible surface samples rather than S's center. No supplied observation establishes syrup shelf clearance or gripper-supported transport; finger closure/opening is not possession.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 14,
+            "end": 16
+          },
+          {
+            "domain": "stream_line",
+            "start": 827,
+            "end": 890
+          },
+          {
+            "domain": "video_seconds",
+            "start": 172,
+            "end": 201.75
+          }
+        ]
+      },
+      {
+        "event_id": "E15",
+        "statement": "The execution ends incomplete. At step 16 H is on the counter beside M while S is still upright in the cabinet; benchmark obj2_close/on_counter are true, obj1_close/on_counter are false, gripper_obj_far is true and success is false. The Planner saves an incomplete audit and calls finish(status='stuck'); the finish result confirms that status. No reset appears in the supplied action sequence.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0214",
+          "R0215",
+          "R0216",
+          "R0217",
+          "R0099",
+          "R0301",
+          "R0273",
+          "R0274",
+          "R0275",
+          "R0276"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The mug is partly occluded in the final angle, but its relation to H is supported by earlier placement views and retained benchmark predicates. Finish is an execution endpoint, not task success.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 16,
+            "end": 16
+          },
+          {
+            "domain": "video_seconds",
+            "start": 201.75,
+            "end": 201.75
+          },
+          {
+            "domain": "stream_line",
+            "start": 932,
+            "end": 937
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "Initial grounding and historical prior (E01)",
+        "finding": "Compared overview, mug-facing and cabinet-facing initial views. Both bottles are shelf-supported and the cabinet is already open; no opening action is required or observed. Memory and localization are historical inputs, not privileged object-state truth.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0220",
+          "R0224",
+          "R0226",
+          "R0228"
+        ],
+        "remaining_gap": "No complete original fixed subgoal plan or exact object-center geometry."
+      },
+      {
+        "scope": "Initial H approaches and first re-stage (E02–E03)",
+        "finding": "Neighboring early video frames alternate near and withdrawn arm configurations while H remains at the shelf when visible. Step-1/2 wrist views distinguish closed/open fingers from object transport; step-3 view changes as the wrist advances. Robot coordinates confirm actual approach despite move_delta ok:false.",
+        "evidence_refs": [
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0009",
+          "R0010",
+          "R0012",
+          "R0019",
+          "R0112",
+          "R0119",
+          "R0126",
+          "R0122"
+        ],
+        "remaining_gap": "H is occluded in several overviews; transient contacts cannot be reconstructed. Fixed sampling cannot be densified."
+      },
+      {
+        "scope": "H transfer, placement and separation (E04–E05)",
+        "finding": "Existing successive frames show H below the shelf alongside the gripper, descending toward the counter, then upright beside M with the gripper withdrawn. Step-4 multiview observations and obj2 predicates corroborate the endpoint. This is genuine achieved progress, not merely a tool cap or lift statistic.",
+        "evidence_refs": [
+          "R0022",
+          "R0023",
+          "R0024",
+          "R0025",
+          "R0026",
+          "R0027",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0129",
+          "R0130"
+        ],
+        "remaining_gap": "Q001: precise clearance/release timing and contact mechanics unavailable; endpoint and transfer are not in doubt."
+      },
+      {
+        "scope": "S first approach/withdrawal, localized return, second withdrawal and renewed closure (E06–E09)",
+        "finding": "Step-5/6, 6/7, 7/8 and 8/9 neighbor comparisons distinguish separate excursions: close approach, withdrawal, analytic return, skill withdrawal, renewed approach with closed fingers. Whole-bottle wrist views show continued shelf support. The independent 50.95–116.8 s video samples show recurring near/far arm configurations, not successful syrup delivery; H stays beside M.",
+        "evidence_refs": [
+          "R0140",
+          "R0147",
+          "R0154",
+          "R0161",
+          "R0168",
+          "R0135",
+          "R0142",
+          "R0149",
+          "R0156",
+          "R0163",
+          "R0028",
+          "R0031",
+          "R0034",
+          "R0035",
+          "R0043",
+          "R0046",
+          "R0051",
+          "R0059"
+        ],
+        "remaining_gap": "No exact video assignment to individual calls; small contact episodes between samples remain unobserved."
+      },
+      {
+        "scope": "Higher approach, S orientation change, continued attempt and withdrawal (E10–E12)",
+        "finding": "Compared the step-9/10 close-up and robot poses to separate the higher wrist viewpoint from object motion. Step-10/11 wrist views then change from label-facing to plain-facing S; later shelf views and independent overview/video comparisons retain an orientation change. This establishes reorientation, not shelf clearance or possession. At step 12 the arm stays close, then at step 13 it withdraws and reveals the whole bottle. Both subepisodes are explicitly integrated in E12. H's placement is preserved.",
+        "evidence_refs": [
+          "R0175",
+          "R0181",
+          "R0182",
+          "R0189",
+          "R0195",
+          "R0196",
+          "R0056",
+          "R0060",
+          "R0065",
+          "R0178",
+          "R0185",
+          "R0192"
+        ],
+        "remaining_gap": "Q002: exact rotation/contact mechanism and any brief shelf-support transition remain unresolved. The bottle's changed image orientation must not be used alone to claim a lift, drop or collision."
+      },
+      {
+        "scope": "Navigation recovery and renewed localization (E13)",
+        "finding": "Reviewed before/after overviews, other step-14 views, robot base pose, navigation result and sampled video neighbors. Global perspective changes and door occlusion accompany a base turn; S is still at the shelf. Navigation fails its distance target. Fresh localization follows the change instead of reusing old image pixels.",
+        "evidence_refs": [
+          "R0195",
+          "R0198",
+          "R0199",
+          "R0202",
+          "R0203",
+          "R0204",
+          "R0082",
+          "R0083",
+          "R0084",
+          "R0268"
+        ],
+        "remaining_gap": "No evidence identifies why navigation was stuck; floor map has no matched clusters. Door articulation is not established from changing screen position."
+      },
+      {
+        "scope": "New-stance repetitions and final state (E14–E15)",
+        "finding": "Rechecked fresh localization after the navigation turn and the step-14/15/16 robot states alongside all endpoint views. E14 now distinguishes the actual renewed approach ending with closed fingers from the next call ending with open fingers; S remains at the shelf and no grasp is detected. Late-video neighbors independently show further approaches and separations. H's benchmark placement remains true, success remains false and finish reports stuck.",
+        "evidence_refs": [
+          "R0209",
+          "R0210",
+          "R0211",
+          "R0216",
+          "R0217",
+          "R0218",
+          "R0086",
+          "R0088",
+          "R0090",
+          "R0092",
+          "R0099",
+          "R0207",
+          "R0214",
+          "R0215",
+          "R0276",
+          "R0198",
+          "R0268",
+          "R0205",
+          "R0212",
+          "R0300"
+        ],
+        "remaining_gap": "Final mug visibility is partial; continuous contact/support state between samples is unavailable. No claim of a hidden transient success is justified."
+      },
+      {
+        "scope": "Whole-process integration, Planner decisions and draft retention",
+        "finding": "Retained every L1 event ID E01–E15; revised only E12 and E14 to make ordered recovery subepisodes explicit. The sequence includes initial localization, two H approaches, the tolerance-failing advance, the successful H transfer and separation, all S re-stages and withdrawals, orientation change, failed navigation, localization after the viewpoint change, final retries and termination. Historical text explains what the Planner reported or chose; visual endpoints and benchmark outcomes have their own sources. No supported draft transfer, regression, recovery or endpoint was omitted. No new evidence was requested, and no earlier observation was retracted.",
+        "evidence_refs": [
+          "R0234",
+          "R0122",
+          "R0023",
+          "R0026",
+          "R0130",
+          "R0244",
+          "R0150",
+          "R0157",
+          "R0164",
+          "R0252",
+          "R0171",
+          "R0182",
+          "R0295",
+          "R0192",
+          "R0199",
+          "R0268",
+          "R0213",
+          "R0215",
+          "R0276"
+        ],
+        "remaining_gap": "Q001 and Q002 remain unknown. The fixed package cannot recover unsampled contact transitions or create a precise video/tool join."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "Integrated L2 process account\n\nScope and chronology. E01–E15 form the complete retained timeline. Tool steps provide the sequence of calls and their endpoint observations; video supplies independent intermediate motion evidence. Their timestamps are not converted into one another. E12 and E14 are expanded in this integration; all other L1 events remain unchanged. No new evidence was requested because only the already-delivered records can be reread, and their existing neighbors and multiple views have been reviewed.\n\nInitial state and first approaches (E01–E03). The cabinet is already open. H stands on its shelf to the left of S; M is on the white counter below. The robot reads historical global strategy notes, inspects step 0 and back-projects image regions before acting (R0104–R0106, R0219–R0228). The notes establish an input to the Planner, not facts about this scene. The Planner chooses two successive rldx_arm calls with the entire task instruction. The arm rises and approaches H, but H remains ahead of the fingers in the wrist views and neither bottle acquires a placement predicate. The step-1 fingers are closed; step-2 fingers are open, without a detected grasp (R0107–R0119). Independent early-video neighbors show repeated near/far arm configurations around the shelf, not a bottle delivery. After fresh wrist localization, the Planner commands a +0.12 m x move. The end-effector actually advances to x≈3.014 m, but the servo reports ok:false with a 0.02115 m residual error (R0234, R0121–R0123). This is a partial positioning result, not an absence of motion. The Planner then changes to the full-body rldx_skill call.\n\nSuccessful first-bottle transfer (E04–E05). In the video, H is below its former shelf support alongside the gripper at 40.35 s, descends toward the counter at 42.45 s and approaches its final counter position at 44.6 s (R0023–R0025). At 46.7–48.85 s H is upright beside M while the gripper separates and rises (R0026–R0027). These are observed displacement, transport and final support relations, not conclusions drawn solely from a lift statistic. Independently, step 4 records a detected obj2 grasp during the call, no held object at its endpoint, and H visibly upright on the counter beside M (R0129, R0132). Benchmark obj2_close and obj2_on_counter become true; overall success remains false (R0130–R0131). The arm is already approaching S in the step-4 wrist view. Q001 concerns the precise clearance/release transitions, not whether H was transferred or placed.\n\nFirst S attempt, withdrawal and localized recovery (E06–E09). At step 5 the wrist is close to S's labeled face, but the next call ends withdrawn at step 6, with the whole upright bottle visible on its shelf. The end-effector moves from x≈2.846 to 2.667 m and gripper_obj_far becomes true (R0140–R0147). The Planner re-localizes S and makes an analytic open-gripper return at step 7; the move succeeds to within about 0.00536 m, producing a closer wrist view without transferring S (R0244, R0150–R0154). The next skill call withdraws again at step 8, to x≈2.654 m (R0156–R0161). A continuous follow-up returns toward S at step 9, to x≈2.853 m, and closes the fingers. The close-up still shows S ahead of the fingers, and the tool reports no detected grasp/contact (R0163–R0168). The Planner describes fingers closing in front of S and requests new wrist localization (R0291, R0252). These are distinguishable excursions: approach, withdrawal, analytic return, skill withdrawal and renewed closure. They are not a demonstrated grasp followed by a dropped or returned bottle. H's achieved placement persists through each endpoint.\n\nHigher correction, orientation change and further withdrawal (E10–E12). Using the fresh wrist measurement, the Planner opens and moves the gripper forward/up to approximately (2.884,-1.706,1.608) at step 10; the servo reports success with a 0.01063 m residual (R0170–R0175). The new view of S's cap and shoulders partly reflects wrist-camera motion and is not itself evidence of lifting S. After the next skill call, S presents a plain face rather than the previously visible labeled face. The changed orientation is retained in later views, with supporting cabinet overviews and independent video comparisons (R0175, R0181–R0182, R0189, R0196, R0056, R0060, R0065). The Planner notices the rotation and elects to continue (R0294). This is local object change, but no supplied image establishes clearance from shelf support or transport of S by the gripper; feedback still records no grasp and no obj1 placement progress. At step 12 the arm is still close to S, whose plain face remains ahead of it. Another explicit continuation ends withdrawn at step 13, revealing the whole upright bottle and changing gripper_obj_far to true (R0184–R0196, R0295). Q002 leaves the contact and support-transition details unresolved. It does not erase the orientation change or imply a hidden successful transfer.\n\nNavigation recovery and renewed localization (E13). After repeated unsuccessful S approaches, the Planner samples S again and queries a low-height floor map. The map returns no clusters; this is not proof of a clear route (R0262–R0264). Navigation is then commanded toward the localized xy with a 0.55 m tolerance. It changes the base pose and viewing angle but reports stuck:true, ok:false, about 0.063 m movement and 0.635 m final distance (R0198–R0204). Independent video neighbors around 165.65–169.9 s show a global perspective change, with the open cabinet door becoming a larger foreground occluder (R0082–R0084). That change is not evidence of active door manipulation or a specific collision. S is still upright on the shelf, and H remains on the counter.\n\nPost-navigation attempts and endpoint (E14–E15). The Planner explicitly re-localizes S after the viewpoint change (R0298, R0268). The first new-stance skill call advances the end-effector from approximately (2.493,-1.720,1.535) to (2.697,-1.627,1.521) and ends with closed fingers at step 15, but no detected grasp. The Planner continues once more; step 16 ends around (2.749,-1.653,1.511), fingers open, still without a detected grasp (R0205–R0213, R0300). Endpoint multiview images show S upright in the cabinet; independent late-video samples show renewed approaches and separations without a visible transfer (R0209–R0218, R0085–R0099). H's close/on-counter predicates remain true throughout all recorded endpoints from step 4 onward. There is no sampled regression of its achieved placement.\n\nThe final physical/task result is partial completion: H beside M on the counter, S still in the cabinet. Step-16 benchmark feedback gives obj2_close/on_counter=true, obj1_close/on_counter=false, gripper_obj_far=true and success=false (R0214–R0215). Although the final angle partly occludes M, earlier placement views and persistent predicates support the relation. The Planner saves an incomplete audit and calls finish with status stuck (R0273–R0276). No reset appears in the supplied action sequence. Capped tool completion is never treated as task completion. The established failure is failure to deliver S despite repeated approaches and recovery actions; no specific physical or control mechanism is asserted here.",
+    "coverage_gaps": [
+      "Q001 remains unknown: the exact honey clearance and release/contact transitions are unsampled. Transport and final placement are established.",
+      "Q002 remains unknown: syrup reorientation is observed, but contact mechanism, any brief shelf clearance and any brief possession are unresolved. Sustained gripper-supported syrup transport is not established.",
+      "No precise mapping connects video seconds, tool steps and stream lines (R0002–R0003). Independent motion segments corroborate the process without assigning individual video excursions to exact calls.",
+      "Fixed evidence allows only delivered-record rereads. Existing neighboring images and endpoint views were sufficient for this integration, so no supplementary evidence request was made and query_updates remains empty; rereads could not densify time.",
+      "Approximately 2.1-second video samples and endpoint views may miss transient contact, separation or support changes. Continuous wrist/navview video, force/contact measurements, full state and high-resolution history are unavailable.",
+      "Navigation's stuck mechanism is unknown. An empty map response and the changed camera perspective do not establish collision, route blockage or door articulation.",
+      "Exact object geometry and rotation angle are not measured; wrist-camera motion affects apparent size and orientation. The retained S orientation change is distinct from the unestablished lift/possession premise.",
+      "The final mug is partly occluded. Its relation to H is supported by earlier views and persistent benchmark conditions rather than by final pixels alone."
+    ],
+    "revisions": [
+      {
+        "event_id": "E12",
+        "action": "revise",
+        "reason": "Expand the existing ordered subepisodes with recorded positions and the intervening Planner continuation decision, distinguishing continued proximity from the subsequent withdrawal without introducing a grasp-and-return premise.",
+        "evidence_refs": [
+          "R0184",
+          "R0185",
+          "R0186",
+          "R0189",
+          "R0295",
+          "R0191",
+          "R0192",
+          "R0193",
+          "R0196"
+        ]
+      },
+      {
+        "event_id": "E14",
+        "action": "revise",
+        "reason": "Make the post-navigation recovery concrete: fresh surface localization, actual renewed approach, closed-finger endpoint, explicit continuation, and open-finger endpoint. Preserve separate call outcomes rather than merging them into generic retries.",
+        "evidence_refs": [
+          "R0198",
+          "R0268",
+          "R0205",
+          "R0206",
+          "R0207",
+          "R0210",
+          "R0300",
+          "R0212",
+          "R0213",
+          "R0214",
+          "R0217"
+        ]
+      }
+    ]
+  },
+  "L3": {
+    "case_key": "9ac66a38cf3bfb58380389d65b565b2b1220577d2a53714b41f6fb285f2f4f75",
+    "stage": "L3",
+    "mode": "codex_subscription_pilot",
+    "premise_checks": [
+      {
+        "premise_id": "P01",
+        "statement": "The consequential failure is failure to deliver S, with no established retained syrup grasp or transport; it is not an established grasp-and-drop episode.",
+        "event_ids": [
+          "E06",
+          "E08",
+          "E09",
+          "E11",
+          "E12",
+          "E14",
+          "E15"
+        ],
+        "question_ids": [
+          "Q002",
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0143",
+          "R0147",
+          "R0157",
+          "R0161",
+          "R0164",
+          "R0168",
+          "R0178",
+          "R0182",
+          "R0192",
+          "R0196",
+          "R0206",
+          "R0213",
+          "R0217",
+          "R0214",
+          "R0215"
+        ],
+        "counterevidence_refs": [
+          "R0182",
+          "R0294"
+        ],
+        "judgment": "supported",
+        "retained_observation": "S remains upright in the cabinet at sampled endpoints and its counter/close conditions never become true. The syrup-directed calls report no detected grasp. Its orientation nevertheless changes, so no detected grasp cannot be expanded into no interaction whatsoever.",
+        "implication": "Investigate failure to establish a usable, retained grasp. Do not explain a release, slip or drop whose premise has not been established; brief unobserved acquisition/loss remains an alternative, not a fact."
+      },
+      {
+        "premise_id": "P02",
+        "statement": "Successful analytic positioning is followed by loss of the closer or higher arm configuration during subsequent skill calls.",
+        "event_ids": [
+          "E07",
+          "E08",
+          "E09",
+          "E10",
+          "E11",
+          "E12"
+        ],
+        "question_ids": [
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0149",
+          "R0150",
+          "R0154",
+          "R0156",
+          "R0157",
+          "R0161",
+          "R0170",
+          "R0171",
+          "R0175",
+          "R0177",
+          "R0184",
+          "R0191",
+          "R0196"
+        ],
+        "counterevidence_refs": [
+          "R0163",
+          "R0168",
+          "R0182",
+          "R0189"
+        ],
+        "judgment": "supported",
+        "retained_observation": "Step 7 reaches approximately (2.820,-1.686,1.573), followed by step 8 near (2.654,-1.614,1.543) and a more distant whole-bottle view. Step 10 reaches approximately (2.884,-1.706,1.608), followed by lower endpoints at steps 11–12 and withdrawal at step 13. Step 9 also demonstrates renewed approach, and the step-11/12 interaction is not merely repeated withdrawal.",
+        "implication": "These are endpoint approach/withdrawal changes, not a measured immediate reversal at the handoff. They motivate examining the skill's ensuing approach geometry but do not prove that withdrawing was erroneous, that analytic poses were grasp-valid, or that a controller reset caused failure."
+      },
+      {
+        "premise_id": "P03",
+        "statement": "S reorients during the higher-approach sequence, but the images do not establish a lift clear of the shelf or transport supported by the gripper.",
+        "event_ids": [
+          "E10",
+          "E11",
+          "E12"
+        ],
+        "question_ids": [
+          "Q002",
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0175",
+          "R0181",
+          "R0182",
+          "R0189",
+          "R0196",
+          "R0056",
+          "R0060",
+          "R0065",
+          "R0178",
+          "R0179"
+        ],
+        "counterevidence_refs": [
+          "R0170",
+          "R0177",
+          "R0174"
+        ],
+        "judgment": "limited",
+        "retained_observation": "The step-10 wrist view shows the labeled face; step 11 shows a broad plain face, which persists in later views. Independent cabinet overview/video observations support reorientation while S remains in the cabinet. The wrist pose also changes, and the bottle's base is not continuously visible.",
+        "implication": "Retain the observed orientation change while limiting any possession/support claim. It is compatible with shelf-supported contact, brief unresolved support changes, or a combination of object rotation and changing perspective. Exact contact agent, force, rotation angle and shelf-clearance history remain unknown. A purely contact-free account is not established by the terminal flags."
+      },
+      {
+        "premise_id": "P04",
+        "statement": "At the actual decision boundaries, the Planner had current endpoint images, feedback and renewed localization; it did not have the offline video chronology or future call outcomes.",
+        "event_ids": [
+          "E06",
+          "E07",
+          "E08",
+          "E09",
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14"
+        ],
+        "question_ids": [
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0244",
+          "R0246",
+          "R0288",
+          "R0289",
+          "R0248",
+          "R0290",
+          "R0252",
+          "R0254",
+          "R0292",
+          "R0293",
+          "R0256",
+          "R0294",
+          "R0295",
+          "R0266",
+          "R0298",
+          "R0268",
+          "R0299",
+          "R0300",
+          "R0002",
+          "R0003"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "After the step-7 move the Planner observes a closer pose and restarts the skill. After step 8 it explicitly notes withdrawal and allows a second continuous call. After step 9 it measures again and opens/raises the approach at step 10. After step 11 it explicitly notices rotation and continues. After navigation reports stuck it re-localizes in the changed frame before retrying.",
+        "implication": "The history supports Planner-level continuation/re-staging choices and tool-level endpoint outcomes. It does not support a claim that the Planner ignored all feedback, knowingly ignored a confirmed held bottle, or could access offline continuous history. Within-call approach and finger actions belong to the skill execution, but its internal decision process is unavailable."
+      }
+    ],
+    "hypotheses": [
+      {
+        "premise_ids": [
+          "P01",
+          "P02",
+          "P03",
+          "P04"
+        ],
+        "claim": {
+          "claim_id": "H01",
+          "statement": "A mismatch between analytic end-effector proximity and the full-task skill's ensuing bottle-capture approach is a plausible contributor to the syrup stall: the closer/higher re-stages do not reliably yield sustained, grasp-compatible finger enclosure, and subsequent calls return to other approach configurations without establishing transport. The evidence does not identify whether the limiting component is target geometry, gripper orientation, reach/clearance, or the skill's within-call action selection.",
+          "status": "Suspected",
+          "evidence_refs": [
+            "R0150",
+            "R0154",
+            "R0156",
+            "R0157",
+            "R0161",
+            "R0163",
+            "R0164",
+            "R0168",
+            "R0171",
+            "R0175",
+            "R0177",
+            "R0178",
+            "R0182",
+            "R0184",
+            "R0191",
+            "R0192",
+            "R0196",
+            "R0252",
+            "R0291",
+            "R0292"
+          ],
+          "counterevidence_refs": [
+            "R0129",
+            "R0130",
+            "R0023",
+            "R0026",
+            "R0163",
+            "R0168",
+            "R0182",
+            "R0294",
+            "R0206",
+            "R0213"
+          ],
+          "alternatives": [
+            "Reach, wrist orientation or cabinet/fixture-clearance constraints may make the chosen poses unsuitable for a secure grasp even if their end-effector reference points are close; withdrawal could be a response rather than the initiating problem.",
+            "Surface back-projection and an end-effector reference point may not locate the required finger-enclosure geometry. An inaccurate or unsuitable analytic target could be the limiting factor rather than failure to preserve a good pose.",
+            "Brief contacts, shelf-supported rotation, or transient acquisition followed by loss may occur between samples. No supplied observation establishes a grasp-and-drop, but endpoint flags cannot fully rule out such transient episodes.",
+            "The orientation-changing attempt may be productive local interaction that simply never converges within the recorded capped calls, rather than a qualitatively wrong approach or a handoff failure."
+          ],
+          "uncertainty": "This is a conditional contributor hypothesis, not a root-cause finding. Endpoints do not reveal when or why the arm withdrew, whether the manually reached poses were capture-valid, or the relative motion of fingertips and S during closure. The same full-task skill successfully transferred H, and S visibly reoriented, limiting any claim of a universally inactive or contact-free controller. The later new-stance attempts also failed, so the original base angle alone does not explain the outcome. Analytic calls set vla_desync:true and following skill results report false, but those fields do not establish an internal reset mechanism or its causal effect.",
+          "source_basis": "mixed"
+        },
+        "falsifier": "The proposed approach/capture mismatch would be undermined if a synchronized within-call trajectory showed sustained, properly aligned enclosure and a secure syrup grasp, followed by failure solely during lifting or transport. A controlled comparison in which verified capture geometry is maintained yet failures are unchanged, while an independently identified non-approach constraint fully explains them, would also argue against it.",
+        "required_validation": "Hypothetical validation only, not available or executed here: obtain synchronized fingertip/object trajectories, object shelf-clearance and contact/grasp history around steps 7–9 and 10–13; verify gripper orientation, clearances and the relation between localization points and the finger capture volume. Then compare otherwise matched attempts that preserve or deliberately correct the verified local capture geometry against the recorded full-task continuation behavior, without disturbing H. Observe actual retained grasp and transport, not merely closer end-effector position or tool ok. The fixed evidence cannot perform this test.",
+        "intervention_candidate": "Conditional and unvalidated: if online geometry confirms that loss of a valid capture approach is the bottleneck, use a bounded, explicitly oriented local grasp re-stage and verify retained acquisition before continuing transport, rather than treating positional proximity or another identical full-task call as sufficient. If clearance/reach is the actual limitation, a verified feasible stance would be required instead. No improvement is claimed, and no robot action is proposed for execution in this diagnosis.",
+        "online_input_requirements": "Use current online-delivered wrist/scene views, robot pose and gripper aperture, calibrated geometry or depth adequate to locate S's body and fingers, visible cabinet clearances, and feedback confirming retained acquisition. Re-localize after base or viewpoint changes. Preserve H's known placement. Do not rely on offline video timing, future endpoints, a hidden object pose, or memory as proof that the current pose is grasp-valid. Where the necessary clearance/contact verification is unavailable, the proposed intervention cannot be justified as a validated correction."
+      }
+    ],
+    "causal_status": "Hypothesis_only",
+    "missing_evidence": [
+      "Q003 remains unknown: no synchronized within-call action, fingertip/object trajectory or contact history distinguishes an approach-geometry mismatch from reach/clearance constraints or transient acquisition/loss.",
+      "Q002 remains unknown: the exact syrup reorientation mechanism and any brief support/possession transitions cannot be resolved. Rotation is retained; a lift, slip or drop is not established.",
+      "Q001 remains unknown but is not a consequential failure mechanism here: exact honey clearance/release instants are missing, while its transfer and successful endpoint are supported. No honey-release hypothesis is invented.",
+      "The fixed evidence package cannot be temporally densified, cropped or augmented with additional states/views. No evidence request or controlled test was performed; all premises use delivered original observations and records.",
+      "R0002–R0003 supply no precise video/tool synchronization. Image similarity and metadata wall times cannot recover an exact action-frame cursor.",
+      "No continuous wrist/navview video, contact forces, complete object state, exact capture geometry, full VLA-internal trajectory or complete fixed subgoal plan is available.",
+      "Navigation's stuck cause remains undetermined. The recorded distance failure is real, but no collision, obstacle or door-actuation mechanism is established, so no separate causal hypothesis is asserted for it.",
+      "No causal comparison validates an intervention. Planner choices are traceable at their decision boundaries; lower-level intent, internal reset effects and the reason for approach reversals are not."
+    ]
+  }
+}
+
+## Original stage L1 response
+L1 submitted successfully.
+
+## Original stage L2 response
+L2 submitted successfully.
+
+## Original stage L3 response
+L3 submitted successfully.

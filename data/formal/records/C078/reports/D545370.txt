@@ -1,0 +1,126 @@
+# C078 trajectory diagnosis
+
+## Task and evidence limits
+
+The task required three physical outcomes: **pick up the pan, transfer its vegetables onto the plate, and return the pan to the stove** (R0001).
+
+The evidence includes sampled video frames, tool-step images and robot states, tool results, benchmark predicates, and historical Planner commentary. Video seconds and tool steps are **not exactly aligned**; the chronology below uses each separately rather than equating them (R0002–R0003). The video begins after reset, and the supplied views lack continuous wrist imagery, contact forces, and precise object poses. Consequently, the exact release event, support contacts, and underlying controller failure cannot be established.
+
+Planner descriptions and its final audit are interpretations, not independent verification. Conversely, the supplied step images explicitly marked historically delivered provide evidence of what was available online.
+
+## Chronological process and important findings
+
+### 1. Initial scene and approach
+
+At step 0, a dark frying pan with a long handle sits on the stove’s right side. An orange, rounded food object is visible inside; its exact vegetable identity and the total number of food pieces are not established by these images (R0105–R0106). Benchmark feedback agrees that the pan is on the stove and the vegetable is not on the plate (R0102).
+
+The Planner inspected the scene, queried nearby geometry, and back-projected wrist-image points. It described the pan as reachable but the plate as occluded, then delegated the complete task to `rldx_skill` (R0177–R0185, R0221–R0222). The returned geometric points are valid depth projections, but do not independently prove the Planner’s semantic identification of each point.
+
+In the video, the arm approaches the pan/handle region during approximately **1.5–7.6 s**, followed by visible pan movement upward and rightward around **9.1–19.75 s** (R0005–R0017). These observations support productive initial manipulation, although the arm partially obscures the grasp.
+
+### 2. First VLA execution: a successful intermediate grasp, not task completion
+
+The first skill call, ending at **step 1**, reports:
+
+- `grasp_obj: vegetable_container`;
+- grasp contact and a retained grasp;
+- gripper position approximately 0.009;
+- reported `peak_lift: 0.096`;
+- `status: cap`, after 320 applied action steps (R0108).
+
+The images show the pan and its contents raised near the stove’s right side (R0111–R0113). Together, the images and feedback strongly support interpreting `vegetable_container` as the task pan, rather than a separate container.
+
+The pan-on-stove predicate becomes false, while vegetable-on-plate remains false (R0109). Leaving the stove is normal intermediate progress for this task, not itself a failure. The Planner continued the identical full-task prompt to preserve the productive grasp (R0225, R0187).
+
+### 3. Second execution: pan relocation without food transfer, followed by loss of retained grasp
+
+By **step 2**, the pan is upright over and overlapping the decorated plate on the countertop immediately right of the stove. The orange food remains visibly inside the pan (R0119). The plate is beside a bottle and toaster, with the pan handle extending toward the counter’s front.
+
+The second call reports a grasp detected during execution, but **no terminal grasp contact and no retained grasp**, with the gripper open at approximately 0.04 (R0115). Both task-placement predicates remain false (R0116).
+
+This is the key transition: the robot moved the loaded pan toward the destination but ended without holding it and without transferring its contents. The images are consistent with the pan being set down over the plate area; they do not resolve whether it rests directly on the plate, partly on the counter, or across both.
+
+The video shows rightward transport followed by substantial arm occlusion around **21.25–31.9 s**. By **33.4 s**, the arm has withdrawn enough to reveal the pan at the right counter, still containing the orange food (R0018–R0026). No successful pour is visible. Because the critical manipulation is partly hidden, the evidence does **not** establish an exact release instant, a drop, or whether a brief unsuccessful tilt occurred.
+
+The Planner recognized that the food remained in the pan, localized the newly exposed plate, and continued because relocation appeared to be progress (R0226–R0227; R0189–R0191).
+
+### 4. Steps 3–4: repeated execution without reacquisition
+
+Two further full-task calls failed to establish a detected grasp or grasp contact. Both ended open-gripper, with unchanged placement predicates; reported peak lift fell from 0.025 to 0.001 (R0122–R0131). Step images show the same upright loaded pan over the plate area (R0126, R0133).
+
+The Planner explicitly recognized one no-progress call, permitted another, then identified two consecutive unsuccessful calls and chose to reposition the arm (R0228–R0229).
+
+Separately, sampled video frames from approximately **33.4–63.75 s** show little visible change in the pan, food, and plate arrangement (R0026–R0046). This supports sustained stagnation, without assigning that entire interval to particular tool calls or proving complete immobility between samples.
+
+### 5. Arm restaging succeeded geometrically, but did not recover the grasp
+
+The Planner back-projected points it identified as the handle and commanded an open-gripper position approximately **15 cm above** their median location (R0195–R0197, R0230).
+
+At **step 5**, `move_to` finished approximately **6.7 mm** from its requested endpoint (R0136). Thus, the positioning tool achieved its geometric objective. This was not a successful grasp or pour: the gripper remained open, both placement predicates stayed false, and the food remained in the pan (R0137, R0140).
+
+The next two VLA calls, **steps 6–7**, ended with nearly closed fingers but no detected grasp, no grasp contact, and no retained object (R0143, R0150). The proximity predicate was false for “gripper far,” but proximity did not translate into grasping (R0144, R0151). Wrist images continued to show the food inside the pan, with the view shifting toward the adjacent toaster and bottle (R0147, R0154).
+
+Video frames around **65.25–95.65 s** show a changed arm posture but no evident food transfer or pan return (R0047–R0067). This was a recovery attempt that altered robot configuration without changing the required object relations.
+
+### 6. Base restaging changed heading but failed its distance objective
+
+The Planner attributed the failed reacquisition partly to reach, localized the pan again, and requested navigation to within **0.60 m** of the selected target (R0233–R0234, R0203–R0205).
+
+At **step 8**, navigation returned:
+
+- `ok: false`;
+- final distance approximately **0.783 m**, outside tolerance;
+- 300 steps;
+- reported movement approximately 0.131 m;
+- `stuck: false` (R0157).
+
+This was a navigation objective failure, even though the tool completed and its internal stuck detector did not fire. Robot orientation and images confirm a heading/viewpoint change (R0156, R0160–R0162). The video likewise shows a conspicuous viewpoint change around **97.15–100.2 s**, exposing the pan and plate more clearly (R0068–R0070).
+
+The Planner acknowledged the missed distance target and re-localized both objects before trying again (R0235–R0236). There is a small logging ambiguity: navigation’s reported start position differs from the preceding step-7 base position (R0149, R0157). The supplied records do not explain that discrepancy, so the movement figure should not be treated as a precise inter-state displacement.
+
+### 7. Final attempts and termination
+
+The final two VLA executions, **steps 9–10**, again reported no detected grasp or grasp contact and ended with open fingers (R0164, R0171). The final images show the loaded pan still over the plate area, off the stove (R0175–R0176).
+
+In the video, the gripper approaches from the right around **119.9–124.45 s**, then the scene remains substantially unchanged through **144.2 s** (R0083–R0099).
+
+At step 10:
+
+- `vegetable_on_plate: false`;
+- `pan_on_stove: false`;
+- `gripper_obj_far: true`;
+- `_robot_touched_food: false`;
+- overall success is false (R0172–R0173).
+
+The Planner saved an audit and finished with `status: stuck` (R0215–R0218). Those actions recorded its conclusion; they did not constitute further physical execution or independent verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Initial breakdown: transport completed, pouring did not
+
+**A premature set-down or release is plausible.** Step 1 ends holding the pan; step 2 ends open-gripper with the loaded pan over the plate and no food transfer (R0108, R0115, R0119). That sequence could reflect a controller treating destination alignment as placement rather than maintaining the grasp for pouring.
+
+However, **accidental grasp loss is also possible**. The records do not provide the release command, contact forces, or uninterrupted close-up imagery. The upright, apparently settled pan and lack of visible spill do not support a confident claim of a violent drop. Neither mechanism can be selected conclusively.
+
+### Persistent breakdown: failure to reacquire the relocated pan
+
+**Reach, approach orientation, or handle localization may have contributed.** Reacquisition failed after relocation; the Planner described a reach limitation, and navigation did not achieve the intended closer stance (R0233, R0157).
+
+There is counterevidence to a simple “too far away” explanation: the arm restage reached its commanded point, the gripper became near the object, and steps 6–7 closed the fingers without securing it (R0136–R0151). This could instead involve alignment, grasp policy behavior, or an unfavorable relocated configuration. The available data cannot distinguish these mechanisms or prove that the pan was physically unreachable.
+
+Occlusion plausibly complicated initial destination understanding: the Planner reported the plate hidden, and the main view is substantially arm-obscured (R0221–R0222, R0104). But clearer later images and repeated localization did not restore progress (R0160–R0162, R0207–R0214). Visibility alone therefore does not explain the persistent failure.
+
+### Planner, tools, skill execution, and grading are distinct
+
+- **Planner:** selected eight identical full-task skill calls, interleaved with one arm restage and one navigation attempt. It recognized stagnation and attempted recovery rather than claiming completion.
+- **VLA execution:** each individual call reached its 40-chunk/320-action-step cap. The first retained a grasp; the second relocated but did not retain the pan; the remaining six reported no detected grasp.
+- **Tool behavior:** skill `ok: true` meant execution returned successfully, not that pouring or placement succeeded. `move_to` achieved its endpoint; navigation explicitly missed its tolerance.
+- **Task grading:** success remained false, supported by visible untransferred food and the pan remaining off-stove (R0108–R0173).
+
+The offline `vla_desync` flag changes after analytic moves and is false after subsequent skill calls (R0198, R0200, R0206, R0212). Its meaning is insufficiently specified to identify it as a malfunction or cause; importantly, the initial breakdown preceded those recovery moves.
+
+## Final synthesis
+
+This run achieved **initial grasping and relocation of the loaded pan**, but not the essential pouring transition. By step 2, the pan was no longer held and its contents remained inside. Six subsequent skill calls, an accurately executed arm restage, and an unsuccessful base approach did not recover manipulation. Neither food transfer nor pan return was achieved.
+
+The narrowly supported avoidance lesson is to distinguish **pan-over-plate alignment from actual food transfer**, and **gripper proximity or closure from a retained grasp**. Recovery should also not assume that a requested base approach was achieved when its result explicitly reports otherwise. The evidence supports those checks, but not a specific replacement grasp pose, pour angle, or guaranteed recovery maneuver.

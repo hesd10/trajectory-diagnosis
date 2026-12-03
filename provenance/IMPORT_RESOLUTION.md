@@ -1,0 +1,9 @@
+# Import/source resolution
+
+Formal generation: stage pipeline `generate.py` → `runtime.py` → AllFailures `generate_baseline.py` → `Engineering/RoboCasa_Process_Baseline_20261029/prompts.py` (`P`). `P.BASE + P.SUMMARY/VERIFY/EXPLAIN` are the effective templates. Per-goal task/evidence JSON is a separate input, not a different prompt template. The 965-call ledger and nine original request samples are retained in provenance/reflect. `archived_source/reflect/generate_frozen.py` equals stages 2/3 `generate.py`; stage1 lacks the two service-error guard lines already documented in the handoff.
+
+Formal four-path methods are read from actual `generate.py` dispatch: Direct, REFLECT, v1_fixed, v21_fixed. Historical METHOD_BINDINGS also mentions V2.2 and does not add it to the formal method set. V2.1 session/capability come from RoboCasa_V21Fixed_SixWay_20261118; V1 uses the inherited DiagnosticSession and fixed capability. The original baseline_contract execution filter keeps tool/video/log clocks distinct and retains the empty-linked-event limitation.
+
+The legacy `from run import ...` in run_baseline/run_v2 resolves via the explicitly prepended `Engineering/FailTime_20261027` directory. This is shared transport inheritance, not a FailTime dataset or added experiment. Legacy quota_resume imports recovery from q03_native_boundary_v1. The author matching launch imports its source-specific official-client binding. These archival files are preserved; they are not recommended portable launch commands.
+
+Source closure is verified statically and against available frozen file hashes, not by importing every runner. Dynamic workspace artifacts, client binaries, private state, upstream simulator/VLA dependencies and fresh-environment startup remain separate conditions. No hash check is removed, no production scheduler/authentication path is patched. Original hashes refer to originals; public hashes include documented path anonymization.

@@ -1,0 +1,95 @@
+# Q09 trajectory diagnosis
+
+## Task and evidence limits
+
+The requested sequence was **kettle from counter → tray; mug from cabinet → tray; then close the cabinet doors** (R0001).
+
+The supplied images identify a gray kettle on the counter in front of a black appliance, a rectangular decorated tray to its left, and a patterned mug on the upper cabinet shelf. Both cabinet doors initially stand open (R0104–R0106, step 0; R0004, video 0.0 s). The tray’s decoration should not be mistaken for either transferred object.
+
+This diagnosis uses the supplied images, command records, robot states, feedback, and historical Planner statements. Video seconds and tool steps are separate timelines with **no established exact correspondence** (R0002–R0003). The video frames are low-resolution samples; continuous wrist imagery, contact forces, and precise object trajectories are unavailable. Consequently, brief contact cannot be ruled out, and motion near a surface does not establish a collision. Planner statements are evidence of its interpretation, not independent physical verification.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and two unsuccessful full-task calls
+
+The Planner inspected the initial state, consulted a memory file, and queried pixel-to-world positions for the objects and cabinet (R0205–R0216; R0253–R0256). The memory file described a successful **different, seed-0 attempt**, not success in this run (R0208). The back-projection results supplied valid surface coordinates but did not independently certify object identity or grasp feasibility.
+
+The first two actions were full-task `rldx_skill` calls, each receiving the complete original instruction (R0217, R0219). Each individual invocation applied **320 action steps across 40 chunks**, returned `ok: true`, and stopped with `status: "cap"`. Both returned no detected grasp, no grasped object, and no object–tray contact; task success remained false (R0108–R0110, R0115–R0117).
+
+The early video shows the arm lowering beside or over the kettle, lingering nearby, and then withdrawing without visibly carrying it. The kettle remains on the counter and the mug remains on the shelf (R0005–R0014, approximately 1.8–18.1 s). Later early frames show the arm moving away to the right while the objects remain in place (R0015–R0023, 19.9–34.35 s).
+
+The Planner correctly recognized absent progress after the first call and chose one continuation, explicitly intending to preserve history. After the second, it recognized that the arm had moved away and chose to re-stage it (R0258–R0259). These statements establish the Planner’s intended continuation strategy; they do not verify the skill’s internal history handling.
+
+### 2. First manual re-stage achieved positioning, not a grasp
+
+The Planner re-localized the presumed kettle surface near **(1.234, −0.570, 1.047)** and issued two open-gripper `move_to` commands at steps 3–4 (R0221–R0226; R0260–R0262). Both reached their commanded positions with small reported errors: approximately **4.5 mm and 10.2 mm** (R0122, R0129).
+
+This was successful Cartesian repositioning, but not successful object manipulation. At step 4 the end effector remained above and horizontally offset from the sampled kettle point; neither command specified a final grasp orientation or commanded a grasp. Both object–tray predicates remained false (R0128–R0131).
+
+An important secondary change is visible here: the right cabinet door is farther inward by step 4 than at step 3, with the robot near its lower region (R0125, R0132–R0134). Thus, door motion was already present around the manual re-stage; it should not all be attributed to the subsequent VLA call. Direct contact or the exact mechanism is not established.
+
+### 3. Continued skill calls closed the cabinet before either transfer
+
+The Planner resumed the same full-task skill at steps 5–8 (R0227–R0234). The supplied video shows:
+
+- The right door moving inward during roughly **39.8–56.05 s**, with repeated nearby arm movement (R0026–R0035).
+- The left door swinging inward during roughly **61.5–66.9 s** (R0038–R0041).
+- The kettle remaining on the counter and the mug remaining at shelf height as the doors approach the cabinet front (R0040–R0044, 65.1–72.35 s).
+
+This is genuine environmental change, but it advances the **last requested operation before the first two have been achieved**.
+
+The tool-step evidence distinguishes visual near-closure from graded closure. At steps 6–7 the doors look nearly shut, but `cab_closed` remains false (R0144, R0146–R0148; R0151). It first becomes true at **step 8**, while both object–tray contact predicates remain false (R0158). There is no basis for assigning that predicate transition to an exact video second.
+
+The Planner noticed the ordering problem: it reported that the mug remained inside while both doors moved toward closed, yet continued the unchanged full-task call (R0263–R0265). Once `cab_closed` became true, it treated that predicate advance as a reason to continue (R0266). This was a Planner decision; there is no separate explicit Planner command to close the doors during this phase.
+
+### 4. Counter-area activity became a persistent stall
+
+At steps 9–10, two further full-task calls again reached their caps without a reported grasp or object placement (R0164–R0173). Their ending end-effector positions were very similar, around **(1.58–1.59, −0.619, 0.92)**, and reported `peak_lift` values were only 0.015 and 0.004 (R0163–R0171). Those fields support little progress between call endpoints, not a complete reconstruction of intervening motion.
+
+The video shows repeated arm movement beside the kettle and counter during approximately **90.4–110.3 s**, followed by a prolonged interval of little visible arm change near the counter’s right/front area through approximately **137.45 s**. The kettle stays separate from the tray throughout these samples (R0054–R0080).
+
+The Planner described the arm as apparently stalled near the counter edge and decided to lift it clear (R0268–R0269). The images support the location and apparent stall; they do **not** prove that the arm was mechanically wedged or applying force against the counter.
+
+### 5. Second re-stage restored motion, but arm-only execution did not recover the task
+
+At steps 11–12, the Planner issued two more open-gripper moves: first a vertical lift of about **0.25 m**, then an inward move toward the kettle. They reached their targets with approximately **2.2 mm and 11.3 mm** final error (R0178, R0185). The resulting images show the arm raised and subsequently closer to the kettle (R0181–R0190).
+
+This was a local recovery from the low counter-area pose, not recovery of grasping. Task predicates remained unchanged (R0179, R0186).
+
+The Planner then switched to two `rldx_arm` calls, still using the **complete multi-stage instruction**, rather than a kettle-only instruction (R0245–R0248; R0271–R0272). These calls reported `base_clip: 0.1`, small base drift, and another 320 action steps each. Both again ended at the cap with no detected grasp and no placement progress (R0192–R0201).
+
+The late video shows renewed arm excursions, withdrawal, and a final approach near the kettle, but no visible object transfer (R0081–R0099, 139.25–171.8 s). The final images still show the kettle on the counter, the mug behind the closed cabinet fronts, and neither on the tray (R0202–R0204, step 14).
+
+The Planner recorded the run as `stuck` and finished (R0249–R0252; R0273). Those reporting calls did not constitute an additional verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Persistent failure to establish a usable grasp
+
+The strongest supported failure is **repeated approach or nearby motion without a sustained object acquisition and transfer**. Every skill return reports no grasp, while sampled images retain the kettle and mug at their original supports.
+
+However, “no grasp reported at any return” is narrower than “no physical contact ever occurred.” Brief touches or unsuccessful closures could be missed by sparse imagery or unspecified detector semantics. Likewise, the tool’s `peak_lift` field cannot be treated as evidence that an object was lifted when object identity and grasp fields remain absent.
+
+### Possible skill-level sequencing failure
+
+If the skill interpreted the composite instruction as permitting premature closure, that could explain why cabinet manipulation displaced object retrieval. The observed sequence supports this possibility: doors close while both transfers remain unfulfilled.
+
+Competing explanations include incidental door pushing during arm motion, or an attempted mug approach that moved the doors instead. Nearby arm movement and door rotation do not reveal internal intent. The earlier door change around the manual re-stage also prevents assigning all closure behavior to deliberate VLA sequencing.
+
+### Possible geometry or orientation difficulty
+
+The low counter-area pose, poor progress at steps 9–10, and successful commanded lift are consistent with an unfavorable approach configuration. The manual re-stages improved position but did not establish a validated grasp pose; wrist alignment was left to the skill.
+
+Nevertheless, a simple reachability failure is not demonstrated: all four manual moves reached their targets, and the robot moved around both counter and cabinet. Nor is base drift a sufficient explanation. Some full-body calls had substantial reported drift—0.186 at step 2 and 0.234 at step 8—but the later base-limited calls also failed (R0115, R0157, R0192, R0199).
+
+### No demonstrated tool crash or synchronization root cause
+
+The calls executed and returned normally. Their `ok: true` values indicate tool-level execution, **not task completion**; repeated `status: "cap"` results and false task grades make that distinction explicit.
+
+Offline raw records show `vla_desync: true` initially and after manual moves, then false after skill calls (for example, R0206, R0224–R0228, R0242–R0246). Without defined semantics, this cannot establish stale perception or a synchronization defect, and these offline fields cannot automatically be attributed to Planner knowledge.
+
+## Final synthesis
+
+Across **eight full-body skill calls, two arm-oriented skill calls, and four manual positioning commands**, the robot achieved cabinet closure but neither requested transfer. Manual interventions successfully changed arm position; neither restored productive grasping. The closure predicate became true at step 8 and stayed true, while both object–tray predicates and overall success remained false through step 14.
+
+The narrowly supported lesson is to distinguish **motion completion and isolated predicate advancement from progress through the requested sequence**. In a comparable run, verifying object acquisition and placement before accepting cabinet closure as useful progress—and reassessing repeated capped calls with unchanged transfer evidence—would address the observed continuation pattern. The evidence does not establish a particular grasp, calibration, force-control, or synchronization repair.

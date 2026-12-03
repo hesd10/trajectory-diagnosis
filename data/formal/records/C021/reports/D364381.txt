@@ -1,0 +1,122 @@
+# C021: Trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to pick the liquor from the counter and place it in the cabinet (R0001). The tracked target is the **pink, capped bottle**, identified as liquor by the Planner and consistently approached by the robot. It is distinct from the upright red carton behind it and the toaster to its right. The cabinet above the counter initially has an exposed interior containing a separate brown object (R0104–R0106; R0206).
+
+Evidence includes supplied video frames spanning 0–114.4 seconds, tool-step states and images, command results, and historical Planner statements. **Video seconds and tool steps cannot be mapped exactly** (R0002–R0003). The video starts after reset rather than necessarily at reset. Limited resolution, occlusion, and missing continuous wrist/depth/contact data prevent reliable reconstruction of exact contact forces or every transient grasp.
+
+Planner statements and the saved audit are interpretations, not independent physical verification. Offline-only fields are not assumed to have been available to the Planner.
+
+## Chronological process and important findings
+
+### 1. Initial localization and a reasonable approach toward the target
+
+At step 0, the pink bottle is upright on the counter beneath the open cabinet. Benchmark feedback reports the gripper far from the object and the object outside the cabinet (R0102–R0106).
+
+The Planner sampled pixels it identified as bottle and cabinet surfaces. Back-projection returned valid points with medians near `(4.749, −2.217, 1.042)` and `(4.878, −2.103, 1.423)`, respectively (R0172–R0175). These are sampled surface locations, not independently verified object centers or collision-free grasp/placement poses. The Planner judged both targets reachable and selected the arm skill (R0206–R0207; R0176).
+
+In the video, the arm lowers and rotates toward the upright bottle during approximately **1.2–8.45 s** (R0005–R0011). This is normal approach progress, but does not yet establish a secure grasp.
+
+### 2. Early bottle disturbance and ambiguous grasp feedback
+
+During approximately **9.65–15.65 s**, the cabinet door moves across the approach region while the arm works close to the bottle. By 14.45–15.65 s, the pink bottle appears horizontal beside the hand; by **19.25 s**, it is clearly lying on the counter, separate from the retreating gripper (R0012–R0020).
+
+Thus, the observed state changes from **upright on the counter to lying on its side**, without demonstrated sustained transport toward the cabinet. Occlusion prevents identifying the precise toppling instant or establishing whether there was a brief lift followed by loss, rather than a push or tip.
+
+The first arm call, ending at **step 1**, reports:
+
+- `grasp_detected=true`, `grasped=true`, and `held_apart=true`;
+- but `grasp_contact=false` and `grasp_obj=null`;
+- `ok=true`, with `status="cap"` after 40 chunks/320 action steps (R0108).
+
+The bottle is close to the hand in the returned image, and benchmark feedback reports proximity, but no cabinet insertion or success (R0109–R0113). This supports **approach and object interaction**, not a confirmed lasting grasp. The Planner called this “grasping progress” and continued the same full-task prompt (R0209).
+
+### 3. Repeated arm executions do not recover possession
+
+At **steps 2 and 3**, the next two arm calls each exhaust the same 40-chunk budget. Both end with no detected grasp, no reported contact, a nearly closed gripper, and the object outside the cabinet (R0115–R0117; R0122–R0124). Returned images show the bottle lying on the counter while the hand is separate (R0118–R0127).
+
+The Planner explicitly recognizes the empty hand and fallen bottle after step 2, but allows another call before changing strategy (R0210–R0211). These are separate VLA tool invocations; the Planner’s description of continuing “motion history” does not independently prove how internal policy state persisted.
+
+The video shows repeated approaches, withdrawals, and wrist rotations around the bottle, toaster, and hanging door over approximately **20.45–48.15 s**. The bottle remains on its side in the visible samples (R0021–R0044). This is substantial motion without sustained acquisition or placement progress.
+
+### 4. First manual restaging succeeds geometrically, but not as recovery
+
+After step 3, the Planner re-localizes the fallen bottle. The sampled median is approximately `(4.771, −2.086, 1.013)` and it requests an open-gripper hover at `(4.72, −2.086, 1.2)` (R0182–R0184; R0212).
+
+At **step 4**, `move_to` reaches within approximately **6.3 mm** of that requested end-effector position, and the gripper opens (R0128–R0129). This is genuine local positioning success. It is not a grasp: the bottle remains on the counter, and task success stays false (R0130–R0134).
+
+Two further arm calls follow:
+
+- **Step 5:** the hand is alongside the bottle, but remains open and has no detected grasp. Proximity is reported, not possession (R0135–R0141).
+- **Step 6:** the hand has withdrawn, the fingers are nearly closed, and grasp/contact remain false (R0142–R0148).
+
+The video similarly shows low approaches around **50.6–53.0 s** and **61.4–68.65 s**, followed by empty-hand withdrawal (R0046–R0048; R0055–R0062). There may be small bottle movements during these encounters, but no sustained carrying is visible.
+
+### 5. Cabinet access deteriorates during the unsuccessful manipulation
+
+The initially open door changes angle repeatedly while the arm moves nearby. Around **55.4–56.6 s**, it moves from projecting into the workspace to appearing shut across the cabinet opening; it remains closed in subsequent samples (R0050–R0054).
+
+Importantly, the **step-5 image already shows the closed cabinet**, while the Planner explicitly remarks on closure only after step 6 (R0139; R0146; R0215). This establishes when closure was available in a returned image and when it was mentioned—not exactly when the Planner first noticed it.
+
+Closure adds a later obstacle to placement, but **cannot explain the initial acquisition failure**, which developed while the cabinet was still open. No successful reopening or bottle insertion follows.
+
+### 6. Second restaging and a switch to full-body control
+
+The Planner reads a historical success report concerning a **measuring cup in another configuration**, not this liquor bottle. That report claims a successful full-body execution (R0190–R0191). The Planner then chooses full-body control as recovery (R0216). The report explains the decision; it does not establish that the strategy transfers to this scene.
+
+A second open-gripper move at **step 7** reaches within approximately **10.8 mm** of its requested position `(4.66, −2.12, 1.2)` (R0149–R0150). The bottle remains on the counter, outside the cabinet (R0151–R0155).
+
+The following **step-8 full-body call** again reaches its 40-chunk limit without a detected grasp. Unlike earlier arm calls, it has no reported base clip and records **0.319 m base drift** (R0156–R0159). Images show increased separation from the counter with the bottle still lying there (R0160–R0162).
+
+### 7. Final continuation moves away without the object
+
+The Planner gives full-body recovery one further call despite the absent grasp (R0218). At **step 9**, the tool reports:
+
+- **0.745 m base drift**;
+- no grasp/contact;
+- a nearly closed gripper;
+- `status="cap"` and `ok=true`, rather than task success (R0163–R0164).
+
+The final base pose also shows a major heading change relative to step 8. Video frames at approximately **98.75–114.4 s** show departure and turning through the kitchen with no bottle visible in the hand (R0086–R0099). The bottle is still visibly lying on the original counter when that area reappears around **107.15–110.8 s** (R0093–R0096). It is outside the final camera view, so the final image alone does not establish its location.
+
+Final benchmark feedback reports `obj_inside_cab=false`, `gripper_obj_far=true`, and `success=false` (R0165–R0166). The Planner records the episode and finishes as `stuck` (R0200–R0203; R0219). That finish operation closes the attempt; it is not successful task completion.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Failure to establish a stable grasp is the strongest supported bottleneck
+
+The central pattern is repeated proximity followed by empty-hand withdrawal. The early positive grasp flags conflict with absent contact/object identification and are not corroborated by sustained bottle transport.
+
+**Conditional explanations:** the first attempt may have briefly constrained or lifted the bottle and then lost it; alternatively, the grasp detector may have interpreted finger separation or another cue as a grasp without secure possession. The supplied evidence cannot distinguish these mechanisms. Reported `peak_lift` values alone are not proof of bottle elevation, particularly when later calls report large values but no grasp (R0108; R0115; R0136; R0143).
+
+### The fallen pose and door may have complicated recovery
+
+Once horizontal, the bottle presents a different grasp geometry. Repeated nearby motions without acquisition are consistent with poor alignment, unsuitable wrist orientation, or difficulty adapting to that pose. These remain hypotheses, not demonstrated controller defects.
+
+Door motion coincides with nearby arm motion, so **robot–door contact is plausible**. However, contact force and hinge-state evidence are absent. The record does not distinguish incidental collision, deliberate door manipulation, or another interaction. It also does not prove that door interference caused the bottle to topple.
+
+### Recovery changed positioning, but did not demonstrate a new successful grasp strategy
+
+Both manual moves accurately reached their commanded positions. Their success counters an explanation based solely on an inability to move the end effector locally. However, hover accuracy does not establish correct grasp orientation, clearance, or subsequent policy behavior.
+
+All seven VLA calls used the unchanged full-task instruction and ended at the configured action cap (R0108, R0115, R0122, R0136, R0143, R0157, R0164). This establishes repeated budget exhaustion without completion—not a tool crash, nor proof that a longer budget would have solved the task.
+
+The late switch to full-body control produced substantial base movement but no acquisition. It may have represented attempted repositioning, but the observable result was increased separation and loss of target view, not recovery.
+
+### Synchronization and grading should not be overinterpreted
+
+Offline raw results mark `vla_desync=true` initially and after the two manual moves, then false after VLA calls (R0171; R0185; R0195; R0197). Without defined semantics or internal execution evidence, this is **not sufficient to diagnose stale perception or synchronization failure**.
+
+Separately:
+
+- **Planner:** chose retries, two restaging moves, and then full-body recovery.
+- **Tools:** executed commands and returned results; `ok=true` did not mean placement succeeded.
+- **VLA executions:** repeatedly moved the robot but did not establish lasting possession.
+- **Task grading:** remained unsuccessful at every supplied checkpoint.
+
+## Final synthesis
+
+This was a **persistent acquisition-and-recovery failure**, not merely a failed final placement. The robot approached the correct apparent target, disturbed it into a horizontal pose, and repeatedly failed to establish a lasting grasp. Two accurately executed restaging moves did not resolve that bottleneck. The cabinet subsequently closed, and full-body recovery moved the empty-handed robot away.
+
+Narrowly supported safeguards are to require corroborated object possession before treating grasp flags as progress, and to reassess both the fallen bottle pose and cabinet access before repeating the same composite skill. The evidence does not support a specific corrected grasp pose, contact-force adjustment, or guaranteed controller repair.

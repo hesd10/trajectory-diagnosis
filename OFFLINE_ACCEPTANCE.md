@@ -1,0 +1,7 @@
+# Offline checks and provenance
+
+The current publication checks are recorded in `PACKAGE_VERIFICATION.json`. The original no-video package checks remain in `provenance/no_video_package_before_publication_fixes.json`; the earlier remote export's broader evidence checks remain in `provenance/remote_export/OFFLINE_ACCEPTANCE.md` and its JSON records. The publication fixes were tested both without external packages and with the already available local evidence. No evidence was downloaded, and the 26 archives were not globally rehashed in this revision.
+
+The standard commands reproduce locked scores and render figures from included data. Evidence-dependent checks require the optional packages. `runtime_plan.py` remains a source/configuration plan; complete cross-machine live execution and end-to-end runtime mocks remain outstanding as described in `MISSING_ITEMS.md`.
+
+All experimental reports, judgments, frozen configurations, archived source implementations and supplied case images were preserved. The original no-video packaging changed the manifest layout/readers and documentation. The latest fixes add explicit UTF-8 handling, full Table 14 display from locked measurements, language-based probe arm attribution, Apache-2.0 licensing for project-owned code, and targeted tests. Details and source hashes are recorded in `provenance/PUBLICATION_FIXES.md` and `provenance/PUBLICATION_DIFFS.json`.

@@ -1,0 +1,121 @@
+# C064 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to gather **four empty soda cans into a cluster next to the stove** (R0001). The recording supports substantial collection progress, but not completion: two blue cans were placed on the cooktop, a red can was released near its front edge, and the fourth can remained held during prolonged, unsuccessful transport.
+
+This diagnosis uses the supplied images, tool records, feedback, and historical Planner text only. Video seconds and tool steps are separate timelines with **no established exact correspondence** (R0002–R0003). The supplied video frames are sampled views, not continuous contact evidence. Missing depth history, force measurements, and precise object poses limit conclusions about contact mechanics and exact support surfaces. Historical Planner explanations and its saved audit are claims to assess, not independent verification.
+
+## Chronological process and important findings
+
+### 1. Search and first pickup: productive initial progress
+
+The initial view faces the sink, with no can visible (R0104–R0106, step 0; R0004, 0 s). The Planner chose the full-task VLA skill to search and approach (R0412).
+
+The first call repositioned toward a blue can beside the coffee machine but ended without a detected grasp (R0108, step 1; R0111–R0113). Video frames show approach and arm lowering around **4.9–24.5 s** (R0005–R0009). A three-pixel back-projection returned points near **(0.576, −3.528, 1.014)**; the Planner interpreted these as the can’s top and continued the same task prompt (R0330–R0331, R0414–R0415).
+
+At step 2, feedback identified **can1** as grasped, with contact and a reported peak lift of 0.046 (R0115). Close images show the blue can at the gripper; subsequent views show it carried away from the coffee-machine counter (R0119, R0126, steps 2–3). This was genuine pickup progress, not merely a successful tool return.
+
+### 2. Can1 transport and placement: successful relocation, wrong destination surface
+
+The robot carried can1 past the sink and oven area, around the kitchen toward the refrigerator and stove. The sampled video shows this extended route around **34–122 s** (R0011–R0029). Tool endpoints likewise show substantial movement while can1 remained grasped, including reported base displacements of 2.568 and 3.665 during steps 5–6 (R0136, R0143).
+
+Those large movements alone do not establish a navigation fault: the robot eventually reached the stove while retaining the can. At step 8, it lowered the held can over the black cooktop (R0157, R0160–R0162). By step 9, terminal grasp contact was false, and a blue can stood on the cooktop while the robot faced the second can beside the toaster (R0164, R0167–R0169). Video frames around **137–142 s** show the same placement outcome (R0032–R0033).
+
+**The first clearly supported destination mismatch is therefore present by step 9:** the can was placed **on the stove**, rather than on the neighboring counter. The Planner recognized this explicitly but continued gathering rather than correcting it (R0424). The evidence does not identify when the controller first selected that surface internally.
+
+### 3. Can2: a complete local pickup-and-place within one skill call
+
+The second blue can initially stood beside the toaster and utensil holder (R0168–R0169, step 9). During the next VLA call, it was picked up and moved onto the cooktop beside can1. Video frames show approach and transfer around **147–162 s**, ending with two upright blue cans on the black surface (R0034–R0037); step-10 images confirm that arrangement (R0174–R0176).
+
+This call illustrates why endpoint flags require care:
+
+- `grasp_detected=true`, `grasp_obj="can2"`
+- terminal `grasp_contact=false` and `grasped=false`
+- `ok=true`, but `status="cap"` and task success false  
+  (R0171–R0173).
+
+The images support a completed local transfer despite no object being held at the endpoint. Conversely, local transfer did **not** establish task completion. The Planner acknowledged the false counter-placement check and again continued the full task (R0425).
+
+### 4. Can3: collected from the island and released at the cooktop’s front boundary
+
+Two red cans were visible on the island (R0182–R0183, step 11; R0041, 181.2 s). The next call grasped **can3**, supported by contact feedback and close images (R0185, R0188–R0190, step 12). The robot then transported it around the island and returned to the stove, retaining the grasp through step 14 (R0192, R0199; R0044–R0050, approximately 196–225 s).
+
+At step 15, can3 was no longer grasped (R0206). Subsequent video frames show three upright cans in the stove area: two blue cans on the cooktop and the red can **at its front boundary, apparently on the narrow white counter strip** (R0052, 235.1 s; R0055–R0056, 249.8–254.7 s).
+
+This qualifies the Planner’s later assertion that all three were “on the cooktop” (R0406, R0451). The red can’s exact support cannot be established from these low-resolution views, but the categorical three-on-cooktop description is too strong. What is established is release near the other two, without satisfying the recorded overall counter or clustering checks (R0207–R0208).
+
+### 5. Fourth-can search stalls; bounded repositioning precedes recovery
+
+Steps 16 and 17 ended without detected grasps and without changes in the task-progress values (R0213–R0222). The robot remained around the toaster/refrigerator side before turning toward the island (R0216–R0225; video approximately **240–274 s**, R0053–R0060).
+
+The Planner recognized the repeated lack of progress and changed strategy:
+
+1. Queried low-height map points.
+2. Issued a small base turn.
+3. Back-projected the island edge.
+4. Navigated toward that sampled location with a 0.7 tolerance.
+5. Resumed the full-task VLA skill  
+   (R0370–R0380; R0433–R0438).
+
+The navigation tool returned `ok=true` at a final distance of **0.693**, just inside the requested tolerance (R0234, step 19). That establishes satisfaction of its distance condition—not successful facing, object acquisition, or task completion. The Planner itself noted that the island remained at the image edge (R0437).
+
+The resumed VLA call brought the remaining red can clearly into view at step 20; the following call grasped **can4** (R0244–R0248, R0251–R0253). Video frames around **284–304 s** show approach, closure, and departure with it (R0062–R0066).
+
+Thus, pickup recovered after the intervention. The evidence does not isolate whether the turn, small translation, resumed skill execution, or their combination enabled that recovery.
+
+### 6. Can4 transport becomes persistent nonprogress
+
+After pickup, the robot carried can4 toward the sink/oven side rather than completing delivery. Video frames show prolonged limited movement near the oven bank around **323–358 s**, followed by movement toward the sink and back toward the oven through the end (R0070–R0099).
+
+The tool trace independently supports an oscillatory carry:
+
+| Tool step | Reported `d_stove` |
+|---|---:|
+| 21 | 1.9708 |
+| 25 | 3.9256 |
+| 27 | 1.3972 |
+| 29 | 2.5942 |
+| 31 | 2.3293 |
+
+These values improve temporarily, then worsen again; none reaches the reported 0.25 threshold (R0249, R0277, R0291, R0305, R0319).
+
+Can4 remains identified as grasped at every endpoint from steps 21–31, with close images repeatedly showing its red rim and lid at the gripper (R0248–R0318; particularly R0252, R0280, R0294, R0322). There is **no supported drop or completed release**. Later `held_apart=false` values do not override the contact reports and visual evidence of retention.
+
+The Planner explicitly noticed the lack of distance improvement, limited movement, and eventual oscillation, but continued because the grasp remained active (R0443–R0449). Ten further full-task calls after the pickup did not produce placement. It finally stopped and reported `stuck` (R0408–R0409, R0451).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Destination selection and transport failure are distinct
+
+The blue-can placements demonstrate a spatial/task mismatch: the controller used the cooktop instead of adjacent counter space. **If** it interpreted “next to the stove” as the stove area generally, that could explain the placements. Alternatively, its placement policy may have favored the conspicuous flat cooktop despite correctly locating the stove. The evidence does not expose its internal target representation.
+
+The fourth-can failure differs: the robot retained the object but failed to converge on a delivery location. A navigation-policy loop or unsuccessful transition from carrying to placement is plausible. Physical obstruction, localization difficulty, or fixture confusion could also contribute, but none is demonstrated. There is no force evidence or clear collision event establishing a mechanical blockage.
+
+Earlier successful long transports are counterevidence to a blanket inability to navigate while holding a can. They also explain why initial continuation was reasonable.
+
+### Planner continuation prolonged the late failure
+
+The Planner read historical guidance emphasizing preservation of contact-positive VLA continuity (R0328–R0329). Its later statements explicitly made continued grasping a reason to keep executing despite recognized nonprogress (R0443–R0448).
+
+This supports a supervisory problem: **grasp retention was treated as sufficient reason to continue after it stopped indicating useful delivery progress**. It does not prove that interruption or a different action would have succeeded. Nor did the Planner cause every detailed movement: the VLA controlled navigation and manipulation inside each call.
+
+### Tool completion, skill execution, and grading remained separate
+
+All 29 recorded VLA calls used the same full-task prompt and ended with `ok=true`, `status="cap"`, 40 chunks, and 320 applied action steps (steps 1–17 and 20–31; e.g., R0108, R0171, R0248, R0318). These were bounded executions, not 29 completed tasks.
+
+The offline raw records mark `vla_desync=true` initially and after the manual motions, then false after resumed VLA execution (R0325, R0373, R0377, R0381). Without its implementation semantics, this flag is not evidence of a synchronization defect causing the failure.
+
+Task success remained false throughout. However, the progress record’s fixed `i=3` and initially unchanged `d_stove` should not be treated as distances for every can. Its full aggregation semantics are absent. Images establish that the first cans moved even while those values stayed nearly constant.
+
+## Final synthesis and narrowly supported follow-up
+
+This run achieved four pickups and three releases, but **collection did not become a valid four-can cluster beside the stove**. Two blue cans were visibly misplaced onto the cooktop; the third can was released near its front edge; the fourth remained held during a persistent oven–sink carry loop. Final feedback still reported false proximity, clustering, and counter-placement checks, with `success=false` (R0318–R0322).
+
+The supported avoidance lessons are limited:
+
+- Verify the intended support surface after an initial placement, rather than accepting “in the stove area” as equivalent to “next to the stove.”
+- Distinguish retained grasp from delivery progress when deciding whether to continue a skill.
+- Assess recovery separately for pickup and placement: the repositioning preceded successful fourth-can acquisition, but did not resolve delivery.
+
+The evidence does not justify a particular corrective motion or guarantee that another continuation would have recovered.

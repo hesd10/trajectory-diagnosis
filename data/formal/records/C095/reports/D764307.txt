@@ -1,0 +1,104 @@
+# C095 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **pick and place the utensils into the open drawer** (R0001). Initial close-up imagery shows a black-handled whisk and a dark spoon-like utensil on a wooden shelf; several other implements hang below it. The evidence does not establish that those hanging implements were task targets (R0104–R0106, step 0).
+
+This diagnosis uses the supplied images, tool records, robot states, and grading feedback. The video lasts 96.6 seconds, but **video seconds cannot be mapped exactly to tool steps or wall-clock times**, and its first frame is not guaranteed to be the reset state (R0002–R0003). Sparse images and missing continuous wrist/depth/contact data limit conclusions about grasp mechanics. Historical Planner statements are evidence of its interpretation, not independent confirmation.
+
+## Chronological process and important findings
+
+### 1. Inspection and initial grasp: genuine partial progress
+
+The Planner inspected step 0, selected two sets of image pixels for back-projection, and queried a height-filtered world map. The selected pixels returned elevations around 1.42–1.45 m, consistent with the elevated shelf region, but valid back-projections alone do not identify an object or verify the drawer destination (R0156–R0163). The Planner described the drawer as obscured and chose to delegate grasping and repositioning to the full-task skill (R0190–R0191).
+
+In the video, the arm approaches the shelf during approximately **0–4 seconds**, remains near the whisk through about **9 seconds**, and then withdraws with its wire head visible beside the gripper by **12–15 seconds**. The intervening fingers/object contact is partly obscured (R0004–R0019).
+
+The first `rldx_skill` execution provides stronger endpoint evidence:
+
+- `grasp_obj: utensil1`, `grasped: true`, and `grasp_contact: true`;
+- reported `peak_lift: 0.151`;
+- a close-up showing the whisk handle between the gripper fingers;
+- the other spoon-like utensil still on the shelf.
+
+Together, these identify the grasped `utensil1` as the whisk and support an actual pickup, not merely an attempted closure (R0108, R0111–R0113, step 1). Placement remained false (R0109–R0110).
+
+The skill nevertheless ended with `status: cap`: it consumed 40 chunks and 320 action steps. Its `ok: true` did **not** signify completion of the pick-and-place task (R0108).
+
+### 2. Transport and loss of the whisk
+
+After the initial grasp, the Planner requested the same full-task skill again, stating that this would preserve motion history. That preservation rationale is a Planner claim; the records do not expose the relevant internal history mechanism (R0193, R0166).
+
+The video shows the viewpoint moving along the counter and past the sink while the whisk remains near the gripper, approximately **16–20.35 seconds**. An open drawer becomes visible on the left (R0020–R0024). This establishes transport toward the drawer area, but not a correctly aligned placement approach.
+
+The critical physical failure is then visible:
+
+- At **20.35 seconds**, the whisk head is still near the gripper.
+- At **21.35 seconds**, it is no longer in that position; a dark slender part appears below the arm.
+- By **22.35 seconds**, the whisk is clearly on the wooden floor, outside the drawer (R0024–R0026).
+
+These samples bracket the visible loss without establishing the exact release instant or mechanism.
+
+The step-2 endpoint agrees: the whisk is on the floor, the gripper is open at approximately 0.04, and both `grasped` and `grasp_contact` are false. The robot’s reported base displacement during this skill is 1.081 m (R0114–R0120). Although `grasp_detected: true` and `grasp_obj: utensil1` remain in the result, they cannot mean the object is still held; the same result explicitly reports otherwise (R0115).
+
+The Planner recognized the floor state and incomplete placement before beginning recovery (R0194). Thus this was not an unnoticed drop followed by a false success declaration.
+
+### 3. Two recovery executions without reacquisition
+
+The Planner issued two further executions of the unchanged task prompt, first expecting recovery and then allowing another attempt before repositioning (R0168, R0170, R0194–R0196).
+
+Across approximately **26–48 seconds**, the arm lowers, changes wrist orientation, approaches the floor object in image space, and withdraws without visibly lifting it. During approximately **49–64 seconds**, it makes larger arm reorientations while the whisk remains on the floor (R0030–R0067). Image-space proximity does not establish fingertip contact.
+
+The step-3 and step-4 results report no detected grasp and no grasp contact, with almost no base displacement. At step 3 the fingers are nearly closed, but there is no supported object acquisition; at step 4 they are open again (R0121–R0134).
+
+Reported `peak_lift` values of 0.237 and 0.501 are therefore **not evidence that the whisk was lifted**. Their physical meaning is insufficiently specified, and both images and grasp feedback contradict successful recovery (R0122, R0129).
+
+### 4. Explicit repositioning: navigation succeeded, recovery did not
+
+After those failures, the Planner selected new pixels for the fallen whisk and drawer region. The first selection returned approximately **[1.203, −1.479, 0.031]**, supporting a floor-level location; the second returned elevations around 0.77–0.83 m, but did not independently establish the drawer’s usable interior or a placement pose (R0172–R0175).
+
+The Planner then called `navigate_to` toward the floor target’s XY location with tolerance 0.45 m. The tool reported a final distance of **0.430 m** and `ok: true` (R0136, R0176). This supports successful navigation **under that tolerance**, not verified arm reachability or grasp alignment.
+
+A small accounting discrepancy remains: step-4 to step-5 base positions differ by about 0.386 m, whereas the navigation result reports 0.218 m moved from a different starting position. The supplied records do not explain that difference; they do not justify assigning it to a specific hidden motion or controller fault (R0128, R0135–R0136).
+
+The video shows a corresponding broad change of viewpoint around **64–65 seconds**, but the exact tool boundary is unknown (R0067–R0069). A refreshed pixel query again returned near-floor elevations, and the delivered images still showed the whisk on the floor (R0178–R0179, R0140–R0141).
+
+The Planner had announced an intention to “lower the gripper above the whisk,” but no separate manual arm-lowering call is recorded. The explicit intervention was base navigation, followed by re-localization and another unchanged full-task prompt (R0196–R0199, R0176–R0180). The recovered coordinates were not supplied as explicit arguments to that skill.
+
+### 5. Two closer retries and termination
+
+The final two skill executions again produced no detected grasp or grasp contact. Both exhausted the same 40-chunk/320-step allowance (R0143, R0150).
+
+In the video, the arm repeatedly lowers and reorients during approximately **66–85 seconds**, then eventually rises and moves away by **95–96.55 seconds**. The whisk remains visible near the bottom of the scene rather than being carried into the drawer (R0069–R0099). Step-7 images likewise show it on the floor (R0153–R0155).
+
+The Planner saved an audit and finished with status `stuck` after six total skill executions and one explicit navigation call (R0184–R0187). These are reporting and termination actions, not an independent verification stage.
+
+At the final graded state, `utensil_in_drawer` was false, `gripper_far` was true, and task success was false (R0151–R0152). Being far from the gripper did not compensate for the missing placement. No later pickup or placement of the second shelf utensil is demonstrated.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Transport failure: loss is established; cause is not
+
+An early gripper-opening command is plausible because the whisk is lost during transport and the step-2 gripper ends open. A weak grasp followed by slipping is also plausible; an open endpoint does not establish whether opening preceded or followed the loss. Contact-induced dislodgement cannot be excluded, but the supplied frames do not show a definite collision at the loss interval (R0024–R0026, R0115).
+
+The secure-looking step-1 hold and sustained visible carriage argue against “the robot never grasped it.” Conversely, missing continuous contact and finger-command data prevent choosing confidently among release, slip, and collision mechanisms.
+
+### Recovery failure: persistent approach without acquisition
+
+Repeated lowering and reorientation, floor-level target estimates, and absent grasp detections support a failure to achieve a usable floor grasp. Possible explanations include approach-height or orientation error, reach constraints, visual targeting error, or a full-task policy that did not adapt effectively to the dropped-object state.
+
+Moving closer weakens **distance alone** as an explanation: the final two retries still failed after successful navigation within the chosen tolerance. It does not rule out kinematic reach or orientation constraints, because base-to-target distance is not a reachability test (R0136, R0143, R0150).
+
+The record supports **no successful reacquisition**, more strongly than the absolute claim that no physical contact occurred at any instant. The Planner’s “made no contact” summaries agree with the reported contact flags, but those summaries and sparse frames cannot replace continuous contact measurements.
+
+### Execution limits and synchronization are not proven root causes
+
+Every skill execution returned `ok: true` while reaching its cap. This indicates completed bounded execution, not task success. Repeated executions provided additional action time without recovering the whisk, so a single insufficient execution window is not a complete explanation (R0108, R0115, R0122, R0129, R0143, R0150).
+
+Offline raw results show `vla_desync: true` initially and after manual navigation, but false after the skill executions. Its meaning and causal effect are unspecified; it is not evidence that desynchronization caused either the drop or failed recovery (R0157, R0165–R0171, R0177, R0181–R0183).
+
+## Final synthesis
+
+This run achieved **a real whisk pickup**, then lost the whisk onto the floor during transport. Four subsequent full-task skill executions failed to reacquire it, including two after explicit base repositioning. The drawer placement remained incomplete, and the Planner correctly terminated as stuck rather than declaring success.
+
+The narrowly supported avoidance lesson is to distinguish **skill completion, retained grasp, recovery acquisition, and drawer placement** as separate conditions. Repeating the unchanged full-task skill did not resolve the observed floor-recovery failure. The evidence warrants reassessing the grasp/approach state after such non-progress, but does not establish a particular corrective pose, grip force, or controller change.

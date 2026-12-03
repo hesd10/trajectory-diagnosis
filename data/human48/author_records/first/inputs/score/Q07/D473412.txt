@@ -1,0 +1,105 @@
+# Q07 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **pick the hotdog bun from the plate and place it in the pan** (R0001). Initially, the elongated tan bun is on a white plate on the counter left of the stove; the black pan is on the stove’s rear-left burner, with its handle pointing diagonally right (R0104–R0106, step 0; R0004, 0.0 s).
+
+The evidence includes sampled video frames, step-linked images, tool calls/results, robot states, benchmark predicates, and historical Planner commentary. Video seconds and tool steps have **no established exact correspondence** (R0002–R0003). The images support object motion and relative placement, but not precise contact forces, grasp mechanics, or continuous 3D trajectories. Offline records are not automatically evidence of what the Planner knew.
+
+**Overall finding:** the bun left the plate but remained at the stove’s left/front-left edge, outside the pan. Repeated approaches and recovery actions never established a verified sustained carry.
+
+## Chronological process and important findings
+
+### 1. Initial localization and unsuccessful pickup attempts
+
+The Planner inspected the scene, sampled locations it identified as the bun and pan, and chose the arm skill because it considered both reachable (R0212–R0218; R0270–R0273). The initial back-projections returned valid surface coordinates, but validity alone does not establish correct semantic identification (R0215, R0217).
+
+In the early video, the gripper repeatedly approaches the plate and then moves toward the pan while the bun remains on the plate—for example, at 3.6–14.4 s and 16.2–19.8 s (R0006–R0015). This is arm motion resembling a transfer sequence without visible object transport.
+
+The first `rldx_arm` invocation ended at step 1 with:
+
+- `ok=true`, but `status="cap"` after 40 chunks / 320 action steps;
+- `grasp_detected=true`, `grasp_obj="obj"`;
+- nevertheless, `grasped=false` and `grasp_contact=false`;
+- `obj_in_container=false` and task success false (R0108–R0110).
+
+The step-1 image still shows the bun on the plate (R0111). Thus, the positive detection flag does not demonstrate a completed pickup. It could reflect a transient event or detector semantics not supplied here. Likewise, `peak_lift=0.237` is not independently established as bun lift.
+
+### 2. The bun leaves the plate, but no successful transfer follows
+
+The first clear sampled displacement occurs **between 23.4 and 25.2 s**: the bun changes from being on the plate to lying beside it near the stove boundary. At 27.0–30.6 s, the gripper has moved toward the pan while the bun stays behind (R0017–R0021). These frames establish displacement, not whether it resulted from pushing, dragging, a brief grip, or a slip.
+
+The trace independently places this change between the step-1 and step-2 observations: the bun is on the plate at step 1 and outside it beside the stove at step 2 (R0111, R0118–R0120). Step 2 reports the gripper near the object, but no detected or retained grasp and no containment (R0115–R0117). The Planner recognized that the bun had left the plate and continued the skill (R0275).
+
+At steps 3–4, the bun remains at the stove edge while the arm moves elsewhere (R0125–R0134). Both calls again reach their execution cap without a retained grasp or placement (R0122–R0131). The Planner then switches from continuation to re-staging (R0276–R0278).
+
+A persistent visual pattern is evident thereafter: the gripper repeatedly descends near the original plate region and returns toward the pan, while the displaced bun remains beside the plate. Representative cycles appear at 32.4–41.4 s, 43.25–52.25 s, and 64.85–84.65 s (R0022–R0033, R0040–R0051). These cycles are **not separate demonstrated Planner decisions**; individual VLA calls contain many internal actions.
+
+### 3. Grounded re-staging reaches the vicinity, but does not restore pickup
+
+After step 4, refreshed samples put the presumed bun surface near `(0.534, -2.044, 0.990)` (R0226–R0227). The Planner commands a move roughly 15 cm above that surface (R0278; R0228).
+
+The step-5 `move_to` reaches within approximately **1.1 cm** of its requested end-effector target, and the proximity predicate changes to near (R0136–R0137). This is successful positioning at the tool level, not successful grasping.
+
+The two subsequent arm-skill calls, steps 6–7, again end capped with no detected or retained grasp and no placement (R0143–R0152). Their images show the bun still at the stove boundary (R0146–R0155). Re-staging therefore produced a closer starting pose but no sustained recovery.
+
+### 4. Scripted grasp creates ambiguous holding evidence; the carry test fails
+
+At step 8, the Planner refreshes the bun location and invokes `scripted_grasp`, using a 0.12 m approach and a −0.025 m grasp-height offset (R0234–R0237). The call returns `ok=true`; the finger positions remain partly separated, approximately `0.024` and `−0.026`, and the gripper is near the object (R0156–R0159).
+
+The Planner cautiously interprets this as a **possible hold**, not a confirmed one (R0283). That distinction is important: neither finger separation nor proximity proves that the bun is supported by the gripper.
+
+There is also a localization anomaly. Agent-view samples intended for the pan return a median height near **1.300 m**, far above earlier pan samples near **0.968 m** (R0239 versus R0217). The Planner attributes this to the arm occluding the pan and switches to navview; those samples return approximately `(0.257, -1.809, 0.967)` (R0284–R0285; R0240–R0241). The height discrepancy supports rejection of the first samples, although the exact struck surface is not independently labeled.
+
+At step 9, the commanded short move toward the pan reaches within **8.5 mm** of its target while retaining similar finger width (R0163–R0164). However, the images show the bun remaining on the stove rather than following the gripper (R0167–R0169). The Planner recognizes that the fallback did not secure it (R0286).
+
+The video also shows a prolonged low approach around 99.05–104.45 s, followed by withdrawal with the bun still on the stove and somewhat farther inward at 106.25 s (R0059–R0063). This is consistent with unsuccessful manipulation, but cannot be assigned exactly to the scripted call.
+
+### 5. Full-body retries, wrist adjustment, and base change do not resolve failure
+
+The Planner next switches to `rldx_skill`, described in its commentary as allowing base and arm adjustment (R0287). Steps 10–11 again end capped without detected grasp, retained grasp, or containment (R0171–R0180). Reported base drift is only 0–0.002 m, so the tool-mode change does not demonstrate substantial repositioning during those calls.
+
+A memory lookup returns a successful **lemon** task with no useful grasp adjustment. The Planner explicitly recognizes the object mismatch (R0250–R0251; R0289–R0290). This historical memory is not evidence of success in Q07.
+
+Step 12 commands `rotate_pitch` with target pitch zero. It returns `ok=true`, but the record does not provide a verified pitch-error measure; the Planner itself describes the adjustment as small (R0184–R0185; R0291). Although it mentions a second coarse grasp, **no second `scripted_grasp` appears** in the subsequent trace.
+
+Step 13 contains a notable reporting discrepancy:
+
+- the stored base position changes by approximately **7.7 cm** from step 12;
+- `navigate_to` nevertheless reports `moved=0.0`, `steps=0`, and a final distance of 0.3865 m, inside the requested 0.40 m tolerance (R0184, R0191–R0192).
+
+The Planner attributes the change to navigation calibration (R0293). The state change supports some repositioning, but that internal explanation is unverified. A viewpoint shift is also visible around 138.7–140.5 s without an exact trace alignment (R0081–R0082).
+
+After re-localization, steps 14–15 repeat the full-task skill and again reach their caps without grasp or placement (R0199–R0208). Late video frames continue to show empty-handed returns toward the pan and the bun outside it (R0087–R0098, 149.5–169.3 s). The final step-linked alternate view clearly shows the bun beside the stove/plate boundary, not in the pan (R0210, step 15).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Persistent failure to acquire and retain the bun
+
+This is the strongest supported failure description. The bun repeatedly remains behind when the gripper withdraws, including after the scripted fallback (R0018–R0021; R0167–R0169). However, the evidence does **not** establish that contact never occurred: object displacement and the first positive grasp-detection flag leave open transient contact or a brief unstable grip.
+
+### Possible repetition of an inappropriate source-to-destination motion
+
+The repeated visits toward the now-empty plate, followed by motion toward the pan, are consistent with insufficient adaptation to the bun’s displaced position. Conditional explanations include a source-location bias, inaccurate visual grounding, or a learned motion sequence continuing without a secure-grasp condition.
+
+Counterevidence prevents a stronger conclusion: the Planner does re-localize the bun and manually stage nearby, and the robot sometimes approaches its new location. There are no internal VLA targets or attention records proving stale coordinates or ignored observations.
+
+### Possible grasp-geometry or clearance difficulty
+
+The bun’s elongated shape, its position at the counter/stove boundary, and the oblique approaches could have made finger placement difficult. Yet no force, collision, friction, or precise contact evidence identifies a specific mechanical cause. The successful free-space moves show that gross positioning commands executed; they do not validate the final grasp geometry.
+
+### Synchronization and reporting are not established root causes
+
+Offline raw results mark `vla_desync=true` after manual actions and false after subsequent VLA calls (for example, R0229–R0231 and R0237–R0247). Without the flag’s operational definition, this does not prove stale perception or a synchronization fault.
+
+Similarly, Planner statements that calls “made no contact” are stronger than endpoint `grasp_contact=false` alone can support. Tool summaries do not establish the absence of all contact throughout a 320-step execution.
+
+## Final synthesis and narrowly supported follow-up
+
+The recorded sequence contains **ten VLA invocations and five manual motion/manipulation calls**. The main progression was:
+
+**bun on plate → bun displaced to stove edge → repeated unsuccessful acquisition attempts → ambiguous scripted grasp → failed short carry → unsuccessful posture/base recovery.**
+
+All recorded benchmark checkpoints retain `obj_in_container=false` and success false; the final images agree. The Planner’s `finish(status="stuck")` accurately reflects the unresolved endpoint, but is a reporting decision—not an additional physical verification (R0207–R0211; R0266–R0269).
+
+The evidence supports avoiding three inference errors: treating finger separation as a confirmed hold, treating `ok=true` or a capped call as task success, and treating repeated empty-handed motion as transfer progress. A narrowly supported improvement would be to require observed object–gripper co-motion before continuing a carry, and to reassess the approach when the same unsuccessful motion recurs. The record does not justify prescribing a particular grasp angle, force, or controller repair.

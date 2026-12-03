@@ -1,0 +1,106 @@
+# Q16 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to place **one bun and one sausage from the bowl on each of two plates** (R0001). Initial delivered images show two empty plates and a black bowl containing two buns and two sausages; benchmark counts are initially zero (R0102, R0104–R0106).
+
+This diagnosis uses only the supplied records and images. Video timestamps, tool steps, and wall-clock times **cannot be aligned exactly** (R0002–R0003). Video frame zero is not guaranteed to be the reset state. The supplied video frames are low-resolution samples, and continuous wrist imagery, contact forces, and precise object trajectories are unavailable. Consequently, brief contact, slipping, and exact grasp geometry cannot be reconstructed reliably.
+
+For clarity, **plate2** is the initially right-hand plate nearer the bowl, consistent with the delivered images, counts, and Planner descriptions (R0109, R0111, R0220). After viewpoint changes, that same populated plate appears left of the bowl; its screen position should not be mistaken for a change of identity.
+
+## Chronological process and important findings
+
+### 1. Inspection and selection of the full-task skill
+
+The Planner first inspected the scene and queried several agentview and wrist pixels using back-projection. The queries returned valid 3D points, but validity alone does not verify the semantic identity of each selected object (R0177–R0188).
+
+The Planner judged that the left plate would require repositioning and chose the full-body skill (R0217–R0218). That is the recorded planning rationale, not proof that the plate was unreachable from the initial pose.
+
+Across the run, the Planner issued **nine `rldx_skill` calls with the same complete task instruction**, plus one explicit `move_to` recovery action. Each skill call applied 320 action steps in 40 chunks and ended with `status: "cap"` and `ok: true` (R0108, R0115, R0122, R0129, R0136, R0143, R0157, R0164, R0171). These are execution-status results—not evidence that the task, or even an individual transfer, succeeded.
+
+### 2. Early physical progress: a sausage and then a bun reach the nearer plate
+
+The video shows the gripper approaching the bowl, moving toward the nearer plate around **7.65 s**, and leaving a sausage visibly on that plate by **9.15–10.7 s** (R0005–R0011). This is clear useful progress.
+
+The arm then returns to the bowl and carries a bun toward the same plate around **15.3–18.35 s**; by **19.85 s**, the gripper has withdrawn and the bun remains at the plate (R0012–R0017).
+
+Separately, the first skill endpoint, **step 1**, records one sausage in plate2 and a current grasp of `hotdog_bun1`, with no bun yet counted in either plate (R0108–R0110). Delivered images support a bun held over the populated plate (R0111–R0113). The Planner continued the same skill to preserve that progress (R0220). The record does not establish precisely where that endpoint falls within the video sequence.
+
+### 3. First clear task-level deviation: both buns go to one plate
+
+A second bowl-to-plate bun transfer is visible around **21.4–29.05 s**. The robot again uses the already-populated plate rather than the other plate (R0018–R0023). At **30.55 s**, the populated plate holds the food cluster and a sausage remains in the bowl (R0024).
+
+At **step 2**, the benchmark reports:
+
+| Destination | Buns | Sausages |
+|---|---:|---:|
+| Plate1 | 0 | 0 |
+| Plate2 | 2 | 1 |
+
+Delivered views corroborate the two buns and one sausage on the same plate, with the other sausage still in the bowl (R0116, R0118–R0120).
+
+Thus, food transfer was physically productive but **distribution was wrong**. The earliest sampled endpoint conclusively recording that imbalance is step 2; the second bun placement is visible approximately at **25.95–29.05 s**, without an exact step-to-video alignment.
+
+The Planner explicitly recognized the imbalance yet continued using the unchanged full-task instruction, citing the skill’s prior contact and food movement (R0221, R0193). There is no subsequent explicit command to relocate a bun to plate1.
+
+### 4. Remaining-sausage attempts stall without further portion progress
+
+After the early transfers, the robot concentrates on the remaining sausage. Around **32.1–38.2 s**, the gripper approaches it repeatedly and its visible position/orientation within the bowl changes, but no completed transfer out of the bowl is shown (R0025–R0029).
+
+At **step 3**, tool feedback identifies `sausage1` and reports `grasp_contact: true`, `grasped: true`, and `held_apart: true`. Plate counts nevertheless remain unchanged (R0122–R0124). The delivered wrist view shows the sausage close to the gripper inside the bowl, not a completed carry to a plate (R0125–R0127). The Planner interpreted this as a grasp and continued the transfer attempt (R0222).
+
+At **step 4**, the tool still reports that a grasp was detected during the call, but the endpoint has no grasp contact and no held object. The sausage remains visible in the bowl, with unchanged counts (R0129–R0134). This supports an unsuccessful retention or pickup episode, but does not distinguish slipping from release, marginal contact, or a detection issue.
+
+The sampled video then shows prolonged near-repetitive low approaches over the bowl, particularly around **39.75–70.3 s** and **76.4–93.2 s**, with intervening withdrawal and repositioning (R0030–R0050, R0052–R0065). The sausage remains in the bowl and the populated plate remains unchanged. These images support stalled manipulation, not an exact count of individual grasp attempts.
+
+At **steps 5 and 6**, feedback reports no detected grasp and no current grasp contact; portion counts remain unchanged (R0136–R0145). The Planner described these as two consecutive no-contact calls before changing the approach (R0224–R0225). That description is stronger than direct visual evidence of every contact throughout those calls.
+
+### 5. Explicit recovery reaches its waypoint but does not recover task progress
+
+After step 6, the Planner selected new pixels for the sausage. Back-projection returned a median point of approximately **(5.080, −3.398, 0.968)** (R0201–R0202). It then commanded a free-space approach waypoint at **(5.108, −3.595, 1.188)** (R0226, R0203).
+
+At **step 7**, `move_to` reached within approximately **4.9 mm** of that requested waypoint in 15 steps (R0150). This is meaningful evidence of waypoint execution. It is not evidence of a successful grasp: the target was above and horizontally offset from the localized point, the gripper remained open, and neither plate count changed (R0151–R0155).
+
+The Planner then restarted the same full-task skill from the adjusted approach (R0227, R0205).
+
+### 6. Post-recovery attempts remain unsuccessful
+
+The three subsequent skill calls, **steps 8–10**, again report `sausage1` grasp detection, but each ends with `grasp_contact: false`, `grasped: false`, and unchanged portion counts (R0157–R0173). Delivered images at each endpoint show the sausage still in the bowl (R0160–R0162, R0167–R0169, R0174–R0176).
+
+In the later video, the robot repeatedly lowers toward the sausage and withdraws, including around **100.85–110 s**, **116.1–125.3 s**, and **129.85–137.5 s** (R0070–R0076, R0080–R0086, R0089–R0094). No sustained bowl-to-plate carry is visible. The final supplied frame at **145.15 s** still shows the sausage in the bowl and the populated plate unchanged (R0099).
+
+The Planner finally saved a report and called `finish` with status **“stuck”** (R0211–R0214, R0230). Those actions record termination and reporting, not a separate physical verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Incorrect allocation and failed pickup are separate problems
+
+The first failure is **putting both buns on plate2**; the later failure is **not transferring the remaining sausage**. Solving only the latter would not complete the task because plate1 would still lack a bun (R0116, R0172).
+
+A preference for the nearby destination, inadequate tracking of per-plate requirements, or reach-related behavior could explain the repeated use of plate2. However, the skill’s internal decisions are not supplied. The Planner’s initial reach concern is only a hypothesis-supporting statement, not a demonstrated cause (R0218). No failed placement attempt at plate1 is shown.
+
+### The sausage problem is consistent with unstable or ineffective acquisition
+
+Contact/grasp feedback at step 3, later detected-but-not-held results, and repeated close approaches are consistent with marginal acquisition followed by loss or release (R0122, R0129, R0157, R0164, R0171). The bowl geometry and sausage position could conditionally contribute to difficult finger placement.
+
+But there is no force history or continuous close-up evidence establishing collision, insufficient grip force, friction, or a specific slipping mechanism. Detection without endpoint retention may also reflect brief contact or detector semantics. Likewise, reported `peak_lift` values do **not**, without a definition, prove that the sausage was lifted by those distances.
+
+### Repetition preserved the stall; it does not establish its original cause
+
+Continuing after step 1 had a reasonable evidential basis: food had moved and a bun was held. After step 2, however, the Planner knowingly reused the same instruction despite incorrect allocation, and later despite repeated unchanged counts (R0220–R0225).
+
+The explicit re-stage changed the approach but did not produce further task progress. It was therefore a successful waypoint movement and an unsuccessful task recovery—not proof that all alternative approaches would fail.
+
+### Base movement and synchronization flags are not established causes
+
+The tool reports noticeable base displacement in steps 2, 5, and 10, while other stalled calls show little displacement (R0115, R0136, R0171 versus R0129, R0143, R0164). This prevents attributing the persistent problem solely to base drift; the full-body skill could also intentionally reposition the base.
+
+Offline raw results contain `vla_desync: true` initially and after the explicit move, but subsequent skill endpoints report false (R0178, R0204, R0206–R0210). The flag’s operational meaning is unspecified. It is not sufficient evidence of a synchronization fault causing the failures.
+
+## Final synthesis
+
+The run achieved genuine early transfers, but **concentrated both buns and one sausage on one plate**. It then spent the remaining execution repeatedly approaching the last sausage without a durable transfer. A targeted arm re-stage reached its commanded waypoint but did not restore progress.
+
+The final supported state is **plate1 empty, plate2 containing two buns and one sausage, and one sausage remaining in the bowl**. Benchmark success remained false; `gripper_far: true` at the end did not compensate for the unmet distribution requirements (R0172–R0176).
+
+Narrowly supported avoidance measures are to distinguish **per-plate allocation from total food moved**, and **detected contact from retained pickup and completed placement**. This record supports reassessing unchanged full-task retries once counts plateau; it does not support prescribing a particular grip force, approach angle, or collision remedy.

@@ -1,0 +1,119 @@
+# C254 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **retrieve the mug from the cabinet, place it under the coffee-machine dispenser, and press start** (R0001).
+
+The evidence supports a persistent **mug-acquisition failure**, rather than a failed placement or button press. The robot approached the mug, repeatedly operated near it, tried a scripted fallback, and eventually moved away without it.
+
+This diagnosis uses the supplied images, tool records, robot states, and benchmark feedback. Video presentation time and tool steps have **no established exact correspondence**; they are cited separately below (R0002–R0003). The supplied video frames are low-resolution samples, with no continuous wrist imagery, contact forces, or complete object poses. Consequently, apparent proximity cannot establish contact, and brief hidden interactions cannot be excluded. Historical task notes and Planner explanations are evidence of its reasoning, not independently verified physical facts.
+
+## Chronological process and important findings
+
+### 1. Initial scene inspection and localization
+
+The initial images show a light-colored mug standing upright on a dark cabinet shelf, its handle toward image-right. A black coffee machine sits on the counter below; a bottle is farther right on the shelf. The cabinet opening is already accessible in the supplied view. No cabinet-opening action appears in the recorded sequence (R0004, **0.0 s**; R0104–R0106, **step 0**).
+
+The Planner inspected the scene and read historical coffee-task notes, then sampled depth pixels intended to localize the mug and machine (R0163–R0172; R0197–R0200). The first presumed mug samples returned coordinates around **[3.02, −1.46, 1.50] m**, although one sample had a substantially different x-coordinate. These are measured surface points, not verified mug-center or grasp-pose estimates (R0168).
+
+The Planner judged the mug “within reach” from an estimated 0.61 m base distance (R0200). That was a planning interpretation: base-to-object distance alone does not establish a feasible collision-free grasp at the required orientation.
+
+At step 0, the benchmark reported the machine off, `contact_check=false`, and the gripper far from both mug and button (R0102–R0103).
+
+### 2. First two arm-skill calls: successful approach, unsuccessful acquisition
+
+The Planner invoked `rldx_arm` twice with the complete task instruction, choosing the second call to preserve the skill’s visual history (R0173, R0175; R0201).
+
+There was genuine initial approach progress:
+
+- In video samples from **0–8 s**, the arm rises and advances toward shelf height, bringing the gripper beside the mug (R0004–R0011).
+- At tool step 1, the end effector had risen from approximately **z=1.305 to 1.491 m**, and `gripper_obj_far` changed from true to false (R0100, R0107, R0109).
+- Close step images show the upright mug immediately beyond the gripper, rather than carried away from the shelf (R0112, R0119).
+
+However, **neither individual VLA call established a reported grasp**. Each exhausted 40 chunks/320 action steps with `status="cap"`, `ok=true`, and all grasp indicators false, including `grasp_obj=null` (R0108, R0115). The gripper ended nearly closed at step 1 and open at step 2, but this change did not produce an observed pickup.
+
+The video shows a prolonged near-mug plateau: approximately **8–32 s**, the arm remains in a similar configuration with small adjustments and no visible mug transport (R0011–R0032). This locates sustained non-progress in the sampled video, not the precise onset of an internal controller failure.
+
+The first call’s `peak_lift=0.199` is **not proof that the mug was lifted**. The metric is not defined in the supplied evidence, while grasp feedback is negative and the mug remains on the shelf in the step images (R0108, R0112, R0119).
+
+### 3. Explicit restaging, followed by two full-body skill calls
+
+After recognizing that the mug was still on the shelf, the Planner re-localized it and commanded a small open-gripper retreat/sideways adjustment (R0177–R0179; R0202–R0203).
+
+This deterministic movement did succeed at its narrow geometric objective. At **step 3**, `move_to` reached within approximately **5.9 mm** of its commanded end-effector position (R0122). Images still show the mug upright on the shelf (R0126–R0127).
+
+The Planner then said the gripper was “clear of the mug” and switched to the full-body skill so the base could adjust (R0204). “Clear” should not be read as verified benchmark separation: `gripper_obj_far` remained false at this step (R0123). The statement may have meant improved visual or approach clearance rather than satisfying that distance threshold.
+
+Two `rldx_skill` calls followed, again with the entire task instruction (R0181, R0183). Both reached their action cap with no detected grasp; their final gripper positions again differed between nearly closed and open (R0129, R0136). Allowing full-body control did not immediately produce a meaningful base relocation: reported base drift was only **0.002 m** and **0.001 m**.
+
+Separately, the video shows a changed arm configuration around **33–38 s**, followed by another long period of limited motion near the shelf through approximately **60 s** (R0033–R0057). Step 4–5 close views confirm that the mug remained upright and near the fingers (R0133, R0140–R0141). Thus, restaging changed the approach but did not recover acquisition.
+
+### 4. Depth-grounded scripted fallback also fails
+
+After the second pair of VLA calls, the Planner used fresh wrist-camera depth samples and selected a shallow grasp below what it interpreted as the mug’s upper surface (R0185–R0187; R0206–R0207).
+
+The samples had median coordinates **[2.942, −1.4477, 1.4994] m**. The commanded grasp target was **[2.98, −1.448, 1.499] m**, with `approach_z=0.06` and `grasp_z_offset=-0.035` (R0186–R0187). The approximately **3.8 cm x-offset** from the sampled median is observable; its justification is not supplied. It could represent an intentional surface-to-center adjustment, but that cannot be confirmed.
+
+At **step 6**, `scripted_grasp` returned:
+
+- `ok=false`;
+- `stage="lift"`;
+- 200 executed steps;
+- reported `final_dist≈0.0718 m`;
+- a nearly closed gripper (R0143).
+
+“Lift” identifies the routine’s reported stage, **not a successful object lift**. The images show the gripper above the mug while the mug remains upright on the shelf (R0146–R0148). The base also shifted by several centimeters relative to step 5 (R0135, R0142).
+
+In the video, a larger arm reconfiguration occurs around **63–69 s**. By **69.95 s**, the mug is clearly visible beneath the elevated hand, still shelf-supported; this persists through subsequent samples (R0059–R0073, **63.05–79.1 s**). These observations are compatible with the fallback outcome, without establishing an exact time-to-step mapping.
+
+### 5. Final VLA continuation moves away and does not recover
+
+The Planner treated the elevated arm position as another possible starting approach and invoked the full-task skill again. After observing movement away without the mug, it continued once more to test recovery (R0208–R0209; R0189, R0191).
+
+Both final calls reached the same 40-chunk cap with negative grasp feedback (R0150, R0157). At steps **7–8**, `gripper_obj_far` became true again, while placement-related `contact_check` remained false and the machine remained off (R0151, R0158).
+
+The video independently shows the arm moving toward image-right around **80–88 s**, leaving the upright mug exposed on the shelf. No return to acquisition is visible in the later samples through **108.9 s** (R0074–R0099). Scene framing also changes, so small screen-position changes of the mug should not be interpreted as measured mug displacement.
+
+The Planner saved an audit and terminated with `status="stuck"` (R0193–R0196; R0210). Its “three skill attempts” description groups **six actual VLA calls into three pairs**: two arm calls and four full-body calls. Those are separate from the one `move_to` and one scripted grasp.
+
+## Explanations, competing evidence, and unresolved issues
+
+### The strongest finding is failure to convert proximity into a stable grasp
+
+Repeated close approaches, changing gripper aperture, and persistent negative grasp feedback support this diagnosis (R0108, R0115, R0129, R0136). Final images also show that the mug was not removed (R0160–R0162).
+
+A brief unrecorded contact remains possible. Nevertheless, there is no evidence of sustained possession, transport, or a dropped mug. The observed failure is therefore better characterized as **unsuccessful acquisition**, not loss after successful pickup.
+
+### Approach geometry or control limitations are plausible, but unproven
+
+If the fingers were closing short of, below, or otherwise misaligned with a usable mug surface, the observed near-closed empty gripper and repeated local adjustments would be expected. Shelf clearance, end-effector orientation, reach constraints, or controller convergence could also contribute.
+
+Counterevidence limits stronger claims:
+
+- The robot reached the mug’s vicinity, and the explicit restaging move tracked its target accurately (R0122).
+- Close views show the mug clearly at several steps, so complete visual concealment is not a sufficient explanation (R0119, R0133, R0140).
+- There are no force measurements or collision records establishing that the cabinet physically blocked the hand.
+
+The scripted fallback’s residual error and base shift are consistent with a motion-execution difficulty, but they do not identify its mechanism (R0142–R0143).
+
+### Localization ambiguity is a candidate, not an established root cause
+
+The agent-view and later wrist-view depth samples differ in x, and the fallback target differs from the wrist median (R0168, R0178, R0186–R0187). If a sampled point belonged to an unsuitable surface or was converted incorrectly into a grasp target, that could explain the fallback miss.
+
+However, the samples came from different viewpoints and pixels; differing surface coordinates need not indicate faulty calibration. They also do not explain all preceding VLA behavior without additional evidence.
+
+### Repetition exhausted budgets without demonstrating recovery
+
+Each VLA call returned `ok=true` but `status="cap"` and no grasp. This indicates successful execution of a bounded call, **not successful completion of the requested task** (R0108, R0115, R0129, R0136, R0150, R0157).
+
+The Planner did recognize failure and introduce two interventions rather than endlessly repeating one command. Still, preserving history and continuing from a changed pose did not visibly restore progress. The internal policy’s subgoal interpretation is unavailable: the late withdrawal cannot be confidently labeled a deliberate retreat, mistaken task advancement, or loss of target.
+
+Offline `vla_desync` flags change after manual operations and return false after VLA calls, but their operational meaning is unspecified. They do not establish synchronization failure as the cause, nor should their presence be assumed to describe what the Planner knew (R0180, R0182, R0188, R0190).
+
+## Final synthesis
+
+The run achieved **scene localization, a near-mug approach, and one accurately executed restaging move**, but never demonstrated a stable mug grasp. Two further skill calls after a failed scripted fallback moved away rather than recovering. The mug ended upright on the shelf, not under the dispenser.
+
+The benchmark remained unsuccessful throughout: `contact_check=false`, machine off, and no qualifying button proximity at sampled steps. This agrees with the visible trajectory; it is not merely an unsupported overall failure label (R0102–R0159). There is no independent later verification.
+
+The narrowly supported lesson is to distinguish **proximity and completed tool calls from verified acquisition**. Any follow-up should first resolve finger-to-mug geometry and the fallback target interpretation, rather than assuming that more identical capped calls—or proceeding to placement and start—would recover this run. The evidence does not justify a specific replacement grasp pose or a definitive mechanical root cause.

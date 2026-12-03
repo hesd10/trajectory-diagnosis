@@ -1,0 +1,1396 @@
+{
+  "L1": {
+    "case_key": "8cc62816655152cc198873ad159aa68f6c45d3186979f16679c28b7558f27d5d",
+    "stage": "L1",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "The instruction is 'Lower the heat of the kettle.' (R0001). The light gray kettle is upright on the front-right red burner area. The benchmark operationalizes low heat using a target knob with thresholds 0.35 and 1.3963; initially knob_value=2.4138, knob_at_low=false and success=false (R0102-R0103). These are benchmark measurements, not pixel-derived temperature. The intended change concerns the kettle's heating control, not transporting the kettle. The exact visible knob corresponding to the benchmark target is not independently identified.",
+    "objects": [
+      "K: light gray kettle with black arched handle and projecting spout, tracked upright on the front-right burner.",
+      "B: front-right circular burner area beneath K, visibly red; color is not a quantitative heat measurement.",
+      "P: stove-front control strip with several dark knobs, below the cooktop and above the oven/front panel.",
+      "C-N: numbered control visible especially in R0119; identity as the target is unconfirmed.",
+      "C-T: temperature-marked control with hundreds-scale labels, visible in R0112, R0133 and R0140; not assumed to be the benchmark target.",
+      "T: benchmark target knob, tracked by knob_value rather than a confirmed pixel/control association.",
+      "G: two-finger gripper and white articulated arm; no transported object is established."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initially K is upright on B and the robot is beside the stove with its arm elevated. Benchmark feedback reports T=2.4138, above the low-heat upper threshold, with low=false and success=false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0100",
+          "R0102",
+          "R0103",
+          "R0104",
+          "R0105",
+          "R0106"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The exact visible target control is unconfirmed; burner redness alone does not establish knob value.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "The Planner inspected the initial state, described K on the front-right burner, and requested two three-pixel back-projections for what it called the kettle and controls. Returned medians were [4.6704,-1.69,1.0169] and [4.5305,-1.4872,0.7964]. It then chose the complete task instruction for an arm skill.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0142",
+          "R0144",
+          "R0145",
+          "R0146",
+          "R0147",
+          "R0166",
+          "R0167"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Valid back-projections establish sampled surface coordinates, not correct target identification or contact.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 54,
+            "end": 135
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "The first rldx_arm call moved G from the elevated starting configuration into the stove-front/control vicinity: end-effector height changed from about 1.279 to 0.772. The wrist endpoint shows nearby controls including C-T; K remains on B. The call returned ok=true but status=cap after 40 chunks/320 applied steps, with grasp_contact=false and grasped=false. T remained 2.4138, low=false and success=false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0100",
+          "R0107",
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0148"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Proximity and negative grasp feedback do not establish continuous absence of all contact or precise control identity.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 178,
+            "end": 178
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "After acknowledging unchanged heat, the Planner repeated rldx_arm with the same instruction. G ended in a different arm/wrist configuration at approximately [4.500,-1.782,0.792], with C-N prominent in the wrist view. K remained on B. The second call also reached its 40-chunk/320-step cap with ok=true and no detected grasp/contact; T again remained 2.4138 and success=false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0169",
+          "R0150",
+          "R0114",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0118",
+          "R0119",
+          "R0120"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Wrist-view changes include camera pose changes and do not demonstrate knob rotation. Internal contact remains unresolved.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 2
+          },
+          {
+            "domain": "stream_line",
+            "start": 216,
+            "end": 221
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "After two unchanged outcomes, the Planner chose recovery: re-localize the panel, retreat, then try a skill with base motion available. A new three-pixel back-projection returned median [4.5341,-1.3048,0.8148]. The Planner used the reported control-face x coordinate when describing the outward/upward retreat.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0170",
+          "R0152",
+          "R0153",
+          "R0171"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The new sampled surface is not proven to be the same physical point as the earlier localization or the target knob itself.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 262,
+            "end": 302
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "move_to requested [4.38,-1.782,0.935]. G actually moved from approximately [4.500,-1.782,0.792] to [4.366,-1.793,0.935], an outward/upward re-stage consistent with the intended retreat. The wrist view widened away from the controls to include adjacent cabinetry. The tool returned ok=false after 200 steps with final_dist=0.01760. K remained on B and T remained 2.4138. The Planner accepted the clearance and proceeded.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0114",
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0124",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0154",
+          "R0172"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Actual displacement is supported despite the tool's failed completion criterion. Collision-free clearance throughout the path is not certified.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 305,
+            "end": 343
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "The Planner switched to rldx_skill with the unchanged instruction. G returned toward the control region, ending at approximately [4.492,-1.830,0.820]; C-T is prominent in the wrist view. Reported base drift was only 0.002. The call capped with ok=true and no detected grasp/contact. K remained on B, T stayed 2.4138 and success remained false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0156",
+          "R0173"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Base-motion availability is not evidence of a large stance change. Correct-control engagement remains unresolved.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 348,
+            "end": 381
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "The Planner continued once more with rldx_skill. G changed orientation and ended lower at approximately [4.460,-1.770,0.729], in front of the stove; the wrist view became oblique to C-T. K remained upright on B. This fourth skill invocation again capped after 40 chunks/320 steps with ok=true, grasp_contact=false and grasped=false; base drift was 0.001. T remained 2.4138, low=false and success=false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0173",
+          "R0158",
+          "R0128",
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Altered wrist projection does not establish knob rotation or stove-front movement. Hidden interactions are unresolved.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 381,
+            "end": 386
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "The Planner recorded an unsuccessful run and finished with status=stuck. The final sampled target value equaled the initial value, 2.4138. Final multiview observations retained K on B and G near the stove front. All six benchmark samples show low=false; no sampled low-heat achievement or loss of achieved low heat is recorded.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0102",
+          "R0109",
+          "R0116",
+          "R0123",
+          "R0130",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0141",
+          "R0174",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0163"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This establishes the unsuccessful endpoint, not a continuous proof of no brief target motion. The historical summary's 'alignment failure' is not accepted as a demonstrated cause.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 422,
+            "end": 427
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "In the independent video sequence, G moves from above/alongside the cooktop and K toward the right edge and down toward the front controls during 0-5.5 s. Subsequent images through 19.6 s show wrist/gripper reorientation in the lower-right/front region, not a kettle carry. K remains upright on B with a stable handle/spout configuration relative to the cooktop.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0010",
+          "R0011",
+          "R0015",
+          "R0017",
+          "R0020",
+          "R0023",
+          "R0026",
+          "R0029"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Parts of G and the controls are occluded or off-frame. Contact and exact tool-call boundaries are unresolved.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 19.6
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "A distinct higher arm excursion starts from the lower configuration around 19.6 s: the arm rises/reconfigures across the stove's right side, reaches a higher folded posture by about 25.05 s and remains similar through 32.1 s. It partially occludes the kettle/control region, but visible K stays on B; no kettle transport is visible.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0029",
+          "R0030",
+          "R0031",
+          "R0032",
+          "R0033",
+          "R0034",
+          "R0035",
+          "R0036",
+          "R0037",
+          "R0040",
+          "R0043",
+          "R0044",
+          "R0045"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Arm elevation does not establish object grasp/lift. Exact assignment within the tool sequence is unavailable.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 19.6,
+            "end": 32.1
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "Between 32.1 and 33.7 s the arm reverses from the higher folded posture, moving down/right and exposing more of K and the cooktop. It then remains in a lower/right-side configuration with only small changes through 43.05 s. K remains upright on B; no object is seen moving with G.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0045",
+          "R0046",
+          "R0047",
+          "R0048",
+          "R0050",
+          "R0053",
+          "R0056",
+          "R0059"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This visible withdrawal/reconfiguration is not precisely synchronized to move_to. Hidden contact and separation distances remain unknown.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 32.1,
+            "end": 43.05
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "Visible movement resumes around 43.05-44.65 s after the lower/right-side hold. The arm/wrist gradually rotates and shifts downward/frontward in later images, ending near the stove front at 74.4 s. K remains upright on the same red burner area. Broadly stable stove/cabinet landmarks support arm motion rather than a large agentview camera sweep.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0059",
+          "R0060",
+          "R0061",
+          "R0065",
+          "R0069",
+          "R0073",
+          "R0077",
+          "R0081",
+          "R0085",
+          "R0089",
+          "R0093",
+          "R0097",
+          "R0098",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Partly occluded control interactions and transient target motion cannot be reconstructed. No successful transient adjustment is established.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 43.05,
+            "end": 74.4
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "Initial grounding/localization: E01-E02",
+        "finding": "Initial multiviews agree on K supported at the front-right burner. Back-projections return coordinates but do not prove the target-control correspondence. Perception calls establish no physical object displacement.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0145",
+          "R0147",
+          "R0166"
+        ],
+        "remaining_gap": "Visible identity of T."
+      },
+      {
+        "scope": "First arm call E03; early visual motion E10",
+        "finding": "The arm descends/reorients toward the front region. Step-1 wrist imagery shows controls, not a kettle transfer. Neighboring video images show intermediate reorientation. Target endpoint is unchanged and grasp feedback negative.",
+        "evidence_refs": [
+          "R0004",
+          "R0008",
+          "R0011",
+          "R0017",
+          "R0023",
+          "R0029",
+          "R0108",
+          "R0109",
+          "R0111",
+          "R0112",
+          "R0113"
+        ],
+        "remaining_gap": "Hidden fingertip interaction and synchronization; E10 is not equated to the first call."
+      },
+      {
+        "scope": "Second arm call E04; higher excursion E11",
+        "finding": "Step-2 arm/wrist pose changes and the numbered control becomes prominent. Existing video neighbors show a distinguishable rise and hold, retained separately from generic repetition. K stays supported; object lifting and target rotation are not established.",
+        "evidence_refs": [
+          "R0115",
+          "R0116",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0029",
+          "R0034",
+          "R0036",
+          "R0045"
+        ],
+        "remaining_gap": "Contact, target identity and exact call association of the excursion."
+      },
+      {
+        "scope": "Recovery E05-E06; visual reversal E12",
+        "finding": "Renewed localization precedes the explicit retreat. Recorded end-effector coordinates show upward/outward movement; the wider wrist view supports local separation. Tool ok=false does not negate that displacement. Video independently shows a clear reversal and subsequent lower-posture hold; T remains unchanged at the recovery endpoint.",
+        "evidence_refs": [
+          "R0153",
+          "R0114",
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0126",
+          "R0172",
+          "R0045",
+          "R0046",
+          "R0047",
+          "R0059"
+        ],
+        "remaining_gap": "Continuous clearance/contact and exact video timing of move_to."
+      },
+      {
+        "scope": "First full-body-enabled skill E07",
+        "finding": "G returns from the re-staged endpoint toward the controls, with C-T prominent in the wrist image. Base drift is small despite availability of stance adjustment. K's support persists and no retained heat progress results.",
+        "evidence_refs": [
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0173"
+        ],
+        "remaining_gap": "Correct-target approach and physical contact during the call."
+      },
+      {
+        "scope": "Second full-body-enabled skill E08; late motion E13",
+        "finding": "The endpoint moves lower and wrist projection changes. Video neighbors show resumed movement then gradual downward/frontward reconfiguration. No kettle transfer is visible. Camera-relative dial changes are not sufficient to assert rotation.",
+        "evidence_refs": [
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0059",
+          "R0061",
+          "R0073",
+          "R0085",
+          "R0099"
+        ],
+        "remaining_gap": "Hidden control interactions, transient angle changes and later call boundary in video."
+      },
+      {
+        "scope": "Endpoint/achievement/regression E09",
+        "finding": "All six benchmark samples retain 2.4138 and low=false. Final images retain K on B. No sampled success, drop, transfer or regression from achieved low heat is supported. The explicit stuck termination differs from the skills' ok=true execution returns.",
+        "evidence_refs": [
+          "R0102",
+          "R0109",
+          "R0116",
+          "R0123",
+          "R0130",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0141",
+          "R0162",
+          "R0163"
+        ],
+        "remaining_gap": "Brief unsampled changes cannot be excluded but are not observed events."
+      },
+      {
+        "scope": "Cross-view/time-domain audit",
+        "finding": "Existing neighboring frames and supplied step multiviews were jointly inspected. Agentview landmarks remain broadly stable; wrist projection changes with end-effector pose. R0002-R0003 explicitly lack precise video/tool alignment. No supplementary evidence requests were made: only identical delivered records can be reread, which cannot supply missing temporal density.",
+        "evidence_refs": [
+          "R0002",
+          "R0003",
+          "R0112",
+          "R0119",
+          "R0126",
+          "R0133",
+          "R0140"
+        ],
+        "remaining_gap": "No new frames, crop, continuous wrist video, contact record or synchronization source is available."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "E01-E02 establish the scene and task: K is upright on the front-right red burner B, and benchmark target T is above the low-heat range at 2.4138. The Planner inspected the state and obtained two sets of back-projected surface points before acting. These document localization attempts, not verified target-control selection.\n\nThe tool-step process is ordered. E03 lowered/reoriented G from its elevated initial pose into the control vicinity while K stayed supported. The first arm skill reached its cap, reported no detected grasp/contact and left the target endpoint unchanged. In E04 the Planner acknowledged the unchanged heat and repeated the complete task instruction. G ended in a different configuration with a numbered control visible in the wrist image. The second call again capped without retained target progress; the changed wrist view is not evidence of a knob turn.\n\nE05-E06 are an explicit recovery sequence: renewed panel localization, a chosen outward/upward retreat, and move_to. G actually moved upward/outward and the wrist view widened away from the controls, although the tool returned ok=false with about 17.6 mm remaining to the requested point. The Planner accepted the clearance and switched to a skill allowing base motion. E07 returned G toward the controls, but base drift was small and heat remained unchanged. E08 repeated that full-task skill once more, ending with G lower and its wrist view oblique to a temperature-marked control. Both calls capped with negative grasp/contact reports and unchanged benchmark target values. No phase establishes possession or transport of K.\n\nThe video adds ordered local movement detail without supplying call synchronization. E10 shows the early descent toward the front region and subsequent wrist reorientation. E11 preserves a distinct higher excursion from around 19.6 s to a folded posture by 25.05 s, followed by a similar posture through 32.1 s. E12 preserves the reversal down/right by 33.7 s and lower-posture hold through 43.05 s. E13 records resumed movement around 43.05-44.65 s and gradual later downward/frontward reconfiguration to the final frame at 74.4 s. These are visual subepisodes of the execution, not additional tool invocations or precisely synchronized call boundaries. Stable agentview landmarks support robot motion; wrist-camera changes do not prove dial or stove-panel rotation. Where visible, K retains its orientation and support on B.\n\nE09 establishes the failed endpoint. Every supplied benchmark sample at steps 0-5 reports T=2.4138, low=false and success=false, and the Planner records and finishes the run as stuck. The four skill calls' ok=true statuses indicate tool execution, not task completion. No transient successful low-heat state followed by regression is observed; endpoint sampling also cannot rule out brief unsampled target movement. Visible burner color is not a kettle-temperature measurement. Negative grasp/contact reports and proximity to controls leave exact physical engagement and the reason for failure unresolved. The historical summary's alignment-failure label is evidence of the Planner's interpretation, not a demonstrated mechanism in this L1 account.",
+    "coverage_gaps": [
+      "Q001: The visible identity of target T, finger/control engagement and any between-endpoint target rotation remain unknown. Nearby numbered and temperature-marked controls must not automatically be identified as T.",
+      "Q002: Video seconds, tool steps and stream lines are separate. Similar endpoint poses do not supply exact synchronization or reveal occluded interactions.",
+      "Fixed 256x256 images leave parts of the gripper/control region obscured or off-frame. Additional event-scale frames, crops and views are unavailable; identical rereads cannot densify time.",
+      "Negative grasp/contact summaries do not prove absence of every transient touch or push; continuous contact/force and target-angle data are unavailable.",
+      "Physical kettle temperature is not measured. Benchmark low-heat outcome and visual support/location are separately supported.",
+      "The original complete subgoal plan and VLA-internal decisions are unavailable. Historical Planner text documents expressed knowledge and decisions, not physical ground truth. No historical memory record was supplied."
+    ]
+  },
+  "L2": {
+    "case_key": "8cc62816655152cc198873ad159aa68f6c45d3186979f16679c28b7558f27d5d",
+    "stage": "L2",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "The instruction is 'Lower the heat of the kettle.' (R0001). The light gray kettle is upright on the front-right red burner area. The benchmark operationalizes low heat using a target knob with thresholds 0.35 and 1.3963; initially knob_value=2.4138, knob_at_low=false and success=false (R0102-R0103). These are benchmark measurements, not pixel-derived temperature. The intended change concerns the kettle's heating control, not transporting the kettle. The exact visible knob corresponding to the benchmark target is not independently identified.",
+    "objects": [
+      "K: light gray kettle with black arched handle and projecting spout, tracked upright on the front-right burner.",
+      "B: front-right circular burner area beneath K, visibly red; color is not a quantitative heat measurement.",
+      "P: stove-front control strip with several dark knobs, below the cooktop and above the oven/front panel.",
+      "C-N: numbered control visible especially in R0119; identity as the target is unconfirmed.",
+      "C-T: temperature-marked control with hundreds-scale labels, visible in R0112, R0133 and R0140; not assumed to be the benchmark target.",
+      "T: benchmark target knob, tracked by knob_value rather than a confirmed pixel/control association.",
+      "G: two-finger gripper and white articulated arm; no transported object is established."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initially K is upright on B and the robot is beside the stove with its arm elevated. Benchmark feedback reports T=2.4138, above the low-heat upper threshold, with low=false and success=false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0100",
+          "R0102",
+          "R0103",
+          "R0104",
+          "R0105",
+          "R0106"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The exact visible target control is unconfirmed; burner redness alone does not establish knob value.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "The Planner inspected the initial state, described K on the front-right burner, and requested two three-pixel back-projections for what it called the kettle and controls. Returned medians were [4.6704,-1.69,1.0169] and [4.5305,-1.4872,0.7964]. It then chose the complete task instruction for an arm skill.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0142",
+          "R0144",
+          "R0145",
+          "R0146",
+          "R0147",
+          "R0166",
+          "R0167"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Valid back-projections establish sampled surface coordinates, not correct target identification or contact.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 54,
+            "end": 135
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "The first rldx_arm call moved G from the elevated starting configuration into the stove-front/control vicinity: end-effector height changed from about 1.279 to 0.772. The wrist endpoint shows nearby controls including C-T; K remains on B. The call returned ok=true but status=cap after 40 chunks/320 applied steps, with grasp_contact=false and grasped=false. T remained 2.4138, low=false and success=false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0100",
+          "R0107",
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0148"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Proximity and negative grasp feedback do not establish continuous absence of all contact or precise control identity.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 178,
+            "end": 178
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "After acknowledging the first call's unchanged heat, the Planner repeated rldx_arm with the same instruction. Relative to step 1, G changed from approximately [4.515,-1.845,0.772] to [4.500,-1.782,0.792] and changed arm/wrist orientation. C-N is prominent in the step-2 wrist view, while K remains supported on B. This second call also reached its 40-chunk/320-step cap with ok=true and no detected grasp/contact. T again remained 2.4138, low=false and success=false. Thus the repeat changed the robot's endpoint configuration but produced no retained target-knob progress.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0169",
+          "R0150",
+          "R0114",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0107"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Wrist-view changes include camera pose changes and do not demonstrate knob rotation. Internal contact remains unresolved.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "domain": "stream_line",
+            "start": 216,
+            "end": 221
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "After two unchanged outcomes, the Planner chose recovery: re-localize the panel, retreat, then try a skill with base motion available. A new three-pixel back-projection returned median [4.5341,-1.3048,0.8148]. The Planner used the reported control-face x coordinate when describing the outward/upward retreat.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0170",
+          "R0152",
+          "R0153",
+          "R0171"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The new sampled surface is not proven to be the same physical point as the earlier localization or the target knob itself.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 262,
+            "end": 302
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "move_to requested [4.38,-1.782,0.935]. G actually moved from approximately [4.500,-1.782,0.792] to [4.366,-1.793,0.935], an outward/upward re-stage consistent with the intended retreat. The wrist view widened away from the controls to include adjacent cabinetry. The tool returned ok=false after 200 steps with final_dist=0.01760. K remained on B and T remained 2.4138. The Planner accepted the clearance and proceeded.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0114",
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0124",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0154",
+          "R0172"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Actual displacement is supported despite the tool's failed completion criterion. Collision-free clearance throughout the path is not certified.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 305,
+            "end": 343
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "After accepting the retreat, the Planner switched to rldx_skill with the unchanged task instruction. G returned toward the control region from approximately [4.366,-1.793,0.935] to [4.492,-1.830,0.820], lowering from the re-staged position. C-T is prominent in the wrist endpoint. Reported base drift was only 0.002. The call reached its 40-chunk/320-step cap with ok=true and no detected grasp/contact. K remained on B, T stayed 2.4138, low=false and success=false. The Planner recognized the return to the controls without heat change before deciding to continue.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0156",
+          "R0173",
+          "R0172"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Base-motion availability is not evidence of a large stance change. Correct-control engagement remains unresolved.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 343,
+            "end": 381
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "After acknowledging that the fresh approach had not changed the heat, the Planner repeated rldx_skill with the same instruction. G changed orientation and moved from approximately [4.492,-1.830,0.820] to [4.460,-1.770,0.729], ending lower in front of the stove with an oblique wrist view of C-T. K remained upright on B. This fourth skill invocation again capped after 40 chunks/320 steps with ok=true, grasp_contact=false and grasped=false; base drift was 0.001. T remained 2.4138, low=false and success=false. The renewed motion did not recover the task.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0173",
+          "R0158",
+          "R0128",
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Altered wrist projection does not establish knob rotation or stove-front movement. Hidden interactions are unresolved.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 381,
+            "end": 386
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "After the fourth skill invocation, the Planner recorded an unsuccessful run and finished with status=stuck. The initial state and all five action endpoints, including the retreat, report T=2.4138 and low=false. Final benchmark success is false; final multiview observations retain K upright on B and G near the stove front. No sampled target-angle change, low-heat achievement or subsequent regression from achieved low heat is recorded.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0102",
+          "R0109",
+          "R0116",
+          "R0123",
+          "R0130",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0141",
+          "R0174",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0163"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This establishes the unsuccessful endpoint, not a continuous proof of no brief target motion. The historical summary's 'alignment failure' is not accepted as a demonstrated cause.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 422,
+            "end": 427
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "In the independent video sequence, G moves from above/alongside the cooktop and K toward the right edge and down toward the front controls during 0-5.5 s. Subsequent images through 19.6 s show wrist/gripper reorientation in the lower-right/front region, not a kettle carry. K remains upright on B with a stable handle/spout configuration relative to the cooktop.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0010",
+          "R0011",
+          "R0015",
+          "R0017",
+          "R0020",
+          "R0023",
+          "R0026",
+          "R0029"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Parts of G and the controls are occluded or off-frame. Contact and exact tool-call boundaries are unresolved.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 19.6
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "A distinct higher arm excursion starts from the lower configuration around 19.6 s: the arm rises/reconfigures across the stove's right side, reaches a higher folded posture by about 25.05 s and remains similar through 32.1 s. It partially occludes the kettle/control region, but visible K stays on B; no kettle transport is visible.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0029",
+          "R0030",
+          "R0031",
+          "R0032",
+          "R0033",
+          "R0034",
+          "R0035",
+          "R0036",
+          "R0037",
+          "R0040",
+          "R0043",
+          "R0044",
+          "R0045"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Arm elevation does not establish object grasp/lift. Exact assignment within the tool sequence is unavailable.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 19.6,
+            "end": 32.1
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "Between 32.1 and 33.7 s the arm reverses from the higher folded posture, moving down/right and exposing more of K and the cooktop. It then remains in a lower/right-side configuration with only small changes through 43.05 s. K remains upright on B; no object is seen moving with G.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0045",
+          "R0046",
+          "R0047",
+          "R0048",
+          "R0050",
+          "R0053",
+          "R0056",
+          "R0059"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This visible withdrawal/reconfiguration is not precisely synchronized to move_to. Hidden contact and separation distances remain unknown.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 32.1,
+            "end": 43.05
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "Visible movement resumes around 43.05-44.65 s after the lower/right-side hold. The arm/wrist gradually rotates and shifts downward/frontward in later images, ending near the stove front at 74.4 s. K remains upright on the same red burner area. Broadly stable stove/cabinet landmarks support arm motion rather than a large agentview camera sweep.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0059",
+          "R0060",
+          "R0061",
+          "R0065",
+          "R0069",
+          "R0073",
+          "R0077",
+          "R0081",
+          "R0085",
+          "R0089",
+          "R0093",
+          "R0097",
+          "R0098",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Partly occluded control interactions and transient target motion cannot be reconstructed. No successful transient adjustment is established.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 43.05,
+            "end": 74.4
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "Initial grounding/localization: E01-E02",
+        "finding": "Initial multiviews agree on K supported at the front-right burner. Back-projections return coordinates but do not prove the target-control correspondence. Perception calls establish no physical object displacement.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0145",
+          "R0147",
+          "R0166"
+        ],
+        "remaining_gap": "Visible identity of T."
+      },
+      {
+        "scope": "First arm call E03; early visual motion E10",
+        "finding": "The arm descends/reorients toward the front region. Step-1 wrist imagery shows controls, not a kettle transfer. Neighboring video images show intermediate reorientation. Target endpoint is unchanged and grasp feedback negative.",
+        "evidence_refs": [
+          "R0004",
+          "R0008",
+          "R0011",
+          "R0017",
+          "R0023",
+          "R0029",
+          "R0108",
+          "R0109",
+          "R0111",
+          "R0112",
+          "R0113"
+        ],
+        "remaining_gap": "Hidden fingertip interaction and synchronization; E10 is not equated to the first call."
+      },
+      {
+        "scope": "Second arm call E04; higher excursion E11",
+        "finding": "Step-2 arm/wrist pose changes and the numbered control becomes prominent. Existing video neighbors show a distinguishable rise and hold, retained separately from generic repetition. K stays supported; object lifting and target rotation are not established.",
+        "evidence_refs": [
+          "R0115",
+          "R0116",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0029",
+          "R0034",
+          "R0036",
+          "R0045"
+        ],
+        "remaining_gap": "Contact, target identity and exact call association of the excursion."
+      },
+      {
+        "scope": "Recovery E05-E06; visual reversal E12",
+        "finding": "Renewed localization precedes the explicit retreat. Recorded end-effector coordinates show upward/outward movement; the wider wrist view supports local separation. Tool ok=false does not negate that displacement. Video independently shows a clear reversal and subsequent lower-posture hold; T remains unchanged at the recovery endpoint.",
+        "evidence_refs": [
+          "R0153",
+          "R0114",
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0126",
+          "R0172",
+          "R0045",
+          "R0046",
+          "R0047",
+          "R0059"
+        ],
+        "remaining_gap": "Continuous clearance/contact and exact video timing of move_to."
+      },
+      {
+        "scope": "First full-body-enabled skill E07",
+        "finding": "G returns from the re-staged endpoint toward the controls, with C-T prominent in the wrist image. Base drift is small despite availability of stance adjustment. K's support persists and no retained heat progress results.",
+        "evidence_refs": [
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0173"
+        ],
+        "remaining_gap": "Correct-target approach and physical contact during the call."
+      },
+      {
+        "scope": "Second full-body-enabled skill E08; late motion E13",
+        "finding": "The endpoint moves lower and wrist projection changes. Video neighbors show resumed movement then gradual downward/frontward reconfiguration. No kettle transfer is visible. Camera-relative dial changes are not sufficient to assert rotation.",
+        "evidence_refs": [
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0059",
+          "R0061",
+          "R0073",
+          "R0085",
+          "R0099"
+        ],
+        "remaining_gap": "Hidden control interactions, transient angle changes and later call boundary in video."
+      },
+      {
+        "scope": "Endpoint/achievement/regression E09",
+        "finding": "All six benchmark samples retain 2.4138 and low=false. Final images retain K on B. No sampled success, drop, transfer or regression from achieved low heat is supported. The explicit stuck termination differs from the skills' ok=true execution returns.",
+        "evidence_refs": [
+          "R0102",
+          "R0109",
+          "R0116",
+          "R0123",
+          "R0130",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0141",
+          "R0162",
+          "R0163"
+        ],
+        "remaining_gap": "Brief unsampled changes cannot be excluded but are not observed events."
+      },
+      {
+        "scope": "Cross-view/time-domain audit",
+        "finding": "Existing neighboring frames and supplied step multiviews were jointly inspected. Agentview landmarks remain broadly stable; wrist projection changes with end-effector pose. R0002-R0003 explicitly lack precise video/tool alignment. No supplementary evidence requests were made: only identical delivered records can be reread, which cannot supply missing temporal density.",
+        "evidence_refs": [
+          "R0002",
+          "R0003",
+          "R0112",
+          "R0119",
+          "R0126",
+          "R0133",
+          "R0140"
+        ],
+        "remaining_gap": "No new frames, crop, continuous wrist video, contact record or synchronization source is available."
+      },
+      {
+        "scope": "L2 integration and omission review: E01-E13",
+        "finding": "All 13 L1 events are retained. E01-E09 provide the ordered tool/decision timeline; E10-E13 preserve distinguishable video-local descent, higher excursion/hold, reversal/lower hold and renewed late motion. E04, E07 and E08 now state explicit before/after endpoint relations; E09 distinguishes sampled failure from continuous history. Recovery localization, actual retreat displacement despite ok=false, return to the controls, final support and stuck termination are all incorporated. There are no supplementary evidence-query observations to incorporate and no supported transfer or achieved-low-heat regression to add.",
+        "evidence_refs": [
+          "R0003",
+          "R0004",
+          "R0029",
+          "R0036",
+          "R0045",
+          "R0047",
+          "R0059",
+          "R0061",
+          "R0099",
+          "R0107",
+          "R0114",
+          "R0121",
+          "R0122",
+          "R0128",
+          "R0135",
+          "R0137",
+          "R0162",
+          "R0170",
+          "R0172",
+          "R0173"
+        ],
+        "remaining_gap": "Q001 and Q002 remain unknown under fixed evidence access. These gaps limit contact/target identity and timing claims, not the observed robot movements, recovery order, unchanged sampled values or final kettle support."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "Integrated timeline and source boundaries. E01-E09 are the ordered tool-step/stream-line process. E10-E13 preserve additional local movements in video seconds; they are not extra tool calls. R0002-R0003 provide no precise video/tool synchronization, so the two sequences are used jointly without assigning visual transitions to exact call boundaries. All L1 events survive; E04, E07, E08 and E09 are explicitly refined below and in the revision list. No new evidence was requested or returned.\n\nInitial state and localization — E01-E02. The light gray kettle K rests upright on front-right burner B, visibly red, while the robot is beside the stove with its arm elevated. The task is to lower the heat. Benchmark feedback—not image interpretation—places target knob T at 2.4138, above the low-heat upper threshold of 1.3963; low=false and success=false. The Planner inspected the initial multiview state and back-projected points it described as the kettle and control panel. The coordinates establish localization activity, but do not certify which visible knob is T. The numbered control C-N and temperature-marked control C-T therefore remain separate visual aliases rather than assumed target identities.\n\nTwo arm-only attempts — E03-E04. The first rldx_arm invocation used the full task instruction. Relative to the initial state, G moved downward into the stove-front/control vicinity, with end-effector height changing from about 1.279 to 0.772. The wrist endpoint shows nearby controls including C-T. K remained on B. The skill returned ok=true but reached its configured cap after 40 chunks/320 applied steps; detected grasp/contact was false and the benchmark target stayed at 2.4138. At the next decision boundary the Planner explicitly recognized unchanged heat and chose to continue the same instruction. The second arm call changed G's position and orientation, ending at approximately [4.500,-1.782,0.792] with C-N prominent in the wrist image. Again K stayed supported, the skill capped, reported no detected grasp/contact, and left the target value unchanged. Neither an altered wrist projection nor arm movement proves that a knob turned.\n\nRecovery and actual retreat — E05-E06. After acknowledging two unsuccessful outcomes, the Planner re-localized the panel with a new back-projection and chose a small outward/upward retreat before enabling base motion. The move_to request was [4.38,-1.782,0.935]. G actually moved from about [4.500,-1.782,0.792] to [4.366,-1.793,0.935]; the wider wrist image shows the stove front and adjacent cabinetry from a more separated view. Thus a real re-stage occurred even though the motion tool returned ok=false after 200 steps with approximately 17.6 mm remaining to its requested point. K remained on B and T stayed at 2.4138. The Planner accepted the clearance and proceeded. Neither the failed completion flag nor the remaining path/contact uncertainty erases the supported displacement.\n\nReturn and further unsuccessful continuation — E07-E08. The first rldx_skill invocation returned G from the raised re-stage toward the control region, lowering to approximately [4.492,-1.830,0.820]. C-T is prominent in the wrist view. Base motion was available, but reported drift was only 0.002, not a large stance change. The call capped with no detected grasp/contact and unchanged target feedback. The Planner then stated that the fresh approach had returned to the controls without changing the heat and continued once more. The final invocation ended lower at approximately [4.460,-1.770,0.729], with changed orientation and an oblique view of C-T. It too capped after 40 chunks/320 steps, reported negative grasp/contact and left T at 2.4138. K remained upright and supported throughout the sampled endpoints. These are changed robot configurations and attempted recovery, not demonstrated object manipulation success.\n\nVideo-local movement detail — E10-E13. The supplied neighboring frames show an early descent from above/alongside the cooktop toward the right edge and front controls during 0-5.5 s, followed by wrist/gripper reorientation in the lower-right/front region through 19.6 s (E10). A distinct higher arm excursion follows: the arm rises/reconfigures, reaches a folded posture by about 25.05 s, and remains similar through 32.1 s (E11). It then reverses down/right by 33.7 s, exposing more of the kettle/cooktop, and holds a lower/right-side configuration through about 43.05 s (E12). Visible movement resumes around 43.05-44.65 s, followed by gradual downward/frontward reconfiguration in the later sequence to 74.4 s (E13). These distinguishable turns are retained rather than collapsed into generic repeated attempts. The arm sometimes obscures the control interface, but visible K keeps its support and orientation on B; no kettle transport is established. Broadly stable agentview landmarks support robot motion, whereas wrist-view changes include camera motion and do not by themselves establish dial or stove-panel rotation.\n\nFinal outcome and limits — E09. The Planner recorded the run as unsuccessful and finished stuck. The initial sample and every recorded action endpoint, including the retreat, report T=2.4138 and low=false; final benchmark success is false. Final multiview images retain K on B and G near the stove front. The skills' ok=true returns describe tool execution, not task completion; the retreat's ok=false likewise does not mean that no motion occurred. No sampled low-heat achievement, transfer, drop, or regression from achieved low heat is supported. A brief unsampled target-angle change cannot be excluded, but it is not an observed episode. Burner color does not measure kettle temperature. Q001 retains uncertainty about target-control identity and actual contact; Q002 retains the missing timing/occlusion information. The historical summary's alignment-failure label remains a Planner interpretation, not an established physical explanation.",
+    "coverage_gaps": [
+      "Q001: The visible identity of target T, finger/control engagement and any between-endpoint target rotation remain unknown. Nearby numbered and temperature-marked controls must not automatically be identified as T.",
+      "Q002: Video seconds, tool steps and stream lines are separate. Similar endpoint poses do not supply exact synchronization or reveal occluded interactions.",
+      "Fixed 256x256 images leave parts of the gripper/control region obscured or off-frame. Additional event-scale frames, crops and views are unavailable; identical rereads cannot densify time.",
+      "Negative grasp/contact summaries do not prove absence of every transient touch or push; continuous contact/force and target-angle data are unavailable.",
+      "Physical kettle temperature is not measured. Benchmark low-heat outcome and visual support/location are separately supported.",
+      "The original complete subgoal plan and VLA-internal decisions are unavailable. Historical Planner text documents expressed knowledge and decisions, not physical ground truth. No historical memory record was supplied."
+    ],
+    "revisions": [
+      {
+        "event_id": "E04",
+        "action": "revise",
+        "reason": "Make the second arm call's before/after robot configuration explicit, while preserving unchanged kettle support and benchmark outcome. Added the already delivered step-1 robot state; this does not synchronize video.",
+        "evidence_refs": [
+          "R0107",
+          "R0114",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0169"
+        ]
+      },
+      {
+        "event_id": "E07",
+        "action": "revise",
+        "reason": "Integrate the recovery-to-renewed-approach transition explicitly: accepted retreat, lower return toward controls, capped outcome and the Planner's subsequent recognition of unchanged heat.",
+        "evidence_refs": [
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0133",
+          "R0172",
+          "R0173"
+        ]
+      },
+      {
+        "event_id": "E08",
+        "action": "revise",
+        "reason": "Specify the fourth skill's before/after positions and its place after the acknowledged unsuccessful fresh approach, rather than merely describing another attempt.",
+        "evidence_refs": [
+          "R0128",
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0173"
+        ]
+      },
+      {
+        "event_id": "E09",
+        "action": "revise",
+        "reason": "Clarify that unchanged target values refer to the initial sample and all five recorded action endpoints, including the explicit retreat; retain the unsuccessful endpoint without claiming continuous absence of transient motion.",
+        "evidence_refs": [
+          "R0102",
+          "R0109",
+          "R0116",
+          "R0123",
+          "R0130",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0141",
+          "R0162",
+          "R0163"
+        ]
+      }
+    ]
+  },
+  "L3": {
+    "case_key": "8cc62816655152cc198873ad159aa68f6c45d3186979f16679c28b7558f27d5d",
+    "stage": "L3",
+    "mode": "codex_subscription_pilot",
+    "premise_checks": [
+      {
+        "premise_id": "P01",
+        "statement": "The established task failure is absence of retained target-knob progress at the recorded endpoints, not a demonstrated turn followed by slip or release.",
+        "event_ids": [
+          "E01",
+          "E03",
+          "E04",
+          "E06",
+          "E07",
+          "E08",
+          "E09"
+        ],
+        "question_ids": [
+          "Q001"
+        ],
+        "evidence_refs": [
+          "R0102",
+          "R0109",
+          "R0116",
+          "R0123",
+          "R0130",
+          "R0137",
+          "R0138",
+          "R0162",
+          "R0163"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "The initial state and all five action endpoints report knob_value=2.4138 and knob_at_low=false; final benchmark success is false and the execution finishes stuck.",
+        "implication": "An explanation must account for unchanged sampled target values. These measurements do not establish continuous immobility, absence of brief rotation, or a slip/release event. There is no supported successful-turn premise from which to infer regression."
+      },
+      {
+        "premise_id": "P02",
+        "statement": "The robot approached the stove-control region, but effective engagement with the specific target knob is not established.",
+        "event_ids": [
+          "E02",
+          "E03",
+          "E04",
+          "E07",
+          "E08",
+          "E10",
+          "E11",
+          "E13"
+        ],
+        "question_ids": [
+          "Q001"
+        ],
+        "evidence_refs": [
+          "R0145",
+          "R0147",
+          "R0111",
+          "R0112",
+          "R0118",
+          "R0119",
+          "R0132",
+          "R0133",
+          "R0139",
+          "R0140",
+          "R0108",
+          "R0115",
+          "R0129",
+          "R0136"
+        ],
+        "counterevidence_refs": [
+          "R0169",
+          "R0173"
+        ],
+        "judgment": "limited",
+        "retained_observation": "The endpoint images place G near multiple visible controls, including a numbered control and a temperature-marked control. The back-projections return surface coordinates without a semantic target-knob identity. All four skill results report grasp_contact=false, grasp_detected=false and grasped=false. No delivered observation shows a verified target-knob grasp or torque-producing interaction.",
+        "implication": "The Planner's statements that G reached or returned to the controls support its expressed interpretation, not proof that it engaged T. Negative grasp summaries do not exclude every transient touch, push or contact with an articulated control. Wrong-control selection, insufficient contact and contact without effective rotation remain competing possibilities; none is established."
+      },
+      {
+        "premise_id": "P03",
+        "statement": "A real recovery displacement occurred before renewed approaches, but it did not establish correct target alignment or produce retained heat progress.",
+        "event_ids": [
+          "E05",
+          "E06",
+          "E07",
+          "E08",
+          "E12"
+        ],
+        "question_ids": [
+          "Q001",
+          "Q002"
+        ],
+        "evidence_refs": [
+          "R0153",
+          "R0114",
+          "R0121",
+          "R0122",
+          "R0126",
+          "R0123",
+          "R0128",
+          "R0130",
+          "R0135",
+          "R0137",
+          "R0170",
+          "R0171",
+          "R0172",
+          "R0003",
+          "R0045",
+          "R0046",
+          "R0047"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "After renewed localization, G moved from approximately [4.500,-1.782,0.792] to [4.366,-1.793,0.935]. The tool returned ok=false with a 0.01760 final distance, but the position change and wider wrist view support an actual re-stage. Subsequent skill endpoints returned lower toward the controls and retained T=2.4138. Video separately shows a higher-posture reversal; its exact tool alignment is unknown.",
+        "implication": "Failure cannot be described as absence of a retreat or literal repetition of an identical robot configuration. Conversely, actual retreat and a more separated view do not certify continuous collision-free clearance, correct target selection or a corrected contact pose. The failed move_to completion flag alone is not a demonstrated cause of later failure."
+      },
+      {
+        "premise_id": "P04",
+        "statement": "At retry decisions the Planner recognized unchanged heat; the available record does not support an explanation based on the Planner believing the task had already succeeded.",
+        "event_ids": [
+          "E03",
+          "E04",
+          "E05",
+          "E06",
+          "E07",
+          "E08",
+          "E09"
+        ],
+        "question_ids": [
+          "Q001"
+        ],
+        "evidence_refs": [
+          "R0169",
+          "R0170",
+          "R0172",
+          "R0173",
+          "R0174",
+          "R0108",
+          "R0115",
+          "R0129",
+          "R0136",
+          "R0148",
+          "R0150",
+          "R0154",
+          "R0156",
+          "R0158",
+          "R0162"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "Before the second arm call the Planner said heat was unchanged; after two arm calls it acknowledged unchanged heat and no detected contact, re-localized, and retreated. After the first full-body-enabled call it again acknowledged unchanged heat and continued once more. It eventually terminated stuck. All four skills received the complete task instruction without prompt override.",
+        "implication": "Planner-level choices to repeat, re-stage and change skill mode are recorded. Internal target selection, contact planning and actuation within the skills are not exposed. Tool ok=true was not treated as final task success in the Planner's termination. No offline video observation is assumed to have been available at a decision boundary."
+      }
+    ],
+    "hypotheses": [
+      {
+        "premise_ids": [
+          "P01",
+          "P02",
+          "P03",
+          "P04"
+        ],
+        "claim": {
+          "claim_id": "H01",
+          "statement": "The capped approaches may have failed to establish a torque-producing interaction with target knob T, potentially because the approached control or contact pose was not correctly resolved. This could explain unchanged sampled target values despite changed arm configurations, a real retreat and renewed approaches. It is not established that G missed all controls or that it selected the wrong knob.",
+          "status": "Suspected",
+          "evidence_refs": [
+            "R0108",
+            "R0115",
+            "R0129",
+            "R0136",
+            "R0112",
+            "R0119",
+            "R0133",
+            "R0140",
+            "R0109",
+            "R0116",
+            "R0130",
+            "R0137",
+            "R0153",
+            "R0122",
+            "R0170",
+            "R0173"
+          ],
+          "counterevidence_refs": [
+            "R0111",
+            "R0118",
+            "R0132",
+            "R0139",
+            "R0121",
+            "R0126",
+            "R0169"
+          ],
+          "alternatives": [
+            "The correct target was touched or partially engaged, but force direction, friction, travel limits or another unobserved mechanical constraint prevented a retained rotation. This challenges a simple no-contact explanation.",
+            "G interacted with a neighboring control rather than T. The visible scales make control identity consequential, but the supplied images and coordinate samples do not prove a wrong-control interaction.",
+            "T briefly rotated between recorded endpoints and returned to its initial value. No delivered frame or feedback sample demonstrates that transient change or its reversal.",
+            "The endpoint grasp/contact fields do not characterize all relevant knob interactions. Their negative values may coexist with a touch or push; absence of detected grasp is not itself a complete physical failure mechanism."
+          ],
+          "uncertainty": "Target-control identity, finger contact, force/torque transfer and continuous target angle are unavailable. This is a conditional engagement hypothesis, not a verified alignment diagnosis. Proximity to controls is real, and recovery displacement is real, so neither should be erased by the contact uncertainty. The same high-level outcome could arise from several internal trajectories.",
+          "source_basis": "mixed"
+        },
+        "falsifier": "A synchronized observation establishing correct target identification, sustained effective engagement and a commanded/realized target rotation would falsify the no-effective-interaction explanation for that interval. If T then returned to its original value, the mechanism would instead concern loss of the achieved change. A verified target contact that fails only because of an independent mechanical constraint would narrow or replace the proposed targeting/contact-pose explanation. Existing endpoint images do not provide these tests.",
+        "required_validation": "Validation would require the identity of T in the camera views, synchronized finger/control geometry and target-angle history during an approach, and evidence of contact/torque or a sufficiently informative close view. To attribute the failure to policy targeting rather than low-level actuation would additionally require the intended internal target/action and its realized motion. These data are unavailable under this run's fixed evidence access; no new execution or validation has been performed.",
+        "intervention_candidate": "Unvalidated hypothesis: before another retry, explicitly verify which visible control is T and establish a contact pose tied to that control, then use target-angle change—not tool ok or apparent proximity—as the progress check. This would test a targeting/contact explanation, not guarantee improvement. A larger retreat, more chunks or merely repeating the prompt is not justified as a remedy by this record.",
+        "online_input_requirements": "At the actual decision boundaries the Planner had endpoint multiviews and feedback, and its own statements show knowledge of unchanged heat and later no detected contact (R0169-R0170, R0173). It selected repeated full-task skills, an explicit move_to recovery and then full-body-enabled skills; the skills retained the original prompt (R0108, R0115, R0129, R0136). The proposed control verification would require a reliable online mapping from T to a visible knob and an online contact/angle observation not established by the delivered localization results. The offline video cannot be assumed to be a Planner input. Supported control-level attribution stops at the Planner's call choices and the tools' capped results; the evidence cannot locate the physical defect specifically in VLA-internal target selection, low-level control or mechanics."
+      }
+    ],
+    "causal_status": "Hypothesis_only",
+    "missing_evidence": [
+      "Q001 remains unknown: no verified association between benchmark target T and a specific visible control, and no continuous record of finger engagement, target angle or torque transfer.",
+      "Q002 remains unknown: R0002-R0003 lack a video/action-frame synchronization source. Video excursions cannot be assigned precise tool-call boundaries.",
+      "The fixed supplied frames leave consequential gripper/control interfaces occluded or off-frame; additional frames, crops and views are unavailable. Rereading identical records cannot fill those gaps.",
+      "No continuous contact forces, precise 3D scene graph, full simulator state or continuous wrist video is available. Negative grasp summaries cannot settle all forms of control contact.",
+      "No VLA-internal target/action trace or complete original subgoal plan is supplied. The record supports Planner retry/recovery choices, not an internal-control root cause.",
+      "No intervention or causal validation was executed. The unsuccessful benchmark endpoint, real recovery displacement and stable kettle support remain established despite the unresolved mechanism."
+    ]
+  }
+}
+
+## Original stage L1 response
+L1 submitted successfully.
+
+## Original stage L2 response
+L2 submitted successfully.
+
+## Original stage L3 response
+L3 submitted successfully.

@@ -1,0 +1,137 @@
+{
+  "case_id": "C158",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot grasped the task mug in the upper cabinet, removed it, and lowered it toward the coffee machine.",
+      "necessary_components": [
+        "The transported object was the mug initially on the cabinet shelf.",
+        "The mug was acquired and carried out of the cabinet.",
+        "It moved downward toward the machine while initially upright."
+      ],
+      "auxiliary_evidence": [
+        "The mug is red with a light interior.",
+        "The initial navigation view reveals the mug above the machine despite agentview occlusion.",
+        "Step 1 reports a current grasp of object identifier obj."
+      ],
+      "importance": "Establishes successful pickup and transport rather than failure to acquire the requested object.",
+      "evidence": [
+        "R0106: initial mug on the cabinet shelf above the machine.",
+        "R0108 and R0112: grasp feedback and wrist image showing the mug at the gripper.",
+        "R0020-R0028, video frames 327-491: mug emerges from the cabinet and descends toward the machine.",
+        "R0120: mug is no longer on its original shelf."
+      ],
+      "time_scope": "Tool steps 0-2, with grasp reported at step 1; visible emergence and descent approximately 16.35-24.55 video seconds. Exact tool-step/video mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": []
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "The placement attempt ended with the mug tipped onto its side on the counter in front of the machine tray, not upright beneath the dispenser.",
+      "necessary_components": [
+        "The same transported mug tilted during the approach to the tray.",
+        "It ended visibly side-lying outside the tray, on the adjacent counter.",
+        "The gripper separated from the mug without achieving the requested upright placement."
+      ],
+      "auxiliary_evidence": [
+        "Step 2 reports no current grasp or grasp contact despite retaining grasp_detected.",
+        "The visible turnover develops approximately 27-31.7 seconds."
+      ],
+      "importance": "Identifies the decisive failure after successful transport and distinguishes proximity to the machine from successful placement.",
+      "evidence": [
+        "R0028-R0035: upright approach changes to tilted and then side-lying mug.",
+        "Original video frames 540, 550, 560, 570, 580, 590, 600 and 610: intermediate tilt near the tray.",
+        "R0035-R0036 and R0118: mug lies outside the tray with the gripper withdrawn.",
+        "R0115-R0116: no current grasp and contact_check remains false at step 2."
+      ],
+      "time_scope": "Placement approach and turnover approximately 24.55-31.7 video seconds; failed-placement aftermath recorded at tool step 2. Exact cross-domain alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A specific collision, premature release or grip slip is established as the physical cause.",
+        "grasp_detected proves the mug remained held or was successfully placed."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "After unsuccessful continued arm calls, the robot withdrew the gripper back and slightly upward, switched to the requested full-body skill mode, and still failed to recover the tipped mug.",
+      "necessary_components": [
+        "Continued arm calls after tipping did not reacquire or reposition the mug successfully.",
+        "A manual retreat toward the base and slightly upward occurred before the changed skill mode.",
+        "The subsequent recovery calls also left the mug tipped beside the tray without a recovered grasp or placement."
+      ],
+      "auxiliary_evidence": [
+        "Counter measurements preceded the retreat.",
+        "The retreat command was [0, -0.15, 0.03] and returned successful motion feedback.",
+        "The command changed from rldx_arm to rldx_skill; this does not establish substantial base movement.",
+        "vla_desync was true after the retreat and false after the next skill call; its implementation and causal significance are not established."
+      ],
+      "importance": "Shows an attempted recovery with a meaningful change of approach, rather than immediate abandonment or successful correction.",
+      "evidence": [
+        "R0122, R0129 and images R0125-R0134: continued arm calls without a recovered grasp; mug remains beside the tray.",
+        "R0173, R0136 and R0175: counter measurement followed by completed backward/upward retreat.",
+        "R0191-R0193: contemporaneous statements establish the intended restaging and full-body retry, not their physical success.",
+        "R0143, R0150, R0177 and R0179: changed skill calls still report no grasp.",
+        "R0139-R0155 and later sampled video frames through R0099: tipped mug persists through the recovery phase."
+      ],
+      "time_scope": "Tool steps 3-7: continued arm calls at 3-4, retreat at 5, changed skill calls at 6-7. Later video observations span approximately 32.7-97.1 seconds; exact step/video mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The flag transition proves a particular controller-history reset mechanism.",
+        "The recovery required or achieved a substantial base relocation."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "The coffee machine was still reported off, task success remained false, and the execution was explicitly finished as stuck.",
+      "necessary_components": [
+        "No successful machine activation was established; final feedback reports the machine off.",
+        "Final task feedback reports unsuccessful completion.",
+        "The execution ended with an explicit stuck status."
+      ],
+      "auxiliary_evidence": [
+        "Every recorded task-progress snapshot reports coffee_machine__turned_on false.",
+        "Button-proximity feedback is present at steps 3 and 7, but proximity does not establish a successful press.",
+        "The final environment result reports robocasa_terminated false before the separate finish call."
+      ],
+      "importance": "Preserves the unmet start-button objective and distinguishes the recorded unsuccessful stop from task completion.",
+      "evidence": [
+        "R0102, R0109, R0116, R0123, R0130, R0137, R0144 and R0151: machine-off feedback across recorded states.",
+        "R0151-R0152 and R0179: final machine-off and unsuccessful task feedback.",
+        "R0126 and R0154: wrist views of the machine-control area do not resolve button depression.",
+        "R0182-R0183, stream line 463: finish request and acknowledgement with status stuck."
+      ],
+      "time_scope": "Feedback at tool steps 0-7, especially final step 7; explicit finish at stream line 463. These clocks are not mapped exactly to video time.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Button proximity proves a successful start-button press.",
+        "Machine-off feedback proves that no physical button contact ever occurred.",
+        "The finish acknowledgement is visual evidence of physical task completion."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json and supplied task/alignment metadata R0001-R0003.",
+    "Original state pixels: R0104-R0106, R0111-R0113, R0118-R0120, R0125-R0127, R0132-R0134, R0139-R0141, R0146-R0148 and R0153-R0155.",
+    "Original video stills: R0004, R0008, R0012, R0016, R0020-R0036, R0040, R0044, R0048, R0052, R0056, R0060, R0064, R0068, R0072, R0076, R0080, R0084, R0088, R0092, R0096 and R0099.",
+    "Additional original video frames decoded: 540, 550, 560, 570, 580, 590, 600 and 610.",
+    "Records inspected through read_records: R0102, R0108-R0109, R0115-R0116, R0122-R0123, R0129-R0130, R0136-R0137, R0143-R0144, R0150-R0152, R0157, R0161, R0163, R0173, R0175, R0177, R0179, R0182-R0183 and R0191-R0193."
+  ],
+  "limitations": [
+    "Video PTS, tool steps and stream/wall time remain separate clocks; offline evidence is not automatically Planner knowledge.",
+    "Agentview is low-resolution and partly occluded. Wrist and navigation views are discrete snapshots, not continuous recordings.",
+    "UNRESOLVED: the exact release/contact sequence and physical cause of tipping; no contact-force history or precise 3D scene graph is available.",
+    "UNRESOLVED: actual button contact or depression. Machine-off and failure conclusions are feedback-supported, not inferred solely from pixels.",
+    "Historical strategy-memory content embedded in the supplied index was excluded. Actor narration was used only for intent and recorded stopping status, not as proof of physical outcomes."
+  ],
+  "protocol_issues": []
+}

@@ -1,0 +1,105 @@
+# C005 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **turn off the stove’s front-right burner** (R0001). Initially, benchmark feedback reported `burner_on: true`; images show a pot over that burner with a red arc visible beneath it (R0102, R0105–R0106).
+
+The evidence includes tool-step states, Planner commentary, tool results, and sampled frames from a 129.4-second agent-view recording. **Video seconds cannot be mapped exactly to tool steps**; frame zero is not guaranteed to be the reset state (R0002–R0003). Continuous wrist imagery, contact forces, knob joint states, and a precise object/control mapping are unavailable. Consequently, hand motion and proximity are observable, but successful knob engagement and transmitted rotation are not established.
+
+## Chronological process and important findings
+
+### 1. Inspection and coarse localization
+
+The Planner inspected step 0, then back-projected two groups of pixels intended to represent the burner surface and control panel (R0170–R0175; interpretation stated in R0202). Both queries returned valid coordinates. This establishes successful geometric queries—not that the selected points identified the correct burner-control knob.
+
+The Planner judged the controls reachable and invoked `rldx_arm` with the complete task instruction (R0203, R0176). No explicit knob identity or localization coordinates appear in that skill call.
+
+In the video, the initially elevated arm moves away from the cooktop view and toward the stove front during approximately **0–6.8 seconds**. This reveals the pot still seated over the red-ringed burner (R0004–R0009). There is no clear pot relocation.
+
+### 2. First skill execution: reaching the panel, without shutdown
+
+At tool step 1, the end effector had descended from approximately **z = 1.309 m to 0.825 m**, while the base moved little (R0100, R0107). The wrist image shows a numbered dial immediately ahead of the fingers; notably, the nearby label reads **“TIME”** (R0112). Thus, panel approach is supported, but identification of this dial as the front-right burner control is not.
+
+The first skill call returned:
+
+- `ok: true`
+- `status: "cap"`
+- 40 chunks / 320 applied action steps
+- no detected grasp or grasp contact
+
+The burner remained on (R0108–R0110). This was completed motion execution up to the configured cap, **not task completion**.
+
+Video samples around **6.8–24.5 seconds** show relatively little gross change near the panel, although small or occluded finger motion cannot be excluded (R0009–R0022).
+
+### 3. Repeated execution: reported grasps, wrist rotation, no burner progress
+
+The Planner continued the same skill at steps 2–4, citing a reported grasp and changing wrist orientation as reasons to preserve engagement (R0205–R0208).
+
+There was genuine robot motion: end-effector orientation changed substantially across these steps, and wrist images show different views of adjacent panel dials (R0114, R0121, R0128; R0119, R0126, R0133). In the video, approximately **25.85–70.8 seconds** contains repeated arm/wrist reorientations near the right side of the front panel, without an evident change to the pot or red burner arc (R0023–R0056).
+
+However, the grasp evidence is ambiguous. Each of steps 2–4 reports:
+
+- `grasp_detected: true`, `grasped: true`, and `held_apart: true`
+- simultaneously, `grasp_contact: false` and `grasp_obj: null`
+
+All three calls again reached the 320-step cap, and the burner remained on (R0115–R0117, R0122–R0124, R0129–R0131).
+
+The Planner’s descriptions of being “engaged at the knobs” and “turning the control” therefore exceeded what the supplied measurements establish (R0207–R0208). Wrist rotation is observable; rotation of the correct knob is not.
+
+### 4. Reported engagement disappears; continued attempts still fail
+
+At steps 5–6, grasp flags became false and the fingers were nearly closed. The end effector remained around **z = 0.829 m**, with additional lateral and orientation changes but little net displacement between endpoints (R0135–R0136, R0142–R0143). Both calls reached their caps, and both retained `burner_on: true` (R0137, R0144).
+
+The Planner described this as releasing the control and then trying to re-engage (R0209). That is plausible, but not proven: the preceding physical grasp was itself uncertain. The supported transition is from **positive grasp-detection flags to negative flags**, not necessarily from a secure grasp to a release.
+
+The video shows a broader arm excursion around **72.15–89.85 seconds**, followed by return toward the panel around **91.25–96.65 seconds** (R0057–R0075). These movements do not reveal successful burner actuation.
+
+### 5. Explicit recovery: withdraw, lift, and open
+
+After two no-grasp calls, the Planner re-localized the panel and requested a small retreat before another attempt (R0210–R0211, R0188–R0189).
+
+At step 7, `move_delta` commanded **−0.12 m in world x, +0.10 m in z**, with open fingers (R0190). The measured displacement was approximately **−0.117 m in x and +0.097 m in z**; finger position increased to about 0.0398. The tool reported a final positional error of roughly 9.8 mm (R0142, R0149–R0150).
+
+This is a supported **repositioning success**. The wider wrist view also shows greater separation from the close-up panel view (R0154). It does not establish that the entire path was contact-free, despite the Planner’s later “free-space” characterization.
+
+The burner remained on after the recovery move (R0151).
+
+### 6. Two post-recovery executions converge to a stalled pose
+
+The Planner restarted the same full-task skill, then continued once more to allow the approach to finish (R0212–R0213). Both calls again reached 320 applied steps with no detected grasp or grasp contact (R0157, R0164).
+
+The hand returned toward the stove and descended to approximately **z = 0.776 m**, then **0.771 m**. Its step-8 and step-9 endpoints differed by only about **6 mm**, indicating little net progress across the last call—not necessarily absence of all internal motion (R0156, R0163).
+
+The final wrist images are dominated by the panel’s **“12:30” display**, with the **“TIME”** dial partly visible near the upper edge; they do not show a confirmed burner-knob grasp (R0161, R0168). Separately, video samples from approximately **108.95–129.35 seconds** show a largely unchanged arm pose and persistent red arc beneath the pot (R0084–R0099). The exact relationship between this interval and the last two calls remains unknown.
+
+Final benchmark feedback still reported `burner_on: true`, `success: false` (R0165–R0166). The Planner saved a summary and finished with status `stuck` after eight skill calls and one manual repositioning (R0196–R0199). Saving and finishing were administrative outcomes, not additional physical verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Possible wrong-control targeting
+
+**If the skill was engaging the dial shown nearest the fingers**, it may have targeted a timer or neighboring oven control rather than the burner control. The visible “TIME” label, numbered dial, and adjacent temperature-marked dial make this a material alternative to “the correct knob would not turn” (R0112, R0119, R0126, R0147, R0161).
+
+However, camera proximity does not prove which object the fingers contacted. There is no definitive knob-to-burner mapping or contact identity. Wrong-control selection remains a hypothesis, not an established diagnosis.
+
+### Possible ineffective mechanical engagement
+
+**If the intended burner knob was correctly targeted**, misalignment, slipping, insufficient rotation, or rotation that failed to reach the off position could explain the unchanged burner state. Repeated wrist reorientation without task progress is compatible with these mechanisms.
+
+Counterevidence to a confident “secure grasp” account is the persistent `grasp_contact: false` and absent object identity, including during positive grasp reports (R0115, R0122, R0129). Conversely, an undocumented grasp detector may not reliably characterize fixture contact. The evidence cannot distinguish false-positive grasp detection from real but ineffective engagement.
+
+### Repetition prolonged the unsuccessful behavior
+
+The Planner repeatedly continued the skill because motion and grasp flags suggested possible progress, despite unchanged burner feedback (R0206–R0208). Every invocation exhausted the same cap. The later repositioning changed the hand pose successfully but did not resolve the underlying control-selection or engagement problem.
+
+This supports a process-level finding of **repeated execution without demonstrated task-state progress**. It does not establish that a larger execution budget would have helped, nor that the cap itself caused the failure.
+
+### No established tool or synchronization failure
+
+Commands executed and produced measurable motion. The exact task prompt was preserved, with `prompt_overridden: false` throughout the skill calls. Offline `vla_desync` flags were true initially and after manual repositioning, but false at subsequent skill endpoints (R0171, R0177–R0187, R0191–R0195). Their meaning and internal handling are unspecified; they do not establish a synchronization fault or explain the failure.
+
+## Final synthesis
+
+The robot reached the stove’s front-panel region, repeatedly changed wrist pose, received ambiguous grasp detections, lost those detections, and successfully performed one withdrawal-and-lift recovery. Two further skill executions settled near the display/timer region without verified engagement. **No recorded checkpoint showed the target burner turning off.**
+
+The strongest supported diagnosis is **failure to establish and verify effective actuation of the correct burner control**, with wrong-control targeting and ineffective engagement both unresolved. Narrowly supported avoidance measures are to distinguish grasp flags from confirmed control engagement, verify knob identity before interpreting wrist rotation as burner manipulation, and use unchanged burner state—not tool completion—as the criterion for reconsidering repeated attempts. No particular turning direction, force, or replacement motion is justified by this evidence.

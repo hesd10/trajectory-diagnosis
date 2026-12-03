@@ -1,0 +1,129 @@
+# C090 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move the **countertop condiment bottle and shaker beside their respective counterparts in the cabinet**, not merely onto its shelf (R0001).
+
+The images support these identities:
+- **Transferred bottle / `obj1`:** pale tan bottle with a white cap.
+- **Bottle counterpart:** upright red squeeze bottle.
+- **Transferred shaker / `obj2`:** greenish cylindrical shaker with a patterned metal-looking top.
+- **Shaker counterpart:** similar greenish shaker already on the shelf.
+
+These associations are supported jointly by the initial images, successive manipulation images, and object-labelled grasp feedback—not by the Planner’s descriptions alone (R0104–R0106, R0108, R0120, R0122, R0126).
+
+The supplied video frames span 0–144.55 seconds. Their exact correspondence to tool steps is unknown, and frame zero is not guaranteed to be the reset state (R0002–R0003). Consequently, video intervals and tool-step findings are reported separately. Missing continuous wrist views, forces, depth, and object poses prevent a precise reconstruction of the shaker’s loss or landing. Offline records are not automatically evidence of what the Planner knew.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and localization
+
+The starting views show the two movable objects on the counter and their counterparts on the shelf above. An orange round item is also present on the counter; its identity and role are unestablished, and it should not be confused with the later missing shaker (R0104–R0106; video R0004–R0005, 0–1.5 s).
+
+The Planner sampled four image regions through back-projection. All samples returned valid coordinates, with two groups around counter height and two around shelf height (R0179–R0186). This supports successful geometric sampling, but does not independently establish object identity, collision-free reachability, or placement feasibility. The Planner’s claim that all four objects were within reach was its interpretation (R0221–R0222).
+
+A historical memory file reported a successful **different-seed, reset-based attempt**. It supplied no verified trajectory for this run and cannot establish present success or explain the subsequent behavior (R0187–R0188).
+
+### 2. Bottle pickup and shelf transfer: real but incomplete progress
+
+The arm approaches the pale bottle around **4.55–7.6 s**, lifts it during roughly **9.15–13.7 s**, and carries it toward the shelf (R0007–R0013). It then remains near the shelf through approximately **16.75–22.8 s** (R0015–R0019).
+
+At **tool step 1**, the individual `rldx_arm` execution reports:
+- `obj1` grasped with contact;
+- a reported peak lift of 0.5;
+- `obj1_in_cab=true`;
+- both counterpart-proximity checks still false.
+
+The bottle therefore reached the cabinet region while still held; this was not completed placement or task success (R0108–R0110). Continuing the skill at that point had a reasonable progress-based justification, as the Planner stated (R0224).
+
+By **24.35 s**, the pale bottle is visibly resting **on its side**, between the red bottle and the shelf shaker, while the arm withdraws (R0020–R0022). Step-2 images confirm the sideways pose, and feedback reports no current grasp while retaining `obj1_in_cab=true` (R0115–R0120).
+
+**Important finding:** the bottle transfer achieved cabinet inclusion, but not the required bottle-pair proximity according to the benchmark. Sideways placement is a visible irregularity; however, the task did not explicitly require upright placement, and the evidence does not show that orientation itself caused the failed proximity check.
+
+### 3. Shaker pickup followed by prolonged stalled transport
+
+The arm returns toward the counter shaker around **30.45–35 s** and lifts it away from its original position by approximately **36.5–38.05 s** (R0024–R0029).
+
+At **step 3**, feedback identifies `obj2` as grasped, with contact and a reported peak lift of 0.352. The close-up image shows the shaker top immediately in front of the gripper. Nevertheless, `obj2_in_cab` remains false (R0122–R0127). This supports a genuine pickup rather than a wholly missed grasp.
+
+The following two executions preserve the grasp but produce no recorded placement progress:
+- **Step 4:** contact and grasp remain true; reported peak lift is only 0.006.
+- **Step 5:** contact and grasp remain true; reported peak lift is only 0.004.
+- Both objects’ counterpart-proximity checks remain false throughout (R0129–R0130, R0136–R0137).
+
+Robot-state measurements reinforce the stalled-transport diagnosis. Between steps 3 and 5, end-effector height remains near **1.32**, while its horizontal position and the base pose change (R0121, R0128, R0135). The video likewise shows a long interval of little useful arm repositioning while the shelf shifts across the view, approximately **39.55–79.1 s** (R0030–R0056). That visual interval is not an exact alignment to those steps.
+
+The Planner explicitly noticed unchanged placement checks but chose repeated full-task continuations to preserve skill continuity (R0227–R0228). Its description of the shaker as “securely held” exceeded what contact indicators and endpoint images could establish: they confirmed holding at those observations, not future grasp stability.
+
+### 4. Shaker contact loss and unsuccessful continuation
+
+The strongest defensible boundary for contact loss is **between the step-5 and step-6 observations**:
+- At step 5, the shaker is visible near the gripper and feedback reports holding.
+- At step 6, the corresponding close-up no longer shows it; contact and current grasp are false, and the gripper is nearly closed (R0136, R0140, R0142–R0147).
+
+Although step 6 still reports `grasp_detected=true` and names `obj2`, those fields do not override the explicit current-state fields `grasped=false` and `grasp_contact=false` (R0143). They may summarize an earlier detection within the execution; their precise semantics are not supplied.
+
+The available frames do **not** clearly show a falling shaker or its landing. “Lost from the grasp” is supported; “dropped onto a particular floor location” is not.
+
+The Planner recognized the loss and allowed one further arm continuation (R0229). **Step 7** ended with no detected grasp, no contact, and no improved placement predicates (R0150–R0152). Thus, this continuation did not recover the object.
+
+### 5. Re-localization and limited navigation recovery
+
+The Planner next queried low-height geometry and re-localized a shelf region (R0203–R0206). The returned floor clusters had no verified object identities. The Planner appropriately acknowledged that they did not clearly identify the missing shaker (R0230–R0231).
+
+At **step 8**, `navigate_to` targeted `[0.322, -1.956]` with tolerance **0.55**. It returned `ok=true` at a final distance of approximately **0.549**, reporting only about **0.049** movement from its own start position (R0157). This means the navigation tolerance was satisfied—not that a useful manipulation stance or shaker location had been recovered.
+
+The returned view again included the shelf objects, but all task predicates remained unchanged (R0158–R0162). The video also shows a brief return toward the shelf view around **112.6 s**, before turning away again (R0078–R0079); an exact step correspondence is unavailable.
+
+### 6. Full-body recovery moved away and did not regain contact
+
+The Planner then switched from `rldx_arm` to `rldx_skill`, explicitly intending to make base movement available for recovery (R0232).
+
+The first full-body execution, **step 9**, reported:
+- `base_clip=null`, versus 0.1 in the earlier arm calls;
+- base drift of **4.02**;
+- no grasp or contact;
+- no task-progress improvement (R0164–R0166).
+
+The base position changed from approximately `[0.853, -1.816]` at step 8 to `[4.873, -1.823]` at step 9 (R0156, R0163). This is substantial travel, not merely camera rotation. Video frames around **114.1–129.35 s** show movement away from the target shelf through the kitchen toward the toaster/refrigerator area (R0079–R0089).
+
+After recognizing this departure, the Planner issued a second full-body continuation (R0233). **Step 10** added reported drift of **0.781**, again without grasp, contact, or placement improvement (R0171–R0173). The final views face the refrigerator and adjacent floor, not the condiment shelf (R0174–R0176; video R0097–R0099, 141.5–144.55 s).
+
+The Planner then saved a report and finished with status **`stuck`** (R0215–R0218). Those reporting calls did not constitute additional physical verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Incomplete bottle placement
+
+A placement-position error is consistent with the persistent `bottles_close=false` result despite cabinet inclusion. The sideways bottle may have affected its measured position, but that mechanism is unverified. Counterevidence to a gross destination error is that it visibly rests between the intended shelf objects. Without object poses or grading thresholds, the precise geometric reason for failure remains unresolved (R0120, R0172).
+
+### Shaker transport stall and loss
+
+The sequence supports **pickup → held-but-unproductive transport → loss of grasp**, rather than initial grasp failure. Repeated contact feedback and close-up images at steps 3–5 are the key counterevidence to a missed pickup (R0122, R0126, R0133, R0140).
+
+If grasp stability deteriorated during the prolonged drift, that could explain the eventual loss. Alternatively, an unobserved release, collision, or other local control failure could have occurred. No force history or clear loss frame distinguishes these mechanisms. The low incremental lift and unchanged predicates support stalled execution, but not a specific mechanical cause.
+
+### Recovery control and Planner continuation
+
+The switch to full-body control coincided with much larger displacement and movement away from the relevant work area. Removing the reported base clip may have enabled that excursion, but it does not explain why the policy selected that direction (R0143, R0150, R0164).
+
+The Planner repeatedly favored continuation despite unchanged progress, then continued once more after recognizing the large departure. Those are observable Planner decisions, separate from the movements generated inside each VLA execution. Historical references to “required” continuations do not establish an actual requirement in the supplied task instructions (R0228, R0233).
+
+The raw records also contain `vla_desync=true` initially and after navigation, followed by false in the subsequent skill results. With no definition or internal synchronization trace, these flags do not establish desynchronization as the cause (R0178, R0208, R0212).
+
+### Tool completion versus task grading
+
+All nine VLA executions returned `ok=true` but also **`status="cap"`**, with 40 chunks and 320 applied action steps each. These are completed, capped executions—not nine successful skills or successful placements (R0108–R0171).
+
+At the final recorded step:
+- `obj1_in_cab=true`;
+- `obj2_in_cab=false`;
+- `bottles_close=false`;
+- `shakers_close=false`;
+- overall success was false (R0172–R0173).
+
+## Final synthesis
+
+This run achieved **partial bottle transfer and a genuine shaker pickup**, then stalled while holding the shaker, lost contact, and failed to recover. The bottle remained in the cabinet without satisfying its counterpart relation. Full-body recovery subsequently moved the robot far from the work area without acquiring another object.
+
+Narrowly supported avoidance measures are to distinguish cabinet inclusion from completed pairing, reassess repeated calls with unchanged placement predicates, and verify a recovery target and usable stance before allowing substantial base travel. These observations do not justify a specific grasp-force adjustment, collision fix, or guaranteed recovery procedure.

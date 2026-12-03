@@ -1,0 +1,94 @@
+# C270 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to lift the pan, dump its vegetables onto the plate, and return the pan to the stove (R0001).
+
+The supplied images show a dark, long-handled pan containing a tan, elongated food item, a pale-blue plate on the counter left of the stove, and the robot approaching from the front/right. The visible food’s exact species and the total number of vegetables cannot be established (R0104–R0106, step 0).
+
+Evidence comprises sampled video frames, step-specific camera images, robot/tool feedback, benchmark predicates, and historical Planner statements. Video seconds and tool steps have **no established exact correspondence**; the chronology below keeps them separate (R0002–R0003). Images lack sufficient depth and contact information to establish every grasp, support contact, or pouring angle. Planner descriptions are interpretations, and offline records are not automatically evidence of Planner knowledge.
+
+## Chronological process and important findings
+
+### 1. Localization and successful initial transport
+
+The Planner inspected the initial state and requested four batches of image-point back-projections before selecting the full-task skill. The projection results supplied valid coordinates, but did not independently label the points as pan, handle, vegetables, plate, or stove. Those identities were the Planner’s interpretation (R0170–R0179; R0204–R0207).
+
+Initially, grading reported `pan_on_stove=true`, `vegetable_on_plate=false`, and no robot–food contact (R0102, step 0).
+
+**Visible progress:** Around **0–6.8 s**, the gripper approaches the handle and the pan rises. By **8.15–17.65 s**, the pan moves left toward the plate, with food still inside (R0004–R0017). This is meaningful pickup and transport progress, not an immediate failure to acquire the object.
+
+**Tool-step evidence:** The first `rldx_skill` call ended with a reported grasp of `vegetable_container`, grasp contact, and base displacement of approximately 0.541 m. Step-1 images show the pan over the plate region, and grading changes `pan_on_stove` to false while `vegetable_on_plate` remains false (R0108–R0113). In this context, the grasp label is consistent with the pan; it is not evidence that the robot grasped the vegetable itself.
+
+### 2. Plate-region manipulation becomes repetitive without a transfer
+
+The Planner repeatedly issued the **same complete task instruction**, explaining that further continuation should pour the contents and return the pan (R0182–R0186; R0209–R0212). These were successive invocations of one VLA skill, not separately commanded pickup, pour, and return skills.
+
+**Visible behavior:** From approximately **19–51.5 s**, the robot repeatedly approaches, withdraws, and changes its arm/wrist configuration around the pan. The pan remains over or apparently supported in the plate region, predominantly bowl-up, with the food still visible inside. Around **52.9–56.95 s**, the gripper withdraws and the viewpoint shifts while the pan stays behind (R0018–R0046). These samples support repeated manipulation without a visible completed dump; they do not establish continuous suspension or uninterrupted grasp.
+
+**Tool feedback and grading:**
+
+- Steps **2–4** continue to report `grasped=true`, but the endpoint contact evidence is not uniform: step 2 has `grasp_contact=false` despite `grasp_detected=true` (R0115, R0122, R0129).
+- The plate and stove predicates remain false throughout these endpoints (R0116, R0123, R0130).
+- `_robot_touched_food` first becomes true at **step 3**, after being false at step 2, and remains true thereafter (R0116, R0123–R0165).
+
+The food-contact change is an important additional anomaly. It localizes the first recorded positive flag to the interval between those endpoints, **not to an exact video second**. Some images place the gripper close to the pan interior, but they do not establish the precise contacting robot part or mechanism (R0125–R0127).
+
+### 3. Release and an unsuccessful autonomous recovery
+
+At **step 5**, feedback reports an open gripper, `grasped=false`, and no grasp contact, although `grasp_detected=true` remains in the call summary. At **step 6**, even grasp detection is false and `gripper_obj_far=true` (R0136–R0144). The latter images show the pan overlapping the plate, with its food still inside (R0146–R0148).
+
+The Planner recognized release near the plate, tried another full-task invocation to recover, then acknowledged that the last two calls had ended without a grasp or successful pour (R0213–R0214).
+
+In the video, approximately **58.3–94.9 s** contains further close approaches, wrist changes, and withdrawals without a visible food transfer. At **69.15 s**, **84.05 s**, and **92.2–94.9 s**, the hand is visibly separated from the pan while the food remains in it (R0047–R0074). These observations support intermittent disengagement, but cannot distinguish deliberate release from loss of grasp in each instance.
+
+### 4. Explicit repositioning restores grasp, but not task progress
+
+After step 6, the Planner used wrist-image back-projection to identify what it called the handle at approximately **(2.640, −1.958, 0.942)**. It commanded the open gripper approximately 15 cm above that point (R0192–R0194; R0214–R0215).
+
+The `move_to` call at **step 7** reached its requested Cartesian position within approximately **5.5 mm**, with the gripper open (R0150). This establishes positioning success, **not grasp or transfer success**; all task predicates remained unchanged (R0151–R0152).
+
+The Planner then restarted the same full-task skill:
+
+- **Step 8:** Contact and grasp were reported again, and images show the pan lifted/displaced beside the exposed plate. Food remains visible in the pan (R0157–R0162).
+- **Step 9:** The next call ends with the gripper open, no grasp contact, and `grasped=false`. Both destination predicates remain false (R0164–R0169).
+
+Late video frames independently show renewed lifting/displacement around **111.15–123.4 s**, followed by lowering and separation near **127.45–128.8 s**. The pan finishes in the plate/counter region, still visibly containing food, rather than on the stove (R0086–R0099). This is consistent with the endpoint recovery-and-release sequence, without assigning those frames exact tool boundaries.
+
+### 5. Termination and grading
+
+Across **eight VLA invocations**, every call returned `ok=true` but also `status="cap"`, with 40 chunks and 320 applied action steps. None reported task success (R0108, R0115, R0122, R0129, R0136, R0143, R0157, R0164). Thus, successful tool execution meant that the bounded action call ran—not that pouring or stove return succeeded.
+
+Final grading was:
+
+- `vegetable_on_plate=false`
+- `pan_on_stove=false`
+- `_robot_touched_food=true`
+- `gripper_obj_far=true`
+- `success=false`
+
+(R0165–R0166, step 9).
+
+The Planner saved a report and finished with `status="stuck"` (R0200–R0203; R0218). Those are reporting and termination actions, not independent verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most supported failure description
+
+The robot successfully acquired and transported the pan, but **did not convert plate-region positioning into a completed dump**. It repeatedly manipulated and disengaged from the pan, eventually recovering a grasp after explicit repositioning, then releasing again without completing either remaining task requirement.
+
+### Conditional explanations
+
+- **Insufficient or ineffective pouring motion:** If the pan never reached a suitable orientation and clearance, the predominantly bowl-up poses and retained food would follow naturally. However, sampled images do not measure tilt, and cannot exclude brief unsampled rotations. Food friction, collision, or other physical resistance is not established.
+- **Unstable grasp or approach geometry:** Repeated hand withdrawals, open-gripper endpoints, and renewed grasp after repositioning are consistent with a grasp/approach problem contributing to the stall. Counterevidence is that several endpoints report valid grasps and the pan is visibly lifted. Grasp failure alone therefore does not explain the entire trajectory.
+- **Repeated skill behavior without advancing the task phase:** Reissuing the same instruction repeatedly produced similar plate-region manipulation with no predicate improvement. This supports a behavioral stall, but does not reveal the VLA’s internal phase selection or prove that history was actually preserved as the Planner claimed (R0210).
+- **Call limits:** Every invocation reached its cap. A cap may interrupt useful motion, but repeated continuations still failed, so there is no basis to conclude that one longer call would have succeeded.
+- **Food contact and grading:** The contact flag may represent an additional task violation, but the acceptance logic is unavailable. It cannot be identified as the sole reason for failure because pouring and stove return independently remained unsatisfied.
+
+The offline `vla_desync` flag is true initially and after the manual move, then false after subsequent skill calls (R0171, R0195, R0197). Without its implementation semantics, it is not evidence that desynchronization caused the failure.
+
+## Final synthesis
+
+This was **successful pickup and transport followed by persistent failure to pour**, with intermittent release, unsuccessful autonomous recovery, and one repositioning that recovered grasp but not task completion. The pan remained near/over the plate with food inside and was not returned to the stove.
+
+The narrowly supported avoidance lesson is to distinguish **grasp/positioning progress from food-transfer progress**, and not treat repeated capped calls or `ok=true` as completion. After repeated unchanged outcomes, reassessing pan support, grasp, orientation, and food location is better supported than assuming another identical continuation will finish. The evidence does not justify a particular corrected pouring angle, grip force, or physical repair.

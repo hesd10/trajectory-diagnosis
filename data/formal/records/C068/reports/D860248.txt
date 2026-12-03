@@ -1,0 +1,116 @@
+# C068 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to place **both the sponge and dishbrush on the counter next to the sink**, not inside the basin (R0001).
+
+The supplied evidence includes tool-step states and images, Planner commentary, tool results, grading feedback, and sampled frames from a 112.3-second agent-view recording. **Video seconds cannot be mapped exactly to tool steps or wall-clock times**; the chronology below keeps those references separate (R0002–R0003). Low resolution, occlusion, and missing continuous wrist/depth/contact data limit conclusions about release timing and collision mechanisms. Historical Planner statements and its final audit are interpretations, not independent verification.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and localization
+
+At step 0, the white/yellow-handled dishbrush and green/yellow sponge are on a raised shelf behind the sink. A separate orange object remains to their left; it is not a task target. The basin and adjacent draining surface are initially clear (R0104–R0106; video 0–3.55 s, R0004–R0007).
+
+The benchmark initially reports neither object near the sink nor on the required counter, with the gripper far away (R0102–R0103). These labels distinguish the target placement from merely resting on the raised shelf.
+
+The Planner inspected the scene and requested three batches of pixel back-projections. Two batches returned points around height 1.44 m, consistent with the raised target-object region; the third returned points around 1.00–1.04 m (R0172–R0177). The Planner described this as locating the objects and adjacent counter, then selected the full-task skill (R0208–R0209). However, the subsequent skill received **only the task-language prompt**, not those coordinates (R0178). Thus, any localization error cannot simply be assumed to have directly commanded the later placement.
+
+### 2. First skill execution: successful dishbrush acquisition, not placement
+
+The first `rldx_skill` invocation ended at step 1 after 40 chunks/320 applied steps, with `status: "cap"`. Its feedback reports dishbrush contact, a detected grasp, continued holding, and a peak lift of 0.207 m (R0108). The step images independently show the brush removed from the shelf and held above the sink, while the sponge remains on the shelf (R0111–R0113).
+
+The video shows the arm reaching toward the brush region and subsequently withdrawing toward the sink, approximately 3.55–18.9 s (R0007–R0020). Occlusion prevents an exact visual grasp-onset determination.
+
+This was meaningful manipulation progress, but not task completion: at step 1 both counter-placement checks and both near-sink checks remained false (R0109–R0110). The Planner chose another invocation to continue the motion history (R0211); the record establishes that decision, not whether internal skill history was actually preserved.
+
+### 3. Second execution: dishbrush reaches the basin; sponge is acquired
+
+During the next invocation, the brush ceased to be the held object and the sponge became the reported grasped object. At step 2, feedback reports sponge contact/holding and a peak lift of 0.576 m (R0115). The close image shows the sponge at the gripper, while another view shows the brush head down inside the basin (R0119–R0120).
+
+The corresponding broad video sequence shows:
+
+- descent into the basin around **18.9–23.65 s**;
+- withdrawal and a reach toward the remaining sponge around **24.8–31.9 s**;
+- the sponge no longer visible on the shelf by approximately **34.25 s** (R0020–R0033).
+
+These observations support brush transfer into the sink followed by sponge acquisition, without establishing the exact release instant.
+
+At step 2, `brush_near_sink` becomes true, but `brush_on_counter` remains false; the sponge placement checks remain false (R0116–R0117). **This is the first recorded endpoint clearly showing an incorrect placement relation**, rather than merely an unfinished grasp. The Planner acknowledged that neither placement was complete and continued the same full-task prompt (R0212).
+
+### 4. Third execution: both objects are left inside the sink
+
+The arm makes another basin-directed descent around **35.45–41.35 s**, then withdraws (R0034–R0042). At step 3, the skill reports that the sponge had been detected as grasped during execution but was no longer held or in grasp contact at the endpoint (R0122).
+
+Crucially, the step-3 image shows **the dishbrush and sponge both inside the basin**, with the sponge near the front-right interior edge (R0127). This supports the basin-placement finding independently of the Planner’s account.
+
+The grading changes to:
+
+- both objects near the sink: **true**;
+- both objects on the counter: **false**;
+- gripper far: **true**;
+- overall success: **false** (R0123–R0124).
+
+Thus, both objects were transported and released, but to the wrong supporting surface. At this boundary the base had also displaced by about 0.351 m according to skill feedback (R0122).
+
+The Planner explicitly recognized the basin placement and false counter checks, yet elected to continue the same skill in hopes of correction (R0213). This was a recovery decision made after recognizing the placement error, not an unnoticed success misclassification.
+
+### 5. Fourth and fifth executions: departure without corrective manipulation
+
+The next two full-task invocations produced no detected grasp or grasp contact. Their reported base displacements were 1.226 m and 1.143 m, respectively; neither changed any placement predicate (R0129–R0138).
+
+The video shows the robot withdrawing from the sink from roughly **46.1 s**, moving along the cabinets and peninsula, then viewing the refrigerator/stove region by approximately **69.7–75.6 s** (R0043–R0068). Step-4 and step-5 images likewise show the peninsula and refrigerator-side area rather than a renewed manipulation approach (R0132–R0141).
+
+After the fourth call, the Planner recognized that the skill had moved away without contact or placement improvement, but allowed one more identical invocation before changing strategy (R0214–R0215). That additional call did not recover either object.
+
+All five skill calls returned `ok: true` but ended at the chunk cap (R0108, R0115, R0122, R0129, R0136). **Those results establish execution completion, not successful placement or task completion.**
+
+### 6. Navigation recovery: two failed approaches
+
+At step 6, the Planner switched from the VLA skill to `navigate_to`, targeting `[4.125, -1.368]` with tolerance 0.65 (R0188; R0216). This target numerically matches the rounded horizontal coordinates from the first initial back-projection batch (R0173). It was intended as a return toward the sink; the evidence does not establish that it was a collision-free base destination.
+
+The navigation call ran 300 steps and reported:
+
+- `ok: false`, `stuck: true`;
+- movement of approximately 0.116 m;
+- remaining target distance of approximately 3.039 m (R0143).
+
+The Planner attributed the obstruction to the peninsula, then sampled visible floor and queried a low-height world map (R0217; R0190–R0193). It chose a floor-cluster waypoint near `[1.999, -2.185]` (R0194). This second navigation attempt also ran 300 steps and reported stuck, moving approximately 0.082 m and ending 0.921 m from its target (R0150).
+
+Images show the peninsula immediately beside/in front of the robot, with the sink across the kitchen (R0146–R0155). The video shows turning followed by nearly unchanged views around **83.9–94.55 s**, then another small viewpoint change around **95.7–96.9 s** (R0075–R0086). These observations support poor translational progress, but do not identify a specific collision contact.
+
+### 7. Clearing motions and termination
+
+The Planner attempted a short backward motion, refreshed floor localization, and attempted a lateral motion (R0196–R0200; R0219–R0221).
+
+Both movement tools returned `ok: true`, but their measured horizontal displacements were only approximately **8.8 mm** and **9.1 mm** (R0157, R0164). These were completed commands, not successful clearance. Final images remain nearly unchanged, consistent with the late video frames through 112.25 s (R0160–R0169; R0087–R0099).
+
+At step 9, both near-sink predicates remained true, both counter predicates remained false, and overall success remained false (R0165–R0166). The Planner saved an audit and called `finish` with status `stuck` (R0202–R0205). These are reporting actions, not a later physical verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Wrong destination, rather than failure to acquire the targets
+
+The strongest supported manipulation diagnosis is **successful acquisition and transport followed by placement inside the basin instead of on the counter**. Object-specific grasp feedback and step images support both acquisitions; R0127 establishes the incorrect final support relation.
+
+If the skill interpreted the sink itself as the destination, that could explain the repeated basin-directed transfers. Alternatively, inaccurate placement geometry or release/slip during lowering could produce the same outcome. The evidence does not expose the internal target representation or release/contact sequence, so it cannot distinguish those mechanisms conclusively.
+
+A grading-only discrepancy is less persuasive: the visible basin locations agree with the false counter checks. Exact placement thresholds nevertheless remain unspecified.
+
+### Repeated skill continuation did not implement correction
+
+The unchanged task prompt was followed by two contact-free departures after the Planner had recognized the error (R0213–R0215). If the skill had entered a withdrawal or terminal-like behavior, repeated invocation might have prolonged that behavior; alternatively, it may have been attempting unsuccessful repositioning. Neither interpretation is directly observable.
+
+What is established is narrower: **continuation did not retrieve the objects, did not improve placement, and moved the robot away from the useful work area**.
+
+### Recovery was physically ineffective; the obstruction mechanism is uncertain
+
+Nearby peninsula geometry, navigation `stuck` feedback, and negligible clearing displacement make obstruction a plausible explanation. However, visible floor points do not prove a traversable path for the whole robot. Route selection, body clearance, controller limitations, or other nearby geometry could also account for the failed motion. No force/contact evidence identifies the colliding body or exact onset of blockage.
+
+Raw results include `vla_desync` flags before skill execution and after switching to navigation, while the five skill results show that flag false (R0171, R0179–R0189). Without documented semantics, this is **not evidence that desynchronization caused either failure**.
+
+## Final synthesis
+
+The run achieved both object pickups and moved both targets near the sink, but left them **inside the basin**. The Planner recognized this, continued the same skill twice without corrective contact, then failed to regain access through two navigation attempts and two sub-centimetre clearing motions. The final `stuck` report is consistent with the recorded process, while task success remained false.
+
+Narrowly supported avoidance lessons are to distinguish **near-sink proximity from counter support**, treat contact-free departure as evidence against effective placement correction, and assess recovery by measured displacement and whole-robot clearance—not tool `ok` flags or visible floor alone. The evidence does not justify prescribing a specific release adjustment or escape maneuver.

@@ -1,0 +1,188 @@
+{
+  "case_id": "C076",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The lid started on a shelf inside an open upper cabinet, separate from the saucepan; feedback already placed the saucepan on its burner.",
+      "necessary_components": [
+        "The target lid was on the upper-cabinet shelf, not on the saucepan.",
+        "The saucepan-on-burner prerequisite was already satisfied according to task feedback."
+      ],
+      "auxiliary_evidence": [
+        "The lid is a light-colored circular object with a dark curved handle.",
+        "The initial navigation image shows the lid despite obstruction in the external camera."
+      ],
+      "importance": "Establishes that the missing operation was retrieving and placing the lid, not moving the saucepan onto the stove.",
+      "evidence": [
+        "R0106, tool step 0 navigation pixels: lid lying on the cabinet shelf.",
+        "R0102-R0103, tool step 0: saucepan_on_burner true, lid_on_saucepan false, success false.",
+        "TASK.json and R0001: requested lid placement on the saucepan."
+      ],
+      "time_scope": "Tool step 0; not equated with video frame zero.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The saucepan's burner placement was visually verified."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "The initial full-task skill attempts brought the gripper closer to the shelf lid but did not secure or remove it.",
+      "necessary_components": [
+        "Repeated initial attempts approached the lid in the cabinet.",
+        "The lid remained on the shelf rather than being carried away.",
+        "Returned feedback reported no detected grasp."
+      ],
+      "auxiliary_evidence": [
+        "Both initial calls ended at their execution cap.",
+        "The lid occupies more of the wrist image at step 2 than at step 1."
+      ],
+      "importance": "Separates genuine approach progress from successful acquisition and explains why corrective motions followed.",
+      "evidence": [
+        "R0112 and R0119, wrist pixels at steps 1-2: increasingly close views of the shelf lid.",
+        "R0108 and R0115: full-task skill calls returned without detected grasp or grasp contact.",
+        "R0109-R0110 and R0116-R0117: placement and success remained false."
+      ],
+      "time_scope": "Tool steps 1-2, before the first explicit approach correction; exact video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A capped call or positive peak_lift value proves that the lid was lifted.",
+        "Endpoint no-contact feedback proves there was never transient contact."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "Two depth-grounded approach corrections failed to rescue acquisition: first a raised approach, then a closer approach with the gripper reopened.",
+      "necessary_components": [
+        "After the initial failures, lid-surface depth samples were followed by raising the gripper above the lid.",
+        "Subsequent retries withdrew and closed without acquiring the lid.",
+        "Later handle-targeted depth samples were followed by a closer, open-gripper approach.",
+        "Retries after that second correction still left the lid on the shelf."
+      ],
+      "auxiliary_evidence": [
+        "Surface samples were near height 1.427; handle samples were near 1.452.",
+        "The first correction raised the end effector by roughly 7 cm.",
+        "Exact query counts, coordinates and finger-joint values verify the sequence but are not required."
+      ],
+      "importance": "Shows that the robot attempted distinct, ordered recoveries rather than merely repeating an unchanged action.",
+      "evidence": [
+        "R0209 and R0122, with R0119/R0126 wrist pixels: surface sampling followed by the raised approach at step 3.",
+        "R0129/R0136 and R0133/R0140: step 4 withdrawal and step 5 closed fingers, with the lid remaining separate.",
+        "R0217 and R0143, with R0140/R0147: handle sampling followed by a nearer open-gripper pose at step 6.",
+        "R0150/R0157 and R0154/R0161: subsequent retries did not acquire the lid."
+      ],
+      "time_scope": "Tool steps 3-8; depth queries at stream lines 268 and 417 precede their respective corrections. Video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The depth samples establish a calibration fault or an incorrect object identity.",
+        "Reaching the commanded approach pose establishes successful grasping."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "A scripted fallback grasp aimed at the measured lid handle also failed to retrieve the lid.",
+      "necessary_components": [
+        "The fallback followed the unsuccessful skill retries and used a fresh handle location.",
+        "It ended with the gripper nearly closed and raised, while the lid remained on the shelf."
+      ],
+      "auxiliary_evidence": [
+        "The grasp target was approximately (0.472, -0.202, 1.452).",
+        "The command returned ok, but did not return a successful-object-grasp confirmation."
+      ],
+      "importance": "Identifies the change to a different acquisition procedure and establishes that its completed motion was not a successful recovery.",
+      "evidence": [
+        "R0225 and R0227: fresh wrist-depth target followed by scripted_grasp and its raised, nearly closed endpoint.",
+        "R0168-R0169, step 9 wrist/navigation pixels: lid remains at the shelf beneath the robot.",
+        "R0175, step 10 wrist pixels after withdrawal: the lid is still clearly separate on the shelf."
+      ],
+      "time_scope": "Tool step 9, with step 10 providing subsequent visual confirmation; stream lines 562-636. Exact contact timing and video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The fallback's ok return means the lid was grasped.",
+        "The record proves a particular collision or reach-limit mechanism."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "LOCAL",
+      "core_event": "After the fallback failed, the robot opened and retracted the gripper, then made a lateral base adjustment that produced only a tiny stance change.",
+      "necessary_components": [
+        "Open-gripper withdrawal from the shelf preceded the base adjustment.",
+        "The base moved only slightly, leaving the viewing geometry largely unchanged."
+      ],
+      "auxiliary_evidence": [
+        "The withdrawal was about 20 cm in negative world y.",
+        "Reported base displacement was approximately 7 mm, supporting the qualitative assessment of a minimal stance change.",
+        "A fresh wrist-depth query followed the adjustment."
+      ],
+      "importance": "Preserves the attempted stance recovery and its limited effect without mistaking command parameters for achieved displacement.",
+      "evidence": [
+        "R0229: open-gripper retreat at tool step 10.",
+        "R0231: lateral base command at step 11 and small measured displacement.",
+        "R0175/R0182 wrist pixels: broadly similar shelf-and-lid views before and after the base adjustment.",
+        "R0233: subsequent depth query."
+      ],
+      "time_scope": "Tool steps 10-11 and stream lines 636-710, after the scripted fallback and before the final skill mode change; video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The lateral command parameter establishes a 20 cm base translation.",
+        "The small movement proves that a physical obstacle blocked the base."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "MAIN",
+      "core_event": "Final arm-limited skill retries also failed, and the execution finished as stuck without placing the lid on the saucepan.",
+      "necessary_components": [
+        "After the stance adjustment, control changed to arm-limited full-task retries.",
+        "These retries did not acquire the lid; final images still show it on the cabinet shelf.",
+        "Final feedback reported unsuccessful lid placement while retaining the saucepan-on-burner prerequisite.",
+        "The execution explicitly finished with status stuck."
+      ],
+      "auxiliary_evidence": [
+        "Two final arm-limited calls ended at their caps without detected grasp contact.",
+        "Final feedback also reported the gripper far from the task objects.",
+        "The final environment return had not itself marked robocasa_terminated true."
+      ],
+      "importance": "Captures the last recovery strategy, the unchanged object outcome and the actual termination status.",
+      "evidence": [
+        "R0235/R0237: arm-limited calls at steps 12-13, no detected grasp, success false, lid_on_saucepan false and saucepan_on_burner true.",
+        "R0189/R0196/R0197: final wrist/navigation pixels show the lid remaining on the shelf.",
+        "R0240-R0241, stream line 816: finish command and acknowledgement with status stuck."
+      ],
+      "time_scope": "Tool steps 12-13, followed by finish at stream line 816. Final video sample is 136.8 s, but its exact tool-step mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The lid was transported to or seated on the saucepan.",
+        "The task completed successfully.",
+        "The final saucepan position was established from pixels."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json; supplied task and alignment metadata R0001-R0003.",
+    "Read_records inspection: R0102, R0103, R0108, R0115, R0122, R0129, R0136, R0143, R0150, R0157, R0209, R0217, R0225, R0227, R0229, R0231, R0233, R0235, R0237, R0240 and R0241; associated motion/progress records were also supplied in the original index.",
+    "Original state pixels: R0104, R0105, R0106, R0111, R0112, R0119, R0126, R0133, R0140, R0147, R0154, R0161, R0167, R0168, R0169, R0175, R0182, R0189, R0196 and R0197.",
+    "Original video frames: 0, 173, 346, 547, 749, 950, 1152, 1354, 1555, 1757, 1930, 1987, 2016, 2045, 2074, 2102, 2131, 2160, 2275, 2448, 2621 and 2736."
+  ],
+  "limitations": [
+    "Video was sampled, not inspected frame by frame. The cabinet door and robot obscure the shelf interaction in the inspected external-camera frames; wrist/navigation snapshots provide the clearer object evidence.",
+    "The precise physical cause of the unsuccessful grasps is UNRESOLVED. The evidence does not select collision, reach limitation, calibration error or controller behavior as the cause.",
+    "Saucepan-on-burner and formal completion claims are feedback-based, not visual confirmation of the saucepan or water boiling.",
+    "Video PTS, tool steps and stream lines are separate clocks with unknown exact alignment. Offline records were not automatically treated as Planner knowledge.",
+    "Continuous wrist video, continuous depth, contact forces and a precise 3D scene graph are unavailable. Endpoint feedback does not resolve all intervening contacts.",
+    "Historical robot self-assessments and embedded memory text were not used as authority for physical events. No causal interpretation was assigned to vla_desync."
+  ],
+  "protocol_issues": []
+}

@@ -1,0 +1,165 @@
+{
+  "case_id": "C270",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot lifts the loaded pan from the stove and moves it over the plate on the counter to the stove's left.",
+      "necessary_components": [
+        "The task pan initially contains visible food and is on the stove; the separate plate is initially empty.",
+        "The robot lifts and transports the pan toward and above that plate, rather than transferring the food itself."
+      ],
+      "auxiliary_evidence": [
+        "The base shifts toward the plate during transport.",
+        "Step 1 reports a grasp of vegetable_container and no longer reports the pan on the stove."
+      ],
+      "importance": "Establishes successful pickup and transport before the execution stalls at emptying the pan.",
+      "evidence": [
+        "R0104-R0106: initial pan, food, stove and separate plate.",
+        "R0007-R0017, video frames 81-353: approach, lift and movement toward the left-side plate.",
+        "R0111-R0112: pan held above the plate at tool step 1.",
+        "R0181, stream line 149: grasp feedback and pan-off-stove progress."
+      ],
+      "time_scope": "Initial tool state 0 through returned state 1; visually, approach and transport occur within approximately 0-17.65 video seconds. Exact video/tool-step mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": []
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "Repeated manipulation near the plate fails to produce a visible dump: the pan remains predominantly bowl-up and the visible food stays inside it.",
+      "necessary_components": [
+        "After transport, the robot repeatedly adjusts the pan and its approach near or over the plate rather than completing the transfer.",
+        "The viewed movements are predominantly small lifts, lowering and reorientation with the bowl facing upward, not an observed effective dumping motion.",
+        "The visible task food remains in the pan during this unsuccessful phase."
+      ],
+      "auxiliary_evidence": [
+        "Repeated full-task skill calls return at their execution cap.",
+        "The plate condition remains unsatisfied at returned states 2-6.",
+        "The base also repositions during the continued attempts."
+      ],
+      "importance": "Distinguishes prolonged unsuccessful emptying attempts from either successful pouring or failure to pick up the pan at all.",
+      "evidence": [
+        "R0017-R0075, video frames 353-1925: repeated approaches and adjustments with food remaining visible in the upward-facing pan.",
+        "R0118-R0119, R0125-R0126, R0132-R0133 and R0139-R0140: intermediate agent and wrist views retain food in the pan.",
+        "R0183, R0185, R0187, R0189 and R0191: repeated commands and unsatisfied plate feedback."
+      ],
+      "time_scope": "Pre-intervention continuation, tool steps 2-6; independently observed unsuccessful manipulation spans approximately 17.65-96.25 video seconds. Exact alignment of individual calls to video frames is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The pan was continuously held throughout this phase.",
+        "The robot fully inverted the pan but the food was physically stuck.",
+        "Insufficient tilt is established as the physical cause of failure."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "The task feedback begins reporting robot-food contact during the continued attempts and retains that indication thereafter.",
+      "necessary_components": [
+        "Food-contact feedback changes from not reported at step 2 to reported at step 3.",
+        "The indication remains present through the final returned state.",
+        "This is a feedback-level observation, not a visually established contact mechanism."
+      ],
+      "auxiliary_evidence": [
+        "The relevant field is _robot_touched_food.",
+        "Step 3 images show the gripper close to the pan but do not resolve the precise food-contact event."
+      ],
+      "importance": "Preserves a meaningful handling anomaly without incorrectly making it the proven cause of task failure.",
+      "evidence": [
+        "R0183, stream line 210: food-contact marker is false at step 2.",
+        "R0185, stream line 248: marker is true at step 3.",
+        "R0187, R0189, R0191, R0195, R0197 and R0199: indication persists.",
+        "R0125-R0126: inspected views do not establish the exact physical contact."
+      ],
+      "time_scope": "First recorded transition between tool steps 2 and 3, persisting through step 9. The contact's video time is unresolved.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A particular finger is proven to touch the food at a particular video instant.",
+        "Food contact is proven to cause formal rejection."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "After grasp loss and an unsuccessful automatic recovery attempt, a wrist-guided open-gripper reposition above the pan handle precedes successful regrasp and lifting.",
+      "necessary_components": [
+        "Steps 5 and 6 end without a pan grasp; continuing the same task skill at step 6 does not recover it.",
+        "The robot uses fresh wrist-view handle localization and moves the open gripper to an approach position above that handle.",
+        "The reposition itself does not grasp the pan; the subsequent full-task skill at step 8 recovers the grasp and lifts it."
+      ],
+      "auxiliary_evidence": [
+        "The approach target is approximately 15 cm above the localized handle, and the move returns close to its target.",
+        "The raw vla_desync flag is false at step 6, true after the step-7 move, and false after step 8; this does not establish an internal reset mechanism.",
+        "The feedback identifies the recovered object as vegetable_container."
+      ],
+      "importance": "Explains the concrete recovery intervention and its limited success: pan handling resumes, but task completion has not yet followed.",
+      "evidence": [
+        "R0189 and R0191: steps 5-6 report no current grasp; step 6 also reports no detected grasp.",
+        "R0146-R0147: pan remains near and visually overlapping the plate while the gripper is separate.",
+        "R0193, stream line 403, with R0147: fresh wrist localization on the handle region.",
+        "R0195, stream line 445, and R0153-R0154: completed open-gripper approach above the localized handle.",
+        "R0197 and R0160-R0161: recovered pan grasp and raised pan at step 8.",
+        "R0085-R0088: later visible re-lift separates the pan from its prior plate-overlapping position."
+      ],
+      "time_scope": "Tool steps 5-8, stream lines 322-474; the direct reposition is step 7. Independently, the later visible re-lift occurs around 109.8-113.9 video seconds. Exact clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The reposition alone grasps the pan.",
+        "The flag changes prove a specific motion-history reset or explain why regrasp succeeds."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "The recovered attempt ends with another release, leaving visible food in the pan near the plate rather than returning the pan to the stove; the execution finishes stuck and unsuccessful.",
+      "necessary_components": [
+        "Following the recovered grasp, the pan is again no longer held and the gripper withdraws.",
+        "The final pan is bowl-up near and visually overlapping the plate, off the stove, with visible food still inside.",
+        "Final feedback reports neither the vegetable-on-plate condition nor the pan-on-stove condition satisfied, and success remains false.",
+        "The controller explicitly finishes with status stuck."
+      ],
+      "auxiliary_evidence": [
+        "The final skill still reports an earlier detected grasp despite reporting no current grasp.",
+        "The final environment response does not report automatic environment termination."
+      ],
+      "importance": "Preserves the failed outcome of the recovery and distinguishes transporting the pan onto the plate area from actually serving its contents and returning it.",
+      "evidence": [
+        "R0093-R0099 and decoded video frames 2540, 2550, 2560, 2570 and 2576: final lowering and gripper separation, with the food-bearing pan remaining by the plate.",
+        "R0167-R0168: final agent and wrist views show food inside the pan and the pan away from the stove.",
+        "R0199, stream line 503: no current grasp, both destination conditions unsatisfied and success false.",
+        "R0202-R0203, stream line 554: explicit finish status stuck; the narrative summary is not used as independent physical evidence."
+      ],
+      "time_scope": "Tool step 9 and subsequent finish at stream line 554. Final visible release is bracketed within approximately 127.0-128.8 video seconds; exact video/tool alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Pan-plate overlap proves that the food was deposited on the plate.",
+        "The exact physical support or contact geometry beneath the released pan is established."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json, read completely.",
+    "Supplied original record index and payloads R0001-R0219; historical robot narration treated as claims, not ground truth.",
+    "Original pixels for every indexed video image R0004-R0099.",
+    "Original agent and wrist images at every tool step 0-9: R0104-R0105, R0111-R0112, R0118-R0119, R0125-R0126, R0132-R0133, R0139-R0140, R0146-R0147, R0153-R0154, R0160-R0161 and R0167-R0168; initial navigation image R0106.",
+    "Additional original video frames 2540, 2550, 2560, 2570 and 2576.",
+    "Raw records additionally retrieved: R0171, R0181, R0183, R0185, R0187, R0189, R0191, R0193, R0195, R0197, R0199 and R0203."
+  ],
+  "limitations": [
+    "Video PTS, tool steps and stream/wall-clock times cannot be exactly aligned.",
+    "The indexed video samples and supplementary final frames are not an inspection of every video frame; brief occluded events and exact release instants remain uncertain.",
+    "Low-resolution views and missing continuous depth/contact forces limit conclusions about physical support, precise grasp contacts and the cause of unsuccessful emptying.",
+    "Food identity is required only as the visible task contents of the tracked pan; no specific vegetable species or model identity is established.",
+    "Food-contact feedback is confirmed as a recorded transition, while its precise physical mechanism remains unresolved.",
+    "Benchmark feedback and raw flags are distinguished from pixel observations and are not automatically treated as Planner knowledge."
+  ],
+  "protocol_issues": []
+}

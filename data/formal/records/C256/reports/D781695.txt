@@ -1,0 +1,111 @@
+# C256 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to gather **four empty soda cans and cluster them next to the stove** (R0001). The record supports an early interaction with one purple can, followed by repeated refrigerator-directed behavior and an unsuccessful attempt to redirect the robot.
+
+Evidence comprises sampled video frames, tool-step images, robot states, tool feedback, and historical Planner commentary. Video seconds and tool steps are **not exactly aligned**; they are cited separately below (R0002–R0003). The first video frame is not guaranteed to be the reset state. Missing continuous depth, contact forces, full object trajectories, and continuous wrist views prevent firm conclusions about grasp mechanics or the locations of all four cans.
+
+Planner statements are evidence of its interpretation—not independent confirmation. Offline diagnostic fields likewise are not automatically evidence of what the Planner knew.
+
+## Chronological process and findings
+
+### 1. Initial observation and stove localization
+
+At step 0, the robot faces the cooktop and adjacent counter. No can is clearly visible in the supplied initial views; this does not establish that none was nearby or occluded (R0104–R0106; video R0004, 0.0 s).
+
+The Planner identified the task and chose to delegate searching and collection to the full-body policy. It back-projected four image points and interpreted their median, approximately `(4.196, −0.289, 0.923)`, as a stove location (R0186–R0187, R0224–R0225). The projection returned valid geometry; semantic identification of that geometry as the stove came from the Planner.
+
+Initial grading was unsuccessful: `close_to_stove=false`, `cluster_ok=false`, and `success=false` (R0102–R0103).
+
+### 2. Early can interaction: limited physical progress, not four-can completion
+
+The first VLA invocation used the complete, unchanged task instruction. At step 1 it returned:
+
+- `grasp_detected=true`, with `grasp_obj="can1"`;
+- terminal `grasped=false` and `grasp_contact=false`;
+- `status="cap"` after 320 action steps, with `ok=true` (R0108).
+
+The video shows a purple can close beneath the gripper around **9.25–15.4 s**. By **16.95–20.05 s**, it is visibly upright on the counter immediately to the right of the cooktop while the arm withdraws (R0010–R0017). Step-1 images independently confirm that countertop configuration (R0111–R0112).
+
+Together, these observations support an early manipulation and apparent set-down of one can. They do **not** establish its original location, transport distance, or exact release mechanism. Associating the visible purple can with the tool’s `can1` label is plausible, but no independent object-ID overlay establishes that correspondence.
+
+The Planner treated this as reason to preserve policy continuity (R0227). That decision had some grounding: there was a can-specific detection and a useful visible configuration change. Nevertheless, task grading remained false and unchanged (R0109–R0110).
+
+### 3. First departure toward the refrigerator
+
+At steps 2–3, the same full-task skill continued, but the robot moved away from the stove-facing stance toward the refrigerator. Reported base displacement was 0.619 and 0.231 respectively; neither call reported a detected grasp or terminal grasp contact (R0115, R0122). Returned images show the refrigerator still closed (R0118–R0127).
+
+In video, the viewpoint turns from the can and stove toward the refrigerator around **20–34 s**, then remains refrigerator-facing through approximately **47.75 s** (R0017–R0035). The purple can remains upright beside the stove in intervening views (R0018, R0021–R0023).
+
+Initially, the Planner interpreted this departure as searching the kitchen (R0228). After two calls without can contact or grading improvement, it explicitly recognized the lack of progress and chose to change the stance (R0229). Thus the initial continuation was not entirely blind repetition, but the search interpretation was never substantiated by finding another can.
+
+### 4. A real but temporary recovery: turn, re-localization, and approach
+
+The Planner queried low-height map geometry, commanded a small turn, localized what it identified as the purple can, and navigated toward that location (R0196–R0205).
+
+The turn changed the base pose and exposed the can in the returned view (step 4: R0129, R0132). Navigation then reached a reported distance of **0.567**, within its requested **0.6 tolerance**, and returned `ok=true` (step 5: R0136). Step-5 images clearly show the upright can beside the cooktop (R0139–R0141). A subsequent projection returned coordinates close to the preceding estimate (R0201, R0205).
+
+This was successful **viewpoint and approach recovery**, not successful can collection. Navigation tolerance alone did not prove a collision-free, grasp-ready arm configuration. The Planner’s statement that the robot was now “within reach” was an interpretation, not a demonstrated grasp result (R0233–R0234).
+
+The video also shows a return toward the stove and visible can around **49.3–58.55 s** (R0036–R0042), without requiring an exact correspondence to these tool steps.
+
+### 5. Recurrent refrigerator behavior despite the recovery
+
+After the approach, step 6 again invoked the unchanged full-task skill. It displaced the base by 0.676, returned no detected grasp, and ended refrigerator-facing (R0143, R0146–R0148). The Planner recognized that the policy had again moved toward the refrigerator without contact, but chose another continuation (R0235).
+
+At step 7, feedback became superficially more positive: `grasp_detected=true`, `grasped=true`, and `held_apart=true`. However, `grasp_obj=null` and `grasp_contact=false` (R0150). Images place the gripper at the refrigerator handle, not around a can (R0153–R0155). The Planner correctly interpreted the interaction as handle engagement and continued it (R0236).
+
+Step 8 ended with the gripper withdrawn and the door still visibly closed; grasp-related flags were again false (R0157, R0160–R0162). The Planner acknowledged that neither the refrigerator nor a can had moved, yet continued once more in the hope that the policy would leave the area (R0237).
+
+The video supports repeated approach-and-withdrawal motions at the handle: an approach around **75.5–83.2 s**, withdrawal by **86.25–89.35 s**, and another approach around **104.75–110.9 s** (R0053–R0062, R0072–R0076). No can transport is visible during these interactions.
+
+### 6. Door opening, continued local activity, and termination
+
+At step 9, images show the refrigerator’s right-hand door open (R0167–R0169), despite terminal feedback reporting no detected grasp or grasp contact (R0164). In the sampled video, opening becomes clearly visible around **112.45 s**, with the door swinging farther outward by **115.55 s** (R0077–R0079).
+
+This is genuine physical fixture progress—but not established progress toward recycling the cans. The exposed shelves appear empty in the available views; that does not prove every refrigerator compartment was empty (R0176, R0183).
+
+The Planner continued because the door had opened, and then continued again despite noting empty visible shelves and unchanged can-clustering feedback (R0238–R0239). Steps 10–11 produced further arm motion near the open door, with very little base displacement and no reported can grasp (R0171, R0178). Video frames from **120.15–146.35 s** show continuing local arm repositioning, not retrieval or departure carrying a can (R0082–R0099).
+
+Finally, the Planner recorded the run as unsuccessful and called `finish(status="stuck")` (R0218–R0221, R0240). This agrees with final `success=false`; it is not a separate verification stage (R0180).
+
+## Explanations, competing evidence, and unresolved issues
+
+### The dominant failure was persistent refrigerator-directed behavior
+
+The strongest process explanation is that the skill repeatedly selected refrigerator interaction instead of completing can collection. This happened both before and after a perception-grounded return to the visible can (R0118, R0139, R0146).
+
+**Conditional explanations:** the policy may have treated the refrigerator as a likely search location, or its learned behavior may have favored a familiar handle-opening sequence. Neither internal mechanism is recorded. Searching the refrigerator was not inherently impossible to justify while three cans remained unlocalized, but repeated handle work without discovering a can increasingly lacked task-relevant support.
+
+### Planner continuation amplified the deviation
+
+Early continuation after the can interaction had supporting evidence. Later continuation increasingly relied on **generic activity or fixture change**, rather than a verified connection to the four-can objective (R0227 versus R0236–R0239).
+
+The historical memory text encouraged preserving productive continuity and recognizing fixture progress, while also cautioning against indefinite no-contact repetition (R0189). The Planner’s choices resemble those principles, but the record does not establish that this text caused the decisions. The narrower supported finding is that refrigerator engagement became sufficient justification to continue even when can-specific progress remained absent.
+
+### Tool completion and grasp flags were not task success
+
+There were **nine invocations of the same VLA skill**, each using the complete task prompt and each ending at its 40-chunk, 320-step cap with `ok=true` (R0108, R0115, R0122, R0143, R0150, R0157, R0164, R0171, R0178). These fields establish execution and budget exhaustion—not successful subgoal completion.
+
+The feedback also requires contextual interpretation:
+
+- Step 1 detected `can1` but ended without a retained grasp.
+- Step 7 reported a grasp-like state without an object identity, while images showed handle engagement.
+- Step 9 visibly opened the door despite negative terminal contact flags.
+
+Consequently, terminal flags cannot reconstruct all contacts within a call. Nor does the undefined `peak_lift` metric prove that a can was lifted.
+
+### Unchanged grading does not prove that every can was stationary
+
+Across steps 0–11, the supplied progress fields repeat `i=3`, `d_stove=4.5373`, `min_d=2.2222`, and false proximity/clustering predicates (R0102–R0179). This strongly establishes **no recorded grading improvement**.
+
+However, the evaluator’s aggregation and index semantics are not supplied. These values cannot safely be interpreted as per-object trajectories or proof that the early visible can manipulation did nothing. The other three cans’ identities, locations, and final states remain unverified.
+
+Offline `vla_desync` fields change around initialization and analytic movement, then return false during VLA calls (R0185, R0199, R0203, R0207). Without their operational definition, they do not establish a synchronization defect or explain the repeated refrigerator behavior.
+
+## Final synthesis
+
+The run achieved limited early can manipulation and a successful local re-approach, but neither developed into gathering all four cans. The persistent failure was a return to refrigerator interaction, followed by repeated continuation of that behavior until the robot stalled at the open door. Final grading remained unsuccessful.
+
+The narrowly supported avoidance lesson is to distinguish **can-specific progress** from generic grasp signals, successful navigation, and unrelated fixture motion. After recurrence following re-approach, further continuation needed stronger evidence connecting the refrigerator interaction to a remaining can. The record does not support a specific grasp adjustment, recovery trajectory, or location for the missing cans.

@@ -1,0 +1,145 @@
+{
+  "case_id": "C016",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The arm descended toward the stove's front controls and repeatedly worked beside the timer dial, rather than establishing an adjustment of the kettle's burner control.",
+      "necessary_components": [
+        "The task kettle was on the front-right burner and remained there in the inspected views.",
+        "The arm moved from above the cooktop down to the front control panel.",
+        "The initial arm-skill attempts stayed around the timer-labelled dial, distinct from the target burner heat control."
+      ],
+      "auxiliary_evidence": [
+        "The burner beneath the kettle appeared red.",
+        "Three arm-skill calls used the unchanged task prompt and returned capped execution status.",
+        "Wrist images identify the dial through its TIME label and numbered scale."
+      ],
+      "importance": "Identifies the actual interaction location and explains why reaching a stove control was not equivalent to reaching the task-relevant control.",
+      "evidence": [
+        "R0104-R0106: initial kettle and robot placement.",
+        "R0111-R0113, R0118-R0120, R0125-R0127: arm beside the front panel, timer-centred wrist views, and kettle still on its burner.",
+        "R0158, R0160, R0162: repeated arm-skill execution.",
+        "Original video frames 0, 20, 30, 40, 50, 60: downward approach; sampled frames 120-960: continued local arm motion near the panel."
+      ],
+      "time_scope": "Tool steps 0-3. Video independently shows the approach around 0-3 seconds and continued panel-area activity in inspected samples through 48 seconds; exact video-to-step mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The robot definitely grasped or rotated the target burner knob.",
+        "Changes in wrist-camera orientation alone prove timer rotation."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "BOUNDARY",
+      "core_event": "The first arm call reported a grasp-positive indication without contact or object confirmation; subsequent arm calls no longer reported that indication.",
+      "necessary_components": [
+        "The first returned action state indicated a grasp while simultaneously reporting no grasp contact and no identified grasped object.",
+        "The following arm-call returns were grasp-negative.",
+        "These reports do not establish a sustained physical grasp of the target burner control."
+      ],
+      "auxiliary_evidence": [
+        "At step 1, grasped and grasp_detected were true, grasp_contact was false, and grasp_obj was null.",
+        "At steps 2-3, grasped and grasp_detected were false.",
+        "R0180 records the controller's stated intention to continue an apparent contact attempt."
+      ],
+      "importance": "Prevents a transient grasp flag from being mistaken for successful target engagement or its later disappearance from being treated as a proven slip.",
+      "evidence": [
+        "R0158: mixed grasp-related feedback at tool step 1.",
+        "R0160 and R0162: subsequent negative grasp feedback.",
+        "R0112, R0119, R0126: timer-centred wrist pixels, not visual confirmation of a secure target-burner grasp.",
+        "R0180: contemporary controller interpretation, used only as evidence of its stated reasoning."
+      ],
+      "time_scope": "Tool steps 1-3; controller statement at stream line 224. Physical contact timing cannot be aligned precisely to video.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The feedback fields necessarily share one physical definition.",
+        "A secure grasp, slip, collision, or sensor malfunction is established by these flags."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "Recovery consisted of re-localizing the timer area, attempting a withdrawal that fell substantially short, and switching to a full-body skill whose retries still ended near the same controls.",
+      "necessary_components": [
+        "After the initial unsuccessful arm attempts, the controller recognized the timer location and re-localized it.",
+        "It then commanded a short retreat away from the stove, but the movement failed to reach its target and left the arm near the panel.",
+        "After that shortfall, it switched from arm-limited execution to the full-body skill and continued it.",
+        "The later wrist views still centred on the timer/control area, so the recovery did not establish a successful retargeting."
+      ],
+      "auxiliary_evidence": [
+        "The requested retreat was 12 cm along negative world y; the returned remaining distance was approximately 10.8 cm.",
+        "The withdrawal returned ok=false.",
+        "The later skill calls returned capped status with no detected grasp contact.",
+        "The recorded vla_desync flag changed from false at step 3 to true at step 4 and back to false at step 5; its implementation meaning is not required."
+      ],
+      "importance": "Distinguishes an attempted but ineffective recovery from either uninterrupted repetition or a successful withdrawal and fresh alignment.",
+      "evidence": [
+        "R0182-R0183: stated timer recognition, re-localization, and intended retreat direction.",
+        "R0164: wrist back-projection after tool step 3.",
+        "R0162 and R0166: pre/post poses and withdrawal shortfall.",
+        "R0126 and R0133: timer remains close in wrist views before and after withdrawal.",
+        "R0184-R0185 and R0168/R0170: switch to full-body execution and continuation.",
+        "R0140 and R0147: later wrist views remain at the timer and adjacent control."
+      ],
+      "time_scope": "After tool step 3 through step 6; stream lines 314-435. Exact correspondence to the mid-to-late video motion is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The commanded retreat distance was actually achieved.",
+        "The arm was definitively mechanically jammed or constrained by a particular collision.",
+        "The vla_desync flag proves a specific internal reset mechanism or physical failure cause."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "The target burner setting remained above the low-heat range at every recorded checkpoint, and the execution ended as stuck without task success.",
+      "necessary_components": [
+        "The initial target burner setting was above the required low range.",
+        "Every returned task-progress state, including after recovery and at the final step, retained that same above-low setting.",
+        "Low heat and task success were never reported as achieved.",
+        "The controller explicitly finished with status stuck."
+      ],
+      "auxiliary_evidence": [
+        "The reported knob value was 2.0755 throughout steps 0-6; the low range was 0.35-1.3963.",
+        "The last environment return had success=false and robocasa_terminated=false; the subsequent finish result reported stuck.",
+        "Final inspected pixels still showed the kettle on the red front-right burner."
+      ],
+      "importance": "Supplies the overall outcome and distinguishes formal task failure from merely uncertain visual evidence or a capped individual action call.",
+      "evidence": [
+        "R0150, R0158, R0160, R0162, R0166, R0168, R0170: unchanged target-setting feedback and unsuccessful task state across all recorded checkpoints.",
+        "R0173-R0174, stream line 494: explicit stuck finish.",
+        "R0146-R0148 and original video frame 1688 at 84.4 seconds: final visible kettle and stove arrangement."
+      ],
+      "time_scope": "Task-progress checkpoints at tool steps 0-6, followed by finish at stream line 494. Final video frame is 84.4 seconds; its exact mapping to finish is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The kettle's actual temperature was measured.",
+        "The red burner appearance alone proves its numerical setting.",
+        "The environment terminated successfully."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json, read completely.",
+    "Supplied original task, alignment, state, action, and controller-text records; historical memory content was not used as authority.",
+    "Tool-read raw records R0150, R0154, R0156, R0158, R0160, R0162, R0164, R0166, R0168, R0170, R0173, R0174 and controller statements R0180-R0185.",
+    "Original state-image pixels: R0104-R0106, R0111-R0113, R0118-R0120, R0125-R0127, R0132-R0134, R0139-R0141, R0146-R0148.",
+    "Original video metadata and decoded frames: 0, 20, 25, 30, 40, 50, 60, 120, 160, 200, 240, 320, 400, 480, 560, 640, 720, 800, 880, 960, 1000, 1040, 1080, 1120, 1160, 1200, 1240, 1280, 1320, 1360, 1440, 1480, 1520, 1600, 1640, 1688."
+  ],
+  "limitations": [
+    "Video, tool steps, and stream/wall-clock records have no exact recorded alignment; frame zero is not certified as the reset state.",
+    "Video inspection was sampled, supplemented by every recorded multi-camera state image, not exhaustive frame-by-frame inspection.",
+    "Actual contact, secure grasp, timer rotation, and the physical cause of the withdrawal shortfall remain unresolved. No contact-force data or continuous wrist video establishes them.",
+    "Task-setting and success conclusions rely on recorded feedback, not direct temperature measurement or pixel-only verification.",
+    "Back-projection returns alone do not prove object identity or establish a causal explanation for the wrong-control approach.",
+    "Historical controller interpretations were used for stated intent and finish status, not accepted as independent physical ground truth."
+  ],
+  "protocol_issues": []
+}

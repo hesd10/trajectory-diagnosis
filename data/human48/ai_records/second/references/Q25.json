@@ -1,0 +1,371 @@
+{
+  "case_id": "Q25",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The requested transfer began with the tongs lying in an already-open drawer below the destination counter.",
+      "necessary_components": [
+        "Tongs are the target, the drawer is the source, and the counter is the destination.",
+        "The initial drawer interior and tongs are exposed; opening the drawer was not initially required."
+      ],
+      "auxiliary_evidence": [
+        "Video frame 0 independently shows the same configuration but is not certified as the reset state."
+      ],
+      "importance": "Establishes the starting access and object relationships needed to understand the later loss of access.",
+      "evidence": [
+        "TASK.json and R0001: requested transfer.",
+        "R0104–R0105, step 0: inspected agent and wrist pixels show the tongs inside the open drawer.",
+        "R0004, video frame 0: corroborating configuration."
+      ],
+      "time_scope": "Tool step 0; independent video observation at 0 s. Exact cross-domain mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F01"
+      ],
+      "unsupported_interpretations": []
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "The first arm attempt lowered the hand into the open drawer area but ended without a reported grasp.",
+      "necessary_components": [
+        "The hand approaches the exposed drawer from its raised starting pose.",
+        "The first arm-call endpoint leaves the drawer open and reports no grasp."
+      ],
+      "auxiliary_evidence": [
+        "Before execution, intended object/destination localization used two back-projection batches, each returning four valid samples, with median heights near 0.761 and 0.924 m.",
+        "The rldx_arm call used the original transfer instruction.",
+        "The return reports status=cap and negative grasp-detection, contact, and retained-grasp fields."
+      ],
+      "importance": "Distinguishes approach progress from pickup success; the localization counts and coordinates do not independently establish a consequential event.",
+      "evidence": [
+        "R0193–R0197, stream lines 95, 97 and 141: localization requests/results and arm-call selection.",
+        "R0237–R0238: stated localization and action-selection intent only.",
+        "R0104 and R0111–R0112: inspected before/after hand poses and open drawer.",
+        "R0108, step 1: negative grasp feedback."
+      ],
+      "time_scope": "Preparation at stream lines 93–141; physical transition bracketed by tool steps 0–1. Video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F02",
+        "F03"
+      ],
+      "unsupported_interpretations": [
+        "Valid back-projection samples prove correct semantic localization.",
+        "Tool ok=true means the transfer succeeded."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "MAIN",
+      "core_event": "Repeated arm attempts produced positive grasp detections without retained endpoint possession; the tongs were still in the drawer at the inspected endpoints through step 4.",
+      "necessary_components": [
+        "Positive grasp-detection feedback at steps 2–3 must be distinguished from negative current-grasp feedback.",
+        "Endpoint pixels show the tongs in the drawer rather than being carried away.",
+        "The subsequent step-4 attempt also ends without a reported grasp."
+      ],
+      "auxiliary_evidence": [
+        "Steps 2–3 report grasp_detected=true and grasp_obj='obj', while grasped and grasp_contact are false.",
+        "Step 4 reports all three grasp indicators false."
+      ],
+      "importance": "Omitting the detection-versus-possession distinction would turn unsuccessful pickup attempts into apparent successful grasps.",
+      "evidence": [
+        "R0115, R0122 and R0129: grasp-feedback distinctions.",
+        "R0118–R0119, R0125–R0126 and R0132–R0133: inspected agent/wrist endpoints showing the tongs in the open drawer."
+      ],
+      "time_scope": "Tool-step endpoints 2–4, stream lines 178–258. Within-call detection timing and video correspondence unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F04"
+      ],
+      "unsupported_interpretations": [
+        "The feedback proves a stable grasp followed by a particular slip.",
+        "peak_lift measures the tongs' physical lift distance."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "The drawer retracted inward and became visually closed during continued nearby hand activity, removing the exposed access to its contents.",
+      "necessary_components": [
+        "An open drawer precedes inward drawer-front motion.",
+        "The later front appears closed and the interior is no longer exposed.",
+        "This access loss occurs before the recovery interventions."
+      ],
+      "auxiliary_evidence": [
+        "Neighboring video frames show inward motion while the hand works around the opening."
+      ],
+      "importance": "This is the central access-changing anomaly: later attempts must recover access rather than merely refine the original pickup.",
+      "evidence": [
+        "R0132–R0133 versus R0139–R0140: inspected tool-step images bracket open and closed states.",
+        "Original video frames 1320–1360, sampled every five frames: inspected inward motion and closure."
+      ],
+      "time_scope": "Tool steps 4→5 independently bracket closure. Native video inspection covers 66.0–68.0 s, with the main inward transition approximately 66.75–67.75 s. Exact mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F05"
+      ],
+      "unsupported_interpretations": [
+        "A specific contact point, pushing force, intentional closure, or mechanical hard-stop state is established."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "A manual clearance lift followed by a switch from the arm skill to intended full-body retries did not restore drawer access at the inspected endpoints.",
+      "necessary_components": [
+        "After closure, an executed move_to raises the hand clear of the counter-front area.",
+        "Execution then switches from rldx_arm to rldx_skill for the same transfer task.",
+        "The hand returns toward the cabinet front, but the retry endpoints still show a closed drawer."
+      ],
+      "auxiliary_evidence": [
+        "Reported hand height rises approximately 0.20 m, from 0.940 to 1.140 m; positioning error is about 0.011 m.",
+        "Two rldx_skill calls follow the lift and report no grasp.",
+        "The Planner describes these as fresh full-body attempts."
+      ],
+      "importance": "Preserves the first concrete recovery sequence and its unsuccessful outcome rather than portraying all motion as undifferentiated repetition.",
+      "evidence": [
+        "R0135, R0142–R0143: executed upward reposition and achieved pose.",
+        "R0139 and R0146–R0147: inspected clearance lift.",
+        "R0150 and R0157: changed tool and unchanged task prompt.",
+        "R0153–R0154 and R0160–R0161: inspected retry endpoints.",
+        "R0244–R0245: recovery intent, not proof of controller internals."
+      ],
+      "time_scope": "Tool steps 5–8; lift at stream line 385, retries at lines 421 and 455. Video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F06",
+        "F07"
+      ],
+      "unsupported_interpretations": [
+        "The hand lift also lifted the tongs.",
+        "The full-body label proves substantial base repositioning."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "LOCAL",
+      "core_event": "Across steps 8→9, the reported base position shifted closer to the drawer-front target and the viewpoint changed, despite a navigation return reporting no movement from its own start pose.",
+      "necessary_components": [
+        "Adjacent snapshots contain a meaningful base-position change toward the navigation target.",
+        "The navigate_to result reports zero movement and zero steps.",
+        "Its reported start position already equals the later position, so the return does not describe the entire snapshot interval."
+      ],
+      "auxiliary_evidence": [
+        "Base XY changes from approximately [1.736, -1.015] to [1.644, -0.890], a displacement of about 0.156 m.",
+        "The target is [1.448, -0.641], with tolerance 0.5 m and final distance approximately 0.317 m."
+      ],
+      "importance": "The zero-motion summary would otherwise obscure a meaningful state change before renewed staging; the discrepancy matters, but exact coordinates are only verification.",
+      "evidence": [
+        "R0156 and R0163: adjacent base positions.",
+        "R0164: navigation command, zero-motion return, and later-position start value.",
+        "R0160 and R0167: inspected changed scene viewpoint."
+      ],
+      "time_scope": "Tool snapshots 8→9, stream lines 455–526. No native-video timestamp assigned.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "S01"
+      ],
+      "unsupported_interpretations": [
+        "The navigation controller itself caused the displacement.",
+        "Calibration or preprocessing is the verified cause.",
+        "moved=0 proves the whole interval was motionless."
+      ]
+    },
+    {
+      "event_id": "K07",
+      "dimension": "MAIN",
+      "core_event": "A second recovery re-sampled the intended handle area and explicitly staged the open gripper above and in front of the still-closed drawer.",
+      "necessary_components": [
+        "Renewed handle-area localization precedes another manual staging move.",
+        "The executed move opens and repositions the gripper near the drawer/counter edge.",
+        "This staging move does not visibly reopen the drawer."
+      ],
+      "auxiliary_evidence": [
+        "The command targets [1.435, -0.746, 1.02] with gripper=-1.",
+        "Returned positioning error is approximately 0.012 m and gripper_qpos is approximately 0.04.",
+        "Sampling counts and precise coordinates verify staging, not handle acquisition."
+      ],
+      "importance": "Identifies a second distinct recovery intervention and separates successful hand positioning from restored object access.",
+      "evidence": [
+        "R0217–R0218 and R0223–R0224: earlier and renewed sampling.",
+        "R0250: intended above/front open-gripper staging.",
+        "R0171: executed move and endpoint feedback.",
+        "R0174–R0175: inspected staged hand and closed drawer."
+      ],
+      "time_scope": "Sampling at stream lines 491 and 560; second staging ends at tool step 10, line 601. Video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F08"
+      ],
+      "unsupported_interpretations": [
+        "Valid geometry or proximity establishes a handle grasp."
+      ]
+    },
+    {
+      "event_id": "K08",
+      "dimension": "MAIN",
+      "core_event": "The final retries left the transfer incomplete: endpoint feedback reports no retained grasp or counter placement, and inspected late images show the drawer closed with no visible carried tongs.",
+      "necessary_components": [
+        "Further rldx_skill attempts follow the second staging move.",
+        "The final endpoints do not show recovered drawer access or carried tongs.",
+        "Final placement feedback remains negative; this feedback is distinct from the visual observations."
+      ],
+      "auxiliary_evidence": [
+        "Steps 11–12 return status=cap with negative grasp indicators and on_counter=false.",
+        "Late video samples show varying hand poses around the cabinet/counter edge without visible access recovery."
+      ],
+      "importance": "Establishes the unsuccessful outcome despite concrete recovery attempts, without inventing the tongs' hidden final position.",
+      "evidence": [
+        "R0178–R0179 and R0185–R0186: final calls, grasp results, and placement feedback.",
+        "R0181–R0182 and R0188–R0189: inspected final agent/wrist views.",
+        "R0080, R0084, R0088, R0092 and R0099: inspected late-video samples."
+      ],
+      "time_scope": "Tool steps 11–12, stream lines 630 and 662. Independent video samples at 119.55, 125.85, 132.15, 138.45 and 149.45 s; exact mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F09"
+      ],
+      "unsupported_interpretations": [
+        "Negative placement feedback visually locates the tongs.",
+        "Endpoint and sampled images exclude every brief intervening drawer motion."
+      ]
+    },
+    {
+      "event_id": "K09",
+      "dimension": "BOUNDARY",
+      "core_event": "The recorded vla_desync toggles are observable, but their operational meaning and causal significance remain unresolved.",
+      "necessary_components": [
+        "Offline raw results change the flag across manual interventions and subsequent skill calls.",
+        "Those flag observations are separate from an established implementation definition or physical failure mechanism.",
+        "The records do not establish Planner awareness of the offline flag."
+      ],
+      "auxiliary_evidence": [
+        "vla_desync is true at steps 6, 9 and 10, and false at subsequent skill endpoints 7 and 11."
+      ],
+      "importance": "Prevents attributing unsuccessful recovery to an unverified synchronization fault or treating the old candidate's history-management explanation as mandatory truth.",
+      "evidence": [
+        "R0210 and R0212: recorded flag values across steps 6→7.",
+        "R0220, R0226 and R0228: recorded values across steps 9–11.",
+        "R0003: no recorded action-frame cursor or exact video/tool mapping; it does not define vla_desync."
+      ],
+      "time_scope": "Tool-step windows 6→7 and 9–11; stream lines 385–421 and 526–630. Not a video-timed event.",
+      "assessability": "UNRESOLVED",
+      "old_ids": [
+        "S02"
+      ],
+      "unsupported_interpretations": [
+        "The supplied evidence verifies frame-history invalidation followed by reseeding or rebuilding.",
+        "The flag proves image/action timestamp misalignment caused the failed manipulation."
+      ]
+    }
+  ],
+  "old_mapping": [
+    {
+      "old_id": "F01",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K01"
+      ],
+      "reason": "Keep task-relevant initial relationships; omit an independent empty-gripper requirement."
+    },
+    {
+      "old_id": "F02",
+      "action": "MERGE",
+      "new_ids": [
+        "K02"
+      ],
+      "reason": "Localization is preparation for the initial attempt; query counts, heights, and exact prompt wording are auxiliary rather than a standalone milestone."
+    },
+    {
+      "old_id": "F03",
+      "action": "MERGE",
+      "new_ids": [
+        "K02"
+      ],
+      "reason": "Combine preparation with the first meaningful approach and its negative grasp outcome."
+    },
+    {
+      "old_id": "F04",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K03"
+      ],
+      "reason": "Preserve detection versus retained possession; raw field values verify that distinction without proving a slip."
+    },
+    {
+      "old_id": "F05",
+      "action": "RETAIN",
+      "new_ids": [
+        "K04"
+      ],
+      "reason": "Pixels confirm consequential inward closure; specific cause remains unestablished."
+    },
+    {
+      "old_id": "F06",
+      "action": "MERGE",
+      "new_ids": [
+        "K05"
+      ],
+      "reason": "The clearance lift is the first stage of the ensuing recovery; coordinates and positioning error are auxiliary."
+    },
+    {
+      "old_id": "F07",
+      "action": "MERGE",
+      "new_ids": [
+        "K05"
+      ],
+      "reason": "Join the controller change and unsuccessful retries to their preceding clearance lift, preserving order."
+    },
+    {
+      "old_id": "F08",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K07"
+      ],
+      "reason": "Keep renewed localization, executed open-hand staging, and lack of reopening; remove numeric reporting requirements."
+    },
+    {
+      "old_id": "F09",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K08"
+      ],
+      "reason": "Keep unsuccessful final retries while separating observed images from placement feedback and hidden-state uncertainty."
+    },
+    {
+      "old_id": "S01",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K06"
+      ],
+      "reason": "Retain the meaningful snapshot change versus zero-motion summary, without assigning its cause or requiring exact coordinates."
+    },
+    {
+      "old_id": "S02",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K09"
+      ],
+      "reason": "Keep the flag/interpretation boundary; remove the unsourced invalidation-and-reseeding definition and mark interpretation unresolved."
+    }
+  ],
+  "viewed_evidence": [
+    "TASK.json read completely; supplied R0001 and R0003 task/alignment records reviewed.",
+    "Original records reread: R0002, R0108, R0115, R0122, R0129, R0135–R0136, R0142–R0143, R0150, R0156–R0157, R0163–R0164, R0171, R0178–R0179, R0185–R0186, R0193–R0197, R0210, R0212, R0217–R0218, R0220, R0223–R0224, R0226, R0228, R0237–R0238, R0244–R0245 and R0250.",
+    "Original state pixels inspected: R0104–R0105, R0111–R0112, R0118–R0119, R0125–R0126, R0132–R0133, R0139–R0140, R0146–R0147, R0153–R0154, R0160–R0161, R0167–R0168, R0174–R0175, R0181–R0182 and R0188–R0189.",
+    "Indexed video pixels inspected: R0004, R0008, R0012, R0016, R0020, R0024, R0028, R0032, R0036, R0040, R0044, R0080, R0084, R0088, R0092 and R0099.",
+    "Original video metadata and decoded frames inspected: 1320, 1325, 1330, 1335, 1340, 1345, 1350, 1355 and 1360."
+  ],
+  "limitations": [
+    "Video presentation time, tool steps, stream lines, and wall-clock time are separate; exact alignment is unknown.",
+    "Only the listed pixels and selected video frames were inspected, not every frame. Brief intervening possession or drawer motion cannot be excluded.",
+    "Images are 256×256; continuous wrist/nav video, continuous depth, audio, contact force, precise scene state, and a fixed complete original subgoal plan are unavailable.",
+    "The tongs' final hidden location, closure contact mechanism, and intentionality remain unresolved.",
+    "Completion feedback is not pixel evidence, and its acceptance thresholds are not supplied.",
+    "Embedded memory and execution-end causal narratives were not used as factual support."
+  ],
+  "protocol_issues": []
+}

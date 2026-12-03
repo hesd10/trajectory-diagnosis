@@ -1,0 +1,1 @@
+L2 submitted in English, reconciling E01–E14 with all three required checks. No later stages performed.

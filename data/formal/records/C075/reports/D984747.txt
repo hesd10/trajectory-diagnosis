@@ -1,0 +1,115 @@
+# C075 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to place the separate lid on the saucepan already on the stove—not to relocate the saucepan or demonstrate actual boiling (R0001). Initially, the images show an uncovered saucepan with a blue interior/liquid surface on a red-highlighted burner and a gray, knobbed lid on the elevated shelf beside the microwave (R0104–R0106, step 0). Benchmark feedback confirms `saucepan_on_burner=true` and `lid_on_saucepan=false` (R0102).
+
+The evidence contains sampled video frames, step-indexed camera images, robot states, tool results, and historical Planner statements. Video seconds and tool steps have **no established exact correspondence**; the chronology below relates their broad sequences without equating timestamps (R0002–R0003). Low resolution, occlusion, missing continuous wrist views, and absent contact forces/object poses limit conclusions about seating, slipping, and collisions. Planner descriptions are interpretations, not independent verification.
+
+## Chronological process and important findings
+
+### 1. Initial localization followed by two unsuccessful skill executions
+
+The Planner identified the shelf lid and burner saucepan, sampled their locations, and dispatched the full task to `rldx_arm` (R0280–R0281; R0228–R0232). Back-projection returned valid coordinates, but numerical validity alone does not establish which object surface each pixel represented.
+
+At **steps 1 and 2**, each VLA execution applied 320 actions over 40 chunks and ended at `status="cap"`. Both reported no detected grasp or final grasp contact; the gripper remained open (R0108, R0115). Step images still show the lid on the shelf (R0113, R0120). Thus these calls executed, but did not accomplish acquisition.
+
+The video independently shows the arm approaching the stove at approximately **1.85–5.6 s**, then moving down toward the stove front and remaining low through much of **7.45–31.75 s**, while the lid stays on the shelf (R0005–R0021). This is substantial motion without target acquisition, not a tool-call crash. The evidence does not establish why the skill favored this region.
+
+### 2. Manual repositioning enabled a genuine partial recovery
+
+After recognizing two no-contact attempts, the Planner re-localized the shelf lid and deliberately raised and advanced the empty gripper through three waypoints (R0284–R0288).
+
+At **steps 3–5**, `move_to` reached its requested positions with reported errors of approximately 3–8 mm, raising the end effector to about 1.50 m (R0122, R0129, R0136). The final wrist image includes the shelf lid (R0140). These were successful positioning operations, not successful placement.
+
+The next **single VLA execution, step 6**, produced the clearest task progress:
+
+- `grasp_contact=true`, `grasp_detected=true`, and `grasped=true`;
+- the reported grasp object was `saucepan_auxiliary`;
+- the shelf was now empty, and the gripper/lid were above the saucepan region (R0143, R0146–R0148).
+
+Although the internal object name is not explicitly mapped to a semantic identity, the images strongly support that this was the **lid**, rather than a second saucepan. The video shows the same broad transfer sequence: an elevated shelf approach around **35.5–42.95 s**, withdrawal from the shelf by **44.85 s**, and descent toward the saucepan over **46.7–52.3 s** (R0023–R0032).
+
+The repositioning therefore preceded a successful acquisition and transfer. It is plausible that improved starting geometry or visibility helped, but the evidence does not isolate that as the cause.
+
+### 3. Release occurred without accepted seating
+
+The Planner continued the skill to seat and release the lid (R0289). At **step 7**, the tool still reported that a grasp had been detected during execution, but final contact and `grasped` were false and the gripper was open (R0150). The lid was no longer on the shelf and appeared resting across the saucepan opening (R0153–R0155).
+
+This supports release near/on the saucepan, **not correct seating**. The side and oblique views suggest an offset lid with part of the opening exposed (R0154, R0161). The placement predicate remained false at steps 6 and 7 (R0144, R0151).
+
+In the video, the knob becomes visible over the saucepan as the arm withdraws around **54.2–57.9 s** (R0033–R0035). Occlusion prevents identifying the exact release instant or determining whether misalignment developed before release or through subsequent settling.
+
+The Planner recognized the discrepancy between apparent placement and grading, rather than declaring success (R0290).
+
+### 4. Repeated continuations did not re-engage the lid
+
+At **steps 8–9**, the Planner allowed two more full-task continuations, hoping for alignment correction (R0291–R0292). Both exhausted their action caps without a detected grasp or final grasp contact (R0157, R0164). By step 9, `gripper_far=true`, but `lid_on_saucepan=false` remained unchanged (R0165).
+
+The video shows a long interval, approximately **57.9–99.05 s**, with little visible cookware change while the arm makes small movements near the stove front (R0035–R0057). This supports persistent non-engagement after release. It does not prove there was absolutely no incidental contact between sampled frames.
+
+The important distinction is that withdrawal succeeded sufficiently for the clearance predicate, while lid placement did not. Clearance alone was not the remaining obstacle.
+
+### 5. Re-localization and another positioning recovery failed to produce contact
+
+The Planner then sampled the apparent lid region. The first batch returned two distinct depth/position groups; refined samples clustered near **(4.679, −1.716, 1.064)** (R0253, R0255). The Planner interpreted these as pan-interior versus lid-handle hits and estimated a roughly 0.16 m offset (R0293–R0294). That offset is a Planner estimate, not a verified center-to-center measurement.
+
+At **steps 10–11**, two successful `move_to` calls raised and shifted the gripper above the selected point, with approximately 7–8 mm endpoint errors (R0171, R0178). However, the wrist images mainly show the backsplash and microwave underside rather than a clearly centered lid target (R0175, R0182). Being above a sampled coordinate did not necessarily provide a useful grasp orientation or view.
+
+The next VLA executions, **steps 12–13**, again reported no grasp/contact and reached their caps (R0185, R0192). The end effector moved away from the target region; the Planner explicitly noticed this (R0297–R0298). Video frames show an approach near **100.9 s**, followed by withdrawal to the right over **102.75–106.5 s** and continued non-engagement through approximately **132.65 s** (R0058–R0075).
+
+### 6. Scripted fallback failed during descent; final retries did not recover
+
+After another localization, the Planner used an elevated waypoint and a `scripted_grasp` at approximately **(4.675, −1.718, 1.064)** with a −0.015 m vertical offset (R0265–R0268).
+
+At **step 15**, this fallback returned:
+
+- `ok=false`;
+- `stage="descent"`;
+- 200 steps;
+- reported final distance approximately 19 mm (R0206).
+
+The nearby wrist image shows the cookware surface and knob close to the gripper, but does not establish a secure grasp (R0210). Unlike the capped VLA calls, this was an explicit failure of the scripted operation to complete its descent stage.
+
+The video shows a sustained close approach over approximately **136.4–145.75 s**, followed by withdrawal at **147.6 s** (R0077–R0083). The cookware/handle alignment changes visibly during this interval, but overlapping objects and camera shifts prevent assigning the movement exclusively to the lid or saucepan.
+
+Two final VLA calls, **steps 16–17**, again ended capped with no detected grasp/contact (R0213, R0220). The arm withdrew and continued moving away from the cookware through the end of the video (R0083–R0099). Final feedback remained:
+
+- `saucepan_on_burner=true`;
+- `lid_on_saucepan=false`;
+- `gripper_far=true`;
+- `success=false` (R0221–R0222).
+
+The Planner recorded and ended the run as `stuck` (R0274–R0277, R0303). Those reporting calls did not provide a separate physical verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most supported failure pattern: transfer succeeded, seating and reacquisition did not
+
+The strongest explanation is an inadequately aligned/seated lid after transfer, followed by repeated failure to reacquire it. This combines physical imagery with the persistent placement predicate and absence of subsequent detected grasps (R0153–R0169; R0151–R0165).
+
+A competing explanation is that the lid looked adequately placed but failed an unknown benchmark tolerance. The distant agent view sometimes makes it look covered. However, closer views suggest offset/partial coverage, so a purely grading-only discrepancy is not established. The exact acceptance geometry is unavailable.
+
+### Why the skill repeatedly moved away remains uncertain
+
+A poor starting pose, target visibility, or policy behavior inappropriate to the current manipulation phase could explain the low stove-front motions and later withdrawals. The successful acquisition after the first repositioning supports sensitivity to starting conditions.
+
+Counterevidence is that later repositioning did **not** restore engagement. The unchanged full-task prompt also did not explicitly distinguish initial acquisition from correction of an already-transferred lid. This may matter, but no policy internals establish it as causal.
+
+### The scripted descent failure does not identify a collision mechanism
+
+Contact interference, unfavorable orientation, inaccurate target geometry, or controller convergence limits could each explain the step-15 descent failure. The close-range image and asymmetric finger positions are compatible with constrained contact, but do not prove a rim collision or jam (R0205–R0210).
+
+Likewise, `peak_lift` values cannot be treated as measured lid lifts: nonzero values occur in calls reporting no grasp (for example R0115).
+
+### Synchronization flags are not a demonstrated root cause
+
+Offline raw results mark `vla_desync=true` after manual moves and false after VLA calls (for example R0243–R0245, R0259–R0261). Their exact semantics and Planner visibility are not established. Successful acquisition followed one such manual-to-VLA transition, which argues against treating the flag alone as proof of a harmful synchronization defect.
+
+## Final synthesis
+
+This was **partial physical progress followed by persistent correction failure**: two initial acquisition failures, successful repositioning and lid transfer, release without accepted seating, unsuccessful re-engagement attempts, and an explicit scripted-descent failure.
+
+Across ten VLA calls, `ok=true` consistently accompanied an action-cap termination—not task success. Six waypoint moves achieved their local positioning goals, but neither those successes nor the visible lid-over-pan appearance established completion. The final failure grade is supported by the unchanged placement predicate and unresolved seating evidence.
+
+Narrowly supported avoidance measures are to distinguish **released**, **apparently covering**, and **verified seated** states; not count capped executions as progress without a state change; and check both target geometry and approach orientation before repeating a failed correction. The record does not support prescribing a particular offset, grip force, or collision remedy.

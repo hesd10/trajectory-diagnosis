@@ -1,0 +1,196 @@
+{
+  "case_id": "C010",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot lifts the initially upright task mug toward the coffee machine, but the mug tips onto its side beside the drip tray instead of settling under the dispenser.",
+      "necessary_components": [
+        "The same mug starts upright on the counter in front of the coffee machine.",
+        "It rises with the approaching gripper and moves toward the machine's tray.",
+        "It subsequently falls sideways onto the counter at the tray's front-right edge, outside the intended placement area."
+      ],
+      "auxiliary_evidence": [
+        "The mug has a gray exterior and pale green interior.",
+        "Initial mug and tray sampling precedes the arm action.",
+        "The first returned action state reports an unsuccessful task."
+      ],
+      "importance": "This establishes both genuine initial progress and the consequential orientation failure that makes the remaining execution a recovery attempt.",
+      "evidence": [
+        "R0104-R0106: initial camera views establish the upright mug and machine relationship.",
+        "R0006-R0011 and original video frames 75, 95, 115, 135, 145, 155, 160, 165, 170, 175, 180, 185: approach, raised mug, tipping, and sideways resting state.",
+        "R0111-R0113: tool-step 1 images independently show the mug sideways beside the tray."
+      ],
+      "time_scope": "Video PTS approximately 3-10.8 s; tipping is visible between 8.25 and 9.0 s. Tool-step 0-to-1 images bracket the corresponding state change, but exact video-to-step mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A specific collision, slip, or commanded release caused the topple.",
+        "The mug was successfully placed under the dispenser before tipping."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "An early retry re-engages and briefly raises the sideways mug, but leaves it sideways beside the tray again.",
+      "necessary_components": [
+        "This occurs after the initial topple.",
+        "The gripper re-engages the same mug and visibly raises or tilts it while its body remains largely horizontal.",
+        "The mug returns to the counter beside the tray rather than being restored upright under the dispenser."
+      ],
+      "auxiliary_evidence": [
+        "More than one short manipulation is visible within this retry interval.",
+        "Tool-step 2 reports a detected grasp but no held grasp at return."
+      ],
+      "importance": "Omission would make the early recovery appear entirely motionless and conceal partial manipulation that failed to restore the required pose.",
+      "evidence": [
+        "R0015-R0022: the sideways mug changes height and orientation, then remains beside the tray after hand withdrawal.",
+        "Original video frames 325, 340, 350, 360, 370, 380, 390, 400, 450, 480, 500, 520: adjacent observations verify the brief raising and return.",
+        "R0118-R0120 and R0193: step-2 endpoint remains sideways and unsuccessful."
+      ],
+      "time_scope": "Video PTS approximately 16.25-27.75 s. The step-2 endpoint is consistent with this early retry; its exact video boundary is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The retry restored an upright mug.",
+        "There was no mug movement after the first topple."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "MAIN",
+      "core_event": "After arm retries fail to produce lasting placement progress, the robot re-localizes the mug, raises the open hand to a nearby hover, and resumes the arm action; renewed manipulation shifts the mug but does not recover its upright placement.",
+      "necessary_components": [
+        "Unsuccessful arm continuations precede the first deliberate hand re-staging.",
+        "A refreshed mug-location query is followed by movement of the open hand above and slightly beside the mug, not transport of the mug.",
+        "The full-task arm action resumes from that hover.",
+        "The mug shifts farther along the tray's right side but remains tipped, and subsequent arm continuations do not achieve recovery."
+      ],
+      "auxiliary_evidence": [
+        "The hover move returns near its requested target.",
+        "The renewed arm call reports a detected grasp; following arm calls do not.",
+        "The recorded vla_desync flag changes to true after the hover move and back to false after the resumed arm action; its mechanism is not established."
+      ],
+      "importance": "This distinguishes a deliberate recovery intervention with limited renewed progress from uninterrupted repetition of the original approach.",
+      "evidence": [
+        "R0195, R0197 and R0125-R0134: unsuccessful arm continuations and sideways endpoint states.",
+        "R0199, R0201 and R0139-R0141: refreshed localization, successful hand-position adjustment, and unchanged mug beside the tray.",
+        "R0228-R0230: contemporaneous intent to re-stage the open hand and resume the arm action.",
+        "R0203, R0205, R0207 and R0146-R0162: resumed arm sequence, changed mug position, and failed recovery.",
+        "R0047-R0053 and original video frames 1320, 1350, 1370, 1385, 1400, 1415, 1430, 1450: renewed engagement and small sideways-mug displacement."
+      ],
+      "time_scope": "Tool steps 3-8, with first hover at step 5 and resumed arm action at step 6; stream lines 275-507. Video independently shows renewed manipulation around 66-75.5 s. Exact cross-clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The hover movement itself picked up or placed the mug.",
+        "The flag change proves a particular controller-history reset or explains the physical failure."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "A second localization-and-hover intervention is followed by a switch from the arm action to the full-body-labelled skill and a continuation, without recovering the mug.",
+      "necessary_components": [
+        "This second hand re-staging follows the unsuccessful resumed arm sequence.",
+        "The hand is raised above the mug after another location query.",
+        "The robot switches action type and then retries that alternative skill using the same task instruction.",
+        "The later attempts change the hand's approach but show no lasting mug relocation and return without a detected or held grasp."
+      ],
+      "auxiliary_evidence": [
+        "The command changes from rldx_arm to rldx_skill, described contemporaneously as full-body.",
+        "Recorded base motion remains very small despite the skill label.",
+        "The later hand moves toward the machine's left/front side while the mug remains to its right."
+      ],
+      "importance": "This records the final recovery escalation rather than misrepresenting the execution as only repeated arm calls or a successful navigation-based correction.",
+      "evidence": [
+        "R0209, R0211 and R0167-R0169: refreshed query and second raised-hand configuration.",
+        "R0233-R0235: stated purpose of the second re-staging and action-type switch.",
+        "R0213, R0215: alternative skill and continuation return capped with no detected or held grasp.",
+        "R0078-R0099 and R0174-R0183: late approach changes while the mug remains beside the tray."
+      ],
+      "time_scope": "Tool steps 9-11; stream lines 550-661. Late video observations span approximately 114-146.35 s; exact alignment to individual calls is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The full-body-labelled skill implies substantial base navigation.",
+        "The second re-staging achieved a successful regrasp."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "The execution ends unsuccessful and is explicitly marked stuck, with the mug still lying beside rather than under the dispenser.",
+      "necessary_components": [
+        "The final mug is sideways on the counter to the right of the machine's tray, not upright in the dispenser placement area.",
+        "Final task feedback reports no success.",
+        "The execution is explicitly finished as stuck rather than completed successfully."
+      ],
+      "auxiliary_evidence": [
+        "All recorded step-level success values are false.",
+        "The last skill return is capped and reports the environment as not terminated.",
+        "An audit-writing call precedes the finish call."
+      ],
+      "importance": "This fixes the actual outcome and distinguishes voluntary stuck termination from successful task acceptance.",
+      "evidence": [
+        "R0183: final navigation-camera image clearly shows the sideways mug outside the tray.",
+        "R0094-R0099: late video observations are consistent with no recovered placement.",
+        "R0180 and R0215: final success is false.",
+        "R0218-R0219, stream line 711: explicit finish status stuck."
+      ],
+      "time_scope": "Final tool step 11 and finish at stream line 711; late video PTS through 146.35 s. Exact video-to-finish mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The task completed successfully.",
+        "A negative final contact flag alone establishes the mug's physical support or placement."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "BOUNDARY",
+      "core_event": "Positive grasp-detection reports coexist with negative held-grasp and contact reports at action returns; these fields do not establish a continuously secure grasp or an absence of all interaction.",
+      "necessary_components": [
+        "Some action returns report a detected grasp.",
+        "Those same returns report no held grasp and no grasp contact.",
+        "This mixed feedback must be distinguished from continuous physical grasp history and from task completion."
+      ],
+      "auxiliary_evidence": [
+        "The positive detection reports occur at tool steps 1, 2, and 6.",
+        "The feedback object label is the generic identifier obj.",
+        "Reported peak_lift values are not independently treated as measurements of mug elevation."
+      ],
+      "importance": "This prevents either the detection flag or the negative endpoint fields from erasing the observed partial manipulation and failed retention.",
+      "evidence": [
+        "R0191, R0193, R0203: grasp_detected is true while grasped and grasp_contact are false.",
+        "R0006-R0011, R0015-R0022, R0047-R0053: original pixels independently establish object motion, without resolving the exact contact mechanism."
+      ],
+      "time_scope": "Tool-step returns 1, 2, and 6. No exact alignment of their internal feedback to individual video frames is supplied.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Positive detection proves a sustained secure hold.",
+        "Negative endpoint contact proves the robot never touched or moved the mug.",
+        "The supplied feedback resolves the precise cause of the topple."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json and the supplied original task, metadata, alignment, state, action, and execution-text records.",
+    "All indexed video images R0004-R0099.",
+    "All three state-camera images at each tool step 0-11: R0104-R0106, R0111-R0113, R0118-R0120, R0125-R0127, R0132-R0134, R0139-R0141, R0146-R0148, R0153-R0155, R0160-R0162, R0167-R0169, R0174-R0176, R0181-R0183.",
+    "Additional original video frames: 75, 95, 115, 135, 145, 155, 160, 165, 170, 175, 180, 185, 325, 340, 350, 360, 370, 380, 390, 400, 450, 480, 500, 520, 1320, 1350, 1370, 1385, 1400, 1415, 1430, 1450.",
+    "Tool-read raw records R0185, R0187, R0189, R0191, R0193, R0195, R0197, R0199, R0201, R0203, R0205, R0207, R0209, R0211, R0213, R0215, R0218-R0219, R0228-R0231, R0233-R0237."
+  ],
+  "limitations": [
+    "Video PTS, tool steps, and stream-line/wall-clock time have no exact supplied mapping.",
+    "The video was inspected through all indexed samples and targeted additional frames, not every frame.",
+    "Low-resolution images and hand occlusion leave exact contact, release timing, and the physical cause of tipping unresolved.",
+    "Continuous depth, audio, contact force, precise 3D scene graph, and the original fixed complete subgoal plan are unavailable.",
+    "Historical execution commentary supports stated intent, not independent physical truth. Offline records are not automatically treated as Planner knowledge.",
+    "The implementation meaning and causal mechanism of vla_desync are not established by the supplied evidence."
+  ],
+  "protocol_issues": []
+}

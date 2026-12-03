@@ -1,0 +1,106 @@
+# C230 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to place a carrot and tomato in a pot, retrieve a spatula, and lightly stir the vegetables (R0001).
+
+The evidence supports **successful initial vegetable placement and spatula retrieval, followed by pot disturbance and prolonged, unsuccessful stirring attempts**. It does not establish the exact contact mechanism or the vegetables’ final containment.
+
+The supplied video frames cover approximately 0–112 seconds, supplemented by robot states, three-camera snapshots, tool feedback, and historical Planner statements. Video seconds and tool steps have **no established exact correspondence** (R0002–R0003). Continuous depth, contact forces, and full object poses are unavailable. Historical strategy notes and the Planner’s final audit are evidence of its reasoning—not independent verification.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and full-task delegation
+
+The initial images show an upright pot on the stove, a carrot on the left counter, and a spatula farther left. The tomato is initially obscured; the initial overhead-style views show no vegetables visibly inside the pot (R0004, 0 s; R0104–R0106, step 0).
+
+The Planner inspected the scene, read task-specific strategy notes, and requested three pixel back-projections plus a world-map query (R0156–R0167). These returned valid geometric samples, but object labels such as “pot” and “carrot” came from the Planner’s image interpretation, not semantic identification by the projection tool. The Planner then chose the full-task policy because the tomato remained occluded (R0190–R0191).
+
+The historical notes advocated preserving VLA continuity after useful contact (R0159). That helps explain the subsequent decisions, but their claimed prior success rate is not evidence that continuation would work here.
+
+### 2. Tomato acquisition and placement
+
+In the video, a red object becomes visible on the right counter around 2.35 s. The arm approaches that area, then returns over the pot; by about 14.15–16.5 s, red material is visible inside it (R0006–R0018). The **step-1 image clearly shows the tomato inside the pot**, providing stronger placement evidence than the partly occluded transfer sequence (R0113).
+
+The first individual `rldx_skill` invocation reported a detected grasp of `veg2` and `peak_lift: 0.232`, but ended with `grasped: false`, no grasp contact, and an open gripper (R0108, step 1). Together with the image, this is consistent with acquisition followed by release into the pot—not necessarily a failed grasp.
+
+The Planner recognized the placement and repeated the same full-task prompt (R0193; R0172). The visual sequence makes `veg2` likely to denote the tomato, but no explicit semantic ID mapping is supplied.
+
+### 3. Carrot placement and movement toward the spatula
+
+Around 17.7–22.4 s, the arm reaches down to the carrot on the left counter and lifts it. It then carries the carrot over the pot and lowers it through the opening around 23.55–27.1 s (R0019–R0027). **Both vegetables are clearly visible inside the pot at step 2** (R0120).
+
+The second skill invocation reported a detected `veg1` grasp and `peak_lift: 0.274`, again ending released with an open gripper (R0115). This is consistent with the observed carrot placement; identifying `veg1` as the carrot remains a cross-modal inference.
+
+The viewpoint shifts left around 29.45–31.8 s as the robot moves toward the spatula (R0029–R0031). Robot states also show substantial base movement between steps 1 and 2, with reported `base_drift: 0.418` (R0107, R0114–R0115). This movement accompanies useful repositioning; the evidence does not show it was an accidental drift or the cause of the later failure.
+
+### 4. Spatula retrieval and initial insertion
+
+The robot reaches toward the spatula around 31.8–36.55 s, lifts it around 37.7–38.9 s, and brings it back to the pot. By approximately 43.6–45.95 s, the utensil extends into the pot opening (R0031–R0043).
+
+Step-3 feedback reports `grasp_obj: spatula`, `grasped: true`, and `grasp_contact: true`, with `peak_lift: 0.497` (R0122). The accompanying images corroborate utensil acquisition and show both vegetables still inside the pot (R0125–R0127).
+
+This is meaningful physical progress. It does **not** establish effective stirring: grasp contact concerns holding the spatula, not necessarily blade–vegetable contact or useful movement through the contents. The benchmark remained false with `success_time: 0` (R0123–R0124).
+
+### 5. Pot disturbance during the attempted stirring phase
+
+Around 43.6–51.85 s, the wrist changes position and orientation while the spatula remains directed into the pot (R0041–R0048). These movements are consistent with an attempted stir, but the images do not demonstrate a complete stirring trajectory or measurable vegetable circulation.
+
+A more consequential change becomes apparent around **53–54.2 s**: the pot presents more of its side and appears tilted or raised/displaced beneath the wrist compared with the preceding upright configuration (R0049–R0050). This is an approximate interval of visible change, **not a proven instant of first collision**.
+
+The step-4 alternate view strongly supports abnormal pot orientation: its body is angled beneath the robot, while its interior is largely hidden (R0134; compare R0127 at step 3). Thus, the evidence supports a disturbed pot configuration, but not a complete overturn, spill, or particular point of contact.
+
+The Planner explicitly noticed the shifted pot after step 4, yet chose another identical continuation to preserve contact history (R0196). The anomaly was therefore not merely discovered retrospectively in offline video.
+
+### 6. Persistent local motion without demonstrated recovery
+
+From roughly 55.4 s through the end, the robot remains crowded over the pot, making relatively small wrist adjustments. The pot and contents are increasingly occluded; there is no clear visual return to unobstructed stirring in an upright pot (R0051–R0099, 55.4–111.95 s).
+
+At steps 4–7:
+
+- Every endpoint reports the spatula still grasped and in grasp contact.
+- Reported base drift is approximately 0.001 per call.
+- Wrist positions and orientations change, so this is not simply an unchanged robot state.
+- `success_time` remains zero and task success remains false  
+  (R0128–R0152).
+
+The Planner continued after steps 4 and 5, then allowed one final continuation after step 6 to seek pot–spatula realignment (R0196–R0198). These were **four additional executions of the same full-task skill after spatula acquisition**, not a separately grounded recovery maneuver. No manual motion or reset appears in the recorded action sequence; the audit also reports none (R0168–R0184).
+
+After step 7, the Planner stopped and marked the attempt `stuck` (R0199; R0186–R0187). No subsequent recovery or independent verification is supplied.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most supported physical explanation: disturbed pot–utensil alignment
+
+**If the spatula or robot contacted the rim or wall unfavorably**, that could explain the pot’s tilt/displacement and why later wrist motion failed to produce useful stirring. The temporal sequence—utensil insertion, wrist movement, then visible pot disturbance—supports this possibility (R0041–R0054).
+
+However, the evidence cannot distinguish spatula levering, direct gripper/arm contact, or another contact configuration. There are no force measurements or complete object trajectories. The disturbance might have prevented stirring, or it might itself have resulted from an already ineffective motion.
+
+### Stable grasp was not sufficient evidence of task progress
+
+Repeated positive spatula-grasp feedback and wrist images argue against simple utensil loss as the principal late failure (R0122, R0129, R0136, R0143, R0150; R0133, R0140, R0147, R0154). They do not prove that the working end was correctly positioned relative to the vegetables.
+
+A conditional alternative is that small motions occurred inside or near the pot but never met the benchmark’s required geometry, motion, or duration. The actual success predicate is not supplied, so the precise failed condition cannot be identified.
+
+### Vegetable placement succeeded earlier; final containment is unresolved
+
+Images directly establish both vegetables in the pot at steps 2 and 3 (R0120, R0127). They do not establish their final positions after the pot became disturbed. Consequently, the final audit’s statement that placement succeeded is supported as a **past event**, not proof that placement remained satisfied at termination (R0184).
+
+No clear ejection is visible, but occlusion prevents ruling one out.
+
+### Planner continuation versus skill execution versus grading
+
+These layers must remain separate:
+
+- **Planner:** repeatedly selected the identical full-task prompt, initially after genuine progress and later despite recognizing the disturbed pot and zero counter.
+- **Individual VLA execution:** each invocation applied 320 action steps across 40 chunks and ended at `status: cap`; all seven returned `ok: true` (R0108–R0150).
+- **Tool behavior:** these results show execution to a configured limit, not task completion. No tool exception or prompt override is recorded.
+- **Task grading:** every sampled state reports success false and `success_time: 0`; the final `stuck` label is the Planner’s termination decision, not a separate successful or failed physical action.
+
+The early zero counter is compatible with an unfinished multi-stage task. Its persistence through repeated late continuations is the important stall evidence. The initial raw `vla_desync: true` becomes false after execution; nothing supplied connects it causally to the later pot disturbance (R0157, R0169–R0183).
+
+## Final synthesis
+
+This attempt made genuine progress: **tomato placement, carrot placement, and spatula retrieval are visually supported**. The failure developed during the attempted stirring phase, when the pot became visibly disturbed and subsequent same-prompt continuations maintained the utensil grasp without demonstrated recovery or benchmark progress.
+
+The narrowly supported lesson is to **distinguish retained grasp from productive stirring**. Once pot displacement was recognized, another identical continuation was not evidence-backed recovery. A renewed check of pot orientation, vegetable containment, and utensil placement would address the demonstrated uncertainty; the record does not justify prescribing a particular physical recovery motion.

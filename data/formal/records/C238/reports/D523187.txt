@@ -1,0 +1,457 @@
+## Original stage 1
+{
+  "sensory_input": [
+    {
+      "observation": "Seen at tool_step 0: a toaster rests on a countertop beneath cabinets; a narrow tan object consistent with bread occupies a top slot. The robot arm partly obscures the toaster in the wide view. No dining plate is visible in these images.",
+      "objects_relations": [
+        "seen: toaster on countertop",
+        "seen: tan object between toaster slot rails",
+        "seen: robot gripper above/in front of toaster",
+        "inferred: tan object corresponds to task bread",
+        "unknown: target plate identity and location; visual slot-to-feedback numbering"
+      ],
+      "refs": ["R0104", "R0105", "R0106", "R0001"],
+      "uncertainty": "Object association is supported by appearance and task context, not an independently identified object instance. Slot depth, contact and precise geometry are unresolved."
+    },
+    {
+      "observation": "Reported initial state at tool_step 0: toast_in_slot=true, toast_slot=1, slot_pair=1, toaster_on=false and success=false. Robot telemetry places the end effector near [1.057, -0.516, 1.285].",
+      "objects_relations": [
+        "reported: toast in slot 1",
+        "reported: toaster off",
+        "reported: initial gripper joint positions approximately [0.0206, -0.0205]"
+      ],
+      "refs": ["R0100", "R0101", "R0102", "R0103", "R0184", "R0185"],
+      "uncertainty": "These are recorded state/feedback values, not RGB observations. The initial command and result are null."
+    },
+    {
+      "observation": "Recorded localization queries return valid sampled world coordinates. At step 0, agentview batch medians are [1.0002, -0.2178, 1.1058] and [0.9841, -0.5461, 1.3237]; the wrist batch median is [1.1377, -0.2714, 1.1632]. Later wrist medians are [1.1412, -0.2266, 1.1682] at step 5 and [1.145, -0.2043, 1.1322] at step 8.",
+      "objects_relations": [
+        "reported: coordinates associated with selected image pixels",
+        "historical planner interpretation: selected wrist samples represent bread",
+        "unknown: independently verified object identity of each sample"
+      ],
+      "refs": ["R0188", "R0189", "R0190", "R0191", "R0192", "R0193", "R0204", "R0205", "R0212", "R0213", "R0227", "R0234", "R0238"],
+      "uncertainty": "Sparse back-projection outputs are not continuous depth or a verified 3D scene graph. The planner explicitly questioned the initial global-view bread samples. Coordinate differences do not independently establish bread motion."
+    },
+    {
+      "observation": "At tool_step 1 the gripper is low near the toaster front. At step 2 it is higher near the top slots. At steps 3–5, close views show a more exposed tan strip between the rails, while the gripper remains nearby.",
+      "objects_relations": [
+        "seen: gripper near toaster front at step 1, then near top at steps 2–5",
+        "seen: tan object remains associated with a toaster slot",
+        "reported: toaster_on changes to true at step 1 and remains true through step 5",
+        "reported: toast_in_slot=true throughout"
+      ],
+      "refs": ["R0111", "R0112", "R0113", "R0118", "R0119", "R0120", "R0125", "R0126", "R0127", "R0132", "R0133", "R0134", "R0139", "R0140", "R0141", "R0109", "R0116", "R0123", "R0130", "R0137"],
+      "uncertainty": "Changing viewpoints affect apparent exposure. Neither a lever pop nor thermal readiness is directly resolved."
+    },
+    {
+      "observation": "Steps 1–5 each report a capped full-task rldx_skill call: ok=true, 40 chunks, 320 applied steps, unchanged effective task prompt and no detected grasp/contact. Telemetry shows end-effector z changing from about 1.007 at step 1 to 1.164 at step 2, then remaining near 1.16 through step 5.",
+      "objects_relations": [
+        "reported: grasp_contact=false, grasp_detected=false, grasped=false, grasp_obj=null",
+        "reported: gripper_qpos approximately 0.04",
+        "reported: base position changes only slightly",
+        "reported: success=false at all five endpoints"
+      ],
+      "refs": ["R0107", "R0108", "R0110", "R0114", "R0115", "R0117", "R0121", "R0122", "R0124", "R0128", "R0129", "R0131", "R0135", "R0136", "R0138", "R0195", "R0197", "R0199", "R0201", "R0203"],
+      "uncertainty": "Reported peak_lift values do not establish bread lifting. A bounded full-task delegation is not an atomic skill required to finish the entire task."
+    },
+    {
+      "observation": "At step 6 the gripper is visibly raised above the toaster. The move_to result reports end effector [1.1461, -0.2274, 1.2580], approximately 0.0113 from the requested [1.141, -0.227, 1.268], with gripper_qpos=0.0394.",
+      "objects_relations": [
+        "seen: raised gripper relative to toaster",
+        "reported: open-gripper restaging command completed",
+        "reported: toast_in_slot=true and toaster_on=true remain unchanged"
+      ],
+      "refs": ["R0142", "R0143", "R0144", "R0145", "R0146", "R0147", "R0148", "R0207"],
+      "uncertainty": "The intended 10 cm clearance was relative to a planner-identified sampled surface; actual bread clearance is not independently measured."
+    },
+    {
+      "observation": "At steps 7–8 the gripper is again near the toaster top. Close views show the tan object between rails. End-effector z is about 1.137 and 1.144, respectively; gripper_qpos is approximately 0.04. Both resumed full-task calls reach their caps without reported grasp/contact.",
+      "objects_relations": [
+        "seen: renewed proximity of gripper to slot",
+        "reported: no detected grasp",
+        "reported: toaster_on=true, toast_in_slot=true, success=false"
+      ],
+      "refs": ["R0149", "R0150", "R0151", "R0152", "R0153", "R0154", "R0155", "R0156", "R0157", "R0158", "R0159", "R0160", "R0161", "R0162", "R0209", "R0211"],
+      "uncertainty": "The changed close-up appearance does not by itself establish a change in bread insertion depth."
+    },
+    {
+      "observation": "After scripted_grasp at step 9, the gripper is raised and narrower than at step 8. Telemetry reports end effector [1.1524, -0.2059, 1.2733] and finger joints approximately [0.01175, -0.01177]. The tan object remains visible at the toaster in the available views.",
+      "objects_relations": [
+        "seen/reported: gripper closure and raised endpoint",
+        "seen: tan object remains at toaster",
+        "reported: toast_in_slot=true, toaster_on=true, success=false",
+        "unknown: secure bread-gripper attachment"
+      ],
+      "refs": ["R0163", "R0164", "R0165", "R0166", "R0167", "R0168", "R0169", "R0215"],
+      "uncertainty": "scripted_grasp reports ok=true but supplies no grasp identity/contact verification. Closure and end-effector elevation are not evidence of successful bread extraction."
+    },
+    {
+      "observation": "At steps 10–11 the gripper is open again near the toaster front/top. The narrow tan object remains between slot rails. Arm-only calls each end capped with no reported grasp/contact; final end-effector position is approximately [1.146, -0.323, 1.189].",
+      "objects_relations": [
+        "seen/reported: reopening after step 9",
+        "seen: tan object at slot, not visibly carried",
+        "reported: gripper_qpos approximately 0.04",
+        "reported: toaster_on=true, toast_in_slot=true, toast_slot=1, slot_pair=1",
+        "reported: success=false"
+      ],
+      "refs": ["R0170", "R0171", "R0172", "R0173", "R0174", "R0175", "R0176", "R0177", "R0178", "R0179", "R0180", "R0181", "R0182", "R0183", "R0217", "R0219"],
+      "uncertainty": "The target plate is not visible. No verified extraction or plate placement is established."
+    },
+    {
+      "observation": "Video PTS 0.00–17.30 s: the arm moves from above the toaster down toward its front, then stays low nearby. A tan portion at the top slot becomes less exposed in the sampled views.",
+      "objects_relations": [
+        "seen: downward approach relative to toaster",
+        "seen: changing visibility of slot-associated tan object",
+        "unknown: lever actuation/contact"
+      ],
+      "refs": ["R0004", "R0005", "R0006", "R0007", "R0008", "R0009", "R0010", "R0011", "R0012", "R0013", "R0014", "R0015"],
+      "uncertainty": "These video samples have no tool-step alignment. Occlusion limits attribution of the tan object's apparent change."
+    },
+    {
+      "observation": "Video PTS 18.90–42.50 s: the gripper withdraws slightly and rises toward the toaster top, then holds nearby. The tan slot-associated portion becomes more exposed around the later samples.",
+      "objects_relations": [
+        "seen: low-front approach reverses to raised near-slot pose",
+        "seen: tan portion more exposed in later frames",
+        "unknown: whether a lever pop occurred"
+      ],
+      "refs": ["R0016", "R0017", "R0018", "R0019", "R0020", "R0021", "R0022", "R0023", "R0024", "R0025", "R0026", "R0027", "R0028", "R0029", "R0030", "R0031"],
+      "uncertainty": "Bread identity is inferred from context; mechanism state and exact transition timing are unresolved."
+    },
+    {
+      "observation": "Video PTS 44.05–75.50 s: repeated samples show substantially unchanged gripper proximity to the toaster, with the tan portion still visible near the slot and no visible transport away.",
+      "objects_relations": [
+        "seen: sustained near-slot pose",
+        "seen: slot-associated tan object remains at toaster"
+      ],
+      "refs": ["R0032", "R0033", "R0034", "R0035", "R0036", "R0037", "R0038", "R0039", "R0040", "R0041", "R0042", "R0043", "R0044", "R0045", "R0046", "R0047", "R0048", "R0049", "R0050", "R0051", "R0052"],
+      "uncertainty": "Small motions and occluded contacts cannot be excluded."
+    },
+    {
+      "observation": "Video PTS 77.10–86.50 s: the arm shifts, raises the gripper over the toaster, then lowers it toward the top slots again.",
+      "objects_relations": [
+        "seen: upward reposition followed by downward return",
+        "seen: robot remains in toaster work area"
+      ],
+      "refs": ["R0053", "R0054", "R0055", "R0056", "R0057", "R0058", "R0059"],
+      "uncertainty": "This resembles restaging but is not assigned to a particular command because the clocks are unaligned."
+    },
+    {
+      "observation": "Video PTS 88.10–113.25 s: repeated frames show the gripper close over the toaster top, with the slot area partly occluded and little visible change.",
+      "objects_relations": [
+        "seen: sustained near-top gripper pose",
+        "unknown: detailed bread-gripper contact relation behind occlusion"
+      ],
+      "refs": ["R0060", "R0061", "R0062", "R0063", "R0064", "R0065", "R0066", "R0067", "R0068", "R0069", "R0070", "R0071", "R0072", "R0073", "R0074", "R0075", "R0076"],
+      "uncertainty": "No independently visible extraction is established."
+    },
+    {
+      "observation": "Video PTS 114.85–132.15 s: the gripper moves over the slots, rises, withdraws toward the right/front and returns near the toaster. At 119.55 s the tan object is clearly still visible at the toaster. No object is clearly seen being carried away.",
+      "objects_relations": [
+        "seen: another rise/withdrawal and return",
+        "seen: tan object remains at toaster in the clearer intermediate view"
+      ],
+      "refs": ["R0077", "R0078", "R0079", "R0080", "R0081", "R0082", "R0083", "R0084", "R0085", "R0086", "R0087", "R0088"],
+      "uncertainty": "Exact finger contact, object identity continuity through occlusion and command correspondence are unresolved."
+    },
+    {
+      "observation": "Video PTS 133.70–149.45 s: the robot remains near the toaster with little visible change; a tan portion is still visible at the slot. The dining plate is not visible.",
+      "objects_relations": [
+        "seen: final near-toaster gripper pose",
+        "seen: tan slot-associated object remains at toaster",
+        "unknown: target plate state outside view"
+      ],
+      "refs": ["R0089", "R0090", "R0091", "R0092", "R0093", "R0094", "R0095", "R0096", "R0097", "R0098", "R0099"],
+      "uncertainty": "The last supplied video frame is at 149.45 s; metadata lists a 149.5 s video."
+    }
+  ],
+  "events": [
+    {
+      "description": "Initial inspection and task-note consultation. The planner states an intention to inspect/localize; view_env_state returns step 0 and a memory file reports a different seed's prior success.",
+      "native_locator": "stream_lines 28–52; tool_step 0",
+      "refs": ["R0224", "R0225", "R0184", "R0185", "R0186", "R0187"],
+      "uncertainty": "The memory is historical context, not a current-run plan or evidence of current success."
+    },
+    {
+      "description": "Initial localization: two agentview back-projection batches are followed by a wrist batch. The planner questions arm-obscured global samples and proposes using the wrist view before full-task delegation.",
+      "native_locator": "stream_lines 94–172; localization outputs labeled step 0",
+      "refs": ["R0226", "R0188", "R0189", "R0190", "R0191", "R0227", "R0192", "R0193", "R0228"],
+      "uncertainty": "Planner object labels and reachability claims are not independently verified geometry."
+    },
+    {
+      "description": "First full-task rldx_skill delegation ends at its cap. Feedback changes toaster_on from false to true; toast remains reported in slot. The gripper endpoint is low near the toaster front.",
+      "native_locator": "stream_line 187; tool_step 0→1",
+      "refs": ["R0194", "R0195", "R0102", "R0108", "R0109", "R0111", "R0112", "R0113"],
+      "uncertainty": "Activation is reported, not independently resolved as a visible lever press. The cap is a delegation boundary, not physical task completion."
+    },
+    {
+      "description": "Second full-task delegation continues the same prompt. The gripper endpoint rises toward the toaster top; feedback still reports toaster on, toast in slot and no grasp.",
+      "native_locator": "stream_lines 217–223; tool_step 1→2",
+      "refs": ["R0229", "R0196", "R0197", "R0114", "R0115", "R0116", "R0118", "R0119", "R0120"],
+      "uncertainty": "No verified lever-pop or bread-removal event is supplied."
+    },
+    {
+      "description": "Third full-task delegation ends capped. The tan object appears more exposed in the close view while remaining between rails. The planner subsequently interprets this as cycle progress and proposes continuing to grasp.",
+      "native_locator": "stream_lines 255–291; tool_step 2→3",
+      "refs": ["R0230", "R0198", "R0199", "R0122", "R0123", "R0125", "R0126", "R0127", "R0231"],
+      "uncertainty": "Protrusion does not prove a lever pop or readiness; toaster_on remains reported true."
+    },
+    {
+      "description": "Fourth full-task delegation ends capped with no reported grasp or task-progress change. The planner announces one more uninterrupted attempt before changing the approach.",
+      "native_locator": "stream_lines 296–327; tool_step 3→4",
+      "refs": ["R0200", "R0201", "R0129", "R0130", "R0132", "R0133", "R0134", "R0232"],
+      "uncertainty": "No contact is reported by the tool; this is not a force-based contact observation."
+    },
+    {
+      "description": "Fifth full-task delegation also ends capped without reported grasp. The planner then switches to relocalization and a raised approach.",
+      "native_locator": "stream_lines 332–369; tool_step 4→5",
+      "refs": ["R0202", "R0203", "R0136", "R0137", "R0139", "R0140", "R0141", "R0233"],
+      "uncertainty": "This records the recovery decision without assigning a physical cause to the unchanged endpoint."
+    },
+    {
+      "description": "Recovery restage: wrist sampling is followed by an explicit goal to stage the open gripper 10 cm above the sampled surface. move_to raises the gripper and reports an endpoint near its target.",
+      "native_locator": "stream_lines 372–435; tool_step 5→6",
+      "refs": ["R0204", "R0205", "R0234", "R0206", "R0207", "R0142", "R0143", "R0146", "R0147", "R0148", "R0235"],
+      "uncertainty": "The surface's bread identity and exact free-space clearance remain unverified."
+    },
+    {
+      "description": "Full-task delegation resumes from the raised pose. The gripper returns toward the toaster top; the capped endpoint still reports no grasp and toast in slot.",
+      "native_locator": "stream_line 440; tool_step 6→7",
+      "refs": ["R0208", "R0209", "R0150", "R0151", "R0153", "R0154", "R0155"],
+      "uncertainty": "The return toward the slot is supported by images and telemetry; actual contact is unresolved beyond reported negative grasp/contact fields."
+    },
+    {
+      "description": "A second uninterrupted delegation from the fresh approach ends capped with a similar endpoint. The planner next proposes another localization and fallback grasp.",
+      "native_locator": "stream_lines 469–502; tool_step 7→8",
+      "refs": ["R0236", "R0210", "R0211", "R0157", "R0158", "R0160", "R0161", "R0162", "R0237"],
+      "uncertainty": "The planner's statement that the approach stalled is a historical interpretation."
+    },
+    {
+      "description": "Fallback grasp: a wrist batch supplies a new sampled target; scripted_grasp is issued at [1.145, -0.204, 1.132] with grasp_z_offset=0.005. The fingers close and the endpoint rises, but feedback still reports toast in slot.",
+      "native_locator": "stream_lines 505–576; tool_step 8→9",
+      "refs": ["R0212", "R0213", "R0238", "R0214", "R0215", "R0163", "R0164", "R0165", "R0167", "R0168", "R0169", "R0239"],
+      "uncertainty": "ok=true does not verify acquisition; no secure attachment or extraction is established."
+    },
+    {
+      "description": "Control switches to rldx_arm using the same full task prompt. The gripper reopens and returns near the toaster front/top; the call ends capped with no detected grasp.",
+      "native_locator": "stream_lines 581–615; tool_step 9→10",
+      "refs": ["R0216", "R0217", "R0170", "R0171", "R0172", "R0174", "R0175", "R0176", "R0240"],
+      "uncertainty": "This is a reversal of finger closure, not evidence of releasing an acquired bread object."
+    },
+    {
+      "description": "A second rldx_arm call ends capped. The final sampled state still shows the tan object at the toaster, an open gripper nearby, toast_in_slot=true and success=false.",
+      "native_locator": "stream_line 620; tool_step 10→11",
+      "refs": ["R0218", "R0219", "R0177", "R0178", "R0179", "R0180", "R0181", "R0182", "R0183"],
+      "uncertainty": "No plate-transfer endpoint is observed."
+    },
+    {
+      "description": "The planner records an audit and finishes with status stuck. The write result confirms a saved record; finish returns the stated status. The final planner message is empty.",
+      "native_locator": "stream_lines 666–675; last timestamp 1795664115991 ms",
+      "refs": ["R0241", "R0220", "R0221", "R0222", "R0223", "R0242"],
+      "uncertainty": "The audit/finish summaries are historical reports, not additional physical observations."
+    },
+    {
+      "description": "Video-only sequence begins with the gripper above the toaster and shows a downward approach toward the front; the tan slot portion becomes less exposed.",
+      "native_locator": "video PTS 0.00–12.60 s; frames 0–252",
+      "refs": ["R0004", "R0005", "R0006", "R0007", "R0008", "R0009", "R0010", "R0011", "R0012"],
+      "uncertainty": "No alignment to the preceding tool events is asserted; lever movement/contact is not resolved."
+    },
+    {
+      "description": "The gripper stays low near the toaster front.",
+      "native_locator": "video PTS 14.15–17.30 s; frames 283–346",
+      "refs": ["R0013", "R0014", "R0015"],
+      "uncertainty": "Brief unsampled changes cannot be excluded."
+    },
+    {
+      "description": "The gripper withdraws slightly and rises toward the top-slot region, reversing the earlier downward motion.",
+      "native_locator": "video PTS 18.90–22.00 s; frames 378–440",
+      "refs": ["R0016", "R0017", "R0018"],
+      "uncertainty": "No carried object is clearly established."
+    },
+    {
+      "description": "The gripper remains near the top slots. The tan portion becomes more exposed in the later part of 23.60–42.50 s; subsequent samples through 75.50 s show substantially unchanged relations.",
+      "native_locator": "video PTS 23.60–75.50 s; frames 472–1510",
+      "refs": ["R0019", "R0020", "R0021", "R0022", "R0023", "R0024", "R0025", "R0026", "R0027", "R0028", "R0029", "R0030", "R0031", "R0032", "R0033", "R0034", "R0035", "R0036", "R0037", "R0038", "R0039", "R0040", "R0041", "R0042", "R0043", "R0044", "R0045", "R0046", "R0047", "R0048", "R0049", "R0050", "R0051", "R0052"],
+      "uncertainty": "Apparent protrusion is not identified as a confirmed lever-pop event."
+    },
+    {
+      "description": "The gripper shifts upward over the toaster and then lowers toward the slots again.",
+      "native_locator": "video PTS 77.10–86.50 s; frames 1542–1730",
+      "refs": ["R0053", "R0054", "R0055", "R0056", "R0057", "R0058", "R0059"],
+      "uncertainty": "A restaging-like motion is visible, but its command identity is unknown."
+    },
+    {
+      "description": "Near-slot pose persists with little visible change and partial occlusion of the tan object.",
+      "native_locator": "video PTS 88.10–113.25 s; frames 1762–2265",
+      "refs": ["R0060", "R0061", "R0062", "R0063", "R0064", "R0065", "R0066", "R0067", "R0068", "R0069", "R0070", "R0071", "R0072", "R0073", "R0074", "R0075", "R0076"],
+      "uncertainty": "Contact and attachment cannot be resolved from these views."
+    },
+    {
+      "description": "The gripper moves over the toaster, rises and withdraws, then returns toward the front/top. The tan object is still visible at the toaster during the withdrawal.",
+      "native_locator": "video PTS 114.85–132.15 s; frames 2297–2643",
+      "refs": ["R0077", "R0078", "R0079", "R0080", "R0081", "R0082", "R0083", "R0084", "R0085", "R0086", "R0087", "R0088"],
+      "uncertainty": "This is not assigned to scripted_grasp or either arm-only call."
+    },
+    {
+      "description": "The final video interval shows a sustained near-toaster pose and a tan portion at the slot; no visible transfer to a plate occurs in the supplied samples.",
+      "native_locator": "video PTS 133.70–149.45 s; frames 2674–2989; metadata duration 149.5 s",
+      "refs": ["R0089", "R0090", "R0091", "R0092", "R0093", "R0094", "R0095", "R0096", "R0097", "R0098", "R0099", "R0002"],
+      "uncertainty": "The plate is outside the supplied view; no state is invented for the unsampled final 0.05 s."
+    }
+  ],
+  "subgoals": [
+    {
+      "id": "G01",
+      "goal": "The toaster is activated with the bread in its slot.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0228", "R0194"],
+      "end_observation": "Step 1 feedback reports toaster_on=true and toast_in_slot=true. Images show the gripper near the toaster front but do not independently resolve activation.",
+      "end_refs": ["R0109", "R0111", "R0112", "R0113"],
+      "event_indices": [0, 1, 2],
+      "uncertainty": "The planner delegated the full task, rather than specifying an atomic activation-only skill."
+    },
+    {
+      "id": "G02",
+      "goal": "The toaster lever has popped up before bread removal begins.",
+      "origin": "task_derived",
+      "plan_refs": ["R0001"],
+      "end_observation": "Bread-like material is more exposed at step 3 and in later early-video samples. The planner interprets protrusion as cycle progress, but no explicit lever-pop observation is verified.",
+      "end_refs": ["R0126", "R0127", "R0231", "R0027", "R0031", "R0179"],
+      "event_indices": [3, 4, 17],
+      "uncertainty": "This required temporal condition remains unresolved. Reported toaster_on=true is neither a direct lever observation nor proof of readiness."
+    },
+    {
+      "id": "G03",
+      "goal": "The bread is securely grasped and can be removed from the slot.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0230", "R0231", "R0232"],
+      "end_observation": "By step 5, repeated full-task calls still report no detected grasp/contact and toast_in_slot=true; images show the tan object between rails.",
+      "end_refs": ["R0136", "R0137", "R0139", "R0140", "R0141"],
+      "event_indices": [3, 4, 5, 6],
+      "uncertainty": "This is a subsequently stated planner goal, not part of a supplied fixed original plan. Lever-pop prerequisite remains unverified."
+    },
+    {
+      "id": "G04",
+      "goal": "The open gripper is staged approximately 10 cm above the planner-selected bread surface for a fresh approach.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0233", "R0234", "R0206"],
+      "end_observation": "Step 6 shows a raised gripper; move_to reports an endpoint about 0.0113 from the requested target and gripper_qpos=0.0394.",
+      "end_refs": ["R0143", "R0146", "R0147", "R0148"],
+      "event_indices": [7],
+      "uncertainty": "Reaching the command target is supported by telemetry; verified clearance above the actual bread surface is not."
+    },
+    {
+      "id": "G05",
+      "goal": "A renewed approach establishes a secure bread grasp for removal and transfer.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0235", "R0236", "R0208", "R0210"],
+      "end_observation": "The gripper returns near the toaster at steps 7–8, but both calls report no grasp/contact and the bread remains reported in slot.",
+      "end_refs": ["R0150", "R0151", "R0157", "R0158", "R0160", "R0161", "R0162"],
+      "event_indices": [8, 9],
+      "uncertainty": "The explicit restart is a bounded full-task delegation, not an atomic grasp requirement."
+    },
+    {
+      "id": "G06",
+      "goal": "The fallback closes the gripper on the selected bread surface and lifts the bread out of the slot.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0237", "R0238", "R0214"],
+      "end_observation": "Step 9 confirms a narrower gripper and raised end effector, but toast_in_slot remains true and available views retain the tan object at the toaster.",
+      "end_refs": ["R0163", "R0164", "R0165", "R0167", "R0168", "R0169"],
+      "event_indices": [10],
+      "uncertainty": "The intended controlled grasp is explicit; successful attachment and extraction are not established by the primitive's ok result."
+    },
+    {
+      "id": "G07",
+      "goal": "Arm-focused continuation establishes bread acquisition and advances toward transfer.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0239", "R0240", "R0216", "R0218"],
+      "end_observation": "The gripper reopens at step 10. Both arm-only endpoints report no grasp, and step 11 still reports toast_in_slot=true.",
+      "end_refs": ["R0171", "R0178", "R0179", "R0181", "R0182", "R0183"],
+      "event_indices": [11, 12],
+      "uncertainty": "This is the physical objective of the explicitly requested full-task continuation, not a separately specified original atomic skill."
+    },
+    {
+      "id": "G08",
+      "goal": "After the lever pops up, the bread is removed from the toaster and placed on the dining-counter plate.",
+      "origin": "task_derived",
+      "plan_refs": ["R0001"],
+      "end_observation": "No plate placement is observed. Final step 11 reports toast still in slot and success=false; final RGB samples retain a tan object at the toaster. The recorded run ends with status stuck.",
+      "end_refs": ["R0179", "R0180", "R0181", "R0182", "R0183", "R0099", "R0222", "R0223"],
+      "event_indices": [12, 13, 21],
+      "uncertainty": "The plate's identity, location and state remain unknown. The goal is not established; no physical cause is inferred from that outcome."
+    }
+  ],
+  "recorded_plan": "No fixed complete pre-execution subgoal plan is supplied. Actual incremental statements/actions: inspect state and localize bread/fixtures (R0224), consult task notes (R0225; read R0186–R0187), localize toaster/bread while noting the plate outside view (R0226), refine arm-obscured samples using wrist imagery (R0227), then delegate the full task (R0228; R0194). Continue the same full-task prompt after reported activation and through the cycle/grasp (R0229–R0232; R0196, R0198, R0200, R0202). Relocalize and raise the open gripper 10 cm above the sampled surface (R0233–R0234; R0204, R0206). Restart and continue the full task twice (R0235–R0236; R0208, R0210). Relocalize and attempt a controlled fallback grasp (R0237–R0238; R0212, R0214). Try and repeat arm-focused full-task continuation (R0239–R0240; R0216, R0218). Save an audit and report stuck (R0241; R0220, R0222). All nine VLA calls use the full task language, with seven rldx_skill calls and two rldx_arm calls; the other two robot commands are move_to and scripted_grasp. The retrieved seed-0 memory's success and guidance (R0187) are historical data, not current-run ground truth or an instruction executed by this analyst.",
+  "final_state": "At tool_step 11, RGB shows the gripper near the toaster and a narrow tan object consistent with bread between slot rails (R0181–R0183). Telemetry reports an open gripper near [1.146, -0.323, 1.189] (R0177); feedback reports toaster_on=true, toast_in_slot=true, toast_slot=1, slot_pair=1, no detected grasp and success=false (R0178–R0180). Independently, the final video sample at PTS 149.45 s shows a near-toaster pose and tan portion at the slot (R0099); its correspondence to tool_step 11 is unknown. The dining plate and any bread-on-plate relation are not observed. Audit/finish status is stuck (R0220–R0223), not a separate physical-state measurement.",
+  "limitations": [
+    "Video PTS, ordinal tool_step and stream_line/wall time are separate clocks. R0003 joins state steps to tool calls but explicitly supplies no video mapping. Event entries preserve within-stream order; their list order does not align the streams.",
+    "R0002 describes 149.5 s, 2990 frames at 20 fps and 256×256 agentview video. Only supplied samples were analyzed; frame zero is not guaranteed to be a reset state.",
+    "Continuous depth, audio, contact force, precise 3D scene graph, continuous wrist/navview video, high-resolution history and full simulator states are unavailable. Sparse recorded back-projections do not replace these modalities.",
+    "Arm occlusion and narrow edge-on appearance limit bread identification, insertion-depth estimation, lever-state reading and contact assessment. Exact object geometry, pixel-sample identity and visual slot numbering remain unresolved.",
+    "The dining-counter plate is not identified or localized in the supplied images. Its absence from view is not evidence that it is absent from the environment.",
+    "Task-progress and success values are feedback, not direct RGB observations. Historical planner claims, memory and audit summaries are not ground truth.",
+    "All VLA calls report ok=true and status=cap with 40 chunks/320 applied steps; these are execution boundaries rather than physical goal satisfaction. scripted_grasp ok=true likewise does not verify a grasp.",
+    "Raw results report robocasa_terminated=false at sampled steps. vla_desync is true at steps 0, 6 and 9 and false at VLA endpoints (R0185, R0195–R0203, R0207–R0219); these flags are retained as recorded metadata without inferring a physical cause.",
+    "A lever-pop event and the required ordering between that event and removal are not independently established. No hidden ground truth or external diagnostic evidence is supplied, and no causal diagnosis is made."
+  ]
+}
+
+## Original stage 2
+{"goal_id":"G01","status":"YES","reason":"At the recorded end boundary, tool_step 1 feedback reports toaster_on=true and toast_in_slot=true, supporting both goal conditions. This is tool-reported state, not independent visual confirmation.","refs":["R0109","R0111","R0112","R0113"],"uncertainty":"The images do not independently resolve activation or establish exact object identity and slot geometry. The full-task delegation does not establish later transfer success."}
+
+## Original stage 3
+{"goal_id":"G02","status":"UNKNOWN","reason":"The supplied observations describe increased exposure of a tan slot-associated object, but do not verify a lever pop or its occurrence before bread removal begins. The planner’s cycle-progress interpretation is a hypothesis; reported toaster_on=true does not establish lever position or readiness.","refs":["R0001","R0126","R0127","R0027","R0031","R0231","R0179"],"uncertainty":"Lever-pop timing and removal onset remain unresolved. Video PTS, tool steps and planner wall time have no established alignment. Bread identity is inferred, and viewpoint changes leave exposure and slot geometry uncertain; UNKNOWN does not establish failure."}
+
+## Original stage 4
+{"goal_id":"G03","status":"NO","reason":"At the step-5 boundary, feedback explicitly reports grasped=false, grasp_detected=false and grasp_contact=false. Task-progress feedback reports toast_in_slot=true; supplied visual descriptions show a tan object between the rails, not a verified secure grasp. The decision rests on endpoint grasp feedback, not the chunk cap.","refs":["R0136","R0137","R0139","R0140","R0141"],"uncertainty":"The tan object's identity and exact slot/gripper geometry remain unresolved. Removability and lever pop are not independently verified; no physical cause or eventual episode outcome is inferred."}
+
+## Original stage 5
+{
+  "branch": "EXECUTION",
+  "process_summary": "G01 is supported by step-1 feedback reporting toaster_on=true and toast_in_slot=true. G02 remains UNKNOWN because neither lever pop nor its ordering relative to removal is verified. Repeated full-task delegations through step 5 report no grasp. G03 is the first verified unsatisfied subgoal and defines the explanation boundary.",
+  "diagnosis": "At the step-5 boundary, the attempted progression toward bread pickup had not produced a reported secure grasp. Ineffective gripper positioning or closure relative to the target is plausible, but unverified readiness or accessibility remains an alternative. The evidence establishes the endpoint grasp failure, not a specific physical cause, premature removal, or the eventual task outcome.",
+  "claims": [
+    {
+      "statement": "Step-1 feedback supports toaster activation while the bread remained reported in its slot.",
+      "strength": "reported_feedback",
+      "refs": ["R0109", "R0111", "R0112", "R0113"],
+      "counterevidence": "The supplied visual descriptions do not independently confirm activation.",
+      "uncertainty": "Lever position and exact object identity remain unresolved."
+    },
+    {
+      "statement": "At step 5, feedback explicitly reports grasped=false, grasp_detected=false and grasp_contact=false, with toast_in_slot=true.",
+      "strength": "reported_feedback",
+      "refs": ["R0136", "R0137"],
+      "counterevidence": "The tool's successful execution and capped return do not contradict an unsatisfied physical grasp goal.",
+      "uncertainty": "These endpoint reports do not establish continuous contact history or removability."
+    },
+    {
+      "statement": "Supplied visual descriptions show a tan slot-associated object between the rails, without a verified secure grasp.",
+      "strength": "observation",
+      "refs": ["R0126", "R0127", "R0139", "R0140", "R0141"],
+      "counterevidence": "Increased apparent exposure could suggest a changed object position, but viewpoint changes also affect appearance.",
+      "uncertainty": "Bread identity, insertion depth and exact gripper-to-object geometry are unresolved; exposure does not verify lever pop."
+    },
+    {
+      "statement": "The gripper may not have achieved an effective position or closure around the target; alternatively, target readiness or accessibility may have constrained pickup.",
+      "strength": "hypothesis",
+      "refs": ["R0136", "R0137", "R0138", "R0139", "R0140", "R0141"],
+      "counterevidence": "No supplied evidence directly establishes misalignment, obstructed access or incomplete toaster cycling.",
+      "uncertainty": "The available endpoint feedback and visual descriptions cannot discriminate these explanations."
+    }
+  ],
+  "relevant_native_times": [
+    "tool_step 0: reported initial state",
+    "tool_step 1: reported activation",
+    "tool_steps 2–4: continued delegation without reported grasp",
+    "tool_step 5: first verified unsatisfied subgoal boundary",
+    "stream_lines 187–327: recorded earlier delegations and planner interpretations; no video-PTS alignment inferred"
+  ],
+  "unresolved": [
+    "Whether and when the lever popped, and its ordering relative to any removal onset.",
+    "Exact identity and geometry of the tan object, slot and gripper relationship.",
+    "Physical cause of the unsuccessful grasp endpoint.",
+    "Alignment between video PTS, ordinal tool steps and stream/wall time.",
+    "Eventual bread transfer and final task satisfaction beyond the selected boundary."
+  ]
+}

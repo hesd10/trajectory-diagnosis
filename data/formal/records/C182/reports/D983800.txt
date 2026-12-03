@@ -1,0 +1,128 @@
+# C182 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move **one bun and one sausage from the bowl onto each of two plates** (R0001). Initially, the bowl contained two buns and two sausages; both plates were empty (R0102, R0105–R0106, step 0).
+
+The images and plate counts identify:
+- **Plate 2:** the red-rimmed plate on the image’s left.
+- **Plate 1:** the pale plate on the right.
+- A lighter pink sausage ultimately remained along/outside plate 1’s near edge, while the darker sausage reached plate 2 (R0116, R0120, R0130, R0134).
+
+This diagnosis uses the supplied sampled video frames, step images, commands, feedback, and historical Planner statements. The video lasts 176.6 seconds, but **video time and tool steps have no established exact correspondence**; frame zero is not guaranteed to be the reset state (R0002–R0003). Missing continuous wrist views, contact forces, and detailed object trajectories limit conclusions about release, sliding, collisions, and grasp geometry. Historical Planner explanations are evidence of its interpretation, not independently verified facts.
+
+## Chronological process and important findings
+
+### 1. Inspection and an initially unproductive arm execution
+
+The Planner inspected step 0 and requested several pixel-to-world projections before choosing the arm skill with the complete task instruction (R0219–R0233; R0279–R0280). The projection outputs supplied coordinates, but do not independently establish that every selected pixel represented the intended object.
+
+In the video, the gripper repeatedly lowers toward and rises slightly above the bowl during approximately **1.85–20.45 seconds**, without a clearly completed transfer in the sampled frames (R0005–R0015).
+
+The first individual `rldx_arm` execution ended at step 1 with:
+- 40 chunks / 320 applied action steps;
+- `status: "cap"` and `ok: true`;
+- no detected grasp and no plate-count increase (R0108–R0110).
+
+The step-1 wrist image still shows all four food items in the bowl (R0112). Thus, the call ran, but did not complete a placement. The Planner recognized the absence of progress and continued the same skill (R0282).
+
+### 2. Genuine progress, accompanied by an early sausage misplacement
+
+The next execution produced the first accepted placement: **one bun on plate 2** at step 2 (R0116, R0118–R0120). The video shows a bun moving toward the left plate at approximately **26–27.9 seconds**, followed by the bun remaining there at 29.75 seconds (R0018–R0020). The tool reported a detected grasp of `hotdog_bun1`, although it was no longer grasped at the call endpoint—consistent with a completed release rather than evidence against placement (R0115).
+
+At step 3:
+- Both plates had one accepted bun.
+- Neither plate had an accepted sausage.
+- The right-side image already showed the pink sausage lying across/outside plate 1’s near rim, beside its bun (R0123, R0127).
+
+The video shows transfers toward the right plate around **35.3–46.45 seconds**, but arm occlusion prevents a reliable reconstruction of each release and subsequent settling (R0023–R0029). The misplaced sausage is therefore established **by step 3**, not at an exact video instant. The tool’s `grasp_obj: "sausage2"` supports associating that identifier with this transfer, but is not a continuous identity track (R0122).
+
+The Planner noticed the problem: it described a sausage near the right plate’s edge that was not counted, then elected to continue the full task (R0284).
+
+At step 4, the darker sausage had reached the red-rimmed plate, completing plate 2. The bowl was empty, while plate 1’s pink sausage remained outside its near edge (R0130, R0133–R0134). The video shows the remaining dark sausage being taken from the bowl and brought left during approximately **50.2–57.6 seconds** (R0031–R0035). The corresponding tool report named `sausage1` as a detected grasp (R0129).
+
+**This was partial success, not a general inability to manipulate the food:** both buns and one sausage were placed successfully. The unresolved problem was the final sausage’s relation to plate 1.
+
+### 3. Repeated arm continuations stalled without correcting that relation
+
+The Planner continued the same full-task arm skill at steps 5 and 6. Both executions again exhausted 40 chunks, reported no detected grasp, and left all plate counts unchanged (R0136–R0145).
+
+The step images retain the pink sausage outside plate 1 (R0141, R0148). In the video, approximately **59.45–94.8 seconds** shows prolonged hovering or small pose changes rather than a completed food transfer (R0036–R0055).
+
+The Planner explicitly recognized two calls without contact or progress and changed strategy (R0286–R0287). Its “no contact” wording is stronger than can be established from endpoint contact flags alone; nevertheless, the lack of detected grasps, unchanged counts, and unchanged object arrangement support the narrower conclusion that these calls achieved no corrective pickup or placement.
+
+### 4. Grounded repositioning worked geometrically, but the resumed skill withdrew
+
+The Planner re-localized the remaining sausage and plate using navview projections (R0245–R0248), then issued two `move_to` commands.
+
+These reached their commanded waypoints closely:
+- Step 7: approximately **5.6 mm** final position error.
+- Step 8: approximately **3.3 mm** final position error (R0150, R0157).
+
+The wrist images provide particularly clear evidence of the problem: the pink sausage lies in front of the plate, rather than securely within its interior (R0154, R0161). The Planner’s interpretation here was supported by imagery, not merely by the grader.
+
+However, the next individual arm-skill execution, step 9, moved the end effector from the low staging position to a much higher, withdrawn pose and detected no grasp (R0156, R0163–R0165). Step 10 repeated the failure to acquire the sausage (R0171–R0173). Both preserved the existing three accepted placements.
+
+The video independently shows withdrawal around **98.5–102.2 seconds**, followed by an extended outward pose through approximately 130.1 seconds (R0057–R0074). These observations are consistent with the trace, without establishing exact call boundaries.
+
+The Planner correctly identified withdrawal without grasping, then chose another attempt and subsequently a scripted fallback (R0291–R0292). Its reference to a “required second attempt” documents its rationale; the supplied evidence does not establish any binding requirement to repeat.
+
+### 5. Scripted grasp closed the fingers but did not recover the sausage
+
+After another localization, the Planner approached through two short waypoints and invoked `scripted_grasp` at approximately **[2.528, −3.156, 0.962]**, with a −0.015 vertical offset (R0257–R0265). The waypoint errors were small—approximately 2.5 and 8.3 mm—but this establishes waypoint tracking, not correct finger placement on the sausage (R0178, R0185).
+
+At step 13, the scripted tool returned `ok: true` with almost closed fingers. It did **not** provide a confirmed held-object result (R0192). The task counts remained unchanged, and the Planner reported that the fingers had closed without holding the sausage (R0193–R0194, R0296).
+
+The video shows renewed close approach near the right plate around **131.95–144.95 seconds**, with substantial arm occlusion; no successful carried sausage is visible afterward (R0075–R0082).
+
+The Planner then requested wrist leveling and reopening. The recorded finger positions increased from approximately 0.0017 to 0.037, supporting that reopening occurred (R0191, R0198–R0199). The result does not independently verify attainment of the requested pitch.
+
+The Planner additionally claimed that the plate shifted during the failed grasp (R0297). Before/after images show a changed plate/bun presentation, making disturbance plausible, but viewpoint changes and occlusion prevent confidently isolating plate motion or identifying its contact cause (R0190, R0196–R0204). Importantly, the three accepted food placements were not lost.
+
+### 6. Full-body recovery also failed; the run ended accurately marked stuck
+
+The Planner switched from `rldx_arm` to two `rldx_skill` executions, described as full-body recovery (R0297–R0298). Their feedback changed `base_clip` from 0.1 to null and reported base drift of 0.049 and 0.031, respectively. Neither execution detected a grasp; both reached the chunk cap without changing plate counts (R0206–R0215).
+
+The video shows the arm withdrawing again around **146.8 seconds** and remaining away from productive manipulation through the final frame at **176.55 seconds** (R0083–R0099). Final step images still show the pink sausage outside plate 1’s near edge (R0217–R0218).
+
+The Planner saved a report and finished with `status: "stuck"` (R0273–R0276). Those reporting calls did not provide another physical verification stage. The actual final recorded grading was:
+
+| Destination | Buns | Sausages |
+|---|---:|---:|
+| Plate 1 | 1 | 0 |
+| Plate 2 | 1 | 1 |
+
+`gripper_far` was true and task success was false (R0214–R0215). Thus, the missing sausage placement—not merely gripper proximity—remained unresolved.
+
+## Explanations, competing evidence, and uncertainty
+
+### Initial misplacement
+
+A release near the plate boundary, an inaccurate placement trajectory, or movement after release could each explain the pink sausage’s final position. **The evidence does not distinguish them.** It establishes the outside-edge relation by step 3, but not whether the sausage landed there directly, slid, rolled, or was disturbed during another transfer (R0127; R0023–R0029).
+
+### Persistent skill-level failure
+
+The repeated retreat or hovering after three accepted placements is compatible with the policy treating the scene as finished, failing to recognize the outside-edge sausage as unfinished work, or failing to select a viable corrective grasp. None of those internal mechanisms is directly observed.
+
+Counterevidence to a simple physical-inaccessibility explanation includes successful nearby bun placement and successful geometric restaging above the sausage. Conversely, reaching a hover point does not prove that a collision-free, properly aligned grasp was available (R0150–R0161). Switching to the less base-constrained skill also failed, weakening—but not eliminating—a base-restriction-only explanation (R0206, R0213).
+
+### Scripted fallback failure
+
+Localization error, unsuitable wrist orientation, gripper-to-object geometry, or contact with the plate could conditionally explain the empty closure. Small waypoint errors do not rule these out because waypoint tracking and object acquisition are different outcomes. The final lifted end-effector position likewise cannot reveal the actual closure height during the script (R0192).
+
+The supplied records are insufficient to select one mechanical cause or prescribe a specific corrected offset.
+
+### Tool, Planner, and grading must remain separate
+
+- **Planner:** selected continuations, repositioning, fallback, and the full-body switch; it recognized the unresolved placement and did not falsely declare success.
+- **Individual VLA executions:** repeatedly ran to their 40-chunk limit; several achieved no measurable task progress.
+- **Tool status:** `ok: true` meant execution completed without the reported tool failure, not that grasping or placement succeeded.
+- **Task grading:** accepted three placements and consistently rejected the final sausage placement.
+
+The offline `vla_desync` flag also does not establish a causal fault. It was true after manual interventions but false on subsequent unsuccessful VLA endpoints; unsuccessful continuations had already occurred before those interventions (R0242–R0256). Its internal meaning and Planner visibility are not established.
+
+## Final synthesis
+
+This run progressed from an initially unproductive bowl approach to **three successful placements**, but left one sausage outside plate 1 by step 3. Subsequent full-task continuations, accurate waypoint restaging, an unsuccessful scripted closure, and full-body retries did not restore productive manipulation. The final stuck classification is supported by both images and grading.
+
+The narrowly supported lessons are to keep **call completion, confirmed acquisition, and accepted placement separate**, and to use unchanged object relations—not merely repeated successful tool returns—to judge recovery progress. Rechecking localization after suspected disturbance and confirming an actual held object before transport are warranted safeguards; the evidence does not support a particular replacement grasp pose or a definitive controller-level root cause.

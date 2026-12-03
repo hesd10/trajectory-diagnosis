@@ -1,0 +1,85 @@
+# Q12 trajectory diagnosis
+
+## Task and evidence limits
+
+The requested sequence was to retrieve the pan from the cabinet, place it on the stove’s **front-left burner**, place the chicken drumstick on the stove, and turn the burner on (R0001). The benchmark additionally tracks `meat_in_pan`; this clarifies the evaluated food–pan relationship but is not identical to the task’s literal wording (R0102).
+
+The evidence supports a **persistent failure to acquire the pan**, followed by unsuccessful recovery—not a failed placement or burner-control operation.
+
+The supplied video frames span 0–88.05 seconds, with tool states at steps 0–6. Video time and tool steps have no exact recorded correspondence, and video frame zero is not guaranteed to be the reset state (R0002–R0003). Consequently, the visual intervals below are not assigned exact tool boundaries. Missing continuous depth, contact forces, and full scene state limit conclusions about clearance, collisions, and transient contact. Offline records are not assumed to have been Planner-visible.
+
+## Chronological process and findings
+
+### 1. Inspection and target localization
+
+At step 0, the images show a brown, shallow pan resting upright on an open cabinet shelf, its handle extending right toward the robot. A countertop and hanging utensils lie below it. Neither the chicken nor an identifiable target burner/control is visible in these supplied views (R0104–R0106).
+
+The Planner recognized the pan and stated that the stove and chicken were outside the view. It sampled four image pixels through `back_project_batch`, then judged the pan approximately 0.66 m from the base and “within reach” (R0153–R0154, R0179–R0180). The back-projection returned valid surface points, mostly at height approximately 1.431 m. This established usable depth samples, **not a verified handle grasp pose or collision-free reach**.
+
+Initial grading was `pan_loc=false`, `meat_in_pan=false`, and `success=false` (R0102–R0103).
+
+### 2. First full-task VLA execution: approach without acquisition
+
+The Planner submitted the entire task to one `rldx_skill` invocation rather than issuing separate retrieval, placement, and control commands (R0155).
+
+Visually, the arm rises and rotates toward the handle region during approximately **0–8.35 s**. The pan remains supported on the shelf. From approximately **8.35–13 s**, the arm changes little, followed by further small adjustments; no pan transport is visible (R0004–R0021).
+
+At tool step 1, this single skill invocation had applied **320 action steps in 40 chunks**, reached `status="cap"`, and returned `ok=true`. Nevertheless, its grasp fields were all negative: `grasp_contact=false`, `grasp_detected=false`, `grasped=false`, and `grasp_obj=null`. The gripper was nearly closed, approximately 0.001 in the reported joint measure (R0107–R0108).
+
+Thus, the call ran to its configured limit; it did not establish a reported grasp. Its `peak_lift=0.211` cannot be interpreted as successful pan lifting: the metric’s object association is unspecified, the grasp result is negative, and the step images still show the pan on the shelf (R0108, R0111–R0113).
+
+### 3. Continuation: movement but no task progress
+
+The Planner described an approach to the handle without contact and chose another identical full-task call, explicitly intending to preserve visual history (R0181, R0157).
+
+The second invocation again exhausted 40 chunks/320 action steps with `ok=true`, `status="cap"`, and no detected grasp. The gripper remained nearly closed; `peak_lift` was only 0.005 (R0115). Step-2 images still place the pan on the shelf (R0118–R0120).
+
+The video similarly shows prolonged near-handle positioning and small arm adjustments through approximately **14.85–32.45 s**, without visible retrieval (R0020–R0039). These observations support a stalled approach, not complete robot immobility. Placement and success predicates remained false (R0116–R0117).
+
+### 4. Open-gripper restaging: successful motion, unsuccessful recovery
+
+After two unsuccessful calls, the Planner re-localized the pan and chose to open the empty gripper and withdraw upward/backward for another approach (R0159–R0161, R0182–R0183).
+
+The `move_to` operation at step 3 reached within approximately **0.012 m** of its requested end-effector position and opened the gripper to approximately 0.040; it returned `ok=true` (R0121–R0122). This is genuine low-level progress: the requested repositioning substantially completed. It is not task completion. The pan remained on the shelf and all task predicates were unchanged (R0123–R0127).
+
+In the video, a conspicuous upward/backward arm reconfiguration occurs around **33.35–34.3 s**, leaving the handle more exposed (R0040–R0041). It is consistent with restaging, although exact alignment to step 3 is unrecorded.
+
+### 5. Two further VLA executions: recovery did not produce a grasp
+
+The Planner retried the complete task from the restaged pose, then allowed another continuation after describing the fingers as beside the pan but still without contact (R0184–R0185).
+
+Both calls again reached the cap of 320 action steps, with `ok=true` but no grasp contact, detection, or held object. Unlike the first pair, their endpoint gripper values remained approximately 0.040—open (R0129, R0136). The changed starting configuration therefore altered the gripper state but did not resolve acquisition.
+
+Video frames show gradual local adjustment around **41.7–49.1 s**, followed by very little visible change through approximately **73.2 s**. The pan remains shelf-supported throughout these samples (R0049–R0083). Step-4 and step-5 images independently support that relationship (R0132–R0134, R0139–R0141).
+
+### 6. Base-approach recovery failed; execution ended as stuck
+
+The Planner then attributed the stall provisionally to grasp geometry and attempted to move closer (R0186–R0187). After another localization, it called `navigate_to` using the sampled pan-region XY position and a 0.6 m tolerance (R0167–R0169).
+
+This operation explicitly failed: after **300 steps**, it reported `stuck=true`, `ok=false`, displacement of approximately **0.033 m**, and a final target distance of **0.711 m**, outside tolerance (R0143). The video shows a modest viewpoint shift around **74.15–75.05 s**, then little change through **88.05 s**, with the pan still visible on the shelf (R0084–R0099).
+
+A final back-projection was followed by an audit write and `finish(status="stuck")`; no further physical recovery is recorded (R0171–R0176). The audit’s “final_pan_xyz” is a rounded sampled-point estimate, not independently verified object pose.
+
+Final grading remained `pan_loc=false`, `meat_in_pan=false`, `success=false` (R0144–R0145). No chicken-handling or burner-control operation is established.
+
+## Explanations, competing evidence, and unresolved issues
+
+- **Grasp alignment or approach geometry is a plausible bottleneck.** The arm repeatedly reached the pan’s vicinity without acquiring it, and some close views were partly occluded by the robot (R0112–R0113, R0119–R0120, R0134). However, proximity in an image does not establish suitable finger–handle alignment. The evidence cannot distinguish poor orientation, insufficient clearance, reach constraints, or policy error.
+
+- **A local policy stall is consistent with the repeated behavior.** Four invocations exhausted their budgets, totaling 1,280 VLA action steps, without a positive grasp result (R0108, R0115, R0129, R0136). Long visual plateaus reinforce this interpretation. Nevertheless, the arm did move, so this was not simply a failure to execute any actions. No internal policy or actuator evidence identifies the underlying mechanism.
+
+- **Physical obstruction could explain the navigation failure, but is unverified.** The counter/cabinet geometry makes obstruction plausible. The actual finding is limited to negligible base progress and a tool-reported stuck condition (R0143). Neither a collision partner nor an infeasible route is identified.
+
+- **Planner repetition prolonged the unsuccessful approach.** It continued after the first negative grasp result, then repeated the pattern after restaging (R0181, R0185). Its phrase “required continuation” is a historical claim, not evidence that continuation was mandatory. Conversely, it did recognize persistent failure, change arm configuration, attempt base repositioning, and ultimately stop rather than declare success.
+
+- **No sustained grasp is strongly supported; absolute absence of every contact is not.** Negative grasp feedback and the unchanged shelf relationship agree. They do not exclude brief undetected touching between supplied frames.
+
+- **The desynchronization flags do not establish a cause.** Offline raw records show `vla_desync=true` initially and after manual motions, but false after each VLA invocation (R0152, R0156, R0158, R0162, R0164, R0166, R0170). Without defined semantics, these flags cannot explain the stall or establish Planner knowledge.
+
+The steeply angled pan appearance in some close camera views should also not be mistaken for a pan tipping event: the broader views consistently show it resting on the shelf.
+
+## Final synthesis
+
+The process achieved target inspection, repeated arm approaches, and one successful open-gripper repositioning. It **never demonstrated pan acquisition**. Repeated full-task skill execution did not overcome that bottleneck, and the later base-position recovery explicitly failed. The requested downstream sequence therefore remained uncompleted; burner state itself is not independently established.
+
+The narrowly supported avoidance lesson is to distinguish **call completion from object-state progress** and avoid treating further capped executions as progress when grasp feedback and images remain unchanged. Any renewed attempt would need verified grasp geometry and an accessible base stance; this evidence does not justify a particular replacement pose, route, or controller fix.

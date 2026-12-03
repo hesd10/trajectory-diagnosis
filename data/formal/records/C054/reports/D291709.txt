@@ -1,0 +1,122 @@
+# C054 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to put **one lemon and one chicken drumstick into each of two containers** on the counter (R0001). The recorded run achieved two separate placements, but never a complete lunch.
+
+This diagnosis uses the supplied images, tool records, feedback and historical Planner statements only. Video timestamps and tool steps have **no established exact correspondence**; they are cited separately, not synchronized (R0002–R0003). Images are low-resolution and frequently occluded by the arm or refrigerator door. Contact forces, continuous wrist imagery and complete object trajectories are unavailable.
+
+For clarity, **left container** means the container nearer the oven; **right container** means the one nearer the cooktop. Their correspondence to benchmark names `tupper0` and `tupper1` is not established. Tool labels `meat0/meat1` and `vegetable0/vegetable1` distinguish tracked objects, but their visual identities require corroboration.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and first successful transfer
+
+At step 0, the refrigerator is already open. The supplied views show two drumsticks and a lemon on the lower occupied shelf, with another lemon above (R0104–R0106). The recording does not establish how that initial configuration arose.
+
+The Planner inspected the scene, read task-specific notes and sampled wrist-depth points (R0240–R0249). It explicitly recognized that the containers were out of view, then delegated retrieval and destination finding to the full-task skill (R0304–R0305). The depth samples establish measured surface locations, not independently verified semantic object labels.
+
+The first skill invocation ended with reported contact and holding of `meat0`, after substantial base movement (`base_drift: 1.187`; step 1, R0108). A delivered close-up shows a drumstick immediately in front of the robot, supporting actual carriage rather than merely a detector event (R0112).
+
+The next invocation ended without holding the object (step 2, R0115), and the images show a drumstick inside the left container (R0118–R0120). In the video samples, the arm approaches the containers around **20.2 s**, a drumstick is visible inside the left one by **23.1 s**, and it remains there at **26.0 s** (R0011–R0013).
+
+**Finding:** This was genuine partial task progress: a source object was retrieved, transported and deposited in a destination container. Neither complete-lunch predicate becoming true at this stage is expected, because a drumstick alone is insufficient (R0116–R0117).
+
+### 2. First stall at the packing counter
+
+After the placement, the Planner sampled depth around both containers and continued the unchanged full-task prompt (R0254–R0260; R0308–R0310).
+
+At steps 3 and 4, the skill reported no detected grasp or contact, with small base displacements of **0.094 m** and **0.002 m** (R0122, R0129). Video samples from approximately **28.85–63.5 s** show little change: the robot remains facing the counter, the left drumstick stays in place and the right container remains empty (R0014–R0026).
+
+The Planner recognized the lack of progress, first allowing another uninterrupted call and then deciding to reposition (R0310–R0311).
+
+**Finding:** The first clearly supported stall occurred **after a successful placement**, not during the initial grasp or transfer. Its exact onset within the calls cannot be determined.
+
+### 3. Repositioning restored access to the food, but not immediately
+
+The Planner queried low-height geometry and selected a floor patch toward the food source (R0262–R0264; R0312). Navigation returned `ok: true`, moving approximately **0.526 m** and finishing **0.347 m** from the target, within the requested **0.35 m** tolerance (step 5, R0136).
+
+That navigation success did not mean a useful manipulation view had been obtained: the delivered images show the refrigerator door blocking much of the source area (R0139–R0141). The Planner noticed this limitation (R0313).
+
+Subsequent skill calls moved around the door and back toward the shelves without detecting a grasp at steps 6–7 (R0143, R0150). The source objects became visible again (R0146–R0148, R0153–R0155). The video similarly shows door-dominated views around **66.4–77.95 s**, followed by renewed shelf visibility around **83.7–98.15 s** (R0027–R0038).
+
+**Finding:** Repositioning produced a temporary visibility setback, followed by successful recovery of access to the remaining food. There is no evidence that navigation itself lost an object: the gripper was already empty.
+
+### 4. Second drumstick manipulation: removal without a verified destination
+
+At step 8, the skill reported a detected grasp of `meat1`, but **no current contact and no retained grasp** at return (R0157). The second drumstick had been visible beside the lower lemon at step 7; the corresponding step-8 views show the lemon but no drumstick on that shelf (R0154 versus R0161–R0162).
+
+Video samples show reaching into the lower occupied shelf around **98.15–103.95 s** and withdrawing around **106.8–109.7 s**, but the arm and door obscure the object’s path (R0038–R0042). No second drumstick placement is demonstrated.
+
+The Planner acknowledged uncertain contact but chose to preserve skill continuity rather than first resolve the object’s location (R0317).
+
+**Finding:** The evidence supports manipulation and apparent displacement of the second drumstick from its source position. It does **not** establish its final location, a precise loss moment, or whether it fell, was knocked away or remained hidden elsewhere. The reported `peak_lift` alone cannot resolve those alternatives.
+
+### 5. First lemon: successful acquisition, prolonged stalled transfer, then loss
+
+At step 9, the skill reported holding `vegetable0`, with contact and a **1.427 m** base displacement (R0164). A delivered close-up shows a lemon near the gripper (R0168).
+
+Contact and holding remained reported through steps 10–12, while the base made relatively small movements and neither lunch became valid (R0171–R0187). The Planner repeatedly chose continuation because grasp contact persisted (R0318–R0321).
+
+The video samples show a long interval facing the packing counter with little visible placement progress, approximately **124.15–179.0 s** (R0047–R0066). A yellow object becomes visible low beside the arm around **173.2–179.0 s**; by **187.65–190.55 s**, a lemon is clearly on the floor near the robot and counter (R0064–R0070).
+
+At step 13, the tool changed to `grasp_contact: false` and `grasped: false`; the delivered image directly shows a lemon on the floor (R0192, R0196). The Planner recognized the loss (R0322).
+
+**Finding:** Unlike the unresolved drumstick, this lemon has a supported failed-transfer outcome: it was carried but ended on the floor rather than in either container. The precise onset and mechanics of loss remain uncertain.
+
+### 6. Second lemon placement succeeded, but did not repair either lunch
+
+The next skill execution returned to the refrigerator and approached the remaining lemon (step 14, R0199, R0202–R0204). Step 15 reported a detected grasp of `vegetable1` and no retained grasp at return; the delivered images show a lemon inside the right container, with the original drumstick still in the left (R0206, R0209–R0211).
+
+Video samples show the upper-shelf approach around **204.95–210.75 s**, travel back to the counter, and a lemon visibly inside the right container by **225.15 s** (R0075–R0082). A floor lemon remains visible during that transfer, at **216.5 s** (R0079), supporting the interpretation that the placed lemon was the remaining source lemon rather than a recovered floor item.
+
+**Finding:** This was a second genuine placement. However, it left **one drumstick in one container and one lemon in the other**. Both lunches still lacked their complementary item. This distribution was not inherently an error if further recovery succeeded; recovery did not succeed.
+
+### 7. Final recovery attempts failed to acquire either missing item
+
+Steps 16–17 produced substantial base displacement—**2.05 m** and **1.905 m**—without detected grasps (R0213, R0220). Video samples around **228.05–242.5 s** show travel away through the kitchen and back toward the refrigerator; later samples show approach to empty shelves (R0083–R0092).
+
+The Planner then commanded a small backward base movement. The tool returned `ok: true`, but measured displacement was only about **3.4 cm** (step 18, R0227). Without documented command-unit semantics, this is not evidence that a requested 30 cm movement failed.
+
+After another depth sample, the Planner issued one final unchanged full-task call despite identifying the visible shelf as empty (R0294–R0296; R0327–R0328). Step 19 again reported no grasp or contact (R0234). Final images show the arm reaching into the empty refrigerator area, not recovering the floor lemon or locating the drumstick (R0237–R0239; video **256.95–274.25 s**, R0093–R0099).
+
+The Planner saved a report and finished with status `stuck` (R0298–R0301). Those records summarize the run; they are not an independent verification stage.
+
+## Explanations, competing evidence and unresolved issues
+
+### Planner decisions versus skill behavior
+
+The Planner made **17 full-task skill invocations**, all with the same prompt, plus two explicit base-repositioning actions. It favored continuity after both maintained contact and uncertain object loss.
+
+That strategy initially worked: continuing after the first grasp led to the first placement. Later, however, repeated calls preserved a stalled lemon-transfer situation and did not locate displaced objects. The strongest supported supervisory weakness is **continuing without resolving object state or obtaining measurable placement progress**, particularly after the second drumstick disappeared and during the prolonged lemon hold (R0317–R0321).
+
+This does not establish that repetition caused either physical loss. The detailed grasping, transport and release actions occurred inside individual VLA skill executions, not as explicit Planner commands.
+
+### Tool completion was not physical or task success
+
+Every recorded skill invocation returned `ok: true` with `status: "cap"`, **40 chunks and 320 applied action steps**. These were capped executions, not declarations that a subtask or the lunch-packing task had succeeded (for example R0108, R0185, R0234).
+
+Likewise:
+
+- `grasp_detected: true` could coexist with no current grasp, as at steps 8 and 15.
+- No current grasp could mean either successful release or unsuccessful loss; images distinguish those cases.
+- `peak_lift` is not sufficient proof of object transport: step 14 reports substantial lift despite no detected grasp (R0199).
+
+### Possible physical causes remain conditional
+
+- **Visibility or approach geometry may have contributed to stalls.** The refrigerator door demonstrably obstructed views after repositioning. Counter-side stalls, however, also occurred when both containers were visible, so door occlusion cannot explain the whole run.
+- **The lemon may have slipped or shifted during prolonged holding.** The grasp aperture decreased across steps 9–13, and the lemon’s image position changed before contact disappeared (R0163–R0196). This is compatible with progressive loss of retention, but does not prove inadequate force, a collision, a commanded release or any particular controller defect.
+- **The skill may have continued targeting the original source after objects were displaced.** Repeated late reaches into empty shelves support this possibility. There is no internal policy-state evidence proving why it did so.
+- **Persistent synchronization failure is not established.** Offline raw records show `vla_desync: true` initially and after manual base actions, but false after skill returns, including stalled ones (R0241, R0265, R0269, R0293, R0297). The flag’s meaning is undocumented and cannot be assigned a causal role.
+
+### Grading supports incompleteness, not a complete object inventory
+
+At every recorded checkpoint, both container-valid flags and overall success remained false; `no_duplicates` and `gripper_far` remained true (R0102–R0103 through R0235–R0236).
+
+This agrees with the observed incomplete lunches. It does not imply that no useful placement occurred, nor identify the missing drumstick’s location. The last clear paired-container views show one item in each; the final step itself faces the refrigerator rather than re-inspecting both containers.
+
+## Final synthesis
+
+The run **successfully placed the first drumstick**, stalled, regained source access, **failed to retain or locate the second drumstick**, carried a lemon through a prolonged stalled transfer until it ended on the floor, and then **successfully placed the other lemon in the opposite container**. Later movement and empty-shelf reaches recovered neither missing item.
+
+The narrowly supported lesson is to distinguish **continued execution and maintained contact from actual progress**. After uncertain removal or loss, resolving the object’s current location and checking destination contents would be better justified than assuming another unchanged full-task call will complete the transfer. The evidence does not support a specific force adjustment, collision remedy or guaranteed recovery procedure.

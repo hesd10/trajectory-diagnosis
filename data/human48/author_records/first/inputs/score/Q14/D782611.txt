@@ -1,0 +1,115 @@
+# Q14 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **place the appropriate tool for cutting eggplant skin on the cutting board**, not to cut or peel the eggplant itself (R0001). The Planner initially identified the **peeler** as appropriate (R0380). The subsequent grading supports rejecting the knife-only outcome: after the knife reached the board, `correct_tool_chosen` and task success remained false (R0137–R0138).
+
+The evidence includes sampled video frames, step-associated camera images, robot states, tool feedback, and historical Planner commentary. Video seconds and tool steps have **no established exact alignment**; they are cited separately below (R0002–R0003). Low resolution, occlusion, missing continuous wrist/depth/contact data, and absent object trajectories limit conclusions about finger contact, momentary lifting, and collision mechanisms. Offline records are not assumed to have been Planner-visible.
+
+## Chronological process and important findings
+
+### 1. Initial scene inspection and tool selection
+
+At video **0 s**, the cutting board sits on the countertop with a purple eggplant. An open drawer below contains a black-handled knife and a light-blue peeler; neither tool is on the board. A grater and toaster are nearby but are not subsequently manipulated (R0004; step-0 images R0104–R0106). Initial grading agrees that neither cutting tool is on the board (R0102).
+
+The Planner inspected the scene, queried pixel-to-world positions, and read a prior seed-0 summary and recipe (R0296–R0307). That historical recipe explicitly targeted a knife and used coordinates different from the current scene. Its claimed past success is **not evidence of success in this run**.
+
+Although the Planner explicitly selected the peeler conceptually, it delegated execution using the unchanged, full task sentence rather than an object-specific instruction (R0380–R0381; R0308).
+
+### 2. Initial skill attempts did not establish placement
+
+At **steps 1–3**, three separate `rldx_arm` invocations used the same full-task prompt. Each executed 40 chunks/320 action steps and ended with `status: "cap"` and `ok: true`, rather than a demonstrated task-completion condition (R0108, R0115, R0122).
+
+- Step 1 reported `grasp_detected: true` for the **knife**, but ended with `grasp_contact: false` and `grasped: false`.
+- Steps 2–3 reported no detected grasp.
+- Neither tool was graded on the board at those endpoints (R0109, R0116, R0123).
+
+The video shows early approaches into the drawer, followed by little visible progress around **27–48 s**; both tools remain below the countertop (R0013–R0020). These observations support a stalled approach/manipulation phase, but do not identify its exact correspondence to individual calls.
+
+The Planner described step 1 as knife contact and continued to “preserve” skill history (R0383–R0384). Contact during the invocation is possible, but the endpoint feedback does not independently establish that claim or the claimed benefit of preserving history.
+
+### 3. Manual staging enabled a knife placement—but not the requested selection
+
+After the unsuccessful repetitions, the Planner deliberately staged the open gripper above what it identified as the knife handle (R0385–R0387). At **step 4**, `move_to` reached its requested position within approximately **1.05 cm** (R0129).
+
+The following single arm-skill invocation, **step 5**, reported a detected knife grasp. Crucially, the endpoint images show the knife resting across the cutting board beside the eggplant, while the peeler remains in the drawer (R0139–R0141). Grading changed to:
+
+- `knife_on_cutting_board: true`
+- `peeler_on_cutting_board: false`
+- `correct_tool_chosen: false`
+- success: false (R0137–R0138).
+
+Separately, the video shows the knife transfer developing around **54–60 s**, with the knife visibly on the board by **60.4–63.4 s** (R0022–R0025).
+
+This was genuine physical progress in pick-and-place execution, but **progress on the wrong object for the task interpretation**. The Planner recognized the mismatch and continued toward the peeler rather than declaring success (R0388).
+
+### 4. Peeler approaches repeatedly failed to produce a retained grasp
+
+At **steps 6–7**, further arm calls reported no detected grasp. The Planner then localized the peeler handle and staged the open gripper above it at **step 8**, reaching the requested position within approximately **0.88 cm** (R0143, R0150, R0157; R0390–R0392).
+
+That staging did not resolve the difficulty: **steps 9–10** again ended without a detected or retained grasp (R0164, R0171). Wrist images show the peeler still on the drawer bottom at these endpoints (R0168, R0175).
+
+Video samples across approximately **66–130 s** show repeated approaches and withdrawals near the peeler, including extended periods of nearly unchanged positioning, while the knife remains on the board (R0026–R0047). There is no visible sustained peeler transport to the board in these samples.
+
+### 5. Scripted grasp and lift check exposed another failed acquisition
+
+At **step 11**, the Planner used `scripted_grasp` at a newly sampled handle position. The tool returned `ok: true`, with partially closed fingers, but did not report confirmed object acquisition (R0178). The Planner appropriately treated the images as inconclusive and requested a vertical lift at **step 12** (R0395–R0396).
+
+The end effector rose from approximately **0.932 m to 1.113 m**, yet the peeler remained visibly in the drawer (R0177, R0184; R0188–R0189). Thus the successful completion of the scripted call and lifting motion did **not** constitute a successful peeler grasp.
+
+The Planner then reopened and restaged at **step 13** (R0192; R0397–R0398). The peeler’s appearance/orientation differs across the nearby views, but exact displacement and its cause cannot be separated confidently from viewpoint changes without object-state data.
+
+### 6. Full-body retries changed stance, followed by a constrained manual attempt
+
+The Planner next switched to two full-body `rldx_skill` calls, **steps 14–15**, intending to permit stance adjustment (R0399–R0400). Both ended at the chunk cap without detected grasps. They produced approximately **0.131 m and 0.129 m** of reported base drift, substantially more than the earlier arm calls (R0199, R0206).
+
+The images show changed robot/camera geometry while the peeler remains in the drawer (R0202–R0211). Video samples around **148–175 s** likewise show larger posture and viewpoint changes without a completed transfer (R0053–R0062). The stance change was executed, but its intended grasp benefit was not demonstrated.
+
+The Planner then performed a segmented manual approach:
+
+- **Steps 16–17:** move above the handle.
+- **Step 18:** request a pitch correction.
+- **Step 19:** descend to measured handle height.
+- **Step 20:** attempt a small lateral/height correction.
+- **Step 21:** close the fingers (R0213, R0220, R0227, R0234, R0241, R0248).
+
+Two anomalies are particularly important:
+
+1. **Unexpected finger asymmetry while commanded open.** At steps 19–20, one finger joint was near **0.0104 then 0.0032**, while the other remained near **−0.0393 to −0.0395**, despite `gripper: -1` (R0233–R0234, R0240–R0241). The scalar feedback therefore did not describe the full asymmetric configuration.
+2. **Actual motion-tool failure at step 20.** The correction exhausted **200 steps**, finishing approximately **1.07 cm** from a target with **0.6 cm** tolerance; `ok` was false (R0241).
+
+The Planner attributed the last-centimeter limitation to the drawer (R0408). That is a plausible interpretation, not a verified collision diagnosis. Closing at step 21 brought both finger joints almost fully closed; the following arm invocation, **step 22**, reported no detected grasp, and the peeler remained in the drawer (R0247–R0248, R0255, R0258–R0259).
+
+### 7. Late detected peeler grasps did not become placement
+
+At **steps 23–25 and 27**, arm-skill feedback newly reported `grasp_detected: true`, `grasp_obj: "peeler"`. Nevertheless, every one of these calls ended with `grasp_contact: false` and `grasped: false`; step 26 reported no detected grasp (R0262, R0269, R0276, R0283, R0290).
+
+The Planner treated these detections as renewed progress and extended the retries (R0411–R0414). Endpoint images consistently show the peeler back on the drawer bottom, not on the board (R0266, R0273, R0280, R0294). Video samples around **199–286.85 s** show recurring close approaches and withdrawals, without a sustained transfer to the board (R0070–R0099).
+
+At the final recorded **step 27**, the knife remained graded on the board, the peeler did not, and correct selection and success remained false (R0291–R0292). The Planner recorded and finished the run as **stuck** (R0374–R0377). Those final summaries report the outcome; they are not an independent later verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Selection divergence occurred before the persistent peeler failure
+
+The Planner knew that the peeler was the intended tool, yet explicitly assisted the knife approach before obtaining its placement (R0380, R0385–R0387). This supports a **Planner execution-choice mismatch**, alongside the VLA’s initial knife-oriented behavior.
+
+The prior knife recipe could conditionally have influenced that choice. However, there is no proof of causal influence: the Planner did not replay its coordinates or knife-specific prompt, and the current VLA calls retained the original task language (R0307, R0108, R0136). Ambiguous task-language grounding or a learned knife preference are also possible, but unverified.
+
+### Peeler acquisition—not board placement—became the persistent bottleneck
+
+The successful knife transfer demonstrates that the robot could reach the drawer and board and complete at least one transport. It weighs against a universal reachability or total controller failure. By contrast, the peeler never appears securely retained at a recorded endpoint, including after the explicit lift check (R0139; R0188–R0189; R0294).
+
+Potential contributors include grasp-point error, wrist/finger alignment, or restricted clearance around the drawer. The close-range images, asymmetric finger positions, and failed final-centimeter correction make these reasonable hypotheses. They do not establish a particular contact surface, calibration error, or collision mechanism (R0238, R0245; R0233–R0241). The requested pitch correction also does not prove that all relevant orientation errors were corrected.
+
+### Grasp detections and lift metrics are not proof of object transport
+
+Late `grasp_detected` events could represent brief acquisition followed by release/slip, or detections that did not correspond to a mechanically secure grasp. The supplied samples cannot distinguish these explanations. Reported `peak_lift` values alone cannot be interpreted as peeler height, especially when endpoint images show it in the drawer (R0262–R0276, R0290–R0294).
+
+Similarly, `vla_desync` flags occur after manual operations and are false after subsequent VLA calls. Their operational meaning is unspecified; they do not establish stale perception or a causal synchronization fault (R0317–R0319, R0359–R0363).
+
+## Final synthesis
+
+This run achieved **one real but task-inappropriate placement: the knife onto the board**. It then spent the remainder of the trajectory attempting to acquire the peeler through repeated VLA calls, manual staging, a scripted grasp, stance changes, and a close-range correction. None produced verified retained transport or placement of the peeler.
+
+The narrow lessons supported here are to keep **tool identity, retained grasp, placement, and task grading separate**; not treat capped calls or transient grasp detections as completion; and reassess the approach when asymmetric fingers and failed positional convergence appear. The evidence does not support prescribing a particular corrected grasp pose or claiming a uniquely identified mechanical root cause.

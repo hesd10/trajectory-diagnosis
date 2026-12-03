@@ -1,0 +1,124 @@
+# Q17 trajectory diagnosis
+
+## Task and evidence limits
+
+The requested task was **“Open the right drawer.”** (R0001). The run achieved a partial opening, lost that progress, and ended with the monitored drawer effectively closed and task success false.
+
+The evidence comprises tool-step states, historical Planner commentary, tool results, and sampled images from a 147.9-second agentview recording. **Video seconds and tool steps cannot be aligned exactly** (R0002–R0003). Frame zero is not guaranteed to be the reset state. Contact forces, continuous wrist/depth imagery, and a precise object-level scene graph are unavailable. Consequently, drawer displacement is better supported than the exact grasp, contact, or closing mechanism.
+
+## Chronological process and important findings
+
+### 1. Initial inspection: multiple handles, with uncertain initial target localization
+
+The scene contains a microwave above paired cabinet doors and a lower drawer, plus a neighboring countertop with a shallow drawer to its right. These are distinct handle-bearing structures; the central vertical door handles should not be confused with drawer handles (R0004–R0006, video 0–3.1 s; R0104, step 0).
+
+The Planner inspected the initial state and read a prior successful **left-drawer** task note (R0198–R0201). That note described a different starting pose and task instance, so its claimed one-call success did not establish that this right-drawer task was equally reachable or solvable.
+
+Initial back-projection returned a median point near **[1.699, −2.778, 0.513]**. The Planner called it a handle within approximately 0.38 m horizontal reach and chose the arm skill (R0202–R0203; R0244–R0245). Later localization identified the intended right-drawer handle around **[0.936, −2.770, 0.798]**, a substantially different position and height (R0215; R0252).
+
+This is an important **target-grounding discrepancy**: the first point may have belonged to another, lower handle. Back-projection validity establishes a depth-derived location, not the selected object’s identity. However, the first VLA call received only the correct task sentence—not that coordinate—so the discrepancy does not prove that the skill manipulated the wrong drawer (R0204).
+
+### 2. First arm execution: real partial progress, but no completed opening
+
+At step 0, task progress was `joint_p = 0.0007`. After the first `rldx_arm` call, it rose to **0.3746**, while success remained false (R0102; R0108–R0110).
+
+The video independently supports partial opening: the shallow drawer beneath the right-hand countertop appears extended by approximately **7.8 s**, exposing a horizontal upper surface/gap that remains visible through much of the following interval (R0008–R0010, 6.25–9.35 s; R0029–R0030, 38.9–40.45 s). The arm is close to this region, but the gripper/handle interaction is partly outside the frame.
+
+This individual skill execution applied **320 action steps in 40 chunks**, then returned `status: "cap"` and `ok: true`. It did **not** report task success or a detected grasp at return (R0108). Thus:
+
+- The drawer made meaningful progress.
+- The invocation reached its execution cap.
+- A stable terminal grasp was not established by its diagnostics.
+
+False grasp flags do not negate the observed displacement: transient grasping, hooking, or other contact could have moved the drawer without remaining detectable at the endpoint.
+
+### 3. Continuations: plateau, then loss of the opening
+
+The Planner continued the same arm skill because progress had increased, then continued again after reporting that the wrist view showed another approach (R0247–R0248).
+
+The endpoint sequence shows the change clearly:
+
+| Tool step | Execution | `joint_p` | Outcome |
+|---|---|---:|---|
+| 1 | Arm skill | 0.3746 | Partial opening |
+| 2 | Arm skill | 0.3746 | No additional endpoint progress |
+| 3 | Arm skill | 0.1144 | Substantial regression |
+| 4 | Full-body skill | 0.0821 | Further regression |
+| 5 | Full-body skill | 0.0002 | Effectively closed |
+
+Sources: R0109, R0116, R0123, R0130, R0137.
+
+The video shows a corresponding broad pattern: prolonged limited visible change while the drawer is partially extended, followed by reduced extension around **42–48 s** and an apparently closed drawer later (R0010–R0030, 9.35–40.45 s; R0031–R0035, 42–48.25 s; R0053–R0055, 76.25–79.35 s). These observations do not establish exact call boundaries.
+
+After step 3, the Planner interpreted the regression as inward movement “during the regrasp” and attributed difficulty partly to a sideways-stretched arm (R0249). It switched to `rldx_skill` to permit stance adjustment, then repeated that mode once (R0210–R0213; R0250). Nevertheless, reported base drift during those two calls was only **0.003 and 0.011**, and drawer progress continued downward (R0129, R0136).
+
+The switch therefore changed the execution mode but did not produce a substantial recorded repositioning or recover the opening.
+
+### 4. Base repositioning: completed navigation, unsuccessful manipulation recovery
+
+After step 5, the Planner localized the right-hand drawer region and queried nearby floor geometry. The map query returned **no clusters**, which does not establish either an obstacle-free floor or an obstruction (R0214–R0217).
+
+It then commanded navigation to `[0.936, −2.77]` with tolerance `0.5`. Navigation returned `ok: true`, reporting movement of approximately **0.161 m** and final target distance **0.491 m** (R0143). The base orientation changed substantially, and the video viewpoint rotates around **80.95–82.5 s**, bringing the countertop drawer into a different, more central oblique view (R0135, R0142; R0056–R0057).
+
+This was successful **relative to the navigation tolerance**, not proof of a suitable grasping stance. The Planner’s claim that the base now “faces the drawer” was an interpretation rather than a verified manipulation condition (R0253).
+
+Re-localization returned approximately `[0.894, −2.768, 0.798]`. Two more arm calls followed, both capped, with no detected endpoint grasp and **unchanged progress of 0.0002** (R0221; R0150–R0158). The sampled video shows repeated arm/gripper excursions without a visible sustained drawer opening, including around **91.8–94.95 s** and **104.25–110.5 s** (R0063–R0065; R0071–R0075).
+
+### 5. Manual arm staging: accurate waypoint execution, no recovered pull
+
+The Planner next selected a bounded manual approach, using a freshly projected handle point near `[0.901, −2.773, 0.798]` (R0226–R0227; R0256–R0257).
+
+Three `move_to` calls lowered and advanced the open gripper toward that point:
+
+- Step 9: `[1.075, −2.263, 1.045]`
+- Step 10: `[0.988, −2.432, 0.948]`
+- Step 11: `[0.901, −2.600, 0.850]`
+
+The calls reached their commanded positions within approximately **3–7 mm**, while drawer progress remained `0.0002` (R0164–R0179). The final end-effector position was about **0.19 m from the localized handle**, consistent with an approach waypoint rather than a completed grasp (R0177; R0227; R0260). The commands specified position and gripper opening, leaving orientation refinement and pulling to the next skill.
+
+The video shows a closer approach around **115.15–118.3 s**, followed by withdrawal/repositioning without visible drawer extension (R0078–R0083, through 122.95 s).
+
+The final two arm calls again reached their caps. Progress changed only to **0.0009** and remained there, with success false and no detected endpoint grasp (R0185–R0194). Later video samples likewise show arm motion near the cabinetry but no sustained opening through the final frame at **147.85 s** (R0088–R0099).
+
+### 6. Termination and grading
+
+The run contained **nine VLA invocations**—seven arm calls and two full-body calls—plus one navigation and three manual arm movements. No reset appears in the recorded sequence. The Planner saved an unsuccessful-run summary and finished with `status: "stuck"` (R0238–R0241).
+
+That ending is consistent with the final benchmark state, not an independent verification stage. All recorded task-success checks were false; the best **sampled endpoint** progress was `0.3746`, and the final value was `0.0009` (R0109; R0193–R0194). Unsampled intra-call peaks cannot be determined.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Loss of effective handle engagement is plausible, but the mechanism is unverified
+
+The combination of initial displacement, subsequent regression, repeated approaches, and absent terminal grasp detections is consistent with failure to establish or maintain an effective pulling engagement.
+
+If the gripper contacted the drawer front or handle while moving inward, it could have pushed the drawer closed. Alternatively, released contact and passive drawer dynamics could have contributed. The Planner’s “regrasp” explanation is plausible but not proven: no continuous contact or force evidence identifies the closing mechanism (R0249; R0122–R0137).
+
+### Geometry and orientation may have contributed, but simple unreachability is insufficient
+
+The initial localization discrepancy, oblique approach, and later reliance on position-only staging leave room for target selection or gripper-orientation problems. However:
+
+- The initial skill did move the monitored drawer.
+- Later localization was broadly repeatable.
+- Manual waypoint execution was accurate.
+- Neither base repositioning nor closer staging restored progress.
+
+These observations argue against reducing the case to a single unreachable target or failed motion command (R0109; R0215, R0221, R0227; R0164–R0178).
+
+### Repetition failed to preserve progress, despite genuine recovery attempts
+
+The Planner did not simply repeat one action indefinitely: it changed skill mode, repositioned the base, re-localized, and staged the arm manually. Nevertheless, repeated full-task executions after the initial opening first plateaued and then erased progress. Each VLA invocation consumed its full 40-chunk allowance, with no successful endpoint (R0108–R0192).
+
+The evidence supports **ineffective continuation and recovery**, but not a claim that any particular alternative would certainly have succeeded.
+
+### Tool completion and synchronization flags are not physical success or established causes
+
+All VLA calls returned `ok: true` alongside `status: "cap"`; navigation and manual moves also returned `ok: true`. These indicate execution-level outcomes, not achievement of the drawer task.
+
+Offline raw results show `vla_desync: true` initially and after navigation/manual moves, then false after VLA calls (R0199, R0219, R0229–R0237). Without flag semantics, this pattern does not establish a synchronization defect, nor should it be assumed to have been Planner-visible.
+
+## Final synthesis
+
+This was **partial opening followed by regression and unsuccessful recovery**, not a complete absence of interaction. The first arm execution moved the target drawer substantially; subsequent executions failed to extend it further and ultimately returned it near closed. Navigation and manual staging worked at their own command-level objectives but did not restore effective drawer pulling.
+
+The narrowly supported avoidance lessons are to distinguish **drawer progress from tool completion**, verify handle identity when localization shifts between different cabinet regions, and reassess continuation when a previously gained opening is being lost. The supplied evidence does not justify a specific replacement grasp pose, force setting, or guaranteed corrective maneuver.

@@ -1,0 +1,344 @@
+{
+  "case_id": "Q47",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The task was to open the right drawer. The Planner selected the initially unextended shallow drawer immediately beside the oven.",
+      "necessary_components": [
+        "The requested object was the right drawer.",
+        "The pursued drawer was to the oven's right in the initial agentview, beneath the wooden countertop and above lower cabinet doors.",
+        "Its visible front was initially flush."
+      ],
+      "auxiliary_evidence": [
+        "The arm partly obscured the selected drawer."
+      ],
+      "importance": "Establishes the goal, pursued object and starting condition.",
+      "evidence": [
+        "TASK.json and R0001: task instruction.",
+        "R0195, stream line 78: Planner's target selection.",
+        "R0104 original pixels: drawer location and initial visible configuration; R0106: adjoining counter layout."
+      ],
+      "time_scope": "Task context and tool step 0; stream lines 43-78. Video alignment unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F01"
+      ],
+      "unsupported_interpretations": [
+        "The selected drawer's hidden object identity was independently verified."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "Initial image-based localization led to two consecutive arm-only attempts using the unchanged task instruction; both reached their execution cap.",
+      "necessary_components": [
+        "Localization preceded manipulation, and the Planner judged the drawer reachable without a base approach.",
+        "Two arm-only calls followed with the same drawer-opening instruction.",
+        "Both returned at the cap rather than reporting task completion."
+      ],
+      "auxiliary_evidence": [
+        "Four samples returned valid coordinates, with median approximately (1.481, -0.602, 0.755).",
+        "The Planner estimated a base-to-drawer distance of about 0.5 m.",
+        "Each call reported 40 chunks and 320 applied action steps."
+      ],
+      "importance": "Explains the initial strategy and repeated capped execution without making localization bookkeeping mandatory.",
+      "evidence": [
+        "R0165-R0166, stream line 80: initial sampling and returned geometry.",
+        "R0196, stream line 111: reach judgment and arm-only intent.",
+        "R0108 and R0115, tool steps 1-2: action types, unchanged effective prompts and capped returns."
+      ],
+      "time_scope": "Preparation at tool step 0, stream lines 80-111; manipulation at steps 1-2, return lines 137 and 169. Video alignment unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F02",
+        "F03"
+      ],
+      "unsupported_interpretations": [
+        "Valid back-projection established handle identity or a usable grasp pose.",
+        "Successful tool execution meant successful drawer opening."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "BOUNDARY",
+      "core_event": "The first arm return contained mixed grasp indicators and did not establish a grasp of the requested drawer handle.",
+      "necessary_components": [
+        "Positive grasp indicators coexisted with a negative contact indicator and no identified grasped object.",
+        "The positive indicators alone cannot establish a target-handle grasp."
+      ],
+      "auxiliary_evidence": [
+        "R0108 reports grasp_detected, grasped and held_apart as true, grasp_contact as false and grasp_obj as null.",
+        "The returned wrist image does not unambiguously identify the requested handle secured between the fingers."
+      ],
+      "importance": "The opposing feedback is consequential: omitting it could turn an uncertain grasp into a falsely established successful grasp followed by a failed pull.",
+      "evidence": [
+        "R0108, tool step 1: simultaneous positive grasp flags, negative contact and null object identity.",
+        "R0112 original wrist pixels: no unambiguous target-handle grasp confirmation."
+      ],
+      "time_scope": "Tool step 1 return, stream line 137; not a continuous contact history. Video alignment unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "S02"
+      ],
+      "unsupported_interpretations": [
+        "The drawer handle was securely grasped and subsequently slipped or jammed.",
+        "No brief contact occurred anywhere during the call."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "After the arm-only attempts, the Planner re-localized the drawer and successfully repositioned the hand toward a corrective approach waypoint.",
+      "necessary_components": [
+        "Re-localization followed the two arm-only calls.",
+        "The Planner described the hand as right of the localized drawer and selected a corrective shift toward an approach position.",
+        "The commanded waypoint was reached, establishing positioning success rather than handle alignment or grasp success."
+      ],
+      "auxiliary_evidence": [
+        "The waypoint was approximately (1.774, -0.952, 0.866).",
+        "Recorded end-effector positions indicate about 0.25 m displacement; final waypoint error was about 0.0048 m.",
+        "Before-and-after agentview images show a changed arm configuration."
+      ],
+      "importance": "Preserves a genuine recovery action and its limited success instead of treating the entire execution as unchanged failure.",
+      "evidence": [
+        "R0171-R0172: renewed localization after step 2.",
+        "R0200, stream line 244: right-offset assessment and correction intent.",
+        "R0114, R0121 and R0122: end-effector displacement and successful waypoint return.",
+        "R0118 and R0125 original pixels: changed arm configuration."
+      ],
+      "time_scope": "Tool steps 2-3; re-localization and correction at stream lines 202-246. Video alignment unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F04"
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "The Planner switched to two full-body attempts after the hand correction, but these produced little net base repositioning.",
+      "necessary_components": [
+        "Full-body calls replaced arm-only calls after the corrective waypoint.",
+        "The change was intended to permit base repositioning.",
+        "Both calls produced only millimeter-scale reported base drift."
+      ],
+      "auxiliary_evidence": [
+        "Reported base drift was 0.001 m and 0.006 m; base_clip was null.",
+        "Both calls reached their execution cap.",
+        "The Planner subsequently described continued reaches to the right."
+      ],
+      "importance": "Distinguishes a strategy change from an effective substantial base approach.",
+      "evidence": [
+        "R0201, stream line 278: intent to allow base repositioning.",
+        "R0129 and R0136, steps 4-5: full-body calls, capped returns and small drift.",
+        "R0121, R0128 and R0135: corresponding base snapshots.",
+        "R0203, stream line 346: Planner's continuing rightward-reach assessment."
+      ],
+      "time_scope": "Tool steps 4-5, stream lines 278-346. Video alignment unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F05"
+      ],
+      "unsupported_interpretations": [
+        "The base was stationary throughout every intermediate action.",
+        "The reason for the small net movement is established."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "MAIN",
+      "core_event": "A subsequent navigation request returned within tolerance, but its zero-motion accounting differed from the nonzero base displacement between adjacent snapshots.",
+      "necessary_components": [
+        "Navigation was requested toward the newly localized drawer region as another approach adjustment.",
+        "The return reported that the base was within the requested tolerance.",
+        "The return reported zero movement, while adjacent snapshots showed a meaningful base shift toward the target.",
+        "The displacement cannot be assigned confidently to the interval counted by the navigation result."
+      ],
+      "auxiliary_evidence": [
+        "Target xy was approximately (1.477, -0.597), tolerance 0.45 m and returned distance 0.403 m.",
+        "The result reported steps=0 and moved=0; its start_pos equaled its returned base position.",
+        "Between steps 5 and 6, base y increased from approximately -1.046 to -0.924, a shift of about 0.122 m."
+      ],
+      "importance": "Preserves the approach recovery while preventing either a false claim of no physical change or an unsupported account of how navigation caused it.",
+      "evidence": [
+        "R0179-R0181 and R0203-R0204: localization, navigation request and intended approach.",
+        "R0143, step 6: tolerance success and zero-motion accounting.",
+        "R0135 and R0142: nonzero adjacent-snapshot displacement.",
+        "R0139 and R0146 original pixels: changed oven/counter viewpoint."
+      ],
+      "time_scope": "Between tool steps 5 and 6; preparation at stream lines 346-391, navigation return at line 393. Exact displacement timing relative to movement accounting is UNRESOLVED; video alignment unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F06"
+      ],
+      "unsupported_interpretations": [
+        "The navigation result proves that no physical base movement occurred.",
+        "A particular hidden mechanism explains the discrepancy."
+      ]
+    },
+    {
+      "event_id": "K07",
+      "dimension": "MAIN",
+      "core_event": "After the changed viewpoint, the Planner refreshed localization and made two further full-body attempts with the same task instruction; both again reached the cap.",
+      "necessary_components": [
+        "New image locations were sampled after navigation rather than reusing the previous selections.",
+        "The refreshed localization preceded two further full-body manipulation calls.",
+        "The drawer-opening instruction remained unchanged and both calls returned at the cap."
+      ],
+      "auxiliary_evidence": [
+        "Three new samples returned valid coordinates with median approximately (1.496, -0.631, 0.797).",
+        "Late wrist snapshots show different orientations and cabinet-handle views; these changes demonstrate activity, not opening progress."
+      ],
+      "importance": "Shows that the execution continued after renewed observation rather than stopping at navigation or merely reusing stale image coordinates.",
+      "evidence": [
+        "R0205-R0206 and R0183-R0184, stream lines 424-464: refreshed localization and retry intent.",
+        "R0150 and R0157, steps 7-8: unchanged prompts and capped full-body returns.",
+        "R0146, R0154 and R0161 original pixels: updated agentview and differing late wrist views."
+      ],
+      "time_scope": "Localization at tool step 6, stream lines 424-464; final manipulation at steps 7-8, return lines 467 and 497. Video alignment unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F07",
+        "F08"
+      ],
+      "unsupported_interpretations": [
+        "A visible wrist-camera handle was necessarily the requested handle or was successfully grasped."
+      ]
+    },
+    {
+      "event_id": "K08",
+      "dimension": "MAIN",
+      "core_event": "No opening progress was recorded through the adjustments and retries, and the execution ended stuck with the drawer still visibly unextended.",
+      "necessary_components": [
+        "Recorded drawer-opening state did not increase across manipulation and recovery stages.",
+        "Inspected early, middle and late views show no sustained drawer extension.",
+        "Task feedback never reported completion, and the execution finished with status stuck."
+      ],
+      "auxiliary_evidence": [
+        "All nine tool snapshots report joint_p=0.0001 and success=false.",
+        "Visual sampling spans video PTS 0.0-97.55 seconds."
+      ],
+      "importance": "Establishes persistent lack of task progress and the terminal outcome despite successful limited positioning adjustments.",
+      "evidence": [
+        "R0102, R0109, R0116, R0123, R0130, R0137, R0144, R0151 and R0158: invariant recorded opening state and unsuccessful task feedback.",
+        "R0104, R0111, R0118, R0125, R0132, R0139, R0146, R0153 and R0160 original agentview pixels: no visible extension at tool snapshots.",
+        "R0004, R0016, R0032, R0048, R0064, R0068, R0076, R0080, R0086, R0092 and R0099 original video pixels: sampled trajectory corroboration.",
+        "R0191-R0192, stream line 536: terminal stuck status only; causal summary not used."
+      ],
+      "time_scope": "Tool snapshots 0-8 and terminal stream line 536; separately, sampled video PTS 0.0-97.55 s. Exact cross-domain alignment unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F09"
+      ],
+      "unsupported_interpretations": [
+        "Sparse snapshots exclude every possible transient motion.",
+        "The physical cause of the unsuccessful opening is established."
+      ]
+    }
+  ],
+  "old_mapping": [
+    {
+      "old_id": "F01",
+      "action": "RETAIN",
+      "new_ids": [
+        "K01"
+      ],
+      "reason": "Goal, relational object identity and initial unextended state are consequential and visually supported."
+    },
+    {
+      "old_id": "F02",
+      "action": "MERGE",
+      "new_ids": [
+        "K02"
+      ],
+      "reason": "Localization matters as preparation for the arm-only strategy; sample counts, validity totals and coordinates are auxiliary."
+    },
+    {
+      "old_id": "F03",
+      "action": "MERGE",
+      "new_ids": [
+        "K02"
+      ],
+      "reason": "Combines initial preparation with its resulting manipulation stage; exact chunk and action-step totals are not mandatory."
+    },
+    {
+      "old_id": "F04",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K04"
+      ],
+      "reason": "Retains corrective direction, order and waypoint success while making numerical verification auxiliary."
+    },
+    {
+      "old_id": "F05",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K05"
+      ],
+      "reason": "The meaningful contrast is full-body intent versus little net base relocation, not an exact field inventory."
+    },
+    {
+      "old_id": "F06",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K06"
+      ],
+      "reason": "Retains tolerance success and consequential zero-versus-nonzero movement accounting without asserting a common measurement interval."
+    },
+    {
+      "old_id": "F07",
+      "action": "MERGE",
+      "new_ids": [
+        "K07"
+      ],
+      "reason": "Post-navigation observation refresh belongs with the subsequent retry; exact pixels and sample totals are auxiliary."
+    },
+    {
+      "old_id": "F08",
+      "action": "MERGE",
+      "new_ids": [
+        "K07"
+      ],
+      "reason": "Retains late manipulation; wrist-view changes corroborate activity but need not be a separate required event."
+    },
+    {
+      "old_id": "F09",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K08"
+      ],
+      "reason": "Retains persistent lack of opening and terminal outcome, bounded to recorded states and inspected pixels."
+    },
+    {
+      "old_id": "S01",
+      "action": "EXCLUDE",
+      "new_ids": [],
+      "reason": "The early down-right hand movement and loss of visibility are visible in R0004-R0007, but no distinct consequential contact, recovery or task-state transition is established. Exact edge-exit timing adds framing detail rather than a necessary event."
+    },
+    {
+      "old_id": "S02",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K03"
+      ],
+      "reason": "Retains the consequential opposing grasp indicators and target-grasp uncertainty; repeating every positive flag is unnecessary."
+    }
+  ],
+  "viewed_evidence": [
+    "TASK.json read completely.",
+    "Supplied original text: R0001-R0003; non-image state records within R0100-R0159; calls/results R0163-R0188; Planner statements R0193-R0208; R0191-R0192 terminal status.",
+    "Re-read through read_records: R0165-R0166, R0171-R0172, R0179-R0180, R0183-R0184, R0200, R0203, R0205-R0206.",
+    "Original state pixels: R0104, R0106, R0111, R0112, R0118, R0125, R0132, R0139, R0146, R0153, R0154, R0160, R0161.",
+    "Original indexed video pixels: R0004-R0007, R0016, R0032, R0048, R0064, R0068, R0076, R0080, R0086, R0092, R0099."
+  ],
+  "limitations": [
+    "Video PTS, tool steps and stream/wall-clock locations remain separate; no exact cross-domain alignment was inferred.",
+    "Visual conclusions use inspected 256x256 samples, not exhaustive frame-by-frame review. Occlusion and off-screen hand motion limit contact assessment.",
+    "Planner statements establish intent and interpretation, not independently verified geometry. Valid back-projection does not certify handle identity.",
+    "UNRESOLVED: brief contact history, exact timing of the navigation-adjacent base displacement, and the physical cause of failure.",
+    "Task-progress feedback is distinct from pixel evidence. Offline fields were not automatically attributed to Planner knowledge, and controller flags were not treated as explanations of physical mechanisms.",
+    "Continuous depth, audio, contact force, a precise 3D scene graph and an original fixed complete subgoal plan were not supplied."
+  ],
+  "protocol_issues": []
+}

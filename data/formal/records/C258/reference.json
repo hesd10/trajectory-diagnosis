@@ -1,0 +1,187 @@
+{
+  "case_id": "C258",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "LOCAL",
+      "core_event": "Before manipulation, the agent corrected a mistaken kettle localization by resampling the kettle in the wrist view.",
+      "necessary_components": [
+        "The initial kettle sample was recognized as hitting robot geometry rather than the kettle.",
+        "The replacement wrist-view samples localized the lower, counter-level kettle before manipulation began."
+      ],
+      "auxiliary_evidence": [
+        "The initial return was near height 1.50; replacement kettle returns were near 1.04. Exact coordinates and sample counts are not required."
+      ],
+      "importance": "Preserves a genuine wrong-object localization and its correction, rather than presenting preparation as uniformly accurate.",
+      "evidence": [
+        "R0202-R0203: initial agentview sampling and elevated returns.",
+        "R0245: explicit recognition of the robot-surface sampling error.",
+        "R0210-R0211: subsequent wrist sampling and lower kettle returns.",
+        "R0104-R0105: inspected original views show arm occlusion and the counter kettle visible in the wrist view."
+      ],
+      "time_scope": "Tool step 0; stream lines 102-179, before the first manipulation call. Video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The localization error caused the subsequent manipulation failure."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "The first successful pickup was the mug from the open cabinet, not the kettle specified first by the task.",
+      "necessary_components": [
+        "The manipulated object was the task's cabinet mug.",
+        "It moved from the cabinet shelf to the gripper outside the cabinet.",
+        "The kettle remained on the counter during this pickup, so the requested kettle-first order was not followed."
+      ],
+      "auxiliary_evidence": [
+        "The first action endpoint reported no grasp; subsequent endpoints reported a grasp of an object labeled obj. That identifier alone does not establish object identity."
+      ],
+      "importance": "Identifies the actual progress and the consequential departure from the requested object order.",
+      "evidence": [
+        "TASK.json and R0001: kettle-first, then mug, then cabinet closure.",
+        "R0104-R0106 and R0111: initial mug, counter kettle and tray layout.",
+        "R0118-R0119, R0125-R0126: mug acquisition and removal from the shelf.",
+        "R0016-R0020, video frames 525-700: approach followed by visible mug withdrawal while the kettle stays below on the counter.",
+        "R0115 and R0122: grasp feedback at tool steps 2-3."
+      ],
+      "time_scope": "Acquisition and withdrawal at tool steps 2-3; visually approximately 26-35 video seconds. These clocks are not exactly aligned.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": []
+    },
+    {
+      "event_id": "K03",
+      "dimension": "MAIN",
+      "core_event": "After extracting the mug, the robot spent an extended phase turning and reorienting with it elevated instead of completing the transfer to the tray.",
+      "necessary_components": [
+        "The same cabinet mug remained at the gripper outside the cabinet and above counter level.",
+        "The robot progressively turned toward the stove-side area, away from the tray-side transfer location.",
+        "Repeated continuation produced no mug placement during this phase."
+      ],
+      "auxiliary_evidence": [
+        "Tool steps 3-9 repeatedly reported grasp/contact while both tray-contact conditions remained false.",
+        "The mug becomes obscured or leaves agentview, but the corresponding wrist snapshots continue to show it at the gripper."
+      ],
+      "importance": "Distinguishes successful extraction from the prolonged transport stall that dominated execution.",
+      "evidence": [
+        "R0020-R0069: sampled video shows elevated mug transport, gradual turning and prolonged limited movement beside the open doors.",
+        "R0126, R0133, R0140, R0147, R0154, R0161 and R0168: wrist views retain the same mug while the background changes toward the stove.",
+        "R0122, R0129, R0136, R0143, R0150, R0157 and R0164: repeated grasp reports.",
+        "R0123, R0130, R0137, R0144, R0151, R0158 and R0165: no recorded tray-contact progress."
+      ],
+      "time_scope": "Post-extraction tool steps 3-9; video approximately 35-142 seconds, with substantial agentview occlusion later in that interval. Exact cross-clock mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The cabinet door physically trapped the arm.",
+        "The robot was motionless throughout this interval."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "The agent attempted recovery by changing from base-limited arm control to full-body control, and the base actually repositioned.",
+      "necessary_components": [
+        "Later control allowed full-body/base motion after the earlier arm-mode calls.",
+        "The complete task instruction was retained rather than replaced with a new object goal.",
+        "The change produced a substantial base repositioning, not merely another unchanged command label."
+      ],
+      "auxiliary_evidence": [
+        "The action changed from rldx_arm to rldx_skill at tool step 10.",
+        "The first full-body return reported approximately 0.375 base drift; the exact value is not required."
+      ],
+      "importance": "Preserves the attempted remedy and realized movement, distinguishing the run from uninterrupted repetition of one control mode.",
+      "evidence": [
+        "R0255, stream line 516: stated intention to permit base repositioning because earlier calls made little transfer progress.",
+        "R0164 and R0171: action-mode change with identical task prompt.",
+        "R0163 and R0170: changed base position.",
+        "R0167 and R0174: inspected agentview snapshots show the resulting viewpoint shift."
+      ],
+      "time_scope": "Decision between tool steps 9 and 10, stream lines 516-521; full-body calls continue through step 13. Exact video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Changing control mode itself established successful recovery."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "BOUNDARY",
+      "core_event": "Late grasp feedback stopped confirming a hold even though the mug remained visibly associated with the moving gripper.",
+      "necessary_components": [
+        "Current grasp/contact feedback changed from positive earlier to negative during the late full-body phase.",
+        "The same mug was still visible at the gripper across changing poses in that phase.",
+        "This discrepancy does not establish either a definite drop or a particular physical retention mechanism."
+      ],
+      "auxiliary_evidence": [
+        "At step 10, grasp_detected remained true although grasp_contact and grasped were false; at steps 11-13 detection was also false.",
+        "R0257 shows that the execution agent explicitly noticed the visual/contact disagreement."
+      ],
+      "importance": "Prevents either the negative feedback or the visible mug from being used alone to invent an unsupported physical outcome.",
+      "evidence": [
+        "R0164 versus R0171, R0178, R0185 and R0192: grasp-feedback transition.",
+        "R0168, R0175, R0182, R0189 and R0196: inspected wrist pixels show the mug at the gripper before and after the transition, with different scene orientations.",
+        "R0086-R0099: late video samples show the mug near the end effector during arm reorientation.",
+        "R0257, stream line 600: contemporaneous recognition of the discrepancy."
+      ],
+      "time_scope": "Tool steps 10-13, compared with the positive reports through step 9. Late video observations span approximately 179-208 seconds; exact alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The mug definitely fell when contact feedback became false.",
+        "A secure force-supported grasp was proven throughout the late phase.",
+        "A specific attachment, collision or synchronization mechanism explains the discrepancy."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "MAIN",
+      "core_event": "The execution ended explicitly stuck, without achieving either tray placement or cabinet closure.",
+      "necessary_components": [
+        "Neither the kettle nor mug tray-placement condition was achieved at the final recorded state.",
+        "The cabinet remained unclosed according to final task feedback.",
+        "The agent ended the run with stuck status rather than successful completion."
+      ],
+      "auxiliary_evidence": [
+        "The final state was tool step 13, following nine arm-mode and four full-body calls.",
+        "Late visible kettle observations still show it on the counter; the final wrist view shows the mug at the gripper.",
+        "The final raw return reported success false and simulator termination false."
+      ],
+      "importance": "States the actual endpoint and remaining task requirements, rather than mistaking mug extraction or continued motion for completion.",
+      "evidence": [
+        "R0193-R0194 and R0237: final tray-contact conditions, cabinet closure and success remain false.",
+        "R0240-R0241, stream line 706: finish request and acknowledgement with stuck status.",
+        "R0091-R0096: late kettle observations on the counter.",
+        "R0196: final wrist image retains the mug near the gripper; this is visual evidence, not task acceptance."
+      ],
+      "time_scope": "Final tool step 13, followed by finish at stream line 706. Video ends at 207.95 seconds; exact video-to-finish mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The final frame alone visually verifies every unmet task condition.",
+        "No transient contact could have occurred between recorded states."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json read directly; supplied task, video metadata and alignment records inspected.",
+    "All 96 supplied original video-frame images R0004-R0099 viewed.",
+    "Original state images viewed: R0104-R0106, R0111, R0118-R0119, R0125-R0126, R0132-R0133, R0139-R0140, R0146-R0147, R0153-R0154, R0160-R0161, R0167-R0168, R0174-R0175, R0181-R0182, R0188-R0189 and R0195-R0197.",
+    "Supplied step 0-13 robot, tool-feedback, progress and success payloads inspected; action-feedback records R0108 through R0192 additionally retrieved at each action step.",
+    "Localization records R0200-R0203, R0206-R0207 and R0210-R0211 retrieved, together with contemporaneous text R0244-R0246.",
+    "Final records R0193-R0194, R0237 and R0240-R0241 retrieved; recovery/discrepancy text R0255 and R0257-R0258 retrieved."
+  ],
+  "limitations": [
+    "Video review covered all supplied samples, not every original video frame; occlusion limits continuous object tracking and exact contact timing.",
+    "Video seconds, tool steps and stream lines remain separate clocks.",
+    "No contact forces, continuous depth or precise scene graph establish the late mug-retention mechanism.",
+    "Historical robot narration was treated as evidence of decisions and reported observations, not independent physical truth. Benchmark feedback was distinguished from pixels."
+  ],
+  "protocol_issues": [
+    "The supplied index includes a historical memory-snapshot result in R0204-R0205 despite the no-memory review rule. That material was excluded from the reference; no referenced memory file or other execution was accessed."
+  ]
+}

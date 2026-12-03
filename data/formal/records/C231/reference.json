@@ -1,0 +1,144 @@
+{
+  "case_id": "C231",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "With both appliance doors already open, the robot picks up the task fish from the right-hand fridge and lifts it toward a higher shelf in the left-hand freezer.",
+      "necessary_components": [
+        "Both doors are open before manipulation.",
+        "The manipulated object is the task fish initially on a fridge shelf, not the other contents.",
+        "The fish is lifted and carried upward and leftward toward the freezer before placement."
+      ],
+      "auxiliary_evidence": [
+        "The first skill return identifies the grasped object as refrigerated_item and reports positive grasp/contact feedback.",
+        "The reported peak lift is approximately 0.41 m; the exact height and simulation identifier are not required."
+      ],
+      "importance": "Establishes the starting access state, correct-object pickup, and the direction of successful transport.",
+      "evidence": [
+        "R0104 and R0106, tool step 0 pixels: open compartments and fish on the right-hand fridge shelf.",
+        "R0011-R0019, video frames 148-317: arm movement from the fridge toward the higher left shelf, with the fish visible near the fingers during transport.",
+        "R0111-R0112, tool step 1 pixels: gripper at the freezer shelf and close wrist view of the fish.",
+        "R0165, stream line 160: grasped refrigerated_item, while placement feedback is still unmet."
+      ],
+      "time_scope": "Initial state and tool step 1; corresponding visual phase approximately video 0-16 seconds. Exact video-to-tool-step mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The robot opened either door during the observed execution.",
+        "Exact finger contact geometry or grasp force is established."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "The robot leaves the fish at the upper freezer shelf and withdraws its gripper; freezer placement is accepted and remains preserved through the final state.",
+      "necessary_components": [
+        "After transport, the fish remains at the upper shelf in the left freezer while the gripper moves away.",
+        "Task feedback first accepts the fish as in the freezer at tool step 2.",
+        "The fish remains there during the subsequent door work and at the end."
+      ],
+      "auxiliary_evidence": [
+        "The fish is visibly beside an upright blue item near the front of the shelf.",
+        "Step 2 reports no current grasp despite retaining grasp_detected feedback.",
+        "Both distractor-in-place predicates remain satisfied."
+      ],
+      "importance": "Distinguishes successful transfer and retained partial progress from a failed pickup, dropped fish, or later loss of placement.",
+      "evidence": [
+        "R0023-R0026, video frames 402-465: shelf interaction followed by a visibly separate fish and withdrawing gripper.",
+        "R0118 and R0120, tool step 2 pixels: fish at the left freezer shelf with the arm withdrawn.",
+        "R0167, stream line 204: item_in_freezer becomes satisfied and grasped is false.",
+        "R0125, R0132, R0139, R0146, R0153 and R0155: placement remains visible at later tool steps.",
+        "R0179 and R0099: final placement feedback and final video pixels support retention."
+      ],
+      "time_scope": "Placement is visibly exposed by video 21.15 seconds after occlusion around 20.1 seconds; retained in later samples through 100.4 seconds. Feedback transition occurs at tool step 2 and persists through step 7. Exact clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The exact release instant, detailed support contacts, or complete three-dimensional containment is proved by pixels alone.",
+        "Accepted fish placement means the entire task succeeded."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "During the stalled door phase, an attempted upward retreat toward the base moves the arm only partially and fails to reach its target; the full-task skill is then resumed from the adjusted pose.",
+      "necessary_components": [
+        "The adjustment occurs after unsuccessful door attempts and before renewed skill execution.",
+        "The intended correction combines retreat toward the base with upward motion near the open fridge door.",
+        "The arm rises but does not complete the requested retreat, and the motion tool reports failure to reach its target.",
+        "The same full-task skill is subsequently resumed."
+      ],
+      "auxiliary_evidence": [
+        "The commanded displacement is [-0.12, 0, 0.10] m.",
+        "The recorded end-effector height rises by approximately 0.07 m, while the negative-x displacement is only approximately 0.024 m; residual target distance is approximately 0.102 m.",
+        "A nearby surface back-projection precedes the correction.",
+        "The vla_desync field changes from false to true after the manual move, then returns to false after skill resumption; no implementation mechanism is inferred."
+      ],
+      "importance": "Shows that a recovery was attempted, but the requested repositioning itself was incomplete rather than a fully executed successful retreat.",
+      "evidence": [
+        "R0191-R0193, stream lines 326, 366 and 405: recorded recovery intent and recognition of incomplete motion.",
+        "R0171 and R0175: before/after end-effector positions, requested displacement, residual distance and unsuccessful move result.",
+        "R0133-R0134 and R0140-R0141: wrist and navigation pixels before and after adjustment show the nearby door and changed viewpoint.",
+        "R0177, stream line 411: full-task skill resumes after the manual adjustment."
+      ],
+      "time_scope": "Tool step 5, bracketed by step 4 and resumed execution at step 6; stream lines 326-411. Exact video timing is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The commanded retreat distance was fully achieved.",
+        "The failed move proves a collision or mechanical jam.",
+        "The vla_desync field establishes a particular controller reset or physical failure mechanism."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "After placement, repeated efforts to finish the door-closing phase make no meaningful closure progress, and the execution ends explicitly stuck with both doors open and overall success unmet.",
+      "necessary_components": [
+        "Door-closing work follows the fish placement and continues through repeated full-task skill calls.",
+        "The arm works near the open right-hand fridge door, but neither fridge nor freezer closure is achieved.",
+        "Both doors remain visibly open and their closure conditions remain unmet at the final state.",
+        "Overall success remains false, and the execution is explicitly finished with status stuck."
+      ],
+      "auxiliary_evidence": [
+        "The post-placement skill calls are at steps 3, 4, 6 and 7; their exact count is not required.",
+        "These calls return ok with status cap, which does not establish task completion.",
+        "The final simulator result still reports robocasa_terminated as false; the finish tool separately ends the execution as stuck."
+      ],
+      "importance": "Explains the prolonged lack of progress and why a successful fish transfer still ends as an incomplete task.",
+      "evidence": [
+        "R0026, R0028 and later sampled video pixels through R0099: arm withdraws toward the right door area, with both compartments remaining open.",
+        "R0126, R0133, R0147 and R0154: wrist views remain close to a door surface during the stalled phase.",
+        "R0189-R0190 and R0194: recorded intention to continue closing the remaining doors.",
+        "R0169, R0171, R0177 and R0179: repeated skill execution with both closure conditions and overall success unmet.",
+        "R0153-R0155: final original camera views show both doors open.",
+        "R0182-R0183, stream line 501: finish request and returned status stuck."
+      ],
+      "time_scope": "Post-placement phase, approximately video 23-100.4 seconds; tool steps 3-7, followed by finish at stream line 501. These are separate clocks with unknown exact mapping.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A specific obstruction, insufficient force, or controller defect is established as the cause.",
+        "Negative object-grasp feedback proves that no door contact occurred.",
+        "Successful tool execution or reaching a call cap means the doors closed."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json, complete text; supplied task and original record index.",
+    "Raw records retrieved: R0157, R0165, R0167, R0169, R0171, R0173, R0175, R0177, R0179, R0182-R0183 and R0189-R0194.",
+    "Original state pixels inspected: R0104, R0106, R0111-R0112, R0118, R0120, R0125-R0127, R0132-R0134, R0139-R0141, R0146-R0148 and R0153-R0155.",
+    "Original video pixels inspected: R0004, R0006, R0008, R0010-R0026, R0028, R0031, R0034, R0037, R0040, R0043, R0046, R0049, R0052, R0055, R0058, R0061, R0064, R0067, R0070, R0073, R0076, R0079, R0082, R0085, R0088, R0091, R0095 and R0099."
+  ],
+  "limitations": [
+    "Video was inspected at sampled original frames, not every frame. Arm occlusion and 256-pixel imagery limit exact grasp, release and contact judgments.",
+    "Video PTS, tool steps and stream lines have no established exact correspondence; frame zero is not guaranteed to be the reset state.",
+    "Continuous depth, audio, contact force and precise three-dimensional scene state are unavailable. The physical cause of the closure stall remains unresolved.",
+    "Task predicates establish recorded acceptance, not pixel-level proof of physical support. Offline access was not treated as proof of Planner knowledge.",
+    "Historical robot commentary was used only for intent and explicit finish behavior, with outcomes checked against records and pixels. Embedded policy-memory content was excluded from the reference."
+  ],
+  "protocol_issues": []
+}

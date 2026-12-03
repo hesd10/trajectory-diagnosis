@@ -1,0 +1,139 @@
+# C183 trajectory diagnosis
+
+## Task and evidence limits
+
+The task required moving the **counter fork to the drawer’s right side**, then the **counter spoon to its left side**, grouping each with its matching utensil (R0001). The records distinguish four identities: `counter_fork`, `counter_spoon`, `drawer_fork`, and `drawer_spoon`. These are persistent object labels, not descriptions of their current locations.
+
+The evidence supports **successful pickup and transport, followed by persistent fork misplacement and unsuccessful recovery**. Spoon grouping passed the reported benchmark condition; fork grouping never did.
+
+Important limits:
+
+- Video seconds and tool steps have **no established exact correspondence** (R0002–R0003). They are cited separately below.
+- The supplied video frames are low-resolution agent views; tool-step wrist/navigation images provide better utensil detail. Contact forces, continuous depth, and complete object trajectories are unavailable.
+- Planner descriptions are interpretations, not independent verification. Offline raw fields are not automatically evidence of Planner awareness.
+- `ok: true`, call completion, and `status: cap` do **not** establish task success.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and localization — tool step 0
+
+The initial images show a fork and spoon on the counter beside the stove and toaster (R0105–R0106). The Planner described the drawer as obscured, localized two sets of navigation-camera pixels, and chose the full-task skill to reposition and begin the fork transfer (R0167–R0170; R0197–R0198). The back-projections returned valid points, but validity alone does not establish correct semantic identification.
+
+Initial grading already reported `all_in_drawer: true`, despite `all_not_on_counter: false` and visible counter utensils (R0102). Consequently, **`all_in_drawer` cannot be interpreted alone as proof that both transfers were complete**. Its geometric definition is not supplied.
+
+The first video frames show the arm approaching the counter/drawer region, with much of the manipulation area obscured by the robot (R0004–R0012, **0–9.55 s**). They do not establish an exact grasp or drawer-opening instant.
+
+### 2. First skill execution: productive fork pickup — step 1
+
+The first `rldx_skill` invocation used the complete task instruction. It applied 320 action steps and stopped at its 40-chunk cap. Feedback reported contact and a held `counter_fork`; the wrist image shows a large fork immediately in front of the gripper, while the spoon remains on the counter (R0108; R0112–R0113).
+
+This is substantive progress: the fork was acquired and moved toward the exposed drawer. However, its reported x-separation from the resident fork increased from **0.1221 to 0.2344**, and `forks_close` remained false (R0102, R0109). Because the fork was still held, that intermediate separation is **not yet evidence of a completed wrong-side placement**.
+
+The Planner continued the same skill to preserve the grasp sequence (R0200). That decision had direct support in the contact-positive feedback rather than merely in the tool’s `ok` flag.
+
+### 3. Second execution: fork left in the wrong region, spoon acquired — step 2
+
+The next full-task execution ended holding `counter_spoon` (R0115). Its wrist image shows the spoon near the gripper and a fork lying on the left portion of the drawer (R0119); the navigation image no longer shows the original counter utensils on the counter (R0120).
+
+The progress fields changed accordingly:
+
+- `all_not_on_counter` became true.
+- `spoons_close` became true, with x-separation **0.0535**.
+- `forks_close` remained false, with x-separation **0.2261**.
+- The gripper remained near the utensils (R0116).
+
+Taken together, the images and identity-specific state support a fork release/placement between the held-fork endpoint at step 1 and the held-spoon endpoint at step 2. **The exact release, landing motion, and onset of the placement error are not recorded clearly enough to identify.**
+
+The Planner explicitly recognized that the spoon was held and the fork still needed correction, but again issued the unchanged full-task prompt (R0201; R0175). Thus, this was not simply an unnoticed error: the remaining problem was recognized at the planning level, but the subsequent skill did not resolve it.
+
+### 4. Third execution: spoon release, fork error persists — step 3
+
+The third execution reported a spoon grasp during the call but no terminal grasp/contact, with the gripper open at approximately 0.04 (R0122). This transition, together with the images and continued off-counter condition, supports spoon release. The Planner interpreted it as release into the drawer (R0125–R0127; R0202).
+
+Spoon x-grouping remained satisfied at **0.0646**, while fork x-separation stayed **0.2261** (R0123). Thus, spoon handling progressed without correcting the fork.
+
+The resident fork and spoon also underwent similar changes in their reported y-coordinates between steps 1 and 3, while their x-coordinates stayed almost fixed (R0109, R0116, R0123). This is compatible with shared drawer motion or a coordinate-related effect; it does not establish deliberate rearrangement of those utensils or identify a contact mechanism.
+
+In the video, repeated approach/lift/lower motions occur around the drawer through approximately **15.5–43 s** (R0017–R0040). Those frames support ongoing manipulation but cannot reliably assign individual cycles to particular utensils or tool calls.
+
+### 5. Fourth and fifth executions: sustained lack of corrective progress — steps 4–5
+
+Two more unchanged full-task calls each exhausted 320 action steps. Both reported:
+
+- no detected grasp;
+- no terminal grasp contact;
+- an open gripper;
+- essentially unchanged utensil positions and grouping conditions (R0129–R0137).
+
+The wrist images continue to show the fork on the left side of the drawer rather than moved toward its matching fork (R0133, R0140). The Planner first allowed one further continuation, then acknowledged two calls without contact or placement progress (R0203–R0204).
+
+The video independently shows a prolonged near-static arm posture around the drawer, especially **52.55–80 s**, following a relatively quiet interval beginning around 43 s (R0040–R0071). This is consistent with stalled manipulation, though the time mapping does not permit assigning that entire interval to specific calls.
+
+### 6. Localized manual re-stage — step 6
+
+The Planner attempted recovery by sampling wrist-camera points described as the fork and drawer surface, then commanding an open-gripper move above the presumed fork location (R0181–R0185; R0204–R0205).
+
+The target was `[3.749, -2.121, 0.918]`; the first sampled median was approximately `[3.7487, -2.1212, 0.7677]`. The command therefore placed the target about **0.15 m above that sampled point**. `move_to` finished approximately **0.012 m** from its requested target after 21 steps (R0182; R0143).
+
+This demonstrates successful execution of the positioning command—not successful localization or regrasp:
+
+- No utensil arrangement changed measurably (R0144).
+- The resulting wrist view was dominated by the countertop, with little drawer content visible (R0147).
+- The visible fork in the preceding wrist image was toward the lower-left, whereas the first queried pixels were in the upper-right portion of the image (R0140; R0181). This raises a **possible image/map correspondence or target-selection issue**, but the supplied evidence does not establish the mapping sufficiently to diagnose a definite wrong-pixel error.
+
+The raw result also changed `vla_desync` to true after the manual move (R0186). Its operational meaning is unspecified; it is not proof that synchronization caused the subsequent failure.
+
+### 7. Two arm-skill executions: withdrawal without correction — steps 7–8
+
+The Planner switched to `rldx_arm`, retaining the same full-task prompt. Both calls again reached their 40-chunk caps without detecting a grasp. Their reported base clipping was 0.1, but base drift remained nonzero (R0150, R0157).
+
+The first arm call raised and withdrew the end effector; `gripper_far` became true, while fork grouping remained false (R0149–R0151). The Planner recognized this withdrawal and issued a second continuation (R0207). That continuation did not materially change the utensil arrangement (R0158).
+
+The video shows a conspicuous arm lift/withdrawal around **81.2–84.8 s**, followed by largely maintained arm posture and later viewpoint movement through **113.45 s** (R0072–R0099). Final tool-step images expose the drawer and still show a fork on its left portion (R0154–R0155; R0161–R0162).
+
+At step 8, the reported outcome was:
+
+| Condition | Final value |
+|---|---:|
+| All not on counter | true |
+| All in drawer | true |
+| Spoons close | true |
+| Forks close | **false** |
+| Gripper far | true |
+| Fork x-separation | **0.2256**, threshold 0.1 |
+| Spoon x-separation | 0.0632 |
+| Task success | **false** |
+
+Sources: R0158–R0159.
+
+The Planner recorded and finished the task as `stuck` (R0191–R0194). Those records are its final report, not a separate verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Strongest supported diagnosis: transport succeeded, type-specific placement did not
+
+The fork was picked up first, but by step 2 it was lying in the drawer’s left region, while its matching fork remained separated along the grading axis. That discrepancy persisted through every subsequent intervention. Spoon acquisition and release proceeded, and its x-grouping condition stayed satisfied.
+
+This supports a **destination-selection or placement-execution error**, followed by failure to reacquire and correct the fork. It does not establish whether the initial cause was left/right interpretation, inaccurate placement control, premature release, or movement after release. The held-fork endpoint at step 1 and missing release detail prevent a more precise causal claim.
+
+### Repetition failed to turn recognized intent into corrective behavior
+
+The Planner knew the fork needed correction, yet five full-body executions and two arm executions all received the original task wording. If the skill primarily continued a learned transport-and-release sequence, it may not have transitioned into rearranging an already-transferred utensil. That remains a hypothesis: internal VLA decisions are unavailable.
+
+Counterevidence against treating every continuation as unreasonable is that the early continuations maintained productive fork and spoon handling. The clear stagnation appears later, particularly at steps 4–5, when there was neither detected grasp nor arrangement improvement.
+
+### Re-stage success was limited to reaching a pose
+
+The re-stage preserved the reported placement conditions and reached its requested coordinate. However, it did not establish a usable fork approach, and the following arm calls withdrew rather than grasped. Possible explanations include inaccurate target association, countertop occlusion, an unsuitable approach pose, or failure of the skill to interpret the remaining subtask. None is uniquely demonstrated.
+
+### Grading is narrower than some Planner wording
+
+The reported distances are **x-separations**, not full three-dimensional utensil distances. Likewise, `spoons_close: true` establishes the supplied grouping test, not independently verified compact physical clustering. The initial `all_in_drawer` anomaly further cautions against equating predicate names with literal containment.
+
+Nevertheless, final task failure is not merely a gripper-clearance issue: clearance became true at step 7, while fork grouping remained false (R0151–R0159).
+
+## Final synthesis
+
+This run achieved utensil acquisition and transfer, but left the counter fork on the wrong side of the drawer. Spoon handling progressed normally; fork correction stalled. Repeated unchanged skill calls, one localized manual re-stage, and two arm-skill calls preserved the partial result but never regrasped and repositioned the fork.
+
+The narrowly supported lessons are to **separate transport completion from grouping completion**, avoid treating capped/no-contact repetitions as progress, and verify the semantic target and visibility of a recovery pose before relying on it. The evidence does not justify prescribing a particular corrective motion or claiming a unique underlying control fault.

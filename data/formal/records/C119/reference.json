@@ -1,0 +1,139 @@
+{
+  "case_id": "C119",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The initial opening attempt and its continuation leave the hand well below the oven handle without establishing a reported grasp.",
+      "necessary_components": [
+        "The target is the initially closed oven door.",
+        "Repeated opening-skill attempts precede the manual recovery.",
+        "The hand moves downward and ends below and away from the handle.",
+        "These attempts reach their action limits without reported grasp/contact."
+      ],
+      "auxiliary_evidence": [
+        "The commands use rldx_skill with the unchanged task instruction.",
+        "Endpoint hand heights decrease to approximately 0.53 m and 0.35 m.",
+        "Each return reports status cap despite ok being true."
+      ],
+      "importance": "Establishes the initial failure pattern and explains why repositioning was subsequently attempted.",
+      "evidence": [
+        "R0104: initial closed oven and elevated robot hand.",
+        "R0111-R0112 and R0118-R0119: low endpoint posture and wrist views directed toward the floor or robot.",
+        "R0168 and R0170: repeated opening commands, capped execution and negative grasp/contact feedback.",
+        "Video R0004-R0013: downward hand movement below the handle; later sampled frames through R0046 show the hand remaining low."
+      ],
+      "time_scope": "Tool steps 0-2, stream lines 55-216. Independently, early descent is visible at video PTS 0-6.5 s, followed by low-pose samples through 30.35 s. Exact video-to-tool mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Negative returned grasp/contact fields do not establish that no incidental physical contact occurred anywhere during execution."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "After the early failures, direct positioning commands open the gripper and raise it toward the oven to approximately handle height, creating a new staging pose rather than a handle grasp.",
+      "necessary_components": [
+        "This recovery occurs after the initial skill attempts and before the later skill retries.",
+        "The gripper opens.",
+        "The hand rises substantially from its low pose and moves toward the oven.",
+        "The resulting pose is near handle height but remains offset in front of the handle, without an established grasp."
+      ],
+      "auxiliary_evidence": [
+        "A repeated localization query precedes staging and returns a location close to the initial query.",
+        "Four move_to commands progressively raise the hand from approximately 0.35 m to 1.14 m.",
+        "The final hand position is approximately 0.26 m from the queried handle location.",
+        "All positioning commands report successful execution."
+      ],
+      "importance": "Distinguishes a deliberate, visibly executed recovery from uninterrupted repetition of the failed skill.",
+      "evidence": [
+        "R0172: renewed intended-handle localization before the positioning sequence.",
+        "R0174, R0176, R0178 and R0180: ordered positioning commands, increasing hand height and open-gripper state.",
+        "R0125-R0126, R0132-R0133, R0139-R0140 and R0146-R0147: progressive repositioning and final staging near the oven.",
+        "Video R0050-R0055: the arm visibly rises toward the handle region."
+      ],
+      "time_scope": "Tool steps 3-6, stream lines 291-392, after the query at line 254. Visual raising sequence sampled at PTS 33.25-36.85 s; exact cross-clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Successful positioning does not demonstrate a handle grasp or successful door actuation.",
+        "The available evidence does not certify that the entire positioning path was collision-free."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "MAIN",
+      "core_event": "The subsequent arm-skill retry loses the raised staging pose by moving downward away from the handle, and its continuation does not recover.",
+      "necessary_components": [
+        "The execution switches to arm-skill commands after manual staging.",
+        "The hand descends away from the handle region instead of maintaining the staged approach.",
+        "A further continuation leaves the hand low rather than recovering a handle grasp.",
+        "The later attempts also reach their action limits without reported grasp/contact."
+      ],
+      "auxiliary_evidence": [
+        "The commands use rldx_arm with the same task instruction.",
+        "Endpoint hand heights are approximately 0.46 m and 0.39 m.",
+        "The later wrist images are largely occupied by the robot itself."
+      ],
+      "importance": "Shows that the recovery changed the starting pose but did not resolve the recurring downward-motion failure.",
+      "evidence": [
+        "R0146 compared with R0153-R0154 and R0160-R0161: raised staging pose is followed by low endpoint poses.",
+        "R0182 and R0184: later arm commands, capped returns, low hand positions and negative grasp/contact feedback.",
+        "Video R0055-R0061: hand leaves the handle region and descends; subsequent samples through R0099 show no restored approach."
+      ],
+      "time_scope": "Tool steps 7-8, stream lines 424-460. Downward retreat is visible around video PTS 36.85-41.2 s, with later low-pose samples through 68.65 s. Exact tool/video mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The motion alone does not identify a controller, synchronization, collision or mechanical-locking cause."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "The execution ends unsuccessfully with the oven door visibly closed and an explicit stuck finish.",
+      "necessary_components": [
+        "The final visible oven door remains closed.",
+        "Final task-success feedback is negative.",
+        "The execution explicitly finishes as stuck rather than claiming completion."
+      ],
+      "auxiliary_evidence": [
+        "The final task_progress field is empty, which is not a quantified progress measurement.",
+        "The last environment return has robocasa_terminated false; the later finish record separately closes the attempt.",
+        "No opening is visible in the inspected trajectory samples."
+      ],
+      "importance": "Separates the final physical observation, formal task feedback and execution-level stopping decision.",
+      "evidence": [
+        "R0160 and video R0099/frame 1373: final closed oven door.",
+        "R0159 and R0184: final negative task-success feedback.",
+        "R0187-R0188, stream line 506: explicit finish with status stuck."
+      ],
+      "time_scope": "Final tool step 8 and subsequent finish at stream line 506; independent final video frame 1373 at PTS 68.65 s. Exact synchronization is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Low-level ok feedback is not task completion.",
+        "The stuck finish is not evidence that the simulator itself terminated."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json read in full; supplied original record index R0001-R0203 inspected, including task, alignment, state/action records and historical actor statements.",
+    "Raw records additionally retrieved: R0166, R0168, R0170, R0172, R0174, R0176, R0178, R0180, R0182, R0184 and R0188.",
+    "Original state pixels viewed: R0104-R0106, R0111-R0113, R0118-R0120, R0125-R0126, R0132-R0133, R0139-R0140, R0146-R0148, R0153-R0155 and R0160-R0162.",
+    "Original video pixels viewed: R0004-R0013; R0016, R0019, R0022, R0025, R0028, R0031, R0034, R0037, R0040, R0043, R0046; R0049-R0061; R0064, R0067, R0070, R0073, R0076, R0079, R0082, R0085, R0088, R0091, R0094, R0097 and R0099.",
+    "Original video metadata checked with video_info."
+  ],
+  "limitations": [
+    "Video was inspected through selected original frames, with denser sampling around the downward motions and recovery; not every frame was viewed.",
+    "Video PTS, tool steps and stream/wall-clock records have no exact recorded alignment. Frame zero is not guaranteed to be the reset state.",
+    "Low-resolution images, occlusion and missing continuous depth/contact-force data limit conclusions about transient contact and the physical cause of failure.",
+    "Localization returns do not supply semantic object labels or a pixel-coordinate convention; no wrong-object localization is inferred.",
+    "Historical actor narration and its saved audit are claims, not independent visual verification. Offline fields are not automatically attributed to Planner knowledge.",
+    "Recorded vla_desync changes do not establish an implementation definition or causal mechanism; none is required here."
+  ],
+  "protocol_issues": []
+}

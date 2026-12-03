@@ -1,0 +1,149 @@
+# C096 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was **“Pick and place the utensils into the open drawer”** (R0001). The initial images show two loose utensils—a blue spoon and a black-handled wire whisk—on a raised white shelf above a wooden counter. The destination is the open white drawer below; the knife block and bottle are surrounding objects, not demonstrated targets (R0104–R0106; R0012–R0014, 15.4–19.3 s).
+
+The supplied evidence supports a trajectory of **successful whisk handling and apparent drawer placement, a large departure from the work area, navigation recovery, then an unsuccessful spoon-handling attempt**.
+
+Important limits:
+
+- Video seconds and tool steps have **no exact recorded correspondence**. The video intervals below describe visually related phases, not precise tool-call boundaries (R0002–R0003).
+- Images are low-resolution, with sampled video frames and only discrete additional camera views. There is no continuous contact-force, depth, or complete object-state history.
+- Planner statements and its final report are interpretations, not independent verification. Offline records are not automatically evidence of what the Planner knew.
+- Tool `ok:true`, a completed call, and a detected grasp are distinct from successful placement or task completion.
+
+## Chronological process and findings
+
+### 1. Initial inspection and acquisition of the whisk
+
+The Planner inspected the scene, identified the spoon and whisk, and sampled image points for both utensils and the destination region (R0219–R0226; R0283). These back-projections returned valid coordinates, but validity alone does not establish that every sampled pixel belonged to the intended object or drawer interior.
+
+The Planner then selected the full-body VLA policy with the complete task instruction, citing the partly obscured drawer opening (R0284; R0227).
+
+**Physical progress was real.** In the video, the arm approaches the shelf and subsequently carries the whisk away from it while the spoon remains on the shelf (R0004–R0013, 0–17.35 s). At tool step 1, the close view clearly shows the whisk handle between the gripper fingers (R0112). Feedback identifies the grasped object as `utensil1`, with contact and a held grasp both true (R0108).
+
+This strongly supports identifying `utensil1` as the whisk. Nevertheless, step 1 ended at the skill’s execution cap, not task completion: `status:"cap"`, 320 applied steps, and task success false (R0108–R0110).
+
+### 2. Whisk transport, lowering, release, and further drawer interaction
+
+The Planner continued the same full-task policy while the whisk was held, then continued again to complete release and withdrawal (R0286–R0287; tool steps 2–3).
+
+At step 2:
+
+- The whisk remained held with reported contact.
+- The end effector had moved downward from approximately z=1.376 to z=0.864.
+- Images show the whisk over the drawer region (R0107, R0114–R0120).
+
+The video likewise shows lowering toward the open drawer around **25–33 s**, followed by the whisk lying on its white interior surface while the arm withdraws around **34.7–36.65 s** (R0017–R0023). Further arm approaches to the drawer occur around **44–50 s**, followed by another withdrawal (R0027–R0031). These images show additional interaction, but do not establish whether it was intentional seating, regrasping, or incidental motion.
+
+At step 3, the gripper was open and terminal contact and held-grasp flags were false. The whisk was visibly separate from the fingers over the drawer’s interior (R0121–R0127). Later views show it lying in the drawer, including relatively clear views at steps 10–12 and video **121.45–134.95 s** (R0176, R0183, R0188–R0189; R0067–R0074).
+
+Thus, **apparent physical placement of the whisk is well supported**, not merely a Planner assertion. However, `utensil_in_drawer` remained false at steps 1–3 and afterward (R0109, R0116, R0123). This aggregate-looking predicate cannot, without its definition, determine whether the whisk itself failed containment or whether the still-unplaced spoon kept the task condition false.
+
+### 3. Large departure from the task area
+
+After release, the Planner noticed the false placement predicate and issued another unrestricted full-body call, intending to let the policy adjust placement (R0288; R0233).
+
+Instead, step 4 ended far from the station:
+
+- Reported base drift: **3.365**.
+- No grasp detected or held.
+- Returned views faced a wall rather than the utensils or drawer (R0128–R0134).
+
+The Planner explicitly recognized that the robot had moved away without completing the task, but chose a second continuous attempt because it described that repetition as “required” (R0289). That is evidence of its decision rule, not proof that repetition was necessary or appropriate.
+
+Step 5 produced another large displacement—reported base drift **5.329**—and again no detected grasp. The robot ended at a different counter near a coffee machine (R0135–R0141).
+
+The corresponding visual phase shows the station receding around **54–57.85 s**, followed by travel past walls and furniture to another counter through approximately **75–79 s** (R0032–R0045). The evidence establishes a substantial task-irrelevant excursion. It does not identify the exact low-level action that initiated it or prove a navigation-controller defect.
+
+### 4. Navigation recovery succeeded locally, but manipulation did not resume
+
+The Planner then changed strategy: it queried the map, read recovery guidance, made two small turns, sampled visible floor, and navigated back toward the drawer (R0237–R0254; R0290–R0296).
+
+The navigation results show genuine recovery:
+
+- Step 8 reached a floor waypoint within its 0.2 tolerance, with final distance 0.187.
+- Step 9 approached the drawer target within its 0.65 tolerance, with final distance 0.628 (R0157, R0164).
+
+Video frames show the return along the counter and arrival beside the open drawer around **80.95–88.7 s** (R0046–R0050). The whisk remained visible in the drawer (R0169).
+
+The Planner restarted the full-body policy with `base_clip:0.3`, then repeated it once, interpreting a turn toward the shelf as potential progress (R0297–R0298). Both calls—steps 10 and 11—reported **no detected grasp, no contact, and no held object**, while placement remained false (R0171–R0180). Their reported base drifts were much smaller than during the excursion: 0.209 and 0.343.
+
+The clip parameter’s implementation is not supplied, so drift slightly exceeding 0.3 is not sufficient to declare the tool defective. What is clear is that reduced displacement did **not** restore productive manipulation. Video approximately **90.6–117.6 s** shows prolonged positioning near the drawer with the spoon still on the shelf (R0051–R0065).
+
+### 5. Re-staging toward the spoon and an unretained grasp attempt
+
+After the two no-contact calls, the Planner localized the spoon again and navigated toward its shelf (R0299–R0301; R0261–R0266).
+
+Step 12 was a **partial navigation recovery, not a successful navigation call**: it moved about 0.744, but stopped at distance 0.746 from a target with tolerance 0.7 after 300 steps. The tool returned `ok:false`, though `stuck:false` (R0185). The returned images nevertheless show the spoon clearly and the robot closer to the station (R0188–R0190).
+
+The Planner switched to the arm-focused VLA policy to reduce base movement. During this single step-13 execution:
+
+- Feedback identified `utensil2` in a detected grasp event.
+- At the endpoint, `grasp_contact:false`, `grasped:false`, and `held_apart:false`.
+- The gripper was nearly fully closed, around 0.001.
+- Reported base drift was only 0.031 (R0191–R0192).
+
+The video shows the arm approaching the blue spoon around **136.9–140.75 s**, followed by an occluded interaction. Once the arm moves away, the spoon is no longer on the visible shelf, by approximately **148.45 s** (R0075–R0081). Step-13 images likewise show the shelf empty and no obvious utensil held in the close view (R0195–R0197).
+
+These observations support **interaction with and displacement of the spoon without a retained endpoint grasp**. They do not establish exactly when it became unsecured, whether it was ever stably carried, or where it went. The Planner’s stronger description—removed from the shelf and then lost—remains plausible but not fully verified (R0302).
+
+### 6. Persistent no-contact behavior and termination
+
+The Planner continued the arm policy twice more, first to preserve continuity and then to allow one further attempt (R0302–R0303). Steps 14 and 15 both ended with:
+
+- No detected grasp or contact.
+- No held object.
+- Nearly closed fingers.
+- False placement and success predicates (R0199–R0208).
+
+Video approximately **150.4–179.3 s** shows the arm remaining near the counter with modest pose/view changes, without visible spoon reacquisition or transfer to the drawer (R0082–R0097).
+
+Finally, the Planner made a small backward base movement to improve visibility. The actual displacement was about **0.047**, and the spoon was not recovered in the returned views (R0213, R0216–R0218; R0304–R0305). It recorded and finished the run as `stuck` (R0277–R0280).
+
+The final supplied state remained:
+
+- `utensil_in_drawer:false`
+- `gripper_far:true`
+- `success:false`  
+  (R0214–R0215)
+
+This was not merely a completed placement awaiting gripper withdrawal. There is no independent later verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Why did apparent whisk placement not satisfy the predicate?
+
+Two explanations remain viable:
+
+1. **The predicate may require both utensils.** The spoon remained on the shelf throughout the whisk-placement phase, which readily explains persistent false feedback.
+2. **The whisk may not have met an exact containment or contact criterion**, despite appearing inside the drawer.
+
+Repeated clear views favor genuine physical placement of the whisk, but cannot establish the evaluator’s geometry or logic (R0176, R0183, R0188–R0189). Neither a grading bug nor a failed whisk placement is demonstrated.
+
+### What caused the excursion?
+
+The excursion occurred during unrestricted full-body VLA calls, with no intervening analytic navigation command (R0129, R0136). Conditional explanations include a poor policy transition after release, ineffective search/reorientation, or unstable base-action selection. The record does not distinguish them.
+
+The Planner contributed separately by repeating the same full-body call **after explicitly recognizing the first departure** (R0289). That prolonged the unsuccessful phase, but does not explain the original low-level departure. Later manual navigation successfully returned to the station, so the excursion was recoverable rather than a permanent loss of mobility.
+
+### Was the spoon dropped?
+
+A transient grasp followed by slipping or dropping is plausible. So is displacement during an unsuccessful grasp, with the spoon subsequently occluded or outside the available views. Evidence does not justify choosing a specific mechanism or landing location.
+
+`grasp_detected:true` alongside `grasped:false` can reflect an event during the call followed by no endpoint grasp; it is not necessarily contradictory. Similarly, `peak_lift` is not an object trajectory: positive values also appear in calls with no detected object (R0129, R0171, R0192).
+
+### Were calls failing technically?
+
+All ten VLA calls reached the same recorded cap—40 chunks and 320 actions—with `ok:true`; none established task completion (R0108–R0136, R0171, R0178, R0192–R0206). The visible changes and state updates show execution, not repeated transport failure.
+
+The offline `vla_desync` flag appears after analytic motions and is false in the cited subsequent VLA results. Without its definition, it cannot establish a synchronization fault causing either anomaly (R0242–R0254, R0258, R0264, R0268).
+
+## Final synthesis
+
+The run made meaningful early progress: **the whisk was grasped, transported, released, and remained visibly in the open drawer**. It then suffered a large full-body-policy excursion. Navigation recovered the work area, but limited-base retries did not regain contact. A later arm-focused attempt displaced the spoon without retaining a confirmed grasp, and subsequent retries never reacquired it.
+
+The final failure is therefore best characterized as **partial placement followed by recoverable spatial departure and unresolved second-object handling**, not total failure to grasp or navigate.
+
+Narrowly supported avoidance measures are to reconsider unrestricted continuation once substantial departure is observed, and to re-establish the remaining utensil’s visible location before further no-contact retries. The evidence does **not** support a specific salvage motion, grasp adjustment, or claimed location for the missing spoon.

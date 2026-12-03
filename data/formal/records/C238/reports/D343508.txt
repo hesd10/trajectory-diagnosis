@@ -1,0 +1,101 @@
+# C238 trajectory diagnosis
+
+## Task and evidence limits
+
+The task required three ordered outcomes: **activate the toaster, wait for the lever to pop up, then move the bread onto the dining-counter plate** (R0001).
+
+The evidence contains tool steps 0–11, returned camera images, sampled video frames spanning 0–149.45 seconds, tool feedback, benchmark states, and historical Planner commentary. Video seconds cannot be mapped exactly to tool steps; the first video frame is not guaranteed to be the reset state (R0002–R0003). Contact forces, continuous depth, continuous wrist video, and precise object trajectories are unavailable.
+
+Planner statements are evidence of its interpretation—not independent confirmation. Likewise, `ok: true` establishes neither a successful grasp nor task completion. Offline-only fields are not assumed to have been visible to the Planner.
+
+## Chronological process and important findings
+
+### 1. Initial inspection: bread already loaded; destination unresolved
+
+At step 0, the benchmark reports bread in slot 1 and the toaster off (R0102). Camera images show a thin, upright bread slice in the toaster’s right-hand slot region; the arm partly obscures the wider view (R0104–R0106). No destination plate is identifiable in these images.
+
+The Planner inspected the scene, consulted a task-memory document, and attempted localization (R0184–R0193). That document’s claimed success concerns a different historical run and does not validate this episode (R0187).
+
+Initial global-view samples were spatially inconsistent: adjacent selected pixels returned points around both `(0.98, −0.55, 1.33)` and `(1.11, −0.25, 1.13)` (R0191). The Planner attributed this to arm occlusion and switched to wrist sampling (R0227). Wrist samples formed a tighter cluster near `(1.138, −0.271, 1.163)` (R0193). This supports a sensible localization correction, although valid depth samples alone do not prove that every selected point belongs to bread.
+
+### 2. First VLA execution: toaster activation succeeds, extraction does not
+
+The Planner issued the entire task instruction to `rldx_skill` (R0194). This individual execution applied 320 action steps across 40 chunks, returned `status: "cap"` and `ok: true`, and reported no detected grasp (R0108).
+
+There was genuine task progress: `toaster_on` changed from false at step 0 to true at step 1, while bread remained in its slot (R0102, R0109). The returned image places the gripper near the toaster’s front controls (R0111).
+
+Separately, video frames show the arm descending toward the toaster’s front/right region during approximately 1.55–17.3 seconds, followed by withdrawal and repositioning toward the slot around 18.9–22 seconds (R0005–R0018). This is consistent with toaster operation, but the exact activation instant and contact mechanics are not resolved visually.
+
+### 3. Repeated full-task executions: apparent bread rise, then sustained non-progress
+
+The Planner continued the same full-task prompt through steps 2–5, initially interpreting the motions as continuation through the toast cycle (R0196–R0203; R0229–R0232).
+
+The bread appears more exposed at step 3 than at step 2, particularly in the wrist images (R0119, R0126). Video samples likewise show the bread becoming more prominent around 36.2–42.5 seconds while the hand stays nearby (R0027–R0031). Thus, the Planner’s observation of increased protrusion has visual support.
+
+However, **increased protrusion is not direct verification that the lever popped up or that the required waiting condition was satisfied**. No explicit lever-state measurement is supplied. `toaster_on` remains true at every subsequent recorded step; without its implementation semantics, this cannot establish whether heating continued or whether the field records an earlier activation.
+
+By steps 4–5, persistent non-progress is clear:
+
+- Both executions again exhaust their 40-chunk budgets.
+- Returned grasp/contact indicators remain false and the gripper remains open.
+- Bread remains in slot 1 and task success remains false (R0129–R0138).
+- Video samples across roughly 22–75.5 seconds show predominantly small adjustments or near-static hovering, not extraction or transport (R0018–R0052).
+
+Some early hovering could reasonably be waiting. The evidence does not support a precise instant at which waiting became failure. The Planner itself explicitly recognizes absent grasp/task-state change before step 5 and then chooses recovery (R0232–R0233).
+
+### 4. Raised repositioning: motion succeeds, grasping still stalls
+
+After step 5, wrist back-projection returned a surface cluster near `(1.141, −0.227, 1.168)` (R0205). The Planner identified this as bread and requested an open-gripper position 10 cm above it (R0234).
+
+The step-6 `move_to` reached approximately `(1.146, −0.227, 1.258)`, 1.13 cm from its requested target, with `ok: true` (R0143). Images confirm a raised arm configuration above the toaster, but do not independently establish collision clearance throughout the motion (R0146–R0148).
+
+Two further full-task VLA executions followed. Both returned capped execution, open grippers, no detected grasp, and unchanged bread-in-slot feedback (R0150–R0159). The repositioning therefore achieved its immediate motion objective but did not restore task progress.
+
+In the video, a lift/reorientation occurs around 77.1–84.95 seconds, followed by another long near-static interval through approximately 113.25 seconds (R0053–R0076). These observations support the same broad recovery-and-stall pattern without assigning exact tool boundaries.
+
+### 5. Scripted fallback: fingers close and arm rises, but bread stays behind
+
+After step 8, another wrist sample cluster was returned near `(1.145, −0.204, 1.132)`—about 3.6 cm lower than the earlier sampled surface (R0213 versus R0205). The Planner treated it as exposed bread and invoked `scripted_grasp` with a 5 mm height offset (R0214, R0238).
+
+At step 9:
+
+- The end effector finished raised at approximately `z = 1.273`.
+- Finger joint magnitudes decreased from approximately 0.040 to 0.0118, supporting actual finger closure.
+- The primitive returned `ok: true`, but no object-specific grasp confirmation.
+- Bread-in-slot and task-failure feedback persisted (R0163–R0166).
+
+The returned images show the raised hand and bread still at the toaster, consistent with unsuccessful extraction (R0167–R0169). Video frames around 114.85–119.55 seconds show another local maneuver and retreat, with bread visibly remaining in the slot afterward (R0077–R0080).
+
+Closure and lifting therefore occurred, but **successful bread capture is not established**. The evidence cannot distinguish a complete miss from transient contact, slipping, or contact with another surface.
+
+### 6. Arm-focused retries and termination
+
+The Planner switched to `rldx_arm` for steps 10–11, retaining the full task prompt (R0216–R0218). These executions again reached their caps and reported no detected grasp. Their returned finger positions were open, reversing the scripted closure (R0171, R0178).
+
+Final images still show bread upright in the toaster (R0181–R0183). Late video samples show the hand remaining nearby without transport or placement, through 149.45 seconds (R0081–R0099).
+
+The final benchmark remains `success: false`, with `toast_in_slot: true` and `toaster_on: true` (R0179–R0180). The Planner saved an audit and terminated as `stuck` (R0220–R0223). This is a reporting decision, not a separate verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Strongly supported failure pattern
+
+The principal bottleneck was **failure to progress from toaster operation/local approach into confirmed bread acquisition**. Seven full-task and two arm-focused VLA calls all ended at their execution caps; none returned a detected grasp. Two manual interventions changed arm/finger configuration but did not produce verified extraction (R0108–R0178).
+
+This was not a demonstrated navigation or placement failure: those stages were never reached. The plate remained unlocalized in the recorded actions; its absence from supplied views does not establish its absence from the environment (R0226, R0220).
+
+### Conditional explanations
+
+- **Policy stalling near the slot:** Repeated similar poses, open fingers, capped calls, and unchanged object relations support this interpretation. However, some stationary behavior may have represented waiting for readiness rather than a grasp attempt.
+- **Grasp geometry or localization error:** Initial occlusion, the thin bread profile, nearby slot rails, and unsuccessful scripted closure make this plausible. Counterevidence is that wrist samples were internally consistent and the arm reached the requested staging position. Point localization still does not establish a usable grasp orientation or finger clearance.
+- **Ambiguous toast-cycle state:** Increased bread exposure may indicate an upward cycle movement, but the lever event is not directly verified. Consequently, the record cannot determine whether the robot failed to recognize readiness, waited unnecessarily, or attempted extraction before readiness.
+- **Physical obstruction or retention:** Slot geometry could conditionally explain failed extraction, but no force trace or confirmed bread grasp supports calling this a jam.
+- **Synchronization problems:** Offline raw results mark `vla_desync: true` initially and after manual interventions, but false after subsequent VLA calls (R0185, R0207, R0209, R0215, R0217). With no definition or error evidence, this flag does not establish a causal synchronization fault.
+
+The reported `peak_lift` values are not proof of bread lifting: no object identity accompanies them, and bread-in-slot feedback persists.
+
+## Final synthesis
+
+**Activation succeeded; verified readiness and bread acquisition did not.** The robot repeatedly approached or hovered near the toaster, underwent a successful raised repositioning, and executed finger closure plus lifting during a fallback. None yielded confirmed bread removal, and no plate transfer occurred.
+
+The narrowly supported avoidance lessons are to distinguish bread protrusion from verified lever release, distinguish primitive completion from object capture, and assess repeated capped calls using object-state progress rather than arm movement alone. This record does not justify a specific replacement grasp pose, a toaster-jam diagnosis, or a claim that simply allowing more time would have succeeded.

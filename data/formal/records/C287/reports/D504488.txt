@@ -1,0 +1,1685 @@
+{
+  "L1": {
+    "case_key": "4346cb9bf045915446aae8d68411b9d55a5e87772bd3ebdad4d9235f25ea75a2",
+    "stage": "L1",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "Place the utensils into the open drawer (R0001). The visible source objects are W, a black-handled wire whisk, and U, a long light-wood utensil resting on a wooden cabinet shelf beside bottle B. Success requires transfer to the task-specified drawer, not merely reaching the shelf or finishing a tool call. The destination interior is not clearly visible; utensil_in_drawer and success are benchmark feedback, not pixel observations. This draft uses all supplied video and tool-step views jointly while keeping their unsynchronized clocks separate.",
+    "objects": [
+      "W: wire whisk with dark handle and pale end ring, initially lying left of B on shelf S; principal localized grasp target.",
+      "U: long pale wooden utensil, with head near/behind B and handle extending diagonally right on S; exact spoon/spatula subtype not needed.",
+      "B: beige bottle with pale cap and blue/white label, upright between/near W and U; visual landmark, not an established task utensil.",
+      "S: brown wooden cabinet shelf above dark countertop; observed support for W, U and B.",
+      "D: task-specified open drawer below the work area; interior/target boundaries mostly occluded, not independently localized with confidence.",
+      "G: robot parallel gripper and articulated white arm; open in returned manipulation endpoints.",
+      "K: knife block on left countertop; background landmark, not shown being targeted."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initially, W (black-handled wire whisk) and U (long light-wood utensil) lie on the wooden cabinet shelf, on opposite sides of bottle B. The arm is below/in front of the shelf. The task names an open drawer as destination; its interior is not clearly visible. Initial benchmark feedback reports utensil_in_drawer=false and success=false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0102",
+          "R0103",
+          "R0104",
+          "R0105",
+          "R0106"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The precise drawer interior and target boundaries cannot be visually verified; exact utensil subclass for U is unnecessary.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "The Planner inspects the scene, describes a whisk and wooden utensil, samples agentview depth at three sets of pixels, and receives global memory before invoking the full-task skill. The memory is a received policy prior, not evidence of physical progress. Some projected points are near shelf height; the third set is substantially lower. These samples alone do not establish a drawer-interior location.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0165",
+          "R0166",
+          "R0167",
+          "R0168",
+          "R0169",
+          "R0170",
+          "R0171",
+          "R0172",
+          "R0203",
+          "R0204"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Semantic correctness of each sampled pixel is not established by a valid depth result.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 102,
+            "end": 153
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "First rldx_skill call brings the open gripper close to W's handle. The wrist endpoint shows W still lying on the shelf, not secured between the fingers; U remains on the shelf in the other view. The call ends at its 40-chunk/320-action cap with ok=true but all returned grasp/contact indicators false; placement and success remain false. The Planner elects identical continuation.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0107",
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0206"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Near-handle approach is supported; exact finger contact during the call is not. Tool ok is not task success.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 194,
+            "end": 229
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "The second identical rldx_skill call ends with the arm withdrawn from the close shelf approach: end-effector y changes from about -0.338 to -0.600 and the wrist looks down toward the counter. W and U remain on the shelf in the alternate view. Returned grasp/contact flags remain false, the call caps again, and the benchmark changes gripper_far to true without placement.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0107",
+          "R0114",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0118",
+          "R0119",
+          "R0120"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "These endpoints establish withdrawal, not the complete intra-call path or absence of every transient contact.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 2
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "After the two calls, the Planner re-localizes W's handle using agentview depth (median [0.7457,-0.3207,1.4417]) and commands an open-gripper staging move to [0.746,-0.381,1.532]. move_to succeeds within about 0.0084 m; the end effector rises and returns toward the shelf. W is centered in the wrist view and remains shelf-supported; U is still beside B. This is a successful arm-position recovery, not a pickup.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0177",
+          "R0178",
+          "R0179",
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0124",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0207",
+          "R0208",
+          "R0209"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Target identity is supported by the Planner's localization account and images; exact geometric clearance is unavailable.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 268,
+            "end": 344
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "The restarted full-task rldx_skill lowers the end effector from about z=1.537 to 1.431 near W. The open fingers remain in front of the handle in the wrist endpoint; W and U remain on the shelf. The call caps with no reported grasp/contact and no benchmark placement. The Planner chooses a second continuous call from this attempt.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0210"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Changes of apparent handle size/position in the moving wrist image do not establish utensil lifting.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 349,
+            "end": 376
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "The fourth rldx_skill call ends still near the shelf with the gripper open and end-effector z about 1.414. W remains outside the fingers on the shelf; U remains in its shelf region. No returned grasp/contact or benchmark placement is achieved. The Planner switches from repeated skill calls to a depth-grounded fallback, obtaining a wrist median of [0.7481,-0.3247,1.4365] for the handle.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0185",
+          "R0186",
+          "R0211",
+          "R0212"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "No precise object displacement is established by the changed wrist perspective.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 381,
+            "end": 452
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "The scripted_grasp fallback targets [0.748,-0.325,1.437] with grasp_z_offset=-0.008, but returns ok=false at stage=approach after 200 steps, with reported final_dist about 0.0735 m. The arm ends elevated at z about 1.522 with an open gripper; the base position and orientation have changed from step 5. W and U are still on the shelf. Thus the fallback demonstrably fails its approach stage rather than completing a grasp.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0135",
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0145",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0187",
+          "R0188"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The cause of approach failure is not established. final_dist is the tool's reported metric, not independently measured distance to W.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 455,
+            "end": 455
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "Following fallback failure, the Planner re-localizes the handle in the changed wrist view (median [0.7499,-0.3157,1.4405]) and queries navview for a near-floor z band. The query returns zero matched pixels/clusters. The Planner reports no visible walkable floor for a verified forward adjustment and instead selects rldx_arm. No explicit forward-base recovery command appears between this inspection and that call.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0189",
+          "R0190",
+          "R0191",
+          "R0192",
+          "R0213",
+          "R0214",
+          "R0148",
+          "R0193"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Zero matched map points do not prove that no walkable floor exists. The Planner's stance-limit explanation remains its historical interpretation.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 493,
+            "end": 538
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "The first rldx_arm call withdraws the arm down and away from the shelf: end-effector position changes from about [0.787,-0.385,1.522] to [0.803,-0.734,1.220]. The wrist endpoint looks over the counter/front cabinetry, while the alternate view still shows W and U on the shelf. The call caps with no reported grasp/contact; gripper_far=true but utensil_in_drawer=false and success=false. The Planner permits one continuous follow-up.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0142",
+          "R0149",
+          "R0150",
+          "R0151",
+          "R0152",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0215"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "rldx_arm reports base_clip=0.1 and base_drift=0.051: the Planner's 'clamped' intention must not be read as an immobile base.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 538,
+            "end": 573
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "The second rldx_arm call raises and returns the arm toward the shelf, ending near [0.743,-0.588,1.463], still open and short of a demonstrated pickup. W and U remain visibly on the shelf. It again caps with no returned grasp/contact; placement and success are false, with gripper_far=true.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0149",
+          "R0156",
+          "R0157",
+          "R0158",
+          "R0159",
+          "R0160",
+          "R0161",
+          "R0162"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The reported peak_lift=0.248 is not evidence that a utensil was lifted; neither object transport nor a grasped object is established.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 8
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "The run finishes as stuck after four rldx_skill calls, two rldx_arm calls, one staging move and one failed scripted grasp. The Planner writes an audit and calls finish(status='stuck'). Final benchmark feedback is success=false, utensil_in_drawer=false, gripper_far=true; the final images still place both utensils on the shelf. No completed transfer or placement is established.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0158",
+          "R0159",
+          "R0162",
+          "R0197",
+          "R0198",
+          "R0199",
+          "R0200",
+          "R0216"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The audit's generalized 'no contact' wording is stronger than endpoint flags can prove about every instant. The endpoint failure itself is supported.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 8,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 618,
+            "end": 623
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "Independent video sequence: from 0 to 4.5 s the arm advances and rises toward the whisk region; from roughly 4.5 to 29.4 s sampled views show an extended near-shelf posture with little visible change. W's wire head remains at the shelf region; the arm partly hides the handle and U. No visible utensil carry-away occurs.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0010",
+          "R0015",
+          "R0020",
+          "R0025",
+          "R0030"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Sparse supplied samples and arm occlusion prevent a continuous contact account; no exact assignment to a tool call.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 29.4
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "Video shows a distinct withdrawal and reversal: the arm moves away/down by 31.65 s, returns upward through 32.8 s to a high pose at 33.9 s, lowers away by 35.05 s, then reapproaches the shelf through 38.45 s and stays near it through 42.95 s. W is re-exposed on the shelf during withdrawal; no payload follows the large arm excursion.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0030",
+          "R0031",
+          "R0032",
+          "R0033",
+          "R0034",
+          "R0035",
+          "R0036",
+          "R0037",
+          "R0038",
+          "R0039",
+          "R0042"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The high pose must not be treated as a utensil lift. Exact tool attribution and sub-frame contacts are unknown.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 29.4,
+            "end": 42.95
+          }
+        ]
+      },
+      {
+        "event_id": "E15",
+        "statement": "Video shows another local retreat and return: the arm backs away from its near-shelf posture through 44.1–45.2 s, reverses through 46.35 s, and reapproaches by 47.5–48.6 s, remaining near the shelf through 52 s. The exposed whisk stays in its shelf region; no transfer is visible.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0042",
+          "R0043",
+          "R0044",
+          "R0045",
+          "R0046",
+          "R0047",
+          "R0050"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Small object motions or contact hidden by the arm remain unresolved.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 42.95,
+            "end": 52
+          }
+        ]
+      },
+      {
+        "event_id": "E16",
+        "statement": "Video shows a further distinct retreat through 53.15–55.4 s, followed by renewed approach through 56.55–58.8 s and a near-shelf posture through 65.55 s. The utensil region is repeatedly re-exposed, without an observed carry-away or placement.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0050",
+          "R0051",
+          "R0052",
+          "R0053",
+          "R0054",
+          "R0055",
+          "R0056",
+          "R0057",
+          "R0060",
+          "R0062"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This ordered excursion is not assigned to a specific repeated skill call.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 52,
+            "end": 65.55
+          }
+        ]
+      },
+      {
+        "event_id": "E17",
+        "statement": "Video then shows a large rise to a nearly upright arm posture by 66.7 s, maintained through 75.75 s. During this interval shelf, bottle and knife-block projections shift together, indicating changing viewpoint rather than evidence that the shelf objects travel with the gripper. W and U are still in the shelf region when exposed.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0062",
+          "R0063",
+          "R0064",
+          "R0065",
+          "R0067",
+          "R0069",
+          "R0071"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Occlusion is substantial; base/camera motion is evident from scene-wide projection change, but exact camera geometry is unavailable.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 65.55,
+            "end": 75.75
+          }
+        ]
+      },
+      {
+        "event_id": "E18",
+        "statement": "Video shows the wrist turning at 76.9 s, the arm folding/withdrawing through 78–81.4 s, and a prolonged lower, separated posture through 93.85 s. The opening sightline reveals W left of B and U extending right, both still on the shelf. They do not accompany the withdrawing arm.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0071",
+          "R0072",
+          "R0073",
+          "R0074",
+          "R0075",
+          "R0076",
+          "R0078",
+          "R0081",
+          "R0084",
+          "R0087"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The visible separation is supported; it is not evidence of a preceding release or dropped grasp.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 75.75,
+            "end": 93.85
+          }
+        ]
+      },
+      {
+        "event_id": "E19",
+        "statement": "In the final video interval, the arm begins rising again around 94.95–96.1 s, pauses at an intermediate posture, then advances upward toward the shelf through 104–107.4 s. The gripper remains visibly unladen, and W and U remain in the shelf region where visible. The recording ends without a visible transfer.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0087",
+          "R0088",
+          "R0089",
+          "R0091",
+          "R0094",
+          "R0095",
+          "R0096",
+          "R0097",
+          "R0098",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "No invented conversion to tool-step timing; final object relations are additionally corroborated by step-8 views.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 93.85,
+            "end": 107.4
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "Initial grounding and depth selection (E01–E02)",
+        "finding": "Compared initial agent, wrist and alternate view. Two shelf utensils are distinguishable from bottle and knife block; drawer interior is not. Back-projection validity is not semantic destination verification. Received memory is contextual history only.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0166",
+          "R0168",
+          "R0170",
+          "R0172"
+        ],
+        "remaining_gap": "Unobstructed drawer interior and exact task object enumeration beyond the two visible utensils are unavailable."
+      },
+      {
+        "scope": "First skill pair and withdrawal (E03–E04)",
+        "finding": "Near-handle endpoint at step 1 changes to a separated lower/view-down endpoint at step 2. Alternate views retain both utensils on shelf; no support clearance, possession or placement is established. Video E13–E14 independently preserves the approach, long near-shelf phase and later direction changes.",
+        "evidence_refs": [
+          "R0112",
+          "R0113",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0108",
+          "R0115",
+          "R0030",
+          "R0032",
+          "R0034",
+          "R0035",
+          "R0038"
+        ],
+        "remaining_gap": "Q001: transient finger contact; Q002: exact attribution of video turns to calls."
+      },
+      {
+        "scope": "Re-localization and staging recovery (E05)",
+        "finding": "Depth is refreshed after withdrawal; the open-gripper move reaches its commanded staging position. W is centered in wrist view with unchanged shelf support, while the alternate view confirms U beside B.",
+        "evidence_refs": [
+          "R0178",
+          "R0122",
+          "R0126",
+          "R0127"
+        ],
+        "remaining_gap": "Exact clearance geometry is absent; no evidence of a staging-induced utensil transfer."
+      },
+      {
+        "scope": "Restart and continuation (E06–E07)",
+        "finding": "The arm lowers and stays near the handle, but the tool-step wrist/alternate pairs keep W on the shelf outside an established grasp. Distinct retreat/reapproach episodes at 42.95–52 and 52–65.55 s are retained separately rather than flattened into generic retries.",
+        "evidence_refs": [
+          "R0133",
+          "R0134",
+          "R0140",
+          "R0141",
+          "R0129",
+          "R0136",
+          "R0043",
+          "R0044",
+          "R0046",
+          "R0052",
+          "R0053",
+          "R0056",
+          "R0062"
+        ],
+        "remaining_gap": "Small orientation changes cannot be separated from wrist perspective changes at this resolution. No additional event-scale frames can be requested."
+      },
+      {
+        "scope": "Scripted fallback and post-failure inspection (E08–E09)",
+        "finding": "Wrist depth is refreshed before fallback and again after base/arm change. Fallback explicitly fails at approach, fingers still open; both utensils retain shelf support in returned views. Floor-band query returns nothing, after which the Planner chooses arm control rather than a separate forward-base command.",
+        "evidence_refs": [
+          "R0186",
+          "R0143",
+          "R0147",
+          "R0148",
+          "R0190",
+          "R0192",
+          "R0214"
+        ],
+        "remaining_gap": "Physical reason for approach failure and visibility of usable floor are unresolved; no stance-limit mechanism is asserted."
+      },
+      {
+        "scope": "Large video rise and camera shift (E17)",
+        "finding": "Neighboring frames show arm elevation plus common scene projection shift. Neither constitutes object transport; no observed shelf clearance or payload follows from the elevated arm alone.",
+        "evidence_refs": [
+          "R0062",
+          "R0063",
+          "R0065",
+          "R0069",
+          "R0071"
+        ],
+        "remaining_gap": "Arm occlusion prevents precise contact reconstruction; synchronized base/camera trajectory is unavailable."
+      },
+      {
+        "scope": "Arm-control withdrawal and follow-up (E10–E11, E18–E19)",
+        "finding": "Tool endpoints distinguish withdrawal from renewed approach. Video separately shows wrist turning, large withdrawal, separated dwell, then renewed upward approach. W and U are visible on the shelf when the arm clears. base_clip does not eliminate the recorded base drift.",
+        "evidence_refs": [
+          "R0149",
+          "R0150",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0156",
+          "R0157",
+          "R0161",
+          "R0162",
+          "R0072",
+          "R0074",
+          "R0076",
+          "R0087",
+          "R0096",
+          "R0099"
+        ],
+        "remaining_gap": "No precise video/call synchronization. Negative returned flags cannot exclude all intervening contact."
+      },
+      {
+        "scope": "Progress, regression and terminal accounting (E12)",
+        "finding": "Every supplied step reports placement and success false. Near-target approach is gained, lost in withdrawals, and recovered, but no transient benchmark placement or visual utensil transfer is recorded. Final both-utensils-on-shelf relation is directly visible; tool completion and audit completion are not physical task completion.",
+        "evidence_refs": [
+          "R0102",
+          "R0103",
+          "R0109",
+          "R0110",
+          "R0116",
+          "R0117",
+          "R0123",
+          "R0124",
+          "R0130",
+          "R0131",
+          "R0137",
+          "R0138",
+          "R0144",
+          "R0145",
+          "R0151",
+          "R0152",
+          "R0158",
+          "R0159",
+          "R0162",
+          "R0200"
+        ],
+        "remaining_gap": "Drawer interior stays poorly exposed; continuous benchmark history between returned states is unavailable."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "Global process draft. E01–E02 establish two visible utensils on the cabinet shelf and the Planner's initial localization work. The Planner receives global memory and uses full-task prompts, but that historical text supplies neither current physical facts nor a diagnosis. The task-specified open drawer is poorly visible.\n\nIn the tool-step chronology, the first full-task call approaches W's handle (E03), then its identical continuation ends withdrawn without a reported grasp (E04). The Planner re-localizes and successfully stages the open gripper above/in front of the handle (E05). A restarted full-task call lowers toward W (E06); its continuation again ends open and without detected grasp or placement (E07). Both utensils remain on the shelf in the supplied multi-view endpoints. These are changes in arm access/proximity, not demonstrated utensil transfers.\n\nThe Planner then refines the handle location in the wrist view and issues a scripted grasp. This fallback fails specifically at approach after 200 steps, leaving the arm raised and the base changed (E08). The utensils remain shelf-supported. The Planner re-localizes after this change, obtains no matched near-floor map points, and chooses rldx_arm instead of a separately commanded forward adjustment (E09). Its suggestion that stance limits access is a historical interpretation, not an established cause. The first arm call withdraws down/away (E10); the second returns upward toward the shelf (E11). Both return capped with negative grasp/contact indicators and false placement/success. Arm-only mode did not mean zero base motion.\n\nThe independent video chronology supplies the local turns omitted by endpoint-only descriptions. It shows an initial approach and extended near-shelf phase (E13); withdrawal, reversal to a high pose, lowering and return around 29.4–42.95 s (E14); a separate retreat/return around 42.95–52 s (E15); another around 52–65.55 s (E16); a large rise accompanied by viewpoint shift around 65.55–75.75 s (E17); wrist turning and withdrawal into a prolonged lower separated posture around 75.75–93.85 s (E18); and a final renewed approach through 107.4 s (E19). These episodes are retained as distinct observations, not assigned invented tool boundaries. When the arm clears the shelf, the whisk and wooden utensil are visible there rather than traveling with it. Scene-wide projection shifts are not treated as utensil displacement.\n\nThe run ends stuck (E12), after six full-task VLA calls, one successful staging move and one failed scripted approach. All delivered benchmark endpoints report utensil_in_drawer=false and success=false; final gripper_far=true does not satisfy the missing placement prerequisite. Both utensils are visibly still on the shelf at step 8. There is no supported pickup, transport, release, drawer placement, or placement regression. The supported regressions are retreats from the near-target arm posture, followed by recovery/reapproach. Negative endpoint contact flags do not prove that no fleeting contact ever occurred, and peak_lift metrics are not treated as object-lift measurements. The final failure and shelf endpoints remain known despite these narrower uncertainties.",
+    "coverage_gaps": [
+      "Q001: sparse video samples (about 1.1 s apart), low resolution and arm occlusion do not resolve brief contact, slight displacement, support clearance or transient possession between observations. No additional frames/crops/views are available.",
+      "Q002: R0002–R0003 explicitly lack video-to-tool synchronization. Video events E13–E19 and tool events E01–E12 are parallel evidence tracks, not two asserted sets of physical attempts or a precise cross-clock mapping.",
+      "Q002: drawer interior is not clearly exposed. Final non-placement is benchmark feedback corroborated by both utensils still visibly on the shelf, not an invented visual inventory of the drawer.",
+      "Approach-failure cause is unresolved: no contact forces, continuous depth, full scene state, controller internals or exact approach geometry. L1 does not choose a reachability, collision or policy mechanism.",
+      "Original complete fixed subgoal plan is unavailable. Historical Planner reasoning and memory show received information/decisions, not ground truth or additional instructions.",
+      "No supplementary evidence requests were made: existing neighboring frames and all supplied tool-step views were inspected, and repeating fixed records would not add missing temporal or geometric evidence. query_updates is therefore empty."
+    ]
+  },
+  "L2": {
+    "case_key": "4346cb9bf045915446aae8d68411b9d55a5e87772bd3ebdad4d9235f25ea75a2",
+    "stage": "L2",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "The instruction is to pick and place the utensils into the open drawer (R0001). Two visible source utensils are tracked consistently: W, the black-handled wire whisk, and U, the long light-wood utensil, resting on wooden shelf S beside bottle B. The task requires transfer into destination D; reaching the handle, attaining an arm pose, or receiving tool ok=true is not placement. The drawer interior is poorly exposed in the supplied images. Placement and success values below are benchmark feedback. The integrated timeline has two partially ordered tracks: E01–E12 follow tool steps and stream records; E13–E19 preserve ordered video episodes. They describe the same execution, not additional attempts. R0002–R0003 supply no exact alignment between these tracks.",
+    "objects": [
+      "W: wire whisk with dark handle and pale end ring, initially lying left of B on shelf S; principal localized grasp target.",
+      "U: long pale wooden utensil, with head near/behind B and handle extending diagonally right on S; exact spoon/spatula subtype not needed.",
+      "B: beige bottle with pale cap and blue/white label, upright between/near W and U; visual landmark, not an established task utensil.",
+      "S: brown wooden cabinet shelf above dark countertop; observed support for W, U and B.",
+      "D: task-specified open drawer below the work area; interior/target boundaries mostly occluded, not independently localized with confidence.",
+      "G: robot parallel gripper and articulated white arm; open in returned manipulation endpoints.",
+      "K: knife block on left countertop; background landmark, not shown being targeted."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initially, W (black-handled wire whisk) and U (long light-wood utensil) lie on the wooden cabinet shelf, on opposite sides of bottle B. The arm is below/in front of the shelf. The task names an open drawer as destination; its interior is not clearly visible. Initial benchmark feedback reports utensil_in_drawer=false and success=false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0102",
+          "R0103",
+          "R0104",
+          "R0105",
+          "R0106"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The precise drawer interior and target boundaries cannot be visually verified; exact utensil subclass for U is unnecessary.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "The Planner inspects the scene, describes a whisk and wooden utensil, samples agentview depth at three sets of pixels, and receives global memory before invoking the full-task skill. The memory is a received policy prior, not evidence of physical progress. Some projected points are near shelf height; the third set is substantially lower. These samples alone do not establish a drawer-interior location.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0165",
+          "R0166",
+          "R0167",
+          "R0168",
+          "R0169",
+          "R0170",
+          "R0171",
+          "R0172",
+          "R0203",
+          "R0204"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Semantic correctness of each sampled pixel is not established by a valid depth result.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 102,
+            "end": 153
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "First rldx_skill call brings the open gripper close to W's handle. The wrist endpoint shows W still lying on the shelf, not secured between the fingers; U remains on the shelf in the other view. The call ends at its 40-chunk/320-action cap with ok=true but all returned grasp/contact indicators false; placement and success remain false. The Planner elects identical continuation.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0107",
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0206"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Near-handle approach is supported; exact finger contact during the call is not. Tool ok is not task success.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 194,
+            "end": 229
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "The second identical rldx_skill call ends with the arm withdrawn from the close shelf approach: end-effector y changes from about -0.338 to -0.600 and the wrist looks down toward the counter. W and U remain on the shelf in the alternate view. Returned grasp/contact flags remain false, the call caps again, and the benchmark changes gripper_far to true without placement.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0107",
+          "R0114",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0118",
+          "R0119",
+          "R0120"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "These endpoints establish withdrawal, not the complete intra-call path or absence of every transient contact.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 2
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "After the two calls, the Planner re-localizes W's handle using agentview depth (median [0.7457,-0.3207,1.4417]) and commands an open-gripper staging move to [0.746,-0.381,1.532]. move_to succeeds within about 0.0084 m; the end effector rises and returns toward the shelf. W is centered in the wrist view and remains shelf-supported; U is still beside B. This is a successful arm-position recovery, not a pickup.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0177",
+          "R0178",
+          "R0179",
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0124",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0207",
+          "R0208",
+          "R0209"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Target identity is supported by the Planner's localization account and images; exact geometric clearance is unavailable.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 268,
+            "end": 344
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "The restarted full-task rldx_skill lowers the end effector from about z=1.537 to 1.431 near W. The open fingers remain in front of the handle in the wrist endpoint; W and U remain on the shelf. The call caps with no reported grasp/contact and no benchmark placement. The Planner chooses a second continuous call from this attempt.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0210"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Changes of apparent handle size/position in the moving wrist image do not establish utensil lifting.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 349,
+            "end": 376
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "The fourth rldx_skill call ends still near the shelf with the gripper open and end-effector z about 1.414. W remains outside the fingers on the shelf; U remains in its shelf region. No returned grasp/contact or benchmark placement is achieved. The Planner switches from repeated skill calls to a depth-grounded fallback, obtaining a wrist median of [0.7481,-0.3247,1.4365] for the handle.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0185",
+          "R0186",
+          "R0211",
+          "R0212"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "No precise object displacement is established by the changed wrist perspective.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 381,
+            "end": 452
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "The scripted_grasp fallback targets [0.748,-0.325,1.437] with grasp_z_offset=-0.008, but returns ok=false at stage=approach after 200 steps, with reported final_dist about 0.0735 m. The arm ends elevated at z about 1.522 with an open gripper; the base position and orientation have changed from step 5. W and U are still on the shelf. Thus the fallback demonstrably fails its approach stage rather than completing a grasp.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0135",
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0145",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0187",
+          "R0188"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The cause of approach failure is not established. final_dist is the tool's reported metric, not independently measured distance to W.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 455,
+            "end": 455
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "Following fallback failure, the Planner re-localizes the handle in the changed wrist view (median [0.7499,-0.3157,1.4405]) and queries navview for a near-floor z band. The query returns zero matched pixels/clusters. The Planner reports no visible walkable floor for a verified forward adjustment and instead selects rldx_arm. No explicit forward-base recovery command appears between this inspection and that call.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0189",
+          "R0190",
+          "R0191",
+          "R0192",
+          "R0213",
+          "R0214",
+          "R0148",
+          "R0193"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Zero matched map points do not prove that no walkable floor exists. The Planner's stance-limit explanation remains its historical interpretation.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 493,
+            "end": 538
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "The first rldx_arm call withdraws the arm down and away from the shelf: end-effector position changes from about [0.787,-0.385,1.522] to [0.803,-0.734,1.220]. The wrist endpoint looks over the counter/front cabinetry, while the alternate view still shows W and U on the shelf. The call caps with no reported grasp/contact; gripper_far=true but utensil_in_drawer=false and success=false. The Planner permits one continuous follow-up.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0142",
+          "R0149",
+          "R0150",
+          "R0151",
+          "R0152",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0215"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "rldx_arm reports base_clip=0.1 and base_drift=0.051: the Planner's 'clamped' intention must not be read as an immobile base.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 538,
+            "end": 573
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "The second rldx_arm call raises and returns the arm toward the shelf, ending near [0.743,-0.588,1.463], still open and short of a demonstrated pickup. W and U remain visibly on the shelf. It again caps with no returned grasp/contact; placement and success are false, with gripper_far=true.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0149",
+          "R0156",
+          "R0157",
+          "R0158",
+          "R0159",
+          "R0160",
+          "R0161",
+          "R0162"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The reported peak_lift=0.248 is not evidence that a utensil was lifted; neither object transport nor a grasped object is established.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 8
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "The run finishes as stuck after four rldx_skill calls and two rldx_arm calls, each capped at 40 chunks/320 applied action steps, one successful staging move, and one scripted grasp that failed at approach. Every supplied tool-step endpoint from 0 through 8 reports utensil_in_drawer=false and success=false. At step 8, gripper_far=true and both visible utensils still lie on the shelf. The Planner writes an audit and calls finish(status='stuck'). No completed utensil transfer or placement is established.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0102",
+          "R0103",
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0122",
+          "R0123",
+          "R0124",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0143",
+          "R0144",
+          "R0145",
+          "R0150",
+          "R0151",
+          "R0152",
+          "R0157",
+          "R0158",
+          "R0159",
+          "R0162",
+          "R0197",
+          "R0198",
+          "R0199",
+          "R0200",
+          "R0216"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The all-false progress history covers returned endpoints, not continuous intermediate states. The audit's generalized 'no contact' wording is not proof of absence of every transient contact. Final shelf relations and benchmark failure are established independently of that wording.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 618,
+            "end": 623
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "Independent video sequence: from 0 to 4.5 s the arm advances and rises toward the whisk region; from roughly 4.5 to 29.4 s sampled views show an extended near-shelf posture with little visible change. W's wire head remains at the shelf region; the arm partly hides the handle and U. No visible utensil carry-away occurs.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0010",
+          "R0015",
+          "R0020",
+          "R0025",
+          "R0030"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Sparse supplied samples and arm occlusion prevent a continuous contact account; no exact assignment to a tool call.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 29.4
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "Video shows a distinct withdrawal and reversal: the arm moves away/down by 31.65 s, returns upward through 32.8 s to a high pose at 33.9 s, lowers away by 35.05 s, then reapproaches the shelf through 38.45 s and stays near it through 42.95 s. W is re-exposed on the shelf during withdrawal; no payload follows the large arm excursion.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0030",
+          "R0031",
+          "R0032",
+          "R0033",
+          "R0034",
+          "R0035",
+          "R0036",
+          "R0037",
+          "R0038",
+          "R0039",
+          "R0042"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The high pose must not be treated as a utensil lift. Exact tool attribution and sub-frame contacts are unknown.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 29.4,
+            "end": 42.95
+          }
+        ]
+      },
+      {
+        "event_id": "E15",
+        "statement": "Video shows another local retreat and return: the arm backs away from its near-shelf posture through 44.1–45.2 s, reverses through 46.35 s, and reapproaches by 47.5–48.6 s, remaining near the shelf through 52 s. The exposed whisk stays in its shelf region; no transfer is visible.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0042",
+          "R0043",
+          "R0044",
+          "R0045",
+          "R0046",
+          "R0047",
+          "R0050"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Small object motions or contact hidden by the arm remain unresolved.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 42.95,
+            "end": 52
+          }
+        ]
+      },
+      {
+        "event_id": "E16",
+        "statement": "Video shows a further distinct retreat through 53.15–55.4 s, followed by renewed approach through 56.55–58.8 s and a near-shelf posture through 65.55 s. The utensil region is repeatedly re-exposed, without an observed carry-away or placement.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0050",
+          "R0051",
+          "R0052",
+          "R0053",
+          "R0054",
+          "R0055",
+          "R0056",
+          "R0057",
+          "R0060",
+          "R0062"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This ordered excursion is not assigned to a specific repeated skill call.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 52,
+            "end": 65.55
+          }
+        ]
+      },
+      {
+        "event_id": "E17",
+        "statement": "Video then shows a large rise to a nearly upright arm posture by 66.7 s, maintained through 75.75 s. During this interval shelf, bottle and knife-block projections shift together, indicating changing viewpoint rather than evidence that the shelf objects travel with the gripper. W and U are still in the shelf region when exposed.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0062",
+          "R0063",
+          "R0064",
+          "R0065",
+          "R0067",
+          "R0069",
+          "R0071"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Occlusion is substantial; base/camera motion is evident from scene-wide projection change, but exact camera geometry is unavailable.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 65.55,
+            "end": 75.75
+          }
+        ]
+      },
+      {
+        "event_id": "E18",
+        "statement": "Video shows the wrist turning at 76.9 s, the arm folding/withdrawing through 78–81.4 s, and a prolonged lower, separated posture through 93.85 s. The opening sightline reveals W left of B and U extending right, both still on the shelf. They do not accompany the withdrawing arm.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0071",
+          "R0072",
+          "R0073",
+          "R0074",
+          "R0075",
+          "R0076",
+          "R0078",
+          "R0081",
+          "R0084",
+          "R0087"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The visible separation is supported; it is not evidence of a preceding release or dropped grasp.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 75.75,
+            "end": 93.85
+          }
+        ]
+      },
+      {
+        "event_id": "E19",
+        "statement": "In the final video interval, the arm begins rising again around 94.95–96.1 s, pauses at an intermediate posture, then advances upward toward the shelf through 104–107.4 s. The gripper remains visibly unladen, and W and U remain in the shelf region where visible. The recording ends without a visible transfer.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0087",
+          "R0088",
+          "R0089",
+          "R0091",
+          "R0094",
+          "R0095",
+          "R0096",
+          "R0097",
+          "R0098",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "No invented conversion to tool-step timing; final object relations are additionally corroborated by step-8 views.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 93.85,
+            "end": 107.4
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "Initial grounding and depth selection (E01–E02)",
+        "finding": "Compared initial agent, wrist and alternate view. Two shelf utensils are distinguishable from bottle and knife block; drawer interior is not. Back-projection validity is not semantic destination verification. Received memory is contextual history only.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0166",
+          "R0168",
+          "R0170",
+          "R0172"
+        ],
+        "remaining_gap": "Unobstructed drawer interior and exact task object enumeration beyond the two visible utensils are unavailable."
+      },
+      {
+        "scope": "First skill pair and withdrawal (E03–E04)",
+        "finding": "Near-handle endpoint at step 1 changes to a separated lower/view-down endpoint at step 2. Alternate views retain both utensils on shelf; no support clearance, possession or placement is established. Video E13–E14 independently preserves the approach, long near-shelf phase and later direction changes.",
+        "evidence_refs": [
+          "R0112",
+          "R0113",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0108",
+          "R0115",
+          "R0030",
+          "R0032",
+          "R0034",
+          "R0035",
+          "R0038"
+        ],
+        "remaining_gap": "Q001: transient finger contact; Q002: exact attribution of video turns to calls."
+      },
+      {
+        "scope": "Re-localization and staging recovery (E05)",
+        "finding": "Depth is refreshed after withdrawal; the open-gripper move reaches its commanded staging position. W is centered in wrist view with unchanged shelf support, while the alternate view confirms U beside B.",
+        "evidence_refs": [
+          "R0178",
+          "R0122",
+          "R0126",
+          "R0127"
+        ],
+        "remaining_gap": "Exact clearance geometry is absent; no evidence of a staging-induced utensil transfer."
+      },
+      {
+        "scope": "Restart and continuation (E06–E07)",
+        "finding": "The arm lowers and stays near the handle, but the tool-step wrist/alternate pairs keep W on the shelf outside an established grasp. Distinct retreat/reapproach episodes at 42.95–52 and 52–65.55 s are retained separately rather than flattened into generic retries.",
+        "evidence_refs": [
+          "R0133",
+          "R0134",
+          "R0140",
+          "R0141",
+          "R0129",
+          "R0136",
+          "R0043",
+          "R0044",
+          "R0046",
+          "R0052",
+          "R0053",
+          "R0056",
+          "R0062"
+        ],
+        "remaining_gap": "Small orientation changes cannot be separated from wrist perspective changes at this resolution. No additional event-scale frames can be requested."
+      },
+      {
+        "scope": "Scripted fallback and post-failure inspection (E08–E09)",
+        "finding": "Wrist depth is refreshed before fallback and again after base/arm change. Fallback explicitly fails at approach, fingers still open; both utensils retain shelf support in returned views. Floor-band query returns nothing, after which the Planner chooses arm control rather than a separate forward-base command.",
+        "evidence_refs": [
+          "R0186",
+          "R0143",
+          "R0147",
+          "R0148",
+          "R0190",
+          "R0192",
+          "R0214"
+        ],
+        "remaining_gap": "Physical reason for approach failure and visibility of usable floor are unresolved; no stance-limit mechanism is asserted."
+      },
+      {
+        "scope": "Large video rise and camera shift (E17)",
+        "finding": "Neighboring frames show arm elevation plus common scene projection shift. Neither constitutes object transport; no observed shelf clearance or payload follows from the elevated arm alone.",
+        "evidence_refs": [
+          "R0062",
+          "R0063",
+          "R0065",
+          "R0069",
+          "R0071"
+        ],
+        "remaining_gap": "Arm occlusion prevents precise contact reconstruction; synchronized base/camera trajectory is unavailable."
+      },
+      {
+        "scope": "Arm-control withdrawal and follow-up (E10–E11, E18–E19)",
+        "finding": "Tool endpoints distinguish withdrawal from renewed approach. Video separately shows wrist turning, large withdrawal, separated dwell, then renewed upward approach. W and U are visible on the shelf when the arm clears. base_clip does not eliminate the recorded base drift.",
+        "evidence_refs": [
+          "R0149",
+          "R0150",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0156",
+          "R0157",
+          "R0161",
+          "R0162",
+          "R0072",
+          "R0074",
+          "R0076",
+          "R0087",
+          "R0096",
+          "R0099"
+        ],
+        "remaining_gap": "No precise video/call synchronization. Negative returned flags cannot exclude all intervening contact."
+      },
+      {
+        "scope": "Progress, regression and terminal accounting (E12)",
+        "finding": "Every supplied step reports placement and success false. Near-target approach is gained, lost in withdrawals, and recovered, but no transient benchmark placement or visual utensil transfer is recorded. Final both-utensils-on-shelf relation is directly visible; tool completion and audit completion are not physical task completion.",
+        "evidence_refs": [
+          "R0102",
+          "R0103",
+          "R0109",
+          "R0110",
+          "R0116",
+          "R0117",
+          "R0123",
+          "R0124",
+          "R0130",
+          "R0131",
+          "R0137",
+          "R0138",
+          "R0144",
+          "R0145",
+          "R0151",
+          "R0152",
+          "R0158",
+          "R0159",
+          "R0162",
+          "R0200"
+        ],
+        "remaining_gap": "Drawer interior stays poorly exposed; continuous benchmark history between returned states is unavailable."
+      },
+      {
+        "scope": "L2 integration audit: all events and question outcomes",
+        "finding": "Reviewed E01–E12 against supplied tool-step neighbors, multi-view endpoints, feedback and historical decision sequence; reviewed the separate ordered video episodes E13–E19 against their supplied neighboring frames. Retained all draft events, including staging, post-fallback re-localization, withdrawal/reapproach and final shelf relations. E12 now consolidates all returned progress values with direct source references. Q001 and Q002 remain unknown; there are no supplementary evidence results to incorporate and no justification for repetitive rereads of unchanged samples.",
+        "evidence_refs": [
+          "R0002",
+          "R0003",
+          "R0112",
+          "R0120",
+          "R0126",
+          "R0140",
+          "R0143",
+          "R0147",
+          "R0190",
+          "R0192",
+          "R0155",
+          "R0162",
+          "R0032",
+          "R0034",
+          "R0035",
+          "R0044",
+          "R0046",
+          "R0053",
+          "R0056",
+          "R0063",
+          "R0072",
+          "R0076",
+          "R0099"
+        ],
+        "remaining_gap": "Fixed evidence cannot resolve contact between samples, exact tool/video joins, the occluded drawer interior, or the cause of failed approach."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "Integrated process report\n\nStarting relations and targeting — E01–E02.\nAt tool step 0, W lies on the left portion of shelf S with its dark handle toward the front, while U extends diagonally right beside/behind upright bottle B. The gripper is below and in front of the shelf. The alternate view resolves these objects better than the arm-obstructed agent view (R0104–R0106). D is the task-specified open drawer, not an independently verified empty receptacle. Initial benchmark placement and success are false (R0102–R0103). The Planner describes both utensils, samples depth in the agent view, receives global memory, and chooses the full-task skill (R0165–R0172, R0203–R0204). Valid depth samples alone do not establish semantic drawer localization. Historical memory establishes received guidance only.\n\nFirst approach, continuation and retreat — E03–E04.\nThe first rldx_skill call changes the arm/shelf relation from separated to a close approach at W's handle. Its wrist endpoint shows the handle on the shelf in front of the open fingers; the alternate view retains U beside B (R0111–R0113). The call returns capped, with no detected grasp or grasp contact, and placement remains false (R0108–R0110). At the continuation boundary, the Planner says it has reached the handle without detecting a grasp and elects to preserve the approach history (R0206). The second call ends farther from the shelf: the end effector changes from y about -0.338 to -0.600, the wrist faces toward the counter, and W and U remain on S in the alternate view (R0107, R0114, R0118–R0120). This is a retreat from near-target arm positioning, not a demonstrated release of W. The second capped return again reports no grasp and no placement (R0115–R0117).\n\nLocalized staging and renewed near-handle work — E05–E07.\nAfter these two calls, the Planner re-localizes W's handle with current depth and commands an open-gripper pose above/in front of it. The move reaches its requested staging position within the tool's reported 0.0084 m error; the wrist centers W, while the other view retains both utensils on S (R0178, R0122, R0126–R0127). This is recovery of arm position, not recovery of a dropped object. The restarted skill lowers the end effector from z about 1.537 to 1.431 near W; its continuation ends at about 1.414, still with the fingers open. W is visible on S outside an established grasp in both returned wrist views, and U remains beside B in the alternate views (R0133–R0134, R0140–R0141). Neither return reports grasp/contact or placement (R0129–R0131, R0136–R0138). The Planner first permits continuation, then chooses a fallback after the second return and refines the handle location with wrist depth (R0210–R0212, R0186). Wrist-image scale or orientation changes do not establish that W lifted off S.\n\nFallback failure, renewed localization and control change — E08–E09.\nThe scripted grasp uses the newly measured point [0.748,-0.325,1.437], with a -0.008 z offset. Its result specifically fails at approach after 200 steps, reporting final_dist about 0.0735 m (R0143). At step 6 the arm is raised, the gripper is open, and the base has changed position and orientation relative to step 5; the returned images still show W and U on S (R0135, R0142, R0146–R0148). Failure to complete the approach is established, but its physical cause is not. The Planner's stance-limit suggestion is historical reasoning rather than a diagnosed constraint (R0213).\nThe Planner re-localizes the handle in the changed wrist view before considering a forward adjustment. A navview map query over a near-floor height band returns zero matched pixels/clusters (R0190–R0192). This does not demonstrate that no walkable floor exists. The Planner reports insufficient visible floor for a verified adjustment and selects rldx_arm instead; there is no intervening explicit forward-base recovery command in the delivered sequence (R0214, R0193).\n\nWithdrawal under arm control and final return — E10–E11.\nThe first rldx_arm call moves the end effector down and away, from approximately [0.787,-0.385,1.522] to [0.803,-0.734,1.220]. The wrist view looks over the counter/front cabinetry; the alternate view shows both utensils still on S (R0142, R0149, R0154–R0155). The Planner recognizes withdrawal without a grasp and authorizes one continuous follow-up (R0215). The second call raises and returns the arm toward the shelf, ending near [0.743,-0.588,1.463], still open and without a demonstrated pickup; W and U remain on S (R0156, R0160–R0162). Both calls cap with negative returned grasp/contact flags and false placement/success (R0150–R0152, R0157–R0159). Recorded base drift prevents interpreting the Planner's 'clamped' description as zero base motion. The final peak_lift=0.248 field does not establish that a utensil was lifted.\n\nConsequential turns resolved by the video — E13–E19.\nThe video preserves local episodes that cannot be reconstructed from tool endpoints alone. At 0–4.5 s the arm approaches the whisk region, followed by a long near-shelf posture through 29.4 s (E13; R0004–R0008, R0030). At 29.4–42.95 s it withdraws, reverses upward to a high pose at 33.9 s, lowers away by 35.05 s, and reapproaches by 38.45 s (E14; R0030–R0039, R0042). W is re-exposed on S rather than visibly carried through that excursion.\nA separate retreat reaches its away posture around 45.2 s before returning by 47.5–48.6 s (E15; R0043–R0047). Another retreat is visible around 54.25–55.4 s, followed by reapproach through 58.8 s and a near-shelf posture through 65.55 s (E16; R0051–R0056, R0062). These direction changes are retained individually, not collapsed into a generic retry phase.\nThe arm next rises sharply into a nearly upright posture by 66.7 s and remains elevated through 75.75 s (E17). Shelf, bottle and knife-block projections move together during this interval, so their image shifts are not evidence that the gripper transports them (R0062–R0071). At 76.9 s the wrist turns; the arm folds/withdraws through 78–81.4 s and remains lower and separated through 93.85 s. The cleared sightline shows W left of B and U extending right on S, not accompanying the arm (E18; R0072–R0076, R0087). Finally the arm begins rising around 94.95–96.1 s, pauses, and resumes upward approach through 104–107.4 s, without a visible utensil transfer (E19; R0088–R0089, R0094–R0099).\nThese are ordered video observations of the same execution. No retreat, reversal or rise is assigned an exact tool-call boundary. Similarity to particular endpoint poses does not supply missing synchronization.\n\nOutcome and surviving uncertainty — E12.\nAcross all nine supplied tool-step endpoints, utensil_in_drawer and success remain false. Six full-task VLA calls each finish at their action cap; the staging move succeeds, while the scripted grasp fails during approach. The historical audit and finish call record a stuck outcome (R0197–R0200). At the final endpoint both utensils are visibly still on S (R0162), and the benchmark reports gripper_far=true without placement (R0158–R0159). There is no established completed pickup, transport, release or drawer placement, and no observed placement achievement followed by regression. Observed losses and recoveries concern arm proximity to the source utensil.\nQ001 remains unknown for brief intervening contact, small displacement or transient possession: negative returned flags and sampled, sometimes occluded images cannot prove a universal absence of contact. Q002 remains unknown for exact video/tool alignment and direct drawer-interior inspection. These specific gaps do not weaken the visible final shelf relations, the explicit fallback approach failure, or the unsuccessful terminal benchmark. All L1 event IDs are retained; E12 is explicitly revised to integrate and directly source the full endpoint/call accounting. No new physical mechanism is asserted.",
+    "coverage_gaps": [
+      "Q001: sparse video samples (about 1.1 s apart), low resolution and arm occlusion do not resolve brief contact, slight displacement, support clearance or transient possession between observations. No additional frames/crops/views are available.",
+      "Q002: R0002–R0003 explicitly lack video-to-tool synchronization. Video events E13–E19 and tool events E01–E12 are parallel evidence tracks, not two asserted sets of physical attempts or a precise cross-clock mapping.",
+      "Q002: drawer interior is not clearly exposed. Final non-placement is benchmark feedback corroborated by both utensils still visibly on the shelf, not an invented visual inventory of the drawer.",
+      "Approach-failure cause is unresolved: no contact forces, continuous depth, full scene state, controller internals or exact approach geometry. This L2 report does not choose a reachability, collision or policy mechanism.",
+      "Original complete fixed subgoal plan is unavailable. Historical Planner reasoning and memory show received information/decisions, not ground truth or additional instructions.",
+      "No supplementary evidence requests were made: existing neighboring frames and all supplied tool-step views were inspected, and repeating fixed records would not add missing temporal or geometric evidence. query_updates is therefore empty."
+    ],
+    "revisions": [
+      {
+        "event_id": "E12",
+        "action": "revise",
+        "reason": "Integrate the complete returned progress history and verify action/cap accounting directly against original tool feedback rather than relying only on the historical audit. Preserve the known final shelf relations and unsuccessful outcome while explicitly bounding the temporal scope of negative feedback.",
+        "evidence_refs": [
+          "R0102",
+          "R0103",
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0122",
+          "R0123",
+          "R0124",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0143",
+          "R0144",
+          "R0145",
+          "R0150",
+          "R0151",
+          "R0152",
+          "R0157",
+          "R0158",
+          "R0159",
+          "R0162",
+          "R0197",
+          "R0198",
+          "R0199",
+          "R0200",
+          "R0216"
+        ]
+      }
+    ]
+  },
+  "L3": {
+    "case_key": "4346cb9bf045915446aae8d68411b9d55a5e87772bd3ebdad4d9235f25ea75a2",
+    "stage": "L3",
+    "mode": "codex_subscription_pilot",
+    "premise_checks": [
+      {
+        "premise_id": "P01",
+        "statement": "The repeated skill attempts failed to establish a lasting whisk acquisition at the observed endpoints; a stronger premise that the whisk was never contacted, displaced or briefly held at any intervening instant is not established.",
+        "event_ids": [
+          "E03",
+          "E04",
+          "E06",
+          "E07",
+          "E10",
+          "E11",
+          "E12",
+          "E14",
+          "E18",
+          "E19"
+        ],
+        "question_ids": [
+          "Q001",
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0108",
+          "R0112",
+          "R0115",
+          "R0120",
+          "R0129",
+          "R0133",
+          "R0134",
+          "R0136",
+          "R0140",
+          "R0141",
+          "R0150",
+          "R0155",
+          "R0157",
+          "R0161",
+          "R0162",
+          "R0032",
+          "R0034",
+          "R0035",
+          "R0074",
+          "R0076",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "limited",
+        "retained_observation": "Returned VLA grasp/contact flags are negative, the returned grippers are open, and the supplied multi-view endpoints keep W and U on shelf S. The video separately shows arm withdrawals and renewed approaches without an established utensil carry-away. Final shelf support is directly visible. No supplied image establishes utensil clearance from S followed by gripper-supported transport; arm elevation and peak_lift values do not establish object lifting.",
+        "implication": "Investigate unsuccessful acquisition/approach, not an assumed slip, release, drop or failed drawer insertion. The limited judgment applies to a universal no-contact claim, not to the observed shelf endpoints or the unsuccessful benchmark outcome. There is no affirmative counterevidence of a successful grasp in the delivered package; temporal gaps nevertheless prevent proving its universal absence."
+      },
+      {
+        "premise_id": "P02",
+        "statement": "The scripted fallback returned failure specifically during its approach stage, rather than reporting a completed grasp followed by loss.",
+        "event_ids": [
+          "E07",
+          "E08",
+          "E09"
+        ],
+        "question_ids": [
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0186",
+          "R0187",
+          "R0143",
+          "R0135",
+          "R0142",
+          "R0147",
+          "R0148",
+          "R0188"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "The Planner obtained wrist depth near [0.7481,-0.3247,1.4365] and requested scripted_grasp at [0.748,-0.325,1.437] with grasp_z_offset=-0.008. The tool returned ok=false, stage=approach, steps=200 and final_dist approximately 0.0735 m. The returned end effector was near [0.787,-0.385,1.522], the gripper was open, and the base position/orientation had changed. W and U were still on S.",
+        "implication": "An approach-stage failure is a firm premise. The meaning of the residual is limited to the tool's metric: the actual constructed approach pose and its orientation are not supplied. This does not establish collision, a joint limit, an unreachable target, or exhaustion of a particular controller tolerance. Elevated arm position and base change do not establish object motion."
+      },
+      {
+        "premise_id": "P03",
+        "statement": "The successful nearby staging move demonstrates access to a neighboring arm pose, but neither proves that the exact fallback approach was feasible nor proves that the utensil region was globally unreachable.",
+        "event_ids": [
+          "E05",
+          "E06",
+          "E07",
+          "E08",
+          "E09"
+        ],
+        "question_ids": [
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0178",
+          "R0121",
+          "R0122",
+          "R0126",
+          "R0127",
+          "R0128",
+          "R0135",
+          "R0142",
+          "R0143",
+          "R0212",
+          "R0213",
+          "R0190",
+          "R0192",
+          "R0214"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "limited",
+        "retained_observation": "move_to reached [0.746,-0.381,1.532] within its reported approximately 0.0084 m error at step 3. The subsequent skill calls lowered the arm near W without an observed acquisition. The fallback later failed from a different arm configuration, and the base changed during it. The two commands and their starting configurations are not identical feasibility tests. The Planner suggested stance-limited access only after receiving the failed approach result; it then refreshed wrist localization and obtained no matched near-floor map points.",
+        "implication": "Successful staging is counterevidence to a broad claim that no nearby pose could be reached. It does not refute a constraint specific to the fallback's orientation/path, which remains unknown. The historical stance explanation cannot be promoted into independent evidence, and absence of matched floor pixels cannot be promoted into proof that a forward stance was physically unavailable."
+      }
+    ],
+    "hypotheses": [
+      {
+        "premise_ids": [
+          "P01",
+          "P02",
+          "P03"
+        ],
+        "claim": {
+          "claim_id": "H01",
+          "statement": "A local limitation of the current stance and approach pose/path is a candidate explanation for the scripted fallback's inability to complete approach. The same limitation might have contributed to the repeated near-whisk, non-grasping VLA endpoints, but a shared cause is not established.",
+          "status": "Suspected",
+          "evidence_refs": [
+            "R0143",
+            "R0135",
+            "R0142",
+            "R0147",
+            "R0108",
+            "R0112",
+            "R0129",
+            "R0133",
+            "R0136",
+            "R0140",
+            "R0150",
+            "R0157"
+          ],
+          "counterevidence_refs": [
+            "R0122",
+            "R0126",
+            "R0127",
+            "R0128",
+            "R0186",
+            "R0190"
+          ],
+          "alternatives": [
+            "The fallback may have failed for tool-specific target-frame construction, approach orientation, convergence or finite-step-budget reasons without a fundamental stance/reachability limitation. The constructed approach target and controller internals are unavailable.",
+            "Depth validity does not prove that the chosen surface point, gripper frame and grasp offset define a suitable grasp. Localization or grasp-pose construction could be wrong even though the whisk is visually localized and the sampled points are close across refreshed observations.",
+            "The VLA may independently have failed to progress from visual approach to appropriately aligned closure or maintained acquisition, despite a physically feasible workspace. Returned open grippers do not reveal the intervening action sequence or whether closure was ever commanded.",
+            "A brief contact, small displacement or transient grasp may have occurred between supplied samples. That would narrow the no-acquisition account but would not overturn the observed final shelf relations or benchmark failure; no such transient is positively established."
+          ],
+          "uncertainty": "The evidence supports failed approach and repeated non-acquisition endpoints, not a specific physical root cause. There are no joint-limit, IK, collision, contact-force, action-by-action closure or controller-residual traces. A successful nearby staging pose and subsequent lowering argue against blanket workspace unreachability, but they are not tests of the fallback's exact pose/path. Similar task-level outcomes across VLA and scripted control do not prove that they share a cause. H01 is a conditional candidate, not a diagnosed reachability fault.",
+          "source_basis": "mixed"
+        },
+        "falsifier": "For the fallback branch, a synchronized record showing that the commanded approach pose was actually attained and that the failure flag instead arose from bookkeeping or a later phase would refute the physical non-convergence interpretation. Controller and geometry evidence showing ample feasible clearance/joint margin while identifying target-construction or unrelated control termination as decisive would reject the stance-limitation explanation. For the proposed shared VLA branch, actions showing that the VLA attained a valid grasp configuration but never commanded suitable closure, or showing an actual grasp followed by loss, would reject or substantially narrow the shared approach-limitation explanation. Mere success at the different step-3 staging pose is insufficient as a falsifier.",
+        "required_validation": "Would require the original fallback's constructed pregrasp/approach position and orientation, target-frame convention, per-step joint/end-effector and residual histories, active controller/IK constraints, contact/collision information, and gripper commands. To test a shared VLA cause would additionally require synchronized per-action VLA outputs and utensil-support/possession observations around the approaches and withdrawals. These records are unavailable in this fixed run; no validation, robot intervention or new execution has been performed.",
+        "intervention_candidate": "Only if a pose/path limitation were verified: a small, geometry-checked change of arm staging or approach orientation, followed by fresh handle localization and a bounded acquisition attempt, could be tested. A base adjustment would additionally require verified navigable space and fresh localization; the zero-match floor query does not authorize a blind forward move. If the actual problem were target construction or a VLA closure transition, the relevant correction would instead address that component. No intervention is selected as a validated improvement, and the present record does not justify simply increasing force, closing blindly, or repeating the same call indefinitely.",
+        "online_input_requirements": "Before the fallback decision, the Planner had step-5 images with W visible on S, the open/non-grasping capped result, and wrist depth near the intended handle (R0136, R0140–R0141, R0186, R0211–R0212). It did not yet have the step-6 failed-approach result or later base change; its stance-limit suggestion appears afterward at stream line 493 (R0213). At the subsequent decision boundary it had the failed approach and changed views, then refreshed wrist depth and the empty floor-band query (R0143, R0147–R0148, R0190–R0192), followed by its choice of rldx_arm (R0214). At the final continuation boundary it had the withdrawal/non-grasping endpoint (R0150–R0155, R0215). Offline video samples and later outcomes must not be retroactively attributed to those decisions. Any proposed feasibility-based intervention would require live pose/path and clearance information absent from these returned observations. The Planner's command selection and the tool's reported approach failure are observable control levels; the VLA's internal targeting, closure decisions and feedback use are not. There is no supported diagnosis of a feedback-system fault."
+      }
+    ],
+    "causal_status": "Hypothesis_only",
+    "missing_evidence": [
+      "Q001 remains unknown: continuous contact, utensil support clearance and gripper possession between the fixed video samples and tool endpoints. No established release/slip/collision premise warrants a separate mechanism hypothesis.",
+      "Q003 remains unknown: exact scripted approach pose/orientation, approach-target construction, stopping conditions, controller/IK diagnostics, joint margins, collision constraints and per-step residuals. The reported 0.0735 m final_dist cannot substitute for these.",
+      "Q003 shared-cause branch remains unknown: synchronized VLA actions, gripper closure history and object/contact observations. A common root cause across the scripted fallback and learned skill has not been demonstrated.",
+      "Q002 remains unknown: genuine video/tool synchronization and an unobstructed destination-interior view. Tool steps, stream lines and video seconds remain separate. The absence of direct drawer inspection does not undo final visible W/U-on-S relations or false placement/success feedback.",
+      "The original complete subgoal plan is unavailable. Received global memory and Planner interpretations remain historical evidence, not current physical facts or instructions.",
+      "The fixed evidence capability permits only rereading already supplied records. Existing neighboring frames, multiple views and original feedback were reviewed; no supplementary requests were made because rereading cannot supply the missing mechanisms. No additional physical cause or tested improvement is claimed."
+    ]
+  }
+}
+
+## Original stage L1 response
+L1 submitted in English. No further stages performed.
+
+## Original stage L2 response
+L2 submitted in English. No further stages performed.
+
+## Original stage L3 response
+L3 submitted in English. No further stages performed.

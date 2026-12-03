@@ -1,0 +1,101 @@
+# Trajectory diagnosis — C001
+
+## Task and evidence limits
+
+The task was to **press the kettle’s lever downward to turn it on**, not to grasp or move the kettle (R0001).
+
+The evidence includes tool-step states, Planner statements, returned camera images, and sampled frames spanning a 65.45-second agent-view recording. **Video seconds and tool steps cannot be aligned exactly**, and frame zero is not guaranteed to be the reset state (R0002–R0003). Continuous wrist imagery, contact forces, detailed object states, and an independently readable kettle power state are unavailable. Consequently, the evidence can establish the robot’s broad approach and repeated unsuccessful grading, but not precisely whether a fingertip touched or partially depressed the lever.
+
+## Chronological process and important findings
+
+### 1. Inspection and initial localization
+
+At step 0, the kettle is upright on the countertop, with its dark handle on the image-right side. The robot’s hand is above and beside it. The wrist image shows the kettle from above, including a small light-colored feature near the handle attachment; identifying that feature conclusively as the operating lever is harder than the Planner’s confident description suggests (R0104–R0106; R0166).
+
+The Planner consulted a stored account claiming that the same task had previously succeeded with one arm-policy call. That account described a different placement and seed; it is evidence of what informed this decision, **not evidence that this run should succeed or that its geometry matched** (R0144–R0145, R0165).
+
+The Planner then back-projected four pixels and called their median the kettle’s top position, approximately `[0.398, -3.8669, 1.1598]` (R0146–R0147, R0166–R0167).
+
+**Important localization concern:** in the supplied step-0 agent image, the selected pixels—x=128–132, y=151–162—appear on the pale surface to the left of the kettle, rather than on its dark upper surface. Thus, valid back-projection results do not validate the semantic label “kettle top.” The approximately 0.36 m base-to-point distance is compatible with the Planner’s arithmetic, but does not establish lever reachability or a suitable pressing pose (R0104, R0147, R0167).
+
+### 2. First arm-policy execution: approach followed by prolonged low-side positioning
+
+The Planner invoked `rldx_arm` with the full task instruction and waited for it to return rather than interrupting it (R0148, R0168–R0170).
+
+In the video, the hand initially moves outward/right, rotates, and approaches the kettle’s handle-side region over approximately **0–4.8 seconds**. By roughly **5.5 seconds**, the arm has settled into a configuration beside the kettle that largely persists, with small adjustments, through the following frames (R0004–R0012; R0013–R0027, 6.2–15.85 s). This shows progress toward the object, but no clearly resolved downward lever stroke or switch-state change.
+
+At tool step 1:
+
+- End-effector height decreased from approximately **1.283 m to 0.936 m**.
+- The wrist view shows the kettle’s lower body/base at the left and countertop ahead, consistent with a low, lateral approach rather than a clearly centered view of the control.
+- The call applied **320 action steps across 40 chunks**, returned `ok: true`, and stopped with `status: "cap"`.
+- Task success remained **false** (R0100, R0107–R0112).
+
+The Planner interpreted this as reaching the kettle’s lower side without switching it on, then chose another identical arm-policy call, stating an intention to preserve action history (R0171). The invocation is recorded; actual internal policy-history preservation is not independently established.
+
+### 3. Second arm-policy execution: persistence without demonstrated actuation
+
+The second `rldx_arm` call used the same prompt and again exhausted **40 chunks / 320 steps** with `status: "cap"` and task success false (R0115–R0117, R0150).
+
+The end effector finished at approximately `[0.367, -3.612, 0.955]`. Returned views again show the hand beside the kettle, with the wrist camera viewing its lower body and the counter rather than an unmistakable lever-press configuration (R0114, R0118–R0120).
+
+Separately, the video shows a long interval of limited visible change around **15.85–32.35 seconds**: the kettle remains upright while the arm maintains a nearby configuration with small adjustments (R0027–R0051). This supports persistent positioning without an obvious completed action, but does not locate the boundary between the two calls.
+
+### 4. Recovery attempt: repeat localization and successful vertical restaging
+
+After the second unsuccessful return, the Planner chose to re-localize and raise the hand for a fresh approach (R0172).
+
+The second back-projection produced a median near `[0.4068, -3.8559, 1.1600]`. Again, the sampled pixels do not clearly establish the kettle’s top: they are around the visible kettle’s left flank rather than its dark lid. The nearly unchanged height therefore cannot independently establish that the kettle itself remained at that measured top height (R0118, R0152–R0153).
+
+The actual recovery command was an almost vertical move at the hand’s existing x/y position to z=1.22 m:
+
+- Measured height increased by approximately **0.266 m**.
+- The tool reported a final target error of about **0.8 mm**, after 20 steps.
+- Returned images show the hand elevated beside the kettle (R0114, R0121–R0127).
+
+This was a **successful positioning operation**, not task completion. Success grading remained false (R0124). The video also contains a conspicuous withdrawal/elevation and renewed approach around **33.05–35.8 seconds**, qualitatively consistent with restaging, without proving an exact step-to-video match (R0052–R0056).
+
+### 5. Two further skill executions: return to the unsuccessful configuration
+
+The Planner switched to `rldx_skill`, describing it as a full-body policy that could adjust the approach (R0174, R0156). The returned configuration changed from `base_clip: 0.1` in the arm calls to `base_clip: null`; this is a tool-setting distinction, not proof of a particular recovery mechanism (R0108, R0115, R0129).
+
+Both subsequent calls again used the unchanged full-task prompt and each reached **40 chunks / 320 applied steps**:
+
+- **Step 4:** end-effector height returned to approximately **0.934 m**; success false.
+- **Step 5:** height ended at approximately **0.991 m**; success still false (R0128–R0138).
+
+The returned images again place the hand beside the kettle, while wrist views show its body/counter region rather than confirmed control engagement (R0132–R0141). In the video, the arm resumes a similar nearby posture after about **35–37 seconds** and shows mostly small changes through **65.4 seconds**. The kettle remains upright, with no clear pickup, tipping, or resolved lever-state transition (R0055–R0058, R0074, R0099).
+
+The Planner then saved an audit and finished with status **“stuck”** (R0160–R0163, R0176). Those operations document the outcome; they add no independent physical verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most supported pattern: approach succeeds, control engagement does not become established
+
+Across four executions, the robot reaches the kettle’s vicinity but repeatedly settles beside its lower/handle-side region. The vertical recovery changes the starting pose, yet subsequent execution returns to broadly similar behavior. This is consistent with **ineffective final alignment or control engagement**, rather than a failure to execute any robot motion (R0111–R0127, R0132–R0141).
+
+If the hand missed the lever, approached from an unsuitable direction, or failed to produce sufficient downward travel, the repeated false grades would be explained. However, these remain competing possibilities: the images cannot distinguish a miss from light contact, incomplete depression, or unsuccessful latching.
+
+### Localization is questionable, but its causal role is limited
+
+The sampled pixels undermine the claimed “kettle top” localization. Nevertheless, the policy calls received only the task-language prompt, not the back-projected coordinates, and the recovery retained the hand’s existing x/y position (R0148, R0150, R0154, R0156, R0158).
+
+Therefore, an incorrect surface attribution may have supported unwarranted confidence about geometry, but **the record does not demonstrate that those coordinates directly caused the policy’s low-side approach**.
+
+### Contact and progress were overstated in the Planner’s summary
+
+All four policy results report no detected **grasp** and no `grasp_contact`. A lever press need not involve a grasp, so these fields do not establish “no physical contact.” Likewise, empty task-progress data are explicitly classified as **unknown**, not zero progress (R0108–R0109, R0115–R0116, R0129–R0130, R0136–R0137).
+
+The Planner’s claims of “no reported contact or task progress” should therefore be read more narrowly than a physical diagnosis (R0172, R0176).
+
+### Caps, drift, and synchronization do not independently explain failure
+
+- All four VLA calls completed their allowed execution budget; `ok: true` means tool execution was accepted, **not that the kettle was activated**. No call is recorded as stopping because of task success.
+- Small base changes accumulated across the run, including a reported base-height increase from about 0.700 to 0.793 m. Their physical meaning and causal relevance are unresolved; the policy switch did not yield successful grading (R0100, R0107, R0114, R0128, R0135).
+- Offline raw results mark `vla_desync: true` initially and after the manual move, but false after each policy call. Without flag semantics or internal execution evidence, this does not establish stale observations as the cause, nor establish that the Planner knew those flags (R0143, R0149, R0151, R0155, R0157, R0159).
+
+## Final synthesis
+
+This run completed **four budget-capped VLA executions and one accurate vertical repositioning**, but never received a successful task grade. Its defining process failure was repeated return to a nearby, low-side configuration without demonstrable lever actuation—not a tool crash or absence of motion.
+
+The narrowest supported follow-up would be to verify the **actual lever location and hand-to-lever alignment**, rather than treat a back-projected surface point as sufficient localization or simply repeat the unchanged instruction. Any further assessment should distinguish pressing contact from grasp detection and unknown progress from no progress. The supplied evidence does not justify a specific force, direction correction, or controller repair.

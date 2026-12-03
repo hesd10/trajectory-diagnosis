@@ -1,0 +1,120 @@
+# C141 trajectory diagnosis
+
+## Task and evidence limits
+
+The task required an ordered sequence: **start the toaster, wait for its lever to pop up, then move the bread to the dining-counter plate** (R0001). The record supports bread extraction, transport and apparent placement, but does **not establish the required toaster cycle**.
+
+The evidence comprises supplied video frames, tool-step images, robot states, tool feedback and historical Planner text. Video seconds and tool steps have no exact alignment; the chronology below uses each independently (R0002–R0003). The 256×256 images, intermittent views and missing continuous depth/contact information limit conclusions about lever motion, contact and exact support relationships. Historical Planner statements are interpretations, not independent verification. Offline-only records are not assumed to have been Planner-visible.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and full-task delegation
+
+At step 0, the bread is visibly seated in one slot of a black toaster on the wall counter. The robot is already nearby. Benchmark feedback reports `toast_in_slot: true`, `toaster_on: false`, and task success false (R0102–R0106). The plate is not visible in those initial views.
+
+The Planner read a task-memory file containing a previous seed’s claimed success, inspected the scene, and requested two batches of pixel back-projections (R0170–R0177). Those results provide coordinates, not independently established object labels. The prior seed’s claimed success is not evidence that this run should succeed.
+
+The Planner then delegated the entire task to `rldx_skill`, explicitly intending lever operation and continuation through the toast cycle (R0208–R0209; R0178). No separate lever-specific command appears.
+
+### 2. Approach and prolonged pause near the toaster, without confirmed activation
+
+During approximately **0–10.85 seconds**, the arm approaches the toaster’s top/front region. From roughly **10.85–29.85 seconds**, the sampled frames show very little visible change, with the gripper remaining near the slot area (R0004–R0026). The images do not resolve a definite lever-down or pop-up event.
+
+At step 1, the first skill invocation ends with:
+
+- `ok: true`, but `status: "cap"` after 320 applied steps;
+- no detected grasp;
+- bread still in the slot;
+- toaster reported off;
+- task success false (R0108–R0113).
+
+Thus, the call executed and reached its configured limit; it did not demonstrate toaster activation. The Planner itself stated that the lever had not activated, then chose another identical full-task call, describing this as preserving motion history (R0210; R0180). That history-preservation mechanism is not independently established by the supplied records.
+
+The prolonged visual pause could represent waiting behavior or stalled manipulation. Its purpose cannot be inferred from stillness alone, and it is not evidence of a completed heating cycle.
+
+### 3. Bread extraction proceeds despite the unresolved prerequisite
+
+At approximately **31.2–38.0 seconds**, the gripper adjusts, lifts the bread above the toaster and withdraws with it (R0027–R0032). At step 2, tool feedback reports a grasp of the generic object `"obj"`, while benchmark feedback changes `toast_in_slot` from true to false (R0115–R0116). The images identify the held object as the bread, rather than relying on that generic label (R0118–R0120).
+
+This is genuine manipulation progress. However, the toaster is still reported off and task success remains false (R0116–R0117). The Planner acknowledged the bread’s removal and continued because the skill was “making contact and moving the object,” without first resolving the missing activation evidence (R0211).
+
+**This is the clearest sequencing concern:** bread transfer began before the record established that the required toaster cycle had occurred. It does not prove that no brief activation happened between observations, but the prerequisite remained unverified.
+
+### 4. Successful transport and apparent placement on the dining plate
+
+At approximately **39.35–48.85 seconds**, the robot carries the bread away from the toaster and around the island toward the round tan/orange plate. The bread remains visibly held throughout the sampled transport views (R0033–R0040).
+
+Step 3 corroborates sustained grasp and substantial base movement: `grasped: true`, reported base displacement of about 1.69, and the plate visible ahead (R0121–R0127). Although named `base_drift`, this measurement accompanies visually purposeful travel; it should not automatically be interpreted as unwanted drift.
+
+The Planner localized the plate using another back-projection batch, then continued the same full-task skill for placement (R0184–R0186; R0212–R0213). These coordinates were not explicitly passed into the subsequent skill call, which again contained only the task prompt.
+
+At approximately **50.2–59.7 seconds**, the arm lowers the bread toward the plate. By **61.1 seconds**, the gripper has withdrawn and the bread is visibly positioned within the plate’s outline. It appears upright or edge-on rather than flat and remains there through approximately **73.3 seconds** (R0041–R0058).
+
+Step 4 independently supports release:
+
+- the gripper is open;
+- `grasped: false` and `grasp_contact: false`;
+- images show the bread on the plate;
+- task success remains false (R0128–R0134).
+
+The simultaneous `grasp_detected: true` does not mean the bread remained held at the endpoint; it may summarize detection earlier in the invocation. The exact field semantics are not supplied.
+
+This is strong evidence of **partial physical success**, not merely a Planner claim. Nevertheless, the images do not establish the precise contact/support condition used by the grader.
+
+### 5. Continued full-task calls move to an unrelated appliance
+
+After placement, the Planner recognized that success was still false but chose to continue the full-task skill so it could address the remaining condition (R0214).
+
+At approximately **74.65–88.25 seconds**, the robot leaves the island and approaches the coffee machine beside the sink and built-in oven (R0059–R0069). Steps 5 and 6 show substantial base movement, no detected object grasp, unchanged task-progress fields and success false (R0135–R0148). The robot does not visibly return to the toaster.
+
+The Planner first allowed another call after the departure, then recognized two calls without grasp/contact progress and sought repositioning (R0215–R0216). Its phrase “no contact” is broader than the available telemetry: the tool reports **grasp contact**, not a comprehensive absence of contact with fixtures.
+
+This late phase is a distinct failure from the unresolved toaster cycle: **continued execution ceased advancing the relevant objects and settled at the coffee station**. The behavioral departure is visible, but the point at which the skill internally selected that destination is unknown.
+
+### 6. Limited recovery changes the view but does not recover the task
+
+The Planner queried a floor-height map, receiving no clusters, and interpreted this as floor occlusion (R0192–R0193; R0217). An empty query alone cannot establish that explanation; the queried height range and view coverage could also contribute.
+
+At step 7, a manual `move_base` command requested a small turn. The tool reports successful execution, approximately 0.059 of translation, and a changed orientation. The resulting images still face the coffee-machine area rather than the toaster or plate (R0149–R0155). This was a viewpoint adjustment, not demonstrated recovery.
+
+A subsequent counter-height map query returned geometric clusters, without semantic object identities (R0196–R0197). The Planner described a “fresh” full-task attempt, but the call again used the unchanged task prompt (R0218–R0219; R0198). Raw feedback changes `vla_desync` from true after the manual move to false after the next skill call; that flag alone does not establish the internal reset/history behavior (R0195, R0199).
+
+The final two skill invocations, steps 8 and 9, still report no detected grasp, unchanged task progress and success false (R0157–R0166). In the video, the robot remains near the coffee machine for an extended interval, then reaches toward its front around **115.4–119.45 seconds** and stays there through **128.95 seconds** (R0070–R0099). No coffee-machine activation or useful task-object interaction is established.
+
+The Planner finally recorded and submitted `status: "stuck"` (R0202–R0205; R0221). That accurately acknowledges incompletion, but the saved summary and finish response are not additional physical verification.
+
+## Explanations, competing evidence and unresolved issues
+
+### Most supported explanation: the toaster prerequisite was not achieved or verified
+
+The record repeatedly reports the toaster off, including before and after bread extraction. No supplied frame establishes lever depression followed by release, and the Planner explicitly recognized lack of activation after the first call (R0102, R0109, R0116; R0210).
+
+**Conditional interpretation:** if activation never occurred, the skill performed the transfer portion while omitting the essential earlier operation. That would explain failure despite apparent bread placement.
+
+**Counterevidence and uncertainty:** an off state after a completed cycle would be normal. Sparse endpoint feedback could miss a temporary on state, and the gripper obscures parts of the toaster. Therefore, “no confirmed cycle” is better supported than “the toaster was never activated.” The exact grading predicate is not supplied.
+
+### Placement was visibly achieved, but grading acceptance remains uncertain
+
+The bread stays within the plate’s visible footprint after release, supporting successful delivery (R0049–R0058; R0132–R0134).
+
+**Alternative explanation:** its upright/edge-on pose might not satisfy a support, containment or stability criterion. However, no such criterion is documented, and the bread does not visibly fall away before the robot leaves. Placement rejection remains possible, not demonstrated.
+
+### Later appliance-directed behavior could reflect target confusion or failed recovery
+
+The robot approaches and eventually reaches toward the coffee machine while still executing the toaster task (R0063–R0099).
+
+**Conditional explanations** include fixture confusion, loss of task context, or an unsuccessful attempt to resume an appliance-operation phase. The record cannot distinguish these internal mechanisms. Merely navigating near the coffee machine would not establish confusion, but the prolonged residence and final reach strengthen the evidence of off-task behavior.
+
+### Planner persistence contributed to an ineffective recovery process
+
+The Planner recognized unresolved activation, later recognized unchanged progress, yet repeatedly delegated the same full-task instruction. The only direct motion intervention was a small turn that did not reacquire the task objects (R0210–R0220; R0150–R0155).
+
+This supports a supervisory diagnosis of **continuation without resolving the failed prerequisite**, followed by recovery that was too limited to restore relevant scene access. It does not prove that a different intervention would have succeeded.
+
+Across all eight VLA invocations, `ok: true` coexists with `status: "cap"`, 40 chunks and 320 applied steps (R0108, R0115, R0122, R0129, R0136, R0143, R0157, R0164). These are completed execution budgets, not eight successful skills or a completed task. The available record does not expose the lower-level action decisions within each invocation.
+
+## Final synthesis
+
+The robot **grasped the bread, transported it reliably and visibly released it onto the dining plate**. The required toaster activation/pop-up sequence was never established. Subsequent identical full-task calls moved the robot to the coffee machine, where a small manual turn and two further calls failed to restore progress. The final benchmark state remained unsuccessful, and the Planner ended as stuck (R0165–R0166; R0204).
+
+The narrowly supported avoidance lessons are to distinguish **object-transfer progress from completion of an ordered task**, require evidence of the toaster-cycle prerequisite before treating extraction as valid progress, and avoid treating repeated capped calls or a changed viewpoint as recovery. The evidence does not justify a specific lever-motion correction, contact-force adjustment or guaranteed recovery procedure.

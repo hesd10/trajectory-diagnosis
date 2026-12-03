@@ -1,0 +1,100 @@
+# C143 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to remove the chicken drumsticks from the pan and put **one on each dining-counter plate** (R0001). The initial images show two drumsticks in a black pan; later views show two destination plates, but their visual appearances cannot be reliably assigned to benchmark names `plate1` and `plate2` (R0104–R0106, R0111–R0113).
+
+Evidence includes sampled frames from an 80-second agent-view recording, tool-step images and robot states, skill feedback, grading fields, and historical Planner commentary. **Video seconds and tool steps have no established exact correspondence**; frame zero is not guaranteed to be the reset state (R0002–R0003). Missing force measurements, continuous depth, detailed geometry, and internal policy actions limit mechanical explanations. Offline records are not assumed to have been Planner-visible.
+
+## Chronological process and findings
+
+### 1. Inspection and localization
+
+At tool step 0, the robot was positioned beside the stove. Both drumsticks were in the pan, and both placement counters were zero (R0102–R0106).
+
+The Planner inspected the scene and requested three back-projection batches, describing them as localization of the two drumsticks and pan (R0142–R0149, R0170). All nine pixel queries returned valid coordinates. This establishes successful geometric queries—not independently verified object segmentation or correct semantic targeting.
+
+The Planner then delegated the **entire task** to `rldx_skill`, rather than issuing separate pick, navigate, and place commands (R0150, R0171).
+
+### 2. Initial skill execution: pickup and transport succeeded substantially
+
+The video shows the gripper descending toward the pan during approximately **0–3.35 seconds**, remaining close to the food through roughly **5 seconds**, then lifting and withdrawing during **5.9–8.4 seconds** (R0004–R0014). By 8.4 seconds, one drumstick is visibly near the gripper and another remains in the pan (R0014). The exact finger-closure instant is obscured.
+
+The robot then moves away from the stove toward the dining counter during approximately **8.4–12.6 seconds**, carrying the first drumstick (R0014–R0019). This is genuine task progress, not merely a positive tool return.
+
+At tool step 1:
+
+- Skill feedback identifies the grasped object as **`chicken_drumstick2`**, with contact and grasp flags true.
+- Reported `peak_lift` is 0.223 and `base_drift` is 1.349.
+- Images corroborate that the drumstick is held near the dining counter.
+- Neither plate has received a credited drumstick (R0107–R0113).
+
+The object’s simulator identity comes from feedback, not visual recognition. The other drumstick is last clearly seen remaining in the pan; its later position is not directly observed.
+
+### 3. Transition to placement: motion becomes ineffective
+
+By approximately **12.6–16 seconds**, the robot has settled near the counter’s near end, with the held drumstick well short of the two plates farther along the counter (R0019–R0023). This is the approximate **visible transition into prolonged non-progress**, not an established instant of mechanical failure.
+
+After step 1, the Planner said both plates were visible and requested two additional back-projection batches (R0152–R0155, R0174). These returned valid surface coordinates. However:
+
+- The queried points’ precise relationship to plate centers is not independently established.
+- No subsequent skill arguments contain those coordinates.
+- The next invocation repeats the original full-task prompt unchanged (R0156).
+
+Thus, localization occurred, but the record does not establish that explicit destination coordinates guided the VLA’s subsequent motion.
+
+### 4. Four continuations retain the object without completing the approach
+
+The Planner issued four additional calls to the same skill with the same prompt, producing tool steps 2–5 (R0156, R0158, R0160, R0162).
+
+| Tool step | Reported base drift | Reported peak lift | Placement counts |
+|---|---:|---:|---|
+| 1 | 1.349 | 0.223 | 0 / 0 |
+| 2 | 0.046 | 0.001 | 0 / 0 |
+| 3 | 0.013 | 0.018 | 0 / 0 |
+| 4 | 0.009 | 0.005 | 0 / 0 |
+| 5 | 0.058 | 0.003 | 0 / 0 |
+
+Sources: R0108–R0109, R0115–R0116, R0122–R0123, R0129–R0130, R0136–R0137.
+
+Every invocation reports `grasp_obj: chicken_drumstick2` and positive grasp/contact flags. Step images also continue to show the held drumstick, with neither plate reached (R0118–R0120, R0125–R0127, R0132–R0134, R0139–R0141).
+
+The video independently shows **small wrist/posture changes but no meaningful transfer toward a plate** from approximately 16 seconds through 79.95 seconds (R0023–R0099). The robot is not perfectly motionless: its orientation and pose gradually change. Nevertheless, no release, placement, return to the pan, or second pickup is visible.
+
+The Planner recognized the lack of placement progress and later the lack of base motion, but continued the identical skill, citing preservation of contact and motion history (R0176–R0178). These statements document its rationale; they do not establish that continuation was mandatory or that policy history was internally preserved.
+
+### 5. Termination without recovery
+
+All five skill calls returned `ok: true`, but each also returned **`status: cap`**, with 40 chunks and 320 applied action steps (R0108, R0115, R0122, R0129, R0136). These are capped execution returns, not successful task completions.
+
+At step 5, both plate counters remained zero, `gripper_far` remained false, and benchmark success was false (R0137–R0138). The Planner saved an audit and finished with status `stuck` (R0164–R0167, R0179). The file-write acknowledgement confirms saving the report, not independently validating its narrative. No subsequent recovery or verification is supplied.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most strongly supported: failure to advance from carrying to plate approach/placement
+
+The dominant failure is **post-pickup stagnation near the dining counter**, with the first object retained. Transport initially worked, but later execution did not bring the object over either destination. This is narrower and better supported than calling it a grasp failure or a release failure: the robot never visibly reaches a release-ready plate position (R0014–R0023, R0111–R0141).
+
+### Conditional mechanism: policy or control stagnation
+
+If the VLA repeatedly produced holding or very small corrective motions, that would explain the near-static base, gradual wrist changes, retained grasp, and repeated cap exits. However, no action-level commands or internal policy state are provided. The evidence establishes the behavior, not whether its origin was perception, action selection, or low-level control.
+
+### Conditional alternative: geometric obstruction or approach difficulty
+
+Stools line the counter edge, and the robot stalls near its end (R0018–R0023). A constrained approach or collision could therefore be relevant. Counterevidence and limits are important: no decisive collision is visible, contact forces are absent, and `base_clip: null` neither proves nor excludes obstruction. A specific stool collision, jam, or reachability limit cannot be diagnosed.
+
+### Grasp retention is supported; grasp quality is less certain
+
+Repeated contact flags and images argue against dropping the drumstick as the main failure. Nevertheless, the Planner’s description of a “secure” grasp exceeds what those signals alone establish: grip forces and stability margins are unavailable (R0175; R0108–R0136).
+
+### Tool budget and synchronization do not establish root cause
+
+Each call exhausted its configured chunk budget. One short execution horizon might explain an unfinished first call, but four further capped calls with negligible progress weaken a simple “needed more time” explanation.
+
+An offline raw result reports `vla_desync: true` initially and false after each skill invocation (R0143, R0151, R0157–R0163). Without its operational meaning, this cannot be blamed for the stall; successful initial pickup and transport also argue against a persistent gross synchronization failure.
+
+## Final synthesis
+
+**The robot picked up one drumstick and transported it to the dining-counter vicinity, then remained near the counter end holding it through four ineffective continuations. Neither plate received a credited placement.** The second transfer was never reached.
+
+The Planner’s repeated continuation prolonged an already recognized stall, but the evidence does not identify the underlying VLA or mechanical cause. A narrowly supported avoidance lesson is to treat **retained grasp and `ok: true` as insufficient evidence of progress**: repeated unchanged placement counts and minimal approach motion warrant reassessment rather than confidence that another identical continuation will complete the task. The supplied evidence does not justify a particular physical recovery maneuver.

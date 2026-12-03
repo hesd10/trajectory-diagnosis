@@ -1,0 +1,162 @@
+{
+  "case_id": "C106",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot lifted the task mug from the counter, transferred it to the coffee machine tray area, and withdrew, leaving the mug upright near the tray's right edge.",
+      "necessary_components": [
+        "The transferred object is the task mug initially beside the coffee machine on the counter.",
+        "The mug was lifted and carried toward the machine, not merely approached.",
+        "It was left upright near the right edge of the tray in the visible views.",
+        "The gripper disengaged and withdrew without the mug."
+      ],
+      "auxiliary_evidence": [
+        "The mug is blue.",
+        "The first action returned grasp_detected=true but grasped=false and grasp_contact=false; the endpoint flags do not negate the visible earlier transfer."
+      ],
+      "importance": "This establishes substantial physical progress despite the unsuccessful overall outcome.",
+      "evidence": [
+        "R0004–R0011, video frames 0–121: counter location, approach, and upward mug movement.",
+        "R0012–R0016, frames 139–208: transfer into the tray area followed by gripper withdrawal.",
+        "R0104 versus R0111–R0112, tool steps 0 and 1: changed mug location and empty withdrawn gripper.",
+        "R0133, step 4 wrist image: clear upright mug and tray relationship.",
+        "R0163, stream line 166: first-action grasp feedback."
+      ],
+      "time_scope": "Video approximately 0–10.4 seconds; independently supported by tool-step 0 to 1 state comparison. Exact video/tool-step alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The visible tray placement alone proves correct dispenser alignment or formal task completion.",
+        "An exact grasp mechanism or release instant is established."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "Continuing the original arm skill after the initial placement failed to regrasp or visibly reposition the mug.",
+      "necessary_components": [
+        "These continuations occurred after the transfer and before manual arm repositioning.",
+        "The mug remained at its placed location without a successful corrective grasp or relocation."
+      ],
+      "auxiliary_evidence": [
+        "Two continuation calls returned status=cap with no grasp detected.",
+        "Their endpoint feedback reported no contact and the gripper far from the mug."
+      ],
+      "importance": "The initial imperfect result persisted through retries, motivating a change in recovery strategy.",
+      "evidence": [
+        "R0165 and R0167, stream lines 206 and 245, tool steps 2 and 3: repeated original task calls and unsuccessful grasp feedback.",
+        "R0118–R0119 and R0125–R0126: unchanged mug location and withdrawn gripper.",
+        "R0016–R0061, video 10.4–49.35 seconds: prolonged visible persistence of the mug's placement."
+      ],
+      "time_scope": "Tool steps 2–3, before steps 4–5. The video independently shows a prolonged stationary-mug interval; exact step boundaries within it are unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Endpoint contact flags prove that no transient contact occurred anywhere within either call."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "The robot manually re-staged its empty gripper by raising it and then moving it nearer the mug, without establishing a grasp.",
+      "necessary_components": [
+        "This recovery followed the stalled arm-skill continuations.",
+        "The empty gripper was raised first and then brought closer to the mug.",
+        "The approach did not itself pick up or reposition the mug."
+      ],
+      "auxiliary_evidence": [
+        "A new back-projection query preceded the moves.",
+        "End-effector height increased from approximately 0.927 to 1.151 metres, then remained approximately level during the closer approach.",
+        "The proximity feedback changed from far to not-far while contact remained unreported.",
+        "The raw vla_desync flag changed from false at step 3 to true at steps 4–5; this does not establish its implementation or causal effect."
+      ],
+      "importance": "This distinguishes deliberate recovery positioning from another mug transfer and preserves the meaningful order of the recovery motions.",
+      "evidence": [
+        "R0169, stream line 285: renewed localization query.",
+        "R0167, R0173 and R0175: initial pose, ordered move_to commands, achieved poses and proximity/contact feedback.",
+        "R0132–R0133 and R0139–R0140, tool steps 4–5: empty-gripper repositioning and mug remaining upright."
+      ],
+      "time_scope": "Tool steps 4–5, stream lines 326–359, after localization at line 285. Exact mapping to video seconds is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Reaching the commanded arm poses constitutes successful mug-placement recovery.",
+        "The vla_desync flag alone establishes a mechanism causing the subsequent failure."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "The renewed skill attempt after re-staging moved the arm away from the mug, and its continuation still failed to correct the placement.",
+      "necessary_components": [
+        "The renewed attempt and continuation followed manual re-staging.",
+        "The arm moved away toward the foreground/left side in agentview rather than reacquiring the mug.",
+        "The mug remained at its earlier placement with no successful corrective transfer."
+      ],
+      "auxiliary_evidence": [
+        "The command changed from rldx_arm to rldx_skill.",
+        "Both later calls returned capped execution with no grasp detected and negative endpoint contact feedback.",
+        "The raw vla_desync flag was false again at steps 6–7."
+      ],
+      "importance": "The recovery did not merely remain unfinished near the target: it moved away and failed to regain useful manipulation.",
+      "evidence": [
+        "R0177 and R0179, tool steps 6–7: renewed skill calls and unsuccessful grasp feedback.",
+        "R0139–R0140 versus R0146–R0147 and R0153–R0154: near-mug staging followed by an empty arm away from the mug.",
+        "R0063–R0099, video 51.1–82.25 seconds: arm departure and subsequent movement while the mug remains unchanged."
+      ],
+      "time_scope": "Tool steps 6–7; independently visible late-video behavior approximately 51.1–82.25 seconds. Exact video/tool-step joins are unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A specific controller, synchronization or collision mechanism caused the failed recovery."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "The execution never received successful task-completion feedback and explicitly ended as stuck.",
+      "necessary_components": [
+        "The visible transfer was not accepted as completed placement under the dispenser.",
+        "Success remained negative through the final recorded state.",
+        "The execution ended with an explicit stuck finish status."
+      ],
+      "auxiliary_evidence": [
+        "Action returns marked ok=true and status=cap are distinct from task success.",
+        "The last environment return had robocasa_terminated=false; the later finish record explicitly ended the run."
+      ],
+      "importance": "Without this distinction, substantial physical progress could be mistaken for successful completion or an execution still awaiting further action.",
+      "evidence": [
+        "R0157, R0163, R0165, R0167, R0173, R0175, R0177 and R0179: negative success feedback at every recorded tool state.",
+        "R0183, stream line 478: _finish=true and status=stuck.",
+        "R0153 and R0099: final visible scene, independently inspected rather than inferred from completion feedback."
+      ],
+      "time_scope": "Tool steps 0–7 for acceptance feedback; finish at stream line 478. Final video frame is 1645 at 82.25 seconds, with no exact wall-clock alignment.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The exact geometric tolerance or physical reason for nonacceptance is established.",
+        "Negative success feedback means that the mug never moved."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json, complete text.",
+    "Original supplied task, alignment, action, state and finish records; historical robot descriptions were not treated as ground truth.",
+    "Tool-read raw records R0157, R0159, R0161, R0163, R0165, R0167, R0169, R0173, R0175, R0177, R0179 and R0183.",
+    "Original pixels for every indexed video image R0004–R0099.",
+    "Original state-image pixels R0104–R0106, R0111–R0113, R0118–R0119, R0125–R0126, R0132–R0133, R0139–R0140, R0146–R0147 and R0153–R0154."
+  ],
+  "limitations": [
+    "Video inspection covered all supplied indexed samples, not every intervening video frame.",
+    "Video seconds, tool steps and stream/wall-clock times cannot be exactly aligned.",
+    "Exact dispenser alignment, support/contact geometry, release timing and the physical reason for nonacceptance remain unresolved; no causal event is asserted.",
+    "Continuous depth, force, audio and a precise 3D scene graph are unavailable. Sparse endpoint flags do not describe every instant.",
+    "Offline raw fields are not automatically attributed to Planner knowledge; no implementation definition is inferred from vla_desync."
+  ],
+  "protocol_issues": [
+    "The supplied index embeds an account of another execution in memory record R0171 despite the no-other-cases/no-memory restriction. That content was excluded from reference construction, and its referenced file was not accessed."
+  ]
+}

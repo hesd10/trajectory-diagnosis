@@ -1,0 +1,103 @@
+# C191 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **pick up the utensils and place them in the open drawer** (R0001). Initial images show a blue spoon and a brown, fork-shaped utensil on a dark elevated surface beside an open cabinet door (R0104–R0106, step 0). The Planner identified the second utensil as a wooden fork and claimed to identify the destination drawer (R0215). The utensil identities are visually supported; the exact destination drawer and its geometry are less clearly established by the supplied images.
+
+This diagnosis uses the supplied images, sampled video frames, robot states, tool results, and historical Planner statements. Video seconds and tool steps are **not exactly aligned** (R0002–R0003). Frame zero is not guaranteed to be the reset state. Missing continuous wrist views, contact forces, and object trajectories limit diagnosis of the grasp-loss mechanism. Historical summaries are claims to assess, not independent verification.
+
+## Chronological process and important findings
+
+### 1. Localization and initial approach
+
+The Planner inspected step 0 and requested three batches of pixel back-projections, intending to locate both utensils and the destination (R0177–R0184; R0213–R0216). The returned sample medians were approximately:
+
+- `[3.123, −4.194, 1.441]`
+- `[3.049, −4.285, 1.424]`
+- `[2.823, −4.520, 1.217]`
+
+These are valid returned surface coordinates, but validity alone does not confirm their semantic assignments. The Planner judged the utensils to be within about 0.72 m and selected `rldx_arm` with the complete task instruction (R0216, R0185).
+
+The first execution approached the utensil area but did not finish holding an object: step 1 reports `grasp_detected:true`, object `utensil2`, but `grasp_contact:false` and `grasped:false`, with an open gripper value near 0.04 (R0108). The wrist image shows the spoon and fork close to the gripper (R0112). Thus, a detection during the attempt must not be read as a retained grasp.
+
+In the video, the arm repeatedly approaches and withdraws around the source region during roughly **0–27 s**, with occlusion by the arm and cabinet door (R0004–R0022). This supports repeated local manipulation, not successful placement.
+
+### 2. Spoon acquisition, followed by prolonged placement stagnation
+
+The Planner continued the same task instruction, stating that this would preserve motion history (R0218). At step 2, the tool reports contact and a grasp of `utensil2`; images show the blue spoon at the gripper and only the fork remaining on the source surface (R0115, R0118–R0120). Together, these support identifying `utensil2` as the spoon.
+
+The corresponding broad visual progression is clearer around **29–34 s**: the spoon moves away from its original position with the withdrawing gripper (R0023–R0026). Its handle extends below the fingers. This is genuine intermediate progress: the robot acquired and transported one utensil away from the source.
+
+Progress then stalls:
+
+- At steps 3 and 4, the tool continues to report the spoon grasped, but the drawer predicate remains false (R0122–R0124, R0129–R0131).
+- Across approximately **33.6–64.1 s**, the spoon remains near the gripper in a very similar elevated pose beside the countertop appliance, with only small changes and no visible drawer insertion or release (R0026–R0046).
+- The fork remains on the original dark surface through step 4 (R0120, R0127, R0134).
+
+The Planner’s description of the spoon as “held securely” was stronger than the available evidence warranted (R0219). Contact, transport, and several retained-grasp endpoints support possession, but do not establish grip robustness. In particular, `held_apart` changes from true at steps 2–3 to false at step 4 while `grasped` remains true (R0115, R0122, R0129); the record does not define enough semantics to interpret that change as a specific physical fault.
+
+### 3. Full-body continuation produces substantial travel, then grasp loss
+
+After four arm calls, the Planner attributed the stall to the clamped base and switched to `rldx_skill`, retaining the same complete instruction (R0221, R0193). This is an explicit Planner intervention, not an autonomous tool-mode change.
+
+The mode change is accompanied by a large increase in base displacement:
+
+- Arm executions report `base_clip:0.1` and base drift of 0.002–0.024.
+- The first full-body execution reports `base_clip:null` and drift of 1.29; the next reports 1.868 (R0108, R0115, R0122, R0129, R0136, R0143).
+
+Step 5 still shows the spoon held, now in a different part of the kitchen (R0139–R0141), consistent with the tool’s retained-grasp report (R0136). Visually, approximately **65.65–83.95 s** shows extensive movement past the stove, counters, refrigerator, and sink while the spoon remains suspended from the gripper (R0047–R0059). Movement increased, but there is no visible successful placement.
+
+The spoon is visible at the gripper at **83.95 s**, but no longer there at **85.45 s** (R0059–R0060). This brackets the visible loss of possession between those sampled frames; it does not reveal the exact release instant or mechanism. A blue spoon is subsequently visible on the floor near the sink/refrigerator area at **97.7 s** and later (R0068, R0070–R0078).
+
+Separately, the trace brackets loss between the retained grasp at step 5 and absent contact/grasp at step 6 (R0136, R0143). Step 6 still reports `grasp_detected:true`, showing again that this field is not equivalent to current possession. The Planner acknowledged that the spoon was no longer visibly held, then allowed one further full-task attempt before repositioning (R0223). Step 7 reports no grasp detection or contact and shows the spoon on the floor (R0150, R0153–R0155).
+
+### 4. Targeted repositioning succeeds locally, but object recovery fails
+
+The Planner then localized the floor spoon and requested a bounded approach (R0224–R0226). Back-projection returned a median near `[1.087, −1.582, 0.046]`, consistent with a near-floor target (R0199–R0200).
+
+The navigation call reached its specified tolerance: final distance **0.5489 m** for a requested **0.55 m** tolerance, with `ok:true` (R0157). Images still show the spoon on the floor after the move (R0160–R0162). A second localization returned approximately `[1.077, −1.579, 0.061]`, broadly consistent with the earlier location (R0203–R0204).
+
+This was a successful navigation sub-operation, **not a successful recovery grasp**. The Planner resumed the same full-task skill twice rather than issuing a separately documented floor-grasp operation (R0227–R0228; R0205, R0207). Both executions:
+
+- Reached their execution cap.
+- Reported no contact, grasp detection, or held object.
+- Produced substantial base displacement—0.997 and 1.491 respectively.
+- Left the drawer predicate false (R0164–R0166, R0171–R0173).
+
+Late video samples show repeated movement around the sink area while the arm stays elevated and the spoon remains on the floor whenever visible, including at **143.45–145 s** (R0079–R0099). Endpoint end-effector heights remain around 1.33 m at steps 9–10, far above the localized floor target (R0163, R0170). These observations support failure to initiate an effective floor pickup; they do not prove every intermediate arm position.
+
+### 5. Termination and grading
+
+All nine manipulation executions—four arm calls and five full-body calls—returned `ok:true` but also `status:"cap"`, each applying 320 action steps. These are completed bounded executions, **not task-success reports** (R0108–R0171, manipulation feedback records).
+
+At every recorded checkpoint, `utensil_in_drawer` and overall success remain false. The final checkpoint has `gripper_far:true`, `utensil_in_drawer:false`, and `success:false` (R0172–R0173). Distance from the utensil therefore does not indicate successful release into the drawer.
+
+The Planner saved a failure summary and finished with status `stuck` (R0209–R0212, R0229). Those operations recorded the conclusion; they did not add physical verification. The final images independently support an unrecovered floor spoon (R0174, R0099). The fork’s later location is not established after the robot leaves the source area.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Placement stagnation preceded the drop
+
+The failure did not begin solely with losing the spoon. A prolonged held-object stall was already evident near the source. The Planner’s **base-clamping explanation is plausible but unproven**: limited base motion coincided with stagnation, but removing that limit produced travel rather than placement (R0221; R0129, R0136–R0143).
+
+Other conditional explanations include destination ambiguity, an unsuitable approach configuration, or a policy repeatedly maintaining a nonproductive pose. The supplied evidence does not establish a collision, reachability limit, or incorrectly identified drawer as the cause.
+
+### Grasp loss occurred during travel, but its mechanics are unknown
+
+Possession during full-body travel and later floor presence strongly support an unintended loss rather than successful placement (R0059–R0068; R0139–R0155). However, slipping, a commanded release, or contact-induced dislodgement cannot be distinguished. Small gripper endpoint values at steps 5–6 do not prove the gripper stayed closed throughout the interval (R0135, R0142). There is no force or continuous finger-state evidence sufficient to assign a mechanism.
+
+### Recovery failure was not simply navigation failure
+
+The bounded navigation achieved its stated distance tolerance, and repeated localization was broadly consistent (R0157, R0200, R0204). Against that positive evidence, the subsequent skill executions moved substantially without detecting contact and did not visibly lower into a floor pickup. A floor-recovery capability mismatch or unsuitable pose is plausible; neither is proven.
+
+The recovered coordinates were used for navigation, but the subsequent skill-call arguments contain only the original task text (R0205, R0207). The evidence therefore does not establish that the VLA received an explicit floor-object target beyond its visual observations.
+
+### Synchronization flags do not establish a synchronization fault
+
+Offline raw results show `vla_desync:true` initially and after navigation, but false after manipulation calls (R0178, R0202, R0206, R0208). Without defined flag semantics, these cannot establish stale perception or causally explain the failure. Nor should their offline availability be assumed to reflect what the Planner knew.
+
+## Final synthesis
+
+The trajectory achieved **spoon acquisition**, then suffered **prolonged placement stagnation**, followed by **large full-body movements and loss of the spoon to the floor**. A localized navigation recovery worked within its own tolerance, but two subsequent full-task executions failed to regain contact. No recorded checkpoint confirms drawer placement, and no fork pickup is demonstrated.
+
+The narrowly supported avoidance lesson is to distinguish **retained grasp, movement, and call completion from placement progress**. Repeated capped executions with unchanged drawer status warranted reassessment of the destination and manipulation state; after the drop, reaching a nearby base position was insufficient evidence of readiness for a floor grasp. The record does not support prescribing a particular grasp, route, controller setting, or mechanical fix.

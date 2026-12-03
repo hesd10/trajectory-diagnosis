@@ -1,0 +1,107 @@
+# C225 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move a **cup and bowl from the counter into the dishwasher, then close its door** (R0001).
+
+The supplied evidence supports **successful loading followed by persistent failure to close the door**, rather than failure of the entire manipulation sequence. This conclusion combines images with recorded task checks; it does not rely on the Planner’s final summary alone.
+
+Important limits:
+
+- Video seconds and tool steps have **no established exact correspondence** (R0002–R0003). They are cited separately below.
+- The supplied video frames are low-resolution samples from a 191.45-second recording. The arm and image boundary frequently obscure the working area.
+- Wrist snapshots are available at tool boundaries, but continuous wrist video, contact forces, door-joint measurements, and precise object geometry are absent.
+- Planner descriptions are interpretations. In particular, apparent door lifting and statements about “no contact” need qualification.
+
+## Chronological process and findings
+
+### 1. Initial inspection and task selection
+
+The scene shows a sink and counter, with an open dishwasher and exposed rack on the right. The robot obscures much of the dish-handling area (R0004–R0006, **0–4.05 s**; R0104–R0106, **step 0**). Initial grading reports neither correct placement nor door closure (R0102–R0103).
+
+The Planner inspected the scene, queried a world map, and back-projected selected image points before starting the skill (R0205, R0209–R0212). Those geometric results are not semantic object identifications: valid back-projection does not establish that a selected point belongs to a dish or door.
+
+A historical task-memory file contained a mismatched cup-to-cabinet task (R0208). However, the Planner explicitly selected the current cup-and-bowl dishwasher task, and every recorded skill call used that correct instruction (R0251; R0108–R0199). **There is no evidence that the mismatched memory redirected execution.**
+
+### 2. Cup transfer, then bowl transfer
+
+The video shows a white cup with a reddish interior near the gripper at the counter’s right edge around **4.05 s**. It subsequently appears lower, over the dishwasher rack around **16.1–22.15 s** (R0006, R0012–R0015). The brown bowl remains visible on the counter at **20.15 s**, then appears in the rack area around **30.2–34.25 s** (R0014, R0019–R0021). This supports cup-first, bowl-second loading, although the actual grasp and release instants are partly obscured.
+
+The tool sequence gives complementary evidence:
+
+- **Step 1:** The wrist image shows the cup beside the rack, with the brown bowl still on the counter (R0112). The skill reports `grasped: true`, but also `grasp_contact: false` and no identified grasp object (R0108). Thus, this is not an independently confirmed object-specific grasp.
+- **Step 2:** The wrist image shows the brown bowl close to the gripper among the rack wires (R0119). Feedback now reports contact and a grasp of `dish1` (R0115). The imagery makes a bowl association plausible, but the supplied records do not explicitly define `dish1`.
+- **Step 3:** Feedback reports no current grasp, and the cup and bowl are visible together in the rack (R0122, R0125). Placement checks change from false at step 2 to true at step 3 (R0116, R0123).
+
+This is substantive normal progress. The visual transfer and benchmark placement transition agree. The exact release mechanism and individual dish-check definitions remain unspecified.
+
+### 3. Loading completes, but door closure does not
+
+At **step 3**, `are_dishes_correctly_placed`, `check1`, and `check2` are true, while `is_dishwasher_closed` and overall `success` remain false (R0123–R0124). Despite its name, `all_checks_passed: true` therefore **does not mean the complete task passed**.
+
+The Planner correctly recognized closure as the remaining objective and continued the same full-task skill through **steps 4–7** (R0255–R0259; R0129, R0136, R0143, R0150).
+
+The arm changes position substantially during this phase. In the sampled video, it lowers toward the dishwasher’s outer/front region around **60.45–66.5 s**, followed by further arm and viewpoint changes through approximately **90.65 s** (R0034–R0037, R0049). The dishes remain visible in the rack.
+
+At step 5, the wrist image prominently shows the door panel and black handle (R0140). The Planner interpreted this as the door having lifted toward the gripper (R0257). **That interpretation is not conclusively established:** wrist pose changes can also change the panel’s apparent orientation and proximity. Closure remains false at every recorded boundary, and the open appliance and dishes remain visible at step 7 (R0137, R0144, R0151, R0154).
+
+Thus, the evidence establishes attempted manipulation around the door, but not the extent of any temporary door rotation or a precise moment when closure first became stalled.
+
+### 4. First recovery: upward arm adjustment, then repeated skill execution
+
+After step 7, the Planner acknowledged unsuccessful closure attempts and re-localized what it interpreted as the door panel using wrist-image points (R0259–R0260; R0227–R0228).
+
+At **step 8**, it requested a 0.10 m upward end-effector move. The recorded height increased from approximately 0.830 m to 0.924 m—about **9.5 cm**—but the tool returned `ok: false`, with a final target error of approximately **2.1 cm** (R0149, R0156–R0157).
+
+This distinction matters: **the move produced substantial motion but did not satisfy the tool’s completion criterion**. The Planner’s statement that the gripper moved upward was supported; calling the motion fully successful would not be.
+
+Two further full-task skill calls at **steps 9–10** did not close the door (R0164–R0173). Their endpoint positions returned near the pre-adjustment region, with end-effector heights around 0.80–0.81 m (R0163, R0170). Placement remained valid.
+
+The video independently shows a prolonged low-progress period: from roughly **96.7 s onward**, sampled images largely repeat the same arm/rack arrangement with small variations (R0052–R0078). These seconds cannot be assigned to specific retry calls.
+
+### 5. Second recovery: small base displacement and closer arm staging
+
+The Planner next proposed improving reach through a base adjustment (R0263).
+
+At **step 11**, `move_base` returned `ok: true`, but the measured displacement was only about **9.2 mm** (R0178). The Planner noticed this limited movement (R0264). The command’s `lateral: 0.25` parameter cannot be assumed to mean a requested 25 cm displacement without its API semantics; nevertheless, the actual repositioning was small.
+
+After another wrist back-projection, the Planner requested an end-effector target of `[2.096, -1.453, 0.767]` (R0237–R0239). At **step 12**, the servo stopped approximately **5.5 cm** from that target after 200 steps and returned `ok: false` (R0185). The wrist image shows the arm close to the door/handle assembly, but does not establish contact force, a secure grasp, or unobstructed closing clearance (R0189).
+
+The Planner recognized that the target had not been reached and handed control back to the skill (R0266).
+
+### 6. Final retries and termination
+
+At **steps 13–14**, two more full-task skill calls again failed to close the door (R0192–R0201). The step-13 endpoint moved away from the step-12 staging position, consistent with the Planner’s observation that the skill withdrew from the handle area (R0184, R0191, R0267). This does not prove why it withdrew.
+
+Final wrist imagery still shows an open dishwasher with the cup and bowl in its rack (R0203). The final video sample likewise shows the exposed loaded rack at **191.4 s** (R0099). Final grading preserves successful placement but reports closure false and overall success false (R0200–R0201).
+
+The Planner then recorded and finished the run as `stuck` (R0245–R0248). Those reporting calls are **not a later physical verification stage**.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most supported interpretation: persistent failure to achieve an effective closing interaction
+
+Repeated returns to similar poses, two incomplete arm-positioning commands, and unchanged closure checks are consistent with difficulty establishing or maintaining a useful door-closing interaction (R0157, R0163–R0172, R0185, R0198–R0201).
+
+Several mechanisms remain possible:
+
+- **Reach or approach-geometry limitation:** Supported indirectly by servo target errors and the very small base adjustment. However, the arm did move substantially, so the records do not prove that the door was geometrically unreachable.
+- **Policy repetition or ineffective action selection:** Repeated full-task calls returned toward similar endpoint regions without closure progress. This supports a persistent execution pattern, but internal policy state and action-level reasoning are unavailable.
+- **Collision, rack interference, or unsuitable wrist orientation:** These could explain unsuccessful approach or closure, but there is no force, collision, rack-joint, or door-joint evidence sufficient to select one.
+- **Localization error:** Selected image points could have described the wrong surface or an unsuitable contact location. Back-projection validity alone does not verify the Planner’s “panel” interpretation. No specific localization error is demonstrated.
+
+The evidence does **not** justify blaming dish placement: placement checks stayed true, and no dish loss is visible. Conversely, those checks do not establish that every dish and rack surface had adequate mechanical clearance for closing.
+
+### Tool and grasp indicators require separate interpretation
+
+There were **11 invocations of the same VLA skill**, interspersed with three manual motion commands. Each skill invocation applied 320 action steps and ended with `status: cap` and `ok: true` (R0108–R0150, R0164, R0171, R0192, R0199). These were bounded executions—not eleven successful task completions.
+
+Likewise, later `grasp_contact: false` values do not establish that the robot never pushed or brushed the door. Their scope is not documented as an all-body, all-fixture contact detector. The Planner’s final “no contact” wording is therefore stronger than the available physical evidence (R0245).
+
+Offline `vla_desync` flags appear after manual motions and are false after subsequent skill calls (R0230, R0232, R0236, R0240, R0242). Without their implementation semantics, they do not establish stale perception or a causal synchronization fault.
+
+## Final synthesis
+
+**Loading succeeded by recorded step 3 and remained intact; door closure remained unresolved through step 14.** Continued skill execution, an upward arm adjustment, a small base movement, and closer arm staging did not recover the remaining subgoal.
+
+The narrowly supported lesson is to distinguish **motion achieved, tool completion, grasp detection, placement validity, and actual door closure**. For a future retry, the evidence supports reassessing door/rack geometry and actual contact before repeating unchanged calls. It does not support prescribing a particular push direction, larger force, or specific mechanical repair.

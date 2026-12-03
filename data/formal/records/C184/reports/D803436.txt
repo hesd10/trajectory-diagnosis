@@ -1,0 +1,549 @@
+## Original stage 1
+{
+  "sensory_input": [
+    {
+      "observation": "Seen at video PTS 0–6.55 s and tool_step 0: the robot partly obscures the counter and cabinet. The closer state image shows a dark utensil with a bowl-like end on the counter. A utensil holder, toaster and cooktop provide scene context.",
+      "objects_relations": [
+        "Seen: dark utensil on counter near toaster.",
+        "Seen: robot occludes part of the target area; drawer interior is not exposed in these views.",
+        "Reported: initial all_in_drawer=true, all_not_on_counter=false, forks_close=true, spoons_close=true and success=false."
+      ],
+      "refs": ["R0004", "R0005", "R0006", "R0007", "R0100", "R0101", "R0102", "R0103", "R0104", "R0105", "R0106", "R0220"],
+      "uncertainty": "The initial feedback predicates are not a visual inventory or proof of placement. Frame zero is not guaranteed to be the reset state. The obscured fork cannot be localized visually here."
+    },
+    {
+      "observation": "Recorded localization at stream_lines 92 and 138 returned 20 unlabeled world-map clusters and three valid wrist back-projections, with median [3.3363,-0.4385,0.9341].",
+      "objects_relations": [
+        "Reported: sampled image pixels have returned world coordinates.",
+        "Historical planner interpretation: these wrist samples localize the spoon."
+      ],
+      "refs": ["R0221", "R0222", "R0225", "R0226", "R0272", "R0273"],
+      "uncertainty": "These are recorded tool estimates, not independently available depth or a precise object scene graph. Cluster and sampled-point identities are unresolved."
+    },
+    {
+      "observation": "Seen at video PTS 8.75–19.65 s: an extended drawer becomes visible; a white fork remains on the counter near the toaster. The arm lowers over the drawer and then rises. A dark curved utensil is visible over the drawer surface.",
+      "objects_relations": [
+        "Seen: drawer interior exposed beneath counter.",
+        "Seen: white fork on counter while other utensil shapes occupy drawer.",
+        "Seen: gripper moves toward and away from drawer interior."
+      ],
+      "refs": ["R0008", "R0009", "R0010", "R0011", "R0012", "R0013"],
+      "uncertainty": "The sampled RGB views do not establish the exact opening, grasp or release instants, contact forces, or the identity of every drawer utensil."
+    },
+    {
+      "observation": "At tool_step 1, the close view shows a dark bowl-ended utensil immediately in front of the gripper and a white fork below it in the drawer; another white fork is visible on the counter. At tool_step 2, the dark utensil rests across the drawer's right-image region near a white fork, separated from a blue-gray spoon on the left-image region.",
+      "objects_relations": [
+        "Reported step 1: counter_spoon grasped=true, grasp_contact=true; gripper_far_spoon=false.",
+        "Reported step 2: counter_spoon grasped=false, grasp_contact=false; gripper_far=true.",
+        "Reported spoon_x_distance increases from 0.172 to 0.2046; spoons_close=false at both steps.",
+        "Reported: counter_fork coordinates remain approximately [3.5509,-0.4566]."
+      ],
+      "refs": ["R0107", "R0108", "R0109", "R0110", "R0111", "R0112", "R0113", "R0114", "R0115", "R0116", "R0117", "R0118", "R0119", "R0120"],
+      "uncertainty": "The dark object's association with counter_spoon is supported by feedback and appearance continuity, not definitive visual identification. Image-left/right is not automatically the drawer's task-coordinate convention."
+    },
+    {
+      "observation": "Video PTS 21.85–34.9 s shows the arm largely withdrawn or hovering, with the drawer exposed, a dark utensil near a white utensil in the drawer, and the white counter fork still visible.",
+      "objects_relations": [
+        "Seen: counter fork remains separate from drawer contents.",
+        "Seen: no clear utensil rearrangement across these sampled views."
+      ],
+      "refs": ["R0014", "R0015", "R0016", "R0017", "R0018", "R0019", "R0020"],
+      "uncertainty": "Camera viewpoint changes; unchanged sampled appearances do not establish continuous immobility."
+    },
+    {
+      "observation": "Video PTS 37.1–58.95 s shows an approach toward the counter fork, a white utensil projecting near the gripper during withdrawal, movement over the drawer, and withdrawal leaving two white fork-shaped utensils visible in the drawer.",
+      "objects_relations": [
+        "Seen: gripper approaches the white counter fork.",
+        "Seen: white utensil moves with or immediately beside the gripper toward drawer.",
+        "Seen: additional white fork-shaped utensil is present in drawer after the lowering sequence."
+      ],
+      "refs": ["R0021", "R0022", "R0023", "R0024", "R0025", "R0026", "R0027", "R0028", "R0029", "R0030", "R0031"],
+      "uncertainty": "Transfer is visually supported, but exact grasp/release timing and individual fork identity through occlusion remain unresolved."
+    },
+    {
+      "observation": "At tool_step 3, a white fork fills the close gripper view. At tool_step 4, the drawer views show two white forks, a blue-gray spoon on one side, and the dark curved bowl-ended utensil near one fork on the other side.",
+      "objects_relations": [
+        "Reported step 3: counter_fork grasped=true, grasp_contact=true; all_not_on_counter=true, all_in_drawer=false.",
+        "Reported step 4: counter_fork grasped=false; all_in_drawer=true, all_not_on_counter=true and gripper_far=true.",
+        "Reported fork_x_distance changes from 0.1255 to 0.0681; forks_close changes false to true.",
+        "Reported step 4: spoon_x_distance=0.2112, spoons_close=false."
+      ],
+      "refs": ["R0121", "R0122", "R0123", "R0124", "R0125", "R0126", "R0127", "R0128", "R0129", "R0130", "R0131", "R0132", "R0133", "R0134"],
+      "uncertainty": "Feedback supports fork transfer and its x-distance criterion, not a complete geometric verification of right-side placement."
+    },
+    {
+      "observation": "At tool_steps 5–6 the same four utensil appearances remain visible in the extended drawer. Video PTS 61.1–96.05 s contains viewpoint changes and arm hovering around the drawer without a clearly visible new transfer.",
+      "objects_relations": [
+        "Seen: blue-gray spoon remains separated from dark curved utensil; two white forks remain in drawer.",
+        "Reported steps 5–6: grasp_detected=false and grasped=false.",
+        "Reported: all_in_drawer=true, all_not_on_counter=true, forks_close=true and spoons_close=false; spoon_x_distance approximately 0.212."
+      ],
+      "refs": ["R0032", "R0033", "R0034", "R0035", "R0036", "R0037", "R0038", "R0039", "R0040", "R0041", "R0042", "R0043", "R0044", "R0045", "R0046", "R0047", "R0048", "R0135", "R0136", "R0137", "R0138", "R0139", "R0140", "R0141", "R0142", "R0143", "R0144", "R0145", "R0146", "R0147", "R0148"],
+      "uncertainty": "The video interval is not aligned to these tool steps. Absence of a clear transfer in sampled views does not prove absence of all contact."
+    },
+    {
+      "observation": "At stream_lines 456 and 458, two wrist pixel batches returned median coordinates [3.5928,-0.8416,0.7489] and [3.3277,-0.7506,0.7449]. At tool_steps 7–8, the robot moves from a higher intermediate pose toward the drawer utensils.",
+      "objects_relations": [
+        "Reported step 7: end effector [3.2617,-0.9560,1.1222], move_to ok=true.",
+        "Reported step 8: end effector [3.4800,-0.8514,0.9797], move_to ok=true.",
+        "Seen: utensil arrangement appears preserved in state images.",
+        "Reported: gripper_far changes true to false, specifically gripper_far_spoon=false at step 8."
+      ],
+      "refs": ["R0239", "R0240", "R0241", "R0242", "R0149", "R0150", "R0151", "R0152", "R0153", "R0154", "R0155", "R0156", "R0157", "R0158", "R0159", "R0160", "R0161", "R0162"],
+      "uncertainty": "The planner calls the sampled regions the two spoons, but the samples themselves do not certify object identity or collision-free clearance."
+    },
+    {
+      "observation": "Video PTS 98.2–122.25 s shows another approach over the drawer followed by withdrawal and viewpoint changes. The exposed utensil arrangement remains broadly similar.",
+      "objects_relations": [
+        "Seen: arm approaches then retreats from drawer.",
+        "Seen: white forks and dark utensil remain visible; no clearly carried utensil is established."
+      ],
+      "refs": ["R0049", "R0050", "R0051", "R0052", "R0053", "R0054", "R0055", "R0056", "R0057", "R0058", "R0059", "R0060"],
+      "uncertainty": "Occlusion limits contact and object-motion interpretation; no tool-step alignment is available."
+    },
+    {
+      "observation": "At tool_step 9, the arm is withdrawn and the drawer arrangement remains visible. By tool_step 10 the drawer is less extended, and the counter edge occludes more of its contents.",
+      "objects_relations": [
+        "Reported steps 9–10: no detected grasp.",
+        "Reported: all four utensil y coordinates increase by approximately 0.157 between steps 9 and 10, while pairwise x-distance feedback remains approximately unchanged.",
+        "Seen: drawer remains partly open, not fully closed."
+      ],
+      "refs": ["R0163", "R0164", "R0165", "R0166", "R0167", "R0168", "R0169", "R0170", "R0171", "R0172", "R0173", "R0174", "R0175", "R0176"],
+      "uncertainty": "Shared coordinate changes and images support drawer movement, but do not establish a contact mechanism or exact drawer displacement."
+    },
+    {
+      "observation": "Video PTS 124.4–146.25 s shows repeated lowering toward the drawer/front-edge area and withdrawal; less of the drawer interior is exposed during parts of this sequence. Video PTS 148.4–161.5 s shows a largely stable partly open drawer and hovering arm.",
+      "objects_relations": [
+        "Seen: repeated arm approach/withdrawal cycles.",
+        "Seen: drawer opening becomes visually smaller during the sequence.",
+        "Seen: utensil shapes remain partly visible under the counter edge."
+      ],
+      "refs": ["R0061", "R0062", "R0063", "R0064", "R0065", "R0066", "R0067", "R0068", "R0069", "R0070", "R0071", "R0072", "R0073", "R0074", "R0075", "R0076", "R0077", "R0078"],
+      "uncertainty": "Exact fixture travel and any contact with utensils are unresolved. These visual events are not assigned to specific calls."
+    },
+    {
+      "observation": "At tool_steps 11–13, the partly open drawer contains the separated blue-gray spoon and dark curved utensil, with two white forks partly exposed. A later wrist localization returns median [3.4941,-0.7002,0.7421], followed by an approach move.",
+      "objects_relations": [
+        "Reported steps 11–12: grasp_detected=false and grasped=false; spoon_x_distance=0.212, spoons_close=false.",
+        "Reported step 13: move_to [3.34,-0.87,1.0] ends at [3.3350,-0.8659,1.0013], ok=true.",
+        "Reported: utensil placement predicates remain unchanged through step 13."
+      ],
+      "refs": ["R0177", "R0178", "R0179", "R0180", "R0181", "R0182", "R0183", "R0184", "R0185", "R0186", "R0187", "R0188", "R0189", "R0190", "R0255", "R0256", "R0191", "R0192", "R0193", "R0194", "R0195", "R0196", "R0197"],
+      "uncertainty": "The localized point is called a spoon handle by the planner; RGB and returned point samples do not independently establish exact handle geometry."
+    },
+    {
+      "observation": "At tool_step 14, the gripper is close to the drawer contents. The close image prominently shows two white forks and only part of the dark utensil. The scripted grasp reports an unsuccessful descent.",
+      "objects_relations": [
+        "Reported: scripted_grasp target [3.494,-0.7,0.742], approach_z=0.12, grasp_z_offset=0.005.",
+        "Reported: ok=false, stage=descent, steps=200, final_dist=0.03299, gripper_qpos approximately 0.0398.",
+        "Reported: gripper_far_fork=false and gripper_far_spoon=false; spoon_x_distance=0.2123."
+      ],
+      "refs": ["R0198", "R0199", "R0200", "R0201", "R0202", "R0203", "R0204"],
+      "uncertainty": "No successful fallback grasp is established. The report does not identify why descent ended unsuccessfully."
+    },
+    {
+      "observation": "Video PTS 163.7–174.6 s shows the arm lowered near the drawer with little visible change across several samples. At 176.8–185.5 s it withdraws and reorients. At 187.7–207.35 s it repeatedly approaches and retreats, ending near the partly open drawer.",
+      "objects_relations": [
+        "Seen: low approach, sustained near-drawer posture, withdrawal and renewed approaches.",
+        "Seen: utensils remain partly visible in drawer; no unequivocal new carried object is seen.",
+        "Seen: final view is substantially occluded by arm and counter."
+      ],
+      "refs": ["R0079", "R0080", "R0081", "R0082", "R0083", "R0084", "R0085", "R0086", "R0087", "R0088", "R0089", "R0090", "R0091", "R0092", "R0093", "R0094", "R0095", "R0096", "R0097", "R0098", "R0099"],
+      "uncertainty": "This covers the last supplied video frame, not a verified post-execution settled state. The low-posture interval cannot be equated with the scripted fallback using timing alone."
+    },
+    {
+      "observation": "At tool_steps 15–16, the arm reorients around the partly open drawer. The close views still show the blue-gray spoon separated from the dark curved utensil and white fork portions.",
+      "objects_relations": [
+        "Reported steps 15–16: grasp_contact=false, grasp_detected=false, grasped=false.",
+        "Reported final: all_in_drawer=true, all_not_on_counter=true, forks_close=true, spoons_close=false and gripper_far=true.",
+        "Reported final: fork_x_distance=0.068, spoon_x_distance=0.2123, threshold=0.1, success=false.",
+        "Reported step 16: end effector [3.3446,-0.7252,0.9558], gripper qpos approximately [0.0386,-0.0400]."
+      ],
+      "refs": ["R0205", "R0206", "R0207", "R0208", "R0209", "R0210", "R0211", "R0212", "R0213", "R0214", "R0215", "R0216", "R0217", "R0218", "R0262", "R0264"],
+      "uncertainty": "The distances are reported x-coordinate differences, not measured full 3D spoon spacing. Full final utensil geometry and visual instance identities remain unresolved."
+    },
+    {
+      "observation": "Recorded execution feedback distinguishes bounded policy calls, analytic moves and the fallback. Every rldx_skill/rldx_arm call reports 40 chunks, 320 applied steps, ok=true and status=cap. The arm variant reports base_clip=0.1. Success feedback is false at every supplied tool step.",
+      "objects_relations": [
+        "Reported: policy-call completion/cap does not establish task completion.",
+        "Reported: vla_desync=true initially and after analytic moves/fallback; false after the policy calls.",
+        "Reported: robocasa_terminated=false throughout the supplied raw state results."
+      ],
+      "refs": ["R0228", "R0230", "R0232", "R0234", "R0236", "R0238", "R0244", "R0246", "R0248", "R0250", "R0252", "R0254", "R0258", "R0260", "R0262", "R0264"],
+      "uncertainty": "These execution fields are not direct visual measurements. No physical mechanism is inferred from cap, desynchronization flags or success=false."
+    }
+  ],
+  "events": [
+    {
+      "description": "Visual timeline begins with the arm obscuring the counter; the view shifts and an extended drawer becomes visible.",
+      "native_locator": "video PTS 0–10.9 s; frames 0–218",
+      "refs": ["R0004", "R0005", "R0006", "R0007", "R0008", "R0009"],
+      "uncertainty": "Exact drawer-opening action and its onset are not resolved."
+    },
+    {
+      "description": "Arm lowers over the exposed drawer and withdraws; a dark utensil remains visible near a white drawer utensil while the counter fork remains on the counter.",
+      "native_locator": "video PTS 13.1–19.65 s; frames 262–393",
+      "refs": ["R0010", "R0011", "R0012", "R0013"],
+      "uncertainty": "A precise release boundary is not visible."
+    },
+    {
+      "description": "Arm stays mostly withdrawn while the drawer and counter fork remain visible.",
+      "native_locator": "video PTS 21.85–34.9 s; frames 437–698",
+      "refs": ["R0014", "R0015", "R0016", "R0017", "R0018", "R0019", "R0020"],
+      "uncertainty": "Sampled-state stability only."
+    },
+    {
+      "description": "Arm approaches the counter fork; a white utensil then projects beside the gripper as it moves away from the counter.",
+      "native_locator": "video PTS 37.1–48.0 s; frames 742–960",
+      "refs": ["R0021", "R0022", "R0023", "R0024", "R0025", "R0026"],
+      "uncertainty": "Grasp contact and exact instance identity are not independently resolved."
+    },
+    {
+      "description": "Arm moves over and lowers into the drawer, then withdraws; two white fork-shaped utensils are subsequently visible there.",
+      "native_locator": "video PTS 50.2–58.95 s; frames 1004–1179",
+      "refs": ["R0027", "R0028", "R0029", "R0030", "R0031"],
+      "uncertainty": "Transfer is supported, but exact release timing is unknown."
+    },
+    {
+      "description": "Viewpoint changes and hovering continue around the open drawer without a clearly visible new utensil transfer.",
+      "native_locator": "video PTS 61.1–96.05 s; frames 1222–1921",
+      "refs": ["R0032", "R0033", "R0034", "R0035", "R0036", "R0037", "R0038", "R0039", "R0040", "R0041", "R0042", "R0043", "R0044", "R0045", "R0046", "R0047", "R0048"],
+      "uncertainty": "Occlusions and sampling prevent a continuous contact account."
+    },
+    {
+      "description": "Another approach over the drawer reverses into withdrawal; the visible arrangement remains broadly unchanged.",
+      "native_locator": "video PTS 98.2–122.25 s; frames 1964–2445",
+      "refs": ["R0049", "R0050", "R0051", "R0052", "R0053", "R0054", "R0055", "R0056", "R0057", "R0058", "R0059", "R0060"],
+      "uncertainty": "No call identity is assigned to this visual cycle."
+    },
+    {
+      "description": "Repeated approaches occur near the drawer front; the exposed opening becomes smaller, followed by withdrawal.",
+      "native_locator": "video PTS 124.4–146.25 s; frames 2488–2925",
+      "refs": ["R0061", "R0062", "R0063", "R0064", "R0065", "R0066", "R0067", "R0068", "R0069", "R0070", "R0071"],
+      "uncertainty": "Exact drawer travel and contact mechanism are unknown."
+    },
+    {
+      "description": "Partly open drawer and hovering arm remain broadly stable.",
+      "native_locator": "video PTS 148.4–161.5 s; frames 2968–3230",
+      "refs": ["R0072", "R0073", "R0074", "R0075", "R0076", "R0077", "R0078"],
+      "uncertainty": "Only sampled appearances are summarized."
+    },
+    {
+      "description": "Arm lowers toward the drawer and remains near its contents across several samples.",
+      "native_locator": "video PTS 163.7–174.6 s; frames 3274–3492",
+      "refs": ["R0079", "R0080", "R0081", "R0082", "R0083", "R0084"],
+      "uncertainty": "Cannot identify this interval as a particular tool action."
+    },
+    {
+      "description": "Arm withdraws and rotates away from the low drawer posture.",
+      "native_locator": "video PTS 176.8–185.5 s; frames 3536–3710",
+      "refs": ["R0085", "R0086", "R0087", "R0088", "R0089"],
+      "uncertainty": "No unequivocal payload is visible."
+    },
+    {
+      "description": "Further approaches and retreats continue through the last supplied frame; the drawer remains partly open and partly occluded.",
+      "native_locator": "video PTS 187.7–207.35 s; frames 3754–4147; metadata duration 207.4 s",
+      "refs": ["R0090", "R0091", "R0092", "R0093", "R0094", "R0095", "R0096", "R0097", "R0098", "R0099", "R0002"],
+      "uncertainty": "No later visual state is supplied."
+    },
+    {
+      "description": "Recorded action timeline begins with inspection, a world-map query, reading general manipulation notes and wrist-point localization. Planner states an intention to expose the drawer and begin sorting.",
+      "native_locator": "stream_lines 25–177; tool_step 0; wall time 1795470032973–1795470057016 ms",
+      "refs": ["R0269", "R0270", "R0271", "R0272", "R0273", "R0219", "R0220", "R0221", "R0222", "R0223", "R0224", "R0225", "R0226"],
+      "uncertainty": "The consulted notes are historical policy text, not instructions for this analysis or a fixed episode plan."
+    },
+    {
+      "description": "First full-task rldx_skill delegation runs to its cap. Returned feedback reports counter_spoon held; images show an exposed drawer and the counter fork still on the counter. This reported spoon-first handling differs from the task's requested fork-first order.",
+      "native_locator": "stream_lines 202–215; tool_step 1; call wall time 1795470058171–1795470114860 ms",
+      "refs": ["R0001", "R0274", "R0227", "R0228", "R0108", "R0109", "R0111", "R0112", "R0113"],
+      "uncertainty": "A bounded full-task delegation is not an atomic task-completion claim; within-call action timing is unknown."
+    },
+    {
+      "description": "Planner preserves the same full-task delegation. At its next boundary, counter_spoon is no longer reported held; images show the dark utensil in the drawer separated from the blue-gray spoon, and the fork remains on the counter.",
+      "native_locator": "stream_lines 255–260; tool_step 2",
+      "refs": ["R0275", "R0229", "R0230", "R0115", "R0116", "R0119", "R0120"],
+      "uncertainty": "Release is inferred from the boundary transition and images, not a directly timed contact event."
+    },
+    {
+      "description": "Another full-task continuation returns counter_fork grasped=true. A white fork is visible at the gripper; all_not_on_counter becomes true while forks_close becomes false.",
+      "native_locator": "stream_lines 306–311; tool_step 3",
+      "refs": ["R0276", "R0231", "R0232", "R0122", "R0123", "R0125", "R0126"],
+      "uncertainty": "The predicate change does not imply a failed placement; this boundary reports a held fork."
+    },
+    {
+      "description": "Planner continues for fork placement. Next boundary reports fork released, all_in_drawer=true and forks_close=true; two forks are visible in the drawer, but spoons_close remains false.",
+      "native_locator": "stream_lines 336–340; tool_step 4",
+      "refs": ["R0277", "R0233", "R0234", "R0129", "R0130", "R0133", "R0134"],
+      "uncertainty": "Right-side placement is not independently certified by the x-distance predicate."
+    },
+    {
+      "description": "Planner identifies spoon grouping as the remaining condition and repeats the full-task skill. The call reports no detected grasp; placement and grouping predicates remain unchanged.",
+      "native_locator": "stream_lines 377–382; tool_step 5",
+      "refs": ["R0278", "R0235", "R0236", "R0136", "R0137", "R0140"],
+      "uncertainty": "No detected grasp does not exclude every possible fixture contact."
+    },
+    {
+      "description": "One further identical full-task continuation again reports no detected grasp and no improvement in spoon x-distance.",
+      "native_locator": "stream_lines 412–417; tool_step 6",
+      "refs": ["R0279", "R0237", "R0238", "R0143", "R0144", "R0147"],
+      "uncertainty": "The boundary feedback does not characterize all intermediate motion."
+    },
+    {
+      "description": "Planner switches to recovery preparation: re-localizes purported spoon regions, then moves the open gripper to an intermediate hover target. The move reports success and placement predicates are preserved.",
+      "native_locator": "stream_lines 453–495; tool_step 7; localization results reference step 6",
+      "refs": ["R0280", "R0281", "R0239", "R0240", "R0241", "R0242", "R0243", "R0244", "R0150", "R0151", "R0154"],
+      "uncertainty": "Target identity and free-space clearance remain planner interpretations."
+    },
+    {
+      "description": "Second analytic move advances toward [3.48,-0.85,0.98]. Placement predicates remain true; gripper_far_spoon changes to false.",
+      "native_locator": "stream_lines 526–529; tool_step 8",
+      "refs": ["R0282", "R0245", "R0246", "R0157", "R0158", "R0161"],
+      "uncertainty": "Successful positioning is not successful spoon acquisition."
+    },
+    {
+      "description": "Planner hands the full task to rldx_arm with constrained base motion. At the returned boundary the arm is withdrawn, no grasp is detected, and gripper_far returns true.",
+      "native_locator": "stream_lines 558–563; tool_step 9",
+      "refs": ["R0283", "R0247", "R0248", "R0164", "R0165", "R0167", "R0168"],
+      "uncertainty": "No spoon rearrangement is established."
+    },
+    {
+      "description": "An arm-policy continuation returns with the drawer less extended. Utensil y coordinates shift together while spoon x-distance remains about 0.212.",
+      "native_locator": "stream_lines 592–597; tool_step 10",
+      "refs": ["R0284", "R0249", "R0250", "R0171", "R0172", "R0174", "R0175", "R0176"],
+      "uncertainty": "Fixture movement is supported; its physical contact mechanism is not determined."
+    },
+    {
+      "description": "Planner continues while describing fixture interaction. The next boundary retains a partly open drawer and unchanged grouping, with no detected grasp.",
+      "native_locator": "stream_lines 628–633; tool_step 11",
+      "refs": ["R0285", "R0251", "R0252", "R0178", "R0179", "R0182"],
+      "uncertainty": "Planner wording about interaction is not contact-force evidence."
+    },
+    {
+      "description": "Another arm-policy continuation ends without detected grasp or improved spoon grouping; planner then announces a localized fallback.",
+      "native_locator": "stream_lines 664–704; tool_step 12",
+      "refs": ["R0286", "R0253", "R0254", "R0185", "R0186", "R0189", "R0287"],
+      "uncertainty": "The planner's description of a required continuation is historical text, not an externally established requirement."
+    },
+    {
+      "description": "Wrist samples are interpreted by the planner as the misplaced spoon handle. An approach move to [3.34,-0.87,1.0] succeeds, with no reported change in utensil arrangement.",
+      "native_locator": "stream_lines 707–745; tool_step 13; localization references step 12",
+      "refs": ["R0255", "R0256", "R0288", "R0257", "R0258", "R0192", "R0193", "R0196"],
+      "uncertainty": "Point-to-object identity and exact approach clearance are unresolved."
+    },
+    {
+      "description": "Localized scripted_grasp is attempted at [3.494,-0.7,0.742]. It ends with ok=false at descent after 200 steps; the gripper remains open by reported qpos, and no new held utensil is established.",
+      "native_locator": "stream_lines 773–776; tool_step 14",
+      "refs": ["R0289", "R0259", "R0260", "R0199", "R0200", "R0203"],
+      "uncertainty": "Failure stage is reported; physical cause is unknown."
+    },
+    {
+      "description": "Planner returns control to the arm policy for recovery from the close pose. Returned feedback reports no detected grasp; the arm is withdrawn and gripper_far becomes true again.",
+      "native_locator": "stream_lines 812–817; tool_step 15",
+      "refs": ["R0290", "R0261", "R0262", "R0206", "R0207", "R0209", "R0210"],
+      "uncertainty": "The planner's access-constraint explanation is an unverified hypothesis, not adopted here."
+    },
+    {
+      "description": "Final announced continuation again ends at cap without a detected grasp. Spoon grouping remains false, fork grouping remains true, and success remains false.",
+      "native_locator": "stream_lines 850–855; tool_step 16; call ends at 1795470627417 ms",
+      "refs": ["R0291", "R0263", "R0264", "R0213", "R0214", "R0215", "R0216", "R0217", "R0218"],
+      "uncertainty": "The final tool boundary is not temporally aligned to the final video frame."
+    },
+    {
+      "description": "Planner records unresolved grouping, writes an audit and calls finish with status stuck. The finish result echoes stuck; the final planner-text record is empty.",
+      "native_locator": "stream_lines 920–929; wall time 1795470631900–1795470643255 ms",
+      "refs": ["R0292", "R0265", "R0266", "R0267", "R0268", "R0293"],
+      "uncertainty": "Audit and finish summaries are historical reports, not additional physical observations."
+    }
+  ],
+  "subgoals": [
+    {
+      "id": "G01",
+      "goal": "Drawer interior is exposed so utensil placement can proceed.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0272", "R0273"],
+      "end_observation": "Tool_step 1 images show an extended drawer; the independent video timeline also shows its interior becoming exposed.",
+      "end_refs": ["R0111", "R0113", "R0008", "R0009"],
+      "event_indices": [0, 12, 13],
+      "uncertainty": "Opening extent and action timing are unknown; this was an incremental planner goal, not part of a supplied fixed complete plan."
+    },
+    {
+      "id": "G02",
+      "goal": "The initially handled utensil is transported from the counter and released into the drawer.",
+      "origin": "inferred_boundary",
+      "plan_refs": ["R0227", "R0275", "R0229"],
+      "end_observation": "At step 1 counter_spoon is reported held; at step 2 it is not held, and the dark utensil is visible in the drawer apart from the blue-gray spoon.",
+      "end_refs": ["R0108", "R0115", "R0119"],
+      "event_indices": [1, 2, 13, 14],
+      "uncertainty": "This spoon-first phase is reconstructed from boundaries, not an explicit original spoon-first plan. It differs from the task's requested order, and spoon identity is not visually definitive."
+    },
+    {
+      "id": "G03",
+      "goal": "The counter fork is lifted and held by the gripper.",
+      "origin": "task_derived",
+      "plan_refs": ["R0001"],
+      "end_observation": "Step 3 reports counter_fork grasped=true and shows a white fork at the gripper.",
+      "end_refs": ["R0122", "R0123", "R0125", "R0126"],
+      "event_indices": [3, 15],
+      "uncertainty": "The task requested this before spoon pickup; observed/reportable execution order differs. Exact grasp geometry is unknown."
+    },
+    {
+      "id": "G04",
+      "goal": "The held fork is released on the drawer's right side with the other fork.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0277", "R0233"],
+      "end_observation": "Step 4 shows two white forks in the drawer and reports no held fork, all_in_drawer=true and forks_close=true, with fork_x_distance=0.0681.",
+      "end_refs": ["R0129", "R0130", "R0133", "R0134"],
+      "event_indices": [4, 16],
+      "uncertainty": "The x-distance criterion supports reported grouping, but does not independently verify exact right-side geometry or identify which visible fork was transferred."
+    },
+    {
+      "id": "G05",
+      "goal": "The transferred spoon is on the drawer's left side, grouped with the existing spoon while fork placement is preserved.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0276", "R0278", "R0279"],
+      "end_observation": "Through step 6, the two spoon-associated appearances remain separated; spoons_close=false and spoon_x_distance=0.2117, while placement and fork grouping predicates remain true.",
+      "end_refs": ["R0143", "R0144", "R0147"],
+      "event_indices": [17, 18],
+      "uncertainty": "This desired postcondition is not established. Reported x-distance is not a complete spatial clustering measure."
+    },
+    {
+      "id": "G06",
+      "goal": "The open gripper reaches an above-drawer approach pose near the purported misplaced spoon without changing the utensil arrangement.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0280", "R0281", "R0282"],
+      "end_observation": "Two move_to calls report target proximity; at step 8 the arrangement appears preserved and gripper_far_spoon=false.",
+      "end_refs": ["R0150", "R0151", "R0157", "R0158", "R0161"],
+      "event_indices": [19, 20],
+      "uncertainty": "Reported target attainment does not establish exact free-space clearance or unambiguous spoon-handle alignment."
+    },
+    {
+      "id": "G07",
+      "goal": "The spoon is repositioned into its type cluster using the full-task arm policy with constrained base motion.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0283", "R0284", "R0285", "R0286", "R0247"],
+      "end_observation": "Steps 9–12 report no detected grasp; the drawer becomes less extended, but spoons_close remains false and spoon_x_distance remains approximately 0.212.",
+      "end_refs": ["R0164", "R0171", "R0172", "R0178", "R0185", "R0186", "R0189"],
+      "event_indices": [21, 22, 23, 24],
+      "uncertainty": "These are bounded full-task continuations, not atomic skills each required to finish sorting. No physical cause is inferred from their outcomes."
+    },
+    {
+      "id": "G08",
+      "goal": "The gripper reaches a localized approach pose above the intended spoon handle.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0287", "R0288"],
+      "end_observation": "A wrist point estimate is returned and move_to reaches approximately [3.3350,-0.8659,1.0013]; reported utensil predicates remain unchanged.",
+      "end_refs": ["R0256", "R0192", "R0193", "R0196"],
+      "event_indices": [25],
+      "uncertainty": "The sampled location's identification as the spoon handle is a planner interpretation, not independently verified geometry."
+    },
+    {
+      "id": "G09",
+      "goal": "The intended spoon handle is acquired in a localized fallback grasp.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0289", "R0259"],
+      "end_observation": "The scripted grasp ends unsuccessfully at descent, with reported gripper_qpos approximately 0.0398; successful spoon acquisition is not established.",
+      "end_refs": ["R0199", "R0200", "R0203", "R0260"],
+      "event_indices": [26],
+      "uncertainty": "The unsuccessful stage is known, but its physical cause and exact target/contact geometry are unresolved."
+    },
+    {
+      "id": "G10",
+      "goal": "Recovery from the close pose acquires and repositions the spoon into the intended cluster.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0290", "R0291", "R0261", "R0263"],
+      "end_observation": "The last two arm-policy calls report no detected grasp. Final spoons_close=false, spoon_x_distance=0.2123 and success=false; fork grouping and placement predicates remain true.",
+      "end_refs": ["R0206", "R0207", "R0213", "R0214", "R0215"],
+      "event_indices": [27, 28],
+      "uncertainty": "Recovery goal is not established. The final video motions cannot be assigned to these calls by timing."
+    },
+    {
+      "id": "G11",
+      "goal": "Both counter utensils remain in the drawer, fork on the right and spoon on the left, clustered by type.",
+      "origin": "task_derived",
+      "plan_refs": ["R0001"],
+      "end_observation": "Final feedback reports both placement predicates true and fork grouping true, but spoon grouping false. Final images show a partly open, occluded drawer with separated spoon-associated appearances; finish status is stuck.",
+      "end_refs": ["R0214", "R0215", "R0216", "R0217", "R0218", "R0099", "R0268"],
+      "event_indices": [11, 28, 29],
+      "uncertainty": "This is the task-level expected condition, not an additional original planned action. Exact left/right geometry and full physical satisfaction are not established."
+    }
+  ],
+  "recorded_plan": "No fixed complete pre-execution subgoal plan is supplied. Actual incremental statements/actions were: inspect and localize (R0269–R0273; view/query/read/back-project calls R0219, R0221, R0223, R0225); expose the drawer and begin sorting with the complete task prompt (R0272–R0273, R0227); preserve identical full-task rldx_skill continuity through spoon handling, fork handling and grouping attempts (R0275–R0279; R0229, R0231, R0233, R0235, R0237); re-localize and make two open-gripper approach moves (R0280–R0282; R0239, R0241, R0243, R0245); run the complete task with constrained base motion and continue (R0283–R0286; R0247, R0249, R0251, R0253); localize the purported spoon handle, approach and attempt scripted_grasp (R0287–R0289; R0255, R0257, R0259); return to arm-policy recovery and one final continuation (R0290–R0291; R0261, R0263); save an audit and finish stuck (R0292, R0265, R0267). R0224 is consulted historical general-policy text, not the episode's fixed plan. Planner scene claims and explanations are not treated as ground truth.",
+  "final_state": "At tool_step 16, RGB shows a partly open drawer under the counter, with a blue-gray spoon, portions of white forks and a dark curved utensil partly visible amid occlusion (R0216–R0218). Feedback reports all_in_drawer=true, all_not_on_counter=true, forks_close=true, fork_x_distance=0.068, spoons_close=false, spoon_x_distance=0.2123 against threshold=0.1, and gripper_far=true (R0214). The last policy call reports no detected grasp and status=cap; state success=false (R0213, R0215). The final video frame at PTS 207.35 s shows the arm near the partly open drawer but does not resolve the full arrangement (R0099). The historical finish status is stuck (R0268). These endpoints are not asserted to be simultaneous, and none establishes physical task success.",
+  "limitations": [
+    "Video PTS, ordinal tool_step and stream_line/wall time are separate clocks. R0003 supplies tool/state joins but explicitly no video mapping; visual resemblance is not used to invent alignment.",
+    "R0002 describes a 207.4-second, 20-fps, 256×256 agentview video, but the supplied visual evidence consists of sampled frames and discrete state images. Intermediate contacts, releases and motions cannot be exhaustively reconstructed.",
+    "Continuous depth, audio, contact forces, precise 3D scene geometry, continuous wrist/nav video, high-resolution history and full simulator states are unavailable. Recorded map and back-projection outputs remain reported estimates.",
+    "The two white forks are not uniquely identifiable from appearance throughout occlusion. Association of the dark curved utensil with counter_spoon and the blue-gray spoon with drawer_spoon is supported by records but is not a definitive independent visual identity assignment.",
+    "Image-left/right, task drawer sides and world-coordinate axes are not assumed interchangeable. Reported fork_x_distance and spoon_x_distance are x-coordinate differences, not full Euclidean separation or proof of exact physical clustering.",
+    "Task-progress and success values are tool/benchmark feedback, not direct visual observations. Initial all_in_drawer=true does not override visible counter occupancy or establish an initial completed placement.",
+    "Tool ok=true, status=cap, saved audit and finish completion do not establish physical goal satisfaction. Reported grasp flags and peak_lift fields are not force measurements or independent proof of object lift trajectories.",
+    "Historical planner descriptions, consulted policy text and the final audit are evidence of recorded interpretation and intent only. In particular, the proposed access-constraint explanation in R0290 is unverified; no physical cause is diagnosed.",
+    "Offline video evidence was not necessarily planner-visible. No hidden ground truth, other diagnostic report or original complete subgoal plan is supplied.",
+    "The events retain both native timelines through their last records. Their array order groups the visual timeline before the recorded action timeline and does not imply cross-clock chronology."
+  ]
+}
+
+## Original stage 2
+{"goal_id":"G01","status":"YES","reason":"The supplied observations at tool_step 1 show an extended drawer with its interior exposed, satisfying this subgoal at its recorded end boundary. Independent video observations also show the exposed interior, without establishing clock alignment.","refs":["R0111","R0113","R0008","R0009"],"uncertainty":"Exact opening extent, 3D geometry and opening time remain unknown. Utensil identities are partly unresolved; this finding does not establish successful utensil placement or overall task completion."}
+
+## Original stage 3
+{"goal_id":"G02","status":"YES","reason":"At the inferred tool_step 2 boundary, feedback changes from counter_spoon held to not held, and the supplied visual observation describes the dark utensil resting in the drawer. Together these support transport and release of the initially handled utensil, independently of tool completion or cap status.","refs":["R0108","R0115","R0119"],"uncertainty":"Object continuity supports this conclusion, but definitive spoon identity and the complete transport/release motion are not visually established. Exact geometry and task-coordinate left/right remain unresolved; this does not verify ordering, clustering, or overall task success."}
+
+## Original stage 4
+{"goal_id":"G03","status":"YES","reason":"At the step-3 boundary, tool feedback identifies counter_fork as grasped, reports grasp detection and peak_lift=0.112, and task-progress feedback reports all_not_on_counter=true. The supplied visual description places a white fork at the gripper, supporting the lift-and-hold subgoal independently of the chunk-cap status.","refs":["R0122","R0123","R0125","R0126"],"uncertainty":"Counter-fork identity relies on tool feedback; the visual description alone does not establish its origin. Exact grasp geometry and endpoint lift height remain unresolved. This verdict does not establish execution order, placement, or full-task success."}
+
+## Original stage 5
+{"goal_id":"G04","status":"UNKNOWN","reason":"At tool_step 4, feedback reports grasped=false, all_in_drawer=true and forks_close=true (x-distance 0.0681). The supplied visual description reports two forks in the drawer. These support release and reported grouping, but do not establish placement on the drawer's right side.","refs":["R0129","R0130","R0133","R0134"],"uncertainty":"The transferred fork's visual identity and drawer-relative right-side geometry remain unresolved. The chunk cap establishes neither physical success nor failure."}
+
+## Original stage 6
+{"goal_id":"G05","status":"NO","reason":"At the recorded tool_step 6 boundary, task-progress feedback reports spoons_close=false with spoon_x_distance=0.2117 against threshold 0.1, so the reported spoon-grouping criterion is unmet. It reports all utensils in the drawer and forks_close=true. This judgment uses boundary feedback, not historical planner claims or the execution cap.","refs":["R0144","R0143","R0147"],"uncertainty":"Feedback is not direct visual verification. Spoon identity, drawer-relative left/right placement and full spatial geometry remain unresolved; x-distance alone does not establish complete clustering. The video is not aligned to tool steps. No eventual episode outcome is inferred."}
+
+## Original stage 7
+{
+  "branch": "EXECUTION",
+  "process_summary": "G01–G03 were verified YES; G04 remained UNKNOWN for drawer-relative right-side placement. At step 2, the initially handled utensil was released into the drawer, visually separated from the other spoon-associated object. By step 4, feedback reported all utensils in the drawer and forks grouped, but spoons not grouped. Full-task continuations at steps 5 and 6 reported no detected grasp and did not resolve spoon grouping. G05 is the first verified NO; explanation stops at its step-6 boundary.",
+  "diagnosis": "The reported spoon-grouping criterion remained unmet: spoon_x_distance=0.2117 exceeded the 0.1 threshold. A plausible proximal explanation is that the separated initial placement persisted because subsequent continuations did not effectively reposition the spoon. The evidence does not establish why repositioning was ineffective or identify a physical obstruction, localization error, or grasp failure mechanism.",
+  "claims": [
+    {
+      "statement": "At step 2, the supplied visual observation describes the dark utensil resting in the drawer, separated from the blue-gray spoon.",
+      "strength": "observation",
+      "refs": ["R0119"],
+      "counterevidence": "The visual description does not independently establish definitive utensil identities or drawer-relative sides.",
+      "uncertainty": "Association with counter_spoon is supported by continuity and feedback, not unique visual identification."
+    },
+    {
+      "statement": "At step 4, feedback reported all_in_drawer=true and forks_close=true, while spoons_close=false with spoon_x_distance=0.2112.",
+      "strength": "reported_feedback",
+      "refs": ["R0129", "R0130", "R0133", "R0134"],
+      "counterevidence": "Reported drawer occupancy and fork grouping indicate partial progress, not satisfaction of spoon grouping.",
+      "uncertainty": "These predicates do not verify exact sides or complete spatial clustering."
+    },
+    {
+      "statement": "Steps 5 and 6 reported no detected grasp; at the step-6 boundary, spoon_x_distance=0.2117 remained above threshold 0.1.",
+      "strength": "reported_feedback",
+      "refs": ["R0136", "R0137", "R0140", "R0143", "R0144", "R0147"],
+      "counterevidence": "No detected grasp does not exclude incidental contact or intermediate movement.",
+      "uncertainty": "Boundary feedback does not reconstruct the intervening manipulation."
+    },
+    {
+      "statement": "Persistence of the separated placement, without effective subsequent relocation, plausibly explains the unmet grouping criterion.",
+      "strength": "hypothesis",
+      "refs": ["R0119", "R0130", "R0137", "R0144"],
+      "counterevidence": "The supplied observations do not show the complete correction attempts or independently validate the feedback's object associations.",
+      "uncertainty": "Target selection, localization, access, and manipulation difficulties remain unverified alternatives; no specific physical cause is established."
+    }
+  ],
+  "relevant_native_times": [
+    "tool_step 2; stream_lines 255–260",
+    "tool_step 4; stream_lines 336–340",
+    "tool_step 5; stream_lines 377–382",
+    "tool_step 6; stream_lines 412–417"
+  ],
+  "unresolved": [
+    "Definitive spoon identities and continuous identity of the transferred fork.",
+    "Drawer-relative left/right placement and exact 3D geometry.",
+    "The physical mechanism behind ineffective spoon repositioning.",
+    "Video PTS alignment with tool steps or stream/wall time.",
+    "Eventual task satisfaction beyond the selected boundary."
+  ]
+}

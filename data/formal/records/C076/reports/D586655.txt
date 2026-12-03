@@ -1,0 +1,108 @@
+# C076 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to place a lid on the saucepan already on the stove (R0001). The recorded execution never establishes a successful lid pickup, transport, or placement.
+
+The evidence includes tool-step images and feedback, historical Planner commentary, and sampled frames from a 136.85-second agent-view recording. **Video time and tool steps cannot be aligned exactly**; the recording’s first frame is not guaranteed to be the reset state (R0002–R0003). Continuous wrist imagery, contact forces, and precise object poses are unavailable. Consequently, endpoint observations can establish persistent lack of progress, but cannot exclude every brief contact between observations.
+
+The historical audit and finish message are the Planner’s conclusions, not independent verification (R0238–R0241).
+
+## Chronological process and important findings
+
+### 1. Initial scene: lid accessible to observation, saucepan known through feedback
+
+At tool step 0, benchmark feedback reports `saucepan_on_burner=true`, `lid_on_saucepan=false`, and success false (R0102–R0103). A supplementary image shows a light-colored circular lid with a dark curved handle lying flat inside an upper cabinet compartment, above a countertop appliance (R0106). The saucepan itself is not clearly identifiable in the supplied images.
+
+The main agent view is heavily obstructed by an already-open cabinet door and the robot (R0104; video R0004, 0.0 s). There is no recorded door-opening action, so its opening cannot be attributed to this execution.
+
+The Planner initially claimed that both objects were hidden, then queried a countertop-height map and read historical guidance (R0244–R0245; R0200–R0203). That claim was too broad: the lid was already visible in one delivered step-0 image, although not in the main view. The map query covered heights 0.85–1.10 m, below the subsequently sampled lid region around 1.43–1.45 m; its unlabeled clusters did not establish either task object’s identity (R0200–R0201; R0209, R0217).
+
+### 2. First two VLA calls: approach develops, but pickup does not
+
+The Planner issued the complete task instruction twice through `rldx_skill` at steps 1 and 2 (R0204, R0206). The first call raised the end effector from approximately 1.288 m to 1.494 m; the second ended closer to the shelf, with a close view of the lid and handle (R0100, R0107, R0114; R0112, R0119).
+
+Both individual executions reached their configured cap: 40 chunks, 320 applied action steps, `ok=true`, but no reported grasp/contact and no held object (R0108, R0115). Placement and task success remained false (R0109–R0110, R0116–R0117).
+
+This was genuine approach motion, not successful object manipulation. In particular, `peak_lift=0.211` in the first call does not establish that the lid was lifted: the lid remains visibly on its shelf, and grasp feedback is negative (R0108, R0112).
+
+The Planner recognized the missing grasp and chose one continuation before local correction (R0247–R0248).
+
+### 3. Raised approach correction, followed by withdrawal and another empty closure
+
+After step 2, wrist back-projection returned valid points around `[0.501, −0.234, 1.427]`, which the Planner interpreted as the lid surface (R0208–R0209, R0249). At step 3, `move_to` raised the gripper to a requested approach pose and finished about 8.5 mm from that coordinate (R0122). The lid remained on the shelf (R0126).
+
+Two further full-task VLA calls followed at steps 4 and 5:
+
+- Step 4 ended with the arm withdrawn and the lid still in the cabinet (R0128–R0130; R0133–R0134).
+- Step 5 ended with nearly closed fingers, but no reported grasp/contact; the lid remained separate on its support (R0135–R0137; R0140).
+
+The Planner described the latter as closing short of the handle (R0252). The images and joint positions support an empty closure, but do not establish the exact finger-to-handle miss distance during closing.
+
+Across the video, similar reach-and-withdraw motions recur—for example around 24.5–38.9 s and 40.3–57.6 s—with the cabinet door continuing to obscure the interaction (R0021–R0031, R0032–R0044). These intervals support the repeated-motion pattern, not exact assignments to particular tool calls.
+
+### 4. Closer open-gripper staging also fails to produce acquisition
+
+After step 5, another depth query sampled the presumed handle region around `[0.487, −0.203, 1.452]` (R0216–R0217). The Planner moved the open gripper closer at step 6. The motion reached within approximately 8.6 mm of its requested pose, and the handle appeared near the fingers in the returned image (R0143, R0147).
+
+The next two VLA calls, steps 7 and 8, again reached their action caps without a reported grasp. Step 7 ended nearly closed; step 8 ended open. Both images still showed the lid on the shelf, and neither placement nor success became true (R0150–R0152, R0157–R0159; R0154, R0161).
+
+Thus the analytic staging motions worked as coordinate motions, but the subsequent skills did not convert that positioning into a retained grasp. The failure persisted across materially different end-effector positions, rather than occurring only from the initial pose.
+
+### 5. Scripted fallback completes, but does not retrieve the lid
+
+The Planner then selected a depth-grounded scripted grasp, using a newly sampled target near `[0.472, −0.202, 1.452]` (R0224–R0226; R0256–R0257).
+
+At step 9, `scripted_grasp` returned `ok=true`, a raised end-effector position around 1.558 m, and nearly closed fingers (R0164). It did **not** return affirmative object-grasp evidence. The accompanying image still shows the lid resting on the shelf beneath the arm; after retreat it is clearly visible there again (R0169, R0175–R0176). This supports the Planner’s assessment that the fallback missed, rather than successful retrieval followed by placement (R0258).
+
+The returned elevated pose alone cannot diagnose a vertical targeting error: it could be the scripted routine’s post-grasp lift endpoint. Its internal contact trajectory is not supplied.
+
+### 6. Retreat, minimal base repositioning, and two final unsuccessful calls
+
+At step 10, an open-gripper retreat moved approximately 0.196 m in negative world Y, close to the commanded 0.2 m displacement. `gripper_far` became true, while placement remained false (R0171–R0173).
+
+The Planner then attempted a lateral base adjustment. The command used `lateral=0.2` for 20 steps, but measured base translation was only about 7.4 mm (R0178). The parameter’s distance semantics are unspecified, so this is not evidence of a failed “20 cm move.” It does show that the attempted change of stance was small. The Planner explicitly noticed that the view was mostly unchanged (R0260).
+
+After another depth query, the Planner switched to `rldx_arm` for steps 12 and 13 (R0232–R0237). Each individual call again ran 40 chunks/320 actions, ended capped, and reported no grasp/contact. Their recorded base clipping was 0.1, versus no clip in the earlier full-body calls; neither variant established pickup (R0185, R0192).
+
+The final images show the lid still on the shelf (R0196–R0197). Final grading reports:
+
+- saucepan on burner: **true**
+- lid on saucepan: **false**
+- gripper far: **true**
+- success: **false**  
+  (R0193–R0194)
+
+Late video samples continue to show the same obstructed workspace and recurring arm motion through 136.8 s, without a visible lid transport or placement (R0084–R0099, 115.2–136.8 s). The Planner then stopped as “stuck” (R0240, R0263).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most strongly supported: persistent failure at lid acquisition
+
+Six full-body and two arm-only VLA calls all ended without reported grasp/contact; the scripted fallback also failed to retrieve the lid. Repeated endpoint images independently show the lid on its support. This locates the principal bottleneck **before transport and seating**, not at saucepan alignment.
+
+The negative contact fields are returned summaries, not a continuous force record. Brief touches remain possible, but no sustained, useful pickup is established.
+
+### Possible grasp-geometry or targeting mismatch
+
+If the selected depth points or end-effector reference did not correspond to a suitable finger placement around the curved handle, the repeated empty closures could follow. Back-projection validity confirms numerical depth availability, not correct semantic selection or grasp feasibility (R0209, R0217, R0225).
+
+Counterevidence limits a stronger claim: the target remained visually recognizable, repeated handle samples were broadly consistent, and analytic motions reached their requested coordinates closely. Gross localization failure is therefore not demonstrated. Nor should the approximately 1.427 m surface samples and 1.452 m handle samples be interpreted automatically as lid movement.
+
+### Occlusion may have contributed, but blindness was not universal
+
+The main view was persistently obstructed from the earliest supplied frame, and the robot often blocked another view. That could have limited scene interpretation or approach control. However, several delivered close views clearly exposed the lid and handle (R0119, R0140, R0147, R0161). The evidence does not establish which images drove the VLA or prove that occlusion caused the misses.
+
+Likewise, apparent proximity to cabinet geometry does not prove collision, reach saturation, or mechanical blockage. No contact-force or collision evidence resolves those alternatives.
+
+### Planner recovery was real but ineffective
+
+The Planner did not merely repeat one unchanged action indefinitely: it localized targets, changed approach height and distance, tried a scripted grasp, retreated, adjusted the base, and switched skill variants. Nevertheless, it repeatedly continued capped, non-grasping attempts, sometimes invoking a supposedly “required continuation” (R0251). That is a historical decision rationale, not evidence that continuation was necessary or productive.
+
+Offline raw records mark `vla_desync=true` after analytic motions and false after subsequent VLA calls (for example R0211/R0213 and R0219/R0221). Without its implementation semantics, this field cannot establish a synchronization fault or explain the persistent failure.
+
+## Final synthesis and narrowly supported follow-up
+
+**This execution remained stuck in lid acquisition.** Coordinate-level approach and retreat operations succeeded, but neither the VLA calls nor the scripted fallback produced a verified retained grasp. The saucepan-on-burner prerequisite remained true at every recorded checkpoint; the lid-on-saucepan predicate never became true.
+
+The supported avoidance lesson is to distinguish **motion completion, closed fingers, and action-cap completion from actual object acquisition**. Further retries would need evidence of changed grasp geometry or verified object motion, rather than another nominally successful call. This record does not justify prescribing a particular grasp offset, cabinet maneuver, or base displacement, and contains no later recovery verification.

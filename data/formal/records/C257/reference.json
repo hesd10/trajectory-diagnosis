@@ -1,0 +1,225 @@
+{
+  "case_id": "C257",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot retrieves the mug from the open cabinet and places it upright on the tray before handling the kettle, reversing the requested object order.",
+      "necessary_components": [
+        "The transferred object is the task mug.",
+        "It moves from the cabinet shelf to the tray and remains there after the gripper withdraws.",
+        "Mug placement precedes kettle handling, although the task requested kettle first."
+      ],
+      "auxiliary_evidence": [
+        "The decorated mug is visually trackable across the transfer.",
+        "The obj1 container-contact feedback becomes positive at step 2; the numeric object label is not required."
+      ],
+      "importance": "Establishes the successful transfer and the consequential departure from the requested sequence.",
+      "evidence": [
+        "TASK.json and R0001: requested kettle-first order.",
+        "R0104, R0106, R0111–R0112, R0118–R0120: mug on shelf, transported with gripper, then upright inside the tray.",
+        "R0010–R0018, video frames 269–628: transport, lowering and withdrawal.",
+        "R0234: positive obj1 container contact at step 2."
+      ],
+      "time_scope": "Tool steps 0–2; video observations 0–31.4 seconds. Exact mapping between these clocks is UNKNOWN.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": []
+    },
+    {
+      "event_id": "K02",
+      "dimension": "BOUNDARY",
+      "core_event": "The early mug transport is visible despite negative grasp feedback at the first action endpoint.",
+      "necessary_components": [
+        "At step 1, the mug is visibly outside the cabinet and travelling with the gripper.",
+        "The same endpoint reports no detected or current grasp; this does not negate the visible transfer."
+      ],
+      "auxiliary_evidence": [
+        "R0232 reports grasp_detected=false, grasp_contact=false and grasped=false.",
+        "The specific boolean field names are verification details, not mandatory wording."
+      ],
+      "importance": "Prevents the negative grasp return from being mistaken for evidence that the mug never moved.",
+      "evidence": [
+        "R0111–R0112: mug at the gripper away from its shelf.",
+        "R0010–R0013: successive transport views.",
+        "R0232, stream line 174: negative grasp feedback."
+      ],
+      "time_scope": "Tool step 1 and its stream-line-174 return; transport visible around video 13.45–20.2 seconds. Exact cross-clock mapping is UNKNOWN.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A proven detector defect or a specific physical attachment mechanism.",
+        "No mug transport occurred because grasp feedback was negative."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "After unsuccessful kettle attempts, direct positioning moves recover the gripper from a low, displaced pose to an approach above the kettle before controller execution resumes.",
+      "necessary_components": [
+        "This recovery follows stalled kettle handling after mug placement.",
+        "The gripper is raised and repositioned above the kettle using direct moves.",
+        "Controller execution then resumes from that approach; repositioning alone is not a completed grasp or placement."
+      ],
+      "auxiliary_evidence": [
+        "Fresh depth queries precede the moves.",
+        "Both move_to calls report reaching their targets.",
+        "The logged vla_desync flag becomes true during direct positioning and false after controller resumption; its implementation and causal meaning are not established."
+      ],
+      "importance": "Distinguishes an actual recovery intervention from uninterrupted unsuccessful reaching.",
+      "evidence": [
+        "R0125, R0132–R0133: kettle remains outside the tray and the arm ends low and away.",
+        "R0236–R0238: unsuccessful grasp endpoints with unchanged placement feedback.",
+        "R0240–R0246: localization and successful direct positioning.",
+        "R0139, R0146: gripper moves back above the kettle.",
+        "R0248: controller resumption.",
+        "R0282–R0285: contemporaneous recovery intent, not independent proof of outcome."
+      ],
+      "time_scope": "Tool steps 3–6, followed by controller resumption at step 7; stream lines 256–434. Exact video alignment is UNKNOWN.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The direct moves themselves completed kettle placement.",
+        "The desynchronization flag establishes a particular internal failure mechanism."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "The kettle is subsequently lifted and moved toward the tray, but ends back on the counter just outside the tray rather than being placed on it.",
+      "necessary_components": [
+        "The object is the task kettle, initially on the counter.",
+        "It is lifted and shifted closer to the tray.",
+        "It subsequently separates from the gripper and rests outside the tray, beside its front/right side; this is not successful kettle placement."
+      ],
+      "auxiliary_evidence": [
+        "Step 7 reports a grasp of obj2; step 8 reports no current grasp and no kettle-container contact.",
+        "The light-colored kettle with a black arched handle is visually identifiable.",
+        "Exact lift height and release time are unnecessary."
+      ],
+      "importance": "Preserves the temporary manipulation progress and the placement failure, rather than describing either no movement or successful delivery.",
+      "evidence": [
+        "R0153–R0154: kettle at the gripper.",
+        "R0248 and R0250: grasp-positive endpoint followed by no current grasp and unchanged container-contact feedback.",
+        "R0041–R0047: kettle moves with the hand and then remains outside the tray.",
+        "Original video frames 1640, 1680, 1720, 1760, 1780, 1800, 1820 and 1840: lifting, approach toward tray, partial occlusion and subsequent separation.",
+        "R0160–R0161: kettle on the counter in front of the tray."
+      ],
+      "time_scope": "Tool steps 7–8; visual transition approximately video 82–94.25 seconds, with separation partly occluded around 89–92 seconds. Exact tool/video mapping is UNKNOWN.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A known slip, deliberate release error or specific collision caused the failed placement.",
+        "The kettle was successfully supported by the tray."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "LOCAL",
+      "core_event": "Further failed kettle attempts lead to another lowered approach and an arm-only retry; the arm then shifts to cabinet-door interaction without transferring the kettle.",
+      "necessary_components": [
+        "Further kettle attempts fail after the unsuccessful placement.",
+        "A new direct move lowers the gripper to an approach above the kettle, followed by an arm-only controller variant.",
+        "The subsequent motion shifts toward the cabinet door, whose angle changes, rather than completing a kettle transfer."
+      ],
+      "auxiliary_evidence": [
+        "Fresh depth sampling precedes the second approach.",
+        "The arm-only calls retain the full task prompt and log constrained base motion.",
+        "Placement and cabinet-closure feedback remain unchanged during these calls."
+      ],
+      "importance": "Explains the second recovery strategy and the observable change of interaction target while kettle placement remains unfinished.",
+      "evidence": [
+        "R0167, R0174 and R0252–R0254: further attempts end without securing the kettle.",
+        "R0256–R0258 and R0181: renewed localization and lowered approach.",
+        "R0260–R0262: arm-only calls and unchanged progress.",
+        "R0188, R0195 and video R0069, R0071, R0073, R0075, R0077, R0079: arm moves toward the door and its visible angle changes.",
+        "R0289–R0292: stated recovery intent and recognition of the door interaction."
+      ],
+      "time_scope": "Tool steps 9–13; relevant video observations approximately 100.95–168.3 seconds. Exact mapping is UNKNOWN.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The door interaction proves successful closure.",
+        "A specific hinge obstruction or contact force is established."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "LOCAL",
+      "core_event": "A scripted kettle-grasp fallback fails during descent, and subsequent controller retries withdraw without recovering a kettle grasp.",
+      "necessary_components": [
+        "The fallback is directed at the kettle.",
+        "The scripted attempt reports failure during descent, not a completed grasp.",
+        "After controller execution resumes, the hand withdraws without carrying the kettle; the fallback does not produce a successful recovery."
+      ],
+      "auxiliary_evidence": [
+        "The stated target is the kettle handle, using refreshed depth samples.",
+        "The failed descent ends approximately 0.024 m from its target after 200 steps; these values only verify the failure.",
+        "The wrist endpoint shows the kettle very close to the gripper but does not establish why descent failed."
+      ],
+      "importance": "Identifies the distinct fallback, its failure stage and the unsuccessful continuation, rather than treating the final attempts as an unexplained stop.",
+      "evidence": [
+        "R0293–R0295: fallback target and intended continuation.",
+        "R0264–R0266: sampled target and scripted_grasp return with failure at descent.",
+        "R0202–R0203: kettle-proximal endpoint.",
+        "R0082–R0087: prolonged close posture followed by withdrawal while the kettle remains on the counter.",
+        "R0268–R0270 and R0209, R0216, R0218: subsequent calls end without securing the kettle."
+      ],
+      "time_scope": "Tool steps 14–16; visible close-position stall around video 175–181.75 seconds and withdrawal around 184–186.25 seconds. Exact cross-clock mapping is UNKNOWN.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A proven collision, unreachable pose or particular controller defect caused the descent failure.",
+        "Proximity to the kettle establishes a successful grasp."
+      ]
+    },
+    {
+      "event_id": "K07",
+      "dimension": "MAIN",
+      "core_event": "The execution ends stuck and unsuccessful: the mug remains on the tray, the kettle remains outside it, and cabinet closure is incomplete.",
+      "necessary_components": [
+        "The final arrangement retains the mug on the tray and the kettle on the adjacent counter.",
+        "At least one cabinet door remains visibly open; the requested cabinet closure is incomplete.",
+        "Final task feedback is unsuccessful and the execution explicitly finishes with status stuck."
+      ],
+      "auxiliary_evidence": [
+        "At step 16, obj1_container_contact is true, obj2_container_contact and cab_closed are false.",
+        "The environment's termination flag remains false; the separate finish call ends the execution."
+      ],
+      "importance": "Defines the final partial outcome and distinguishes deliberate stuck termination from task success or a merely unfinished observation window.",
+      "evidence": [
+        "R0218: final alternate view clearly separates the mug inside the tray from the kettle outside.",
+        "R0216 and R0099, video frame 4263: cabinet door remains open.",
+        "R0270, step 16: unsuccessful task feedback and incomplete checks.",
+        "R0273–R0274, stream line 879: explicit finish with status stuck; narrative summary is not used as pixel proof."
+      ],
+      "time_scope": "Final tool step 16 and subsequent finish at stream line 879; last video frame at 213.15 seconds. Exact alignment is UNKNOWN.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "All requested subgoals completed.",
+        "Both doors' precise angles or latch states are established."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json; supplied task, metadata and original record index.",
+    "Original state pixels: R0104–R0106, R0111–R0112, R0118–R0120, R0125–R0126, R0132–R0133, R0139, R0146–R0147, R0153–R0154, R0160–R0161, R0167, R0174, R0181, R0188–R0189, R0195–R0196, R0202–R0203, R0209, R0216, R0218.",
+    "Original video-record pixels: R0004, R0006, R0008, R0010–R0019; every second record R0021–R0041; R0042–R0049; every second record R0051–R0081; R0082–R0099.",
+    "Additional original video frames: 1560, 1600, 1640, 1680, 1720, 1760, 1780, 1800, 1820, 1840.",
+    "Tool-read original records: R0222; every even-numbered record R0232–R0270; R0273–R0274; R0282–R0283, R0285, R0289–R0296."
+  ],
+  "limitations": [
+    "Video was sampled, not inspected frame by frame; occluded contacts and exact release instants remain unresolved.",
+    "Video presentation time, tool steps and stream/wall-clock time have no exact recorded mapping.",
+    "Continuous depth, audio, contact forces, precise scene geometry and a fixed complete original subgoal plan are unavailable.",
+    "Physical causes of failed placement and descent are UNRESOLVED. Logged grasp and desynchronization fields do not establish their implementation or causal mechanism.",
+    "Task identities are grounded in visual tracking and task context; simulation labels are corroborating evidence, not identities inferred from numbering.",
+    "Robot-authored text supports stated intent or termination only where used; physical outcomes were independently checked against pixels and feedback."
+  ],
+  "protocol_issues": [
+    "The supplied index embeds prior-experience memory content in R0220 despite the no-memory review rule. That content was excluded from this reference, and no referenced memory file was opened."
+  ]
+}

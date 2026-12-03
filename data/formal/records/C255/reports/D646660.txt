@@ -1,0 +1,104 @@
+# C255 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to gather **four empty soda cans and cluster them beside the stove** (R0001). The recorded attempt achieved an initial pickup and transport, but no verified placement or collection of the remaining cans.
+
+Evidence consists of tool calls and feedback through step 12, delivered camera snapshots, Planner commentary, and sampled video frames spanning 0–176.7 seconds. **Video seconds and tool steps are not exactly aligned** (R0002–R0003); their sequences are discussed separately. Missing continuous wrist imagery, contact forces, object poses, and controller internals prevent identifying the precise loss mechanism. Historical guidance and Planner summaries are evidence of decision-making, not independent confirmation of physical events.
+
+## Chronological process and important findings
+
+### 1. Initial localization and successful pickup
+
+At step 0, a blue can stands on the small countertop beside the tall appliance cabinet and utensil holder (R0104–R0106). The Planner selected three image pixels for back-projection; the tool returned valid points with median position approximately **(1.011, −2.804, 1.011)** (R0193–R0194). Those coordinates establish sampled surface locations, not semantic identity by themselves.
+
+The Planner then delegated the entire task to `rldx_skill`, rather than issuing separate pickup and destination-placement commands (R0232, R0197).
+
+The video shows the arm descending toward the can around **3.7–7.45 s**, followed by withdrawal with the blue can near the gripper at **9.3–16.75 s** (R0006–R0013). Step-1 imagery also shows the can close to the gripper, away from its original countertop position (R0111–R0113). Correspondingly, the skill reports:
+
+- `grasp_obj: "can1"`
+- `grasp_contact: true`, `grasped: true`
+- `peak_lift: 0.282`
+
+(R0108, step 1).
+
+Together, these support a genuine initial pickup. The assignment of the visible blue can to **can1** comes from tool feedback; the visual appearance alone does not supply that identifier.
+
+### 2. Transport to the sink-side counters, followed by prolonged limited progress
+
+The next skill call moves the base substantially: reported displacement is **3.382**, while can1 remains grasped (R0115, step 2). Delivered images show the carried can and three separate cans around the sink-side L-shaped counter: a blue can beside the sink, another blue can near the window/paper-towel roll, and a red can farther along the return counter (R0118–R0120). These three cannot be assigned individual simulator IDs from the supplied evidence.
+
+The video independently shows this approach at approximately **18.6–29.75 s** (R0014–R0020). Thereafter, repeated viewpoint shifts occur around the same sink and counter area for much of **31.6–104.15 s**, with the arm remaining in a similar carried-object posture and no visible completed placement or second pickup (R0021–R0060).
+
+At tool steps **3–6**, successive calls continue to report can1 grasped. Wrist snapshots corroborate that the blue can remains close to the gripper (R0126, R0133, R0140, R0147). Base movement continues, but none of these endpoints establishes delivery beside the stove (R0122, R0129, R0136, R0143).
+
+This is the first major process anomaly: **successful acquisition and gross transport give way to repeated local repositioning without completing the transport-to-placement transition**. The exact onset of unproductive behavior cannot be fixed from these samples.
+
+The Planner repeatedly chose the identical full-task prompt, citing preservation of the grasp and controller continuity (R0234–R0239). It explicitly acknowledged that no can had yet been placed (R0237). Thus, this was not simply an unnoticed failure flag: the Planner recognized missing placement but continued to prioritize the positive grasp signal.
+
+### 3. Loss of the grasp before any confirmed placement
+
+The clearest trace boundary is **between the endpoints of steps 6 and 7**:
+
+- Step 6: can1 is reported grasped, with contact present (R0143).
+- Step 7: `grasped: false`, `grasp_contact: false`, and gripper position approximately zero, although `grasp_detected: true` and `grasp_obj: "can1"` remain in the result (R0150).
+
+Step-7 images show the blue can **below the gripper assembly**, rather than in the earlier held configuration (R0153–R0154). The Planner noticed both the changed grasp flag and the can below the fingers, but allowed another continuation to “resolve the transfer” (R0240).
+
+In the video, the robot turns away from the sink toward the coffee-maker/knife-block counter around **106–111.6 s**. A blue can is visible low against the robot around **107.9 and 111.6 s**; it is not clearly visible in the following sampled view at **113.45 s** (R0061–R0065). This supports displacement below the previous carrying position, but does **not** establish an exact release instant, floor impact, or final resting place.
+
+The stove becomes clearly visible around **115.3 s** (R0066). At tool step 8, the robot is likewise beside the stove, but feedback reports no grasp and no detected grasp object (R0157, R0160–R0162). A small blue portion remains visible low in the wrist image (R0161). Therefore, “not grasped” should not be conflated with “already far away”: the can may still have been close to the robot or partly occluded.
+
+No evidence establishes a successful countertop placement followed by loss. The supported interpretation is **loss of the carrying grasp before verified placement**.
+
+### 4. No-contact continuations and limited recovery intervention
+
+The Planner allowed two further full-task continuations after the first loss report. Steps **8 and 9** both end without detected grasp or contact, and with no improvement in the placement/cluster predicates (R0157–R0159, R0164–R0166). The robot subsequently faces back toward the original appliance-counter area (R0167–R0169).
+
+The video shows an extended interval beside the stove, approximately **115.3–137.65 s**, without a visible can placement, followed by travel back toward the starting-side counter from approximately **139.5 s onward** (R0066–R0089). These visual phases should not be assigned exact tool boundaries.
+
+After recognizing two no-contact calls, the Planner queried a low-height world map to inspect the floor (R0242, R0215). The output contains floor-level geometric clusters, **not an identified can location** (R0216). Its conclusion that the floor ahead was clear was a Planner interpretation, not a tool-certified collision-free route (R0243).
+
+The sole manual motion command was `move_base(forward=0.2, steps=15)` at step 10. It returned `ok: true`, but actual translation was only approximately **0.0176 m** (R0171). The images before and after are correspondingly similar (R0167–R0169 versus R0174–R0176). The command parameter’s units and control semantics are unspecified, so this cannot be called a failed 20-cm move; nevertheless, it produced only a small viewpoint change.
+
+A subsequent back-projection returned three floor points near **z = 0.0066–0.0069**, again without localizing the missing can (R0219–R0220). Thus, the claimed “re-localized re-stage” localized nearby floor, not the recovery target.
+
+### 5. Final attempts and termination
+
+Two more identical full-task skill calls followed. Step 11 produced substantial base movement back toward the original counter; step 12 produced smaller adjustment. Both ended with an open gripper and no detected grasp/contact (R0178, R0185). The original can’s countertop location appears empty in the final views (R0183, R0190).
+
+The late video likewise shows the robot lingering at that counter through **176.7 s**, without a visible pickup (R0090–R0099). The Planner then recorded the run as unsuccessful and called `finish(status="stuck")` (R0225–R0228, R0247).
+
+That finish response closed the attempt; it was not a subsequent physical verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Controller progress stalled before the grasp was lost
+
+A **navigation or phase-transition difficulty while carrying** is consistent with the lengthy sink-side repositioning and absence of placement. However, the evidence does not establish whether this reflected destination recognition, reachability, collision avoidance, or some other learned-controller behavior. Positive grasp feedback and changing viewpoints are counterevidence to calling the entire interval a motionless deadlock.
+
+The Planner’s repeated continuations plausibly prolonged this phase, but no supplied counterfactual establishes that interrupting earlier would have succeeded.
+
+### The grasp-loss mechanism remains uncertain
+
+A slip during movement, an unsuccessful release/transfer, or interaction with the robot or nearby geometry could each explain the observed change. The can’s lower position and loss of reported contact support separation from the grasp, but there is no force trace or action-level gripper history to distinguish these mechanisms.
+
+The remaining `grasp_detected: true` at step 7 is not proof that the object was still held at the endpoint; it may summarize an earlier event within that call. Nor does disappearance from later views prove a floor drop. The Planner’s “dropped” and “occluded” descriptions exceed what can be localized precisely from the supplied images.
+
+### Tool execution, individual skill results, and task grading differ
+
+There were **11 invocations of the same VLA skill**, each using the unchanged full-task prompt and ending at `status: "cap"` after 40 chunks/320 applied action steps (R0108 through R0185). These are bounded controller executions, not eleven completed subgoals. `ok: true` indicates accepted/completed execution, not successful gathering.
+
+The Planner described the post-adjustment calls as an independent recovery attempt. The trace confirms a manual intervention followed by renewed calls, but does not expose enough controller state to establish the precise meaning of “independent.”
+
+Throughout the recorded endpoints, `success`, `close_to_stove`, and `cluster_ok` remain false. Final feedback also has `on_counter: false` while `on_ctr: true` (R0186–R0187). Those differently named fields should not be treated as interchangeable.
+
+Likewise, nearly unchanged `d_stove ≈ 3.251` and `min_d ≈ 0.8002`, alongside `i: 3`, cannot be assumed to describe the carried can or a completed-can count. Their aggregation/index semantics are absent. They support an unmet grading condition, not a reconstruction of every can’s motion.
+
+Offline `vla_desync` flags appear initially and after manual motion, while skill results report false (R0192, R0218, R0222). Without defined semantics, these flags do not establish desynchronization as the physical cause.
+
+## Final synthesis
+
+The attempt **picked up one blue can, transported it to the sink-side area, spent a prolonged period repositioning without placement, then lost the grasp before verified delivery**. Subsequent no-contact continuations, a small manual viewpoint adjustment, and two renewed skill calls did not recover a can or establish any cluster beside the stove.
+
+The narrowly supported lessons are to distinguish **holding from delivery progress**, reassess repeated capped calls when placement remains absent, and require object-specific localization before treating floor inspection as a targeted recovery. The evidence does not justify a particular grasp-force change, recovery trajectory, or definitive explanation of where the lost can ended up.

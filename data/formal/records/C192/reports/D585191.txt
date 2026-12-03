@@ -1,0 +1,128 @@
+# C192 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **pick up the utensils and place them into the already-open drawer** (R0001).
+
+The initial images show two black-handled, metal-headed utensils on a raised light-colored shelf left of the stove, beside a small bottle. An open drawer projects outward below the brown worktop. The utensils’ exact types are not sufficiently clear to require more specific identification (R0104, R0113; R0004–R0006, **0–2.05 s**).
+
+This diagnosis uses the supplied images, robot states, tool feedback and historical Planner statements. Important limits are:
+
+- Video time, tool steps and wall-clock time **cannot be exactly aligned** (R0002–R0003). Video observations below therefore corroborate broad phases, not exact call boundaries.
+- The video begins after reset, so it does not establish how the initial pose arose (R0002).
+- Continuous depth, contact forces, complete object trajectories and continuous wrist/navigation video are unavailable. Apparent proximity cannot establish collision.
+- Planner explanations are interpretations, not ground truth. Offline raw fields are not automatically evidence of what the Planner knew.
+
+## Chronological process and important findings
+
+### 1. Initial localization led to an unsuccessful direct approach
+
+The Planner identified the utensils above the drawer and decided to approach because the farther utensil was reportedly beyond reach (R0216–R0217). Back-projection returned two elevated point groups around **z = 1.42–1.45**, and a lower group around **z = 0.745**, broadly consistent with the visible separation between the utensil shelf and drawer interior. These are sampled surface coordinates, not verified object poses or a navigability model (R0172–R0177).
+
+At **step 1**, the Planner commanded navigation to **[0.034, −2.376]**, using approximately the horizontal coordinates of the first elevated sample group. The tool applied 300 steps but reported:
+
+- `ok: false`, `stuck: true`;
+- final distance **1.059**, outside the **0.65** tolerance;
+- reported movement only **0.115** (R0108, R0178–R0179).
+
+Thus the first approach did not reach its requested staging region. The returned images still show the utensils on the shelf and the drawer open, with no pickup (R0111–R0113).
+
+The early video similarly shows a small viewpoint adjustment followed by a long near-static interval, approximately **2–16 s**, with the targets unchanged and the arm near the stove rather than at either utensil (R0006–R0020). This is consistent with stalled approach behavior, but its exact correspondence to step 1 is unknown.
+
+### 2. Two full-task VLA executions produced no grasp; the second substantially displaced the base
+
+After describing the approach as blocked near the stove and drawer, the Planner refreshed geometric samples and delegated repositioning and manipulation to the full-task skill (R0218–R0219). A floor-height map query returned **no clusters**; that result does not establish that the surrounding floor was absent or impassable (R0186–R0187).
+
+The same skill and unchanged task prompt were invoked twice:
+
+| Execution | Returned behavior | Manipulation evidence |
+|---|---|---|
+| **Step 2** | 40 chunks × 8 actions; `status: cap`; base drift **0.367** | No reported grasp contact, detected grasp or held object; `peak_lift: 0.003` |
+| **Step 3** | Same action limit; `status: cap`; base drift **2.298** | Again no reported grasp contact or held object; `peak_lift: 0.002` |
+
+Sources: R0115, R0122.
+
+Both calls returned `ok: true`, but this signified execution without a reported tool error—not successful picking or placement. Both reached the configured cap of **320 applied actions**.
+
+After the first call, the Planner explicitly recognized the lack of grasp contact and chose another execution, describing it as preserving skill history (R0221). The second call moved the base from approximately **[1.273, −1.715]** to **[1.200, −4.012]**, while its returned images faced a wooden wall and the side of a tall fixture rather than the target shelf (R0114, R0121, R0125–R0127).
+
+The video independently shows:
+
+- **17–41 s:** gradual viewpoint retreat/reorientation and arm adjustments, without visible utensil acquisition; the utensils remain on the shelf and the drawer remains open while visible (R0021–R0044).
+- **42–47 s:** a larger sweep away from the work area toward the wooden wall/corner; the targets leave view (R0045–R0050).
+
+These observations support loss of useful task positioning, not successful transport. The Planner subsequently acknowledged that two calls had made no contact and moved the robot away from the drawer (R0222).
+
+### 3. Recovery achieved a waypoint, but not restored access
+
+The Planner next attempted to regain the work area using floor-derived navigation.
+
+A floor-height map query returned 19 clusters. The next navigation target, **[0.589, −3.412]**, closely matched one cluster center (R0192–R0194). At **step 4**, navigation genuinely met its stated geometric criterion: it moved approximately **0.542** and finished **0.318** from the target, within the **0.35** tolerance (R0129).
+
+This was a limited recovery success. It did **not** restore the target view or a demonstrated manipulation pose: the returned images were dominated by the tall fixture’s side panel (R0132–R0134). The Planner recognized this and requested a small turn at **step 5**. That command completed with orientation change and roughly **0.053** net horizontal displacement, but the panel still obscured much of the view (R0136, R0139–R0141, R0224).
+
+The Planner then sampled a visible floor strip and navigated toward **[1.36, −1.959]** (R0198–R0200, R0225–R0226). At **step 6**, this attempt again exhausted 300 steps and returned `stuck: true`:
+
+- movement approximately **0.096**;
+- remaining distance **1.707**, versus a **0.3** tolerance (R0143).
+
+A subsequent **step 7** lateral command returned `ok: true`, yet changed the base position by only about **0.003** overall (R0150). This is a particularly clear example of **successful command execution without successful physical clearance**. The Planner noticed the negligible displacement (R0229).
+
+In the video, the tall side panel enters the foreground around **48–50 s**, followed by a prolonged nearly fixed viewpoint through roughly **67 s**, with the task area out of view (R0051–R0070). This supports persistent local confinement or ineffective motion, without proving which robot component contacted which fixture.
+
+### 4. Two further VLA executions changed the gripper and arm, but did not recover the task
+
+Despite the unsuccessful clearance move, the Planner invoked the same full-task skill again at **steps 8 and 9**. It called the first a fresh recovery attempt and the second a continuation (R0229–R0230). Those descriptions do not independently establish the controller’s internal history behavior.
+
+Each execution again applied **320 actions**, reached `status: cap`, and returned `ok: true`. Neither reported grasp contact, a detected grasp or a held object. Base drift was small: **0.067** and **0.038**, respectively (R0157, R0164).
+
+There were real robot state changes:
+
+- The gripper changed from an open configuration near **0.04** to nearly closed near **0.001** by step 8.
+- Between steps 8 and 9, end-effector height fell from approximately **1.194** to **0.857**, while the base moved little (R0149, R0156, R0163).
+
+These changes do not establish a grasp. With `grasp_obj: null` and all grasp indicators false, the evidence supports gripper closure without detected utensil acquisition.
+
+The late video shows modest arm changes beside the panel, followed by more substantial lowering/folding around **94–97.4 s**. No utensil is visibly carried and no drawer placement is visible (R0071–R0099). The final state images likewise show the arm beside the fixture, not completing a transfer (R0167–R0169).
+
+### 5. The Planner stopped with persistent failure
+
+Every recorded task-progress state, **steps 0–9**, reports `utensil_in_drawer: false` and `gripper_far: true`; every recorded success value is false. The final pair is R0165–R0166.
+
+The Planner saved a summary and finished with status **`stuck`** (R0210–R0213, R0231). Those administrative completions are not additional physical verification. The record ends without a demonstrated pickup, transport or placement.
+
+## Explanations, competing evidence and unresolved issues
+
+### Access and positioning failure are better supported than a fine-grasp failure
+
+The repeated navigation stalls, loss of target visibility and absence of detected grasp contact suggest that the robot never established a useful acquisition pose. This is not a documented case of successfully grasping an object and then dropping or misplacing it (R0108, R0143, R0150, R0115–R0164).
+
+**Conditional explanation:** fixture geometry may have obstructed the base or arm. The nearby panel and negligible displacement support that possibility. However, controller limitations, route selection, orientation or motion-command interpretation could also produce little movement. Contact forces and collision identities are unavailable. “Caught by the cabinet” remains the Planner’s plausible interpretation, not a proven mechanism.
+
+### A visible floor point was not evidence of a traversable route
+
+The recovery targets were grounded in depth samples, but a floor sample identifies a surface point—not clearance for the complete robot along a path. The step-4 waypoint was reached while the target view remained blocked; the next floor-grounded approach stalled (R0193–R0201).
+
+Likewise, the initial navigation target reused an elevated target’s horizontal coordinates. If that location lay within a fixture footprint, it could have been unsuitable for base approach. The supplied evidence does not establish that footprint, so this remains conditional rather than a confirmed planning defect.
+
+### Large VLA motion did not constitute task progress
+
+The second skill execution caused the largest base displacement and ended facing away from the target area. It could have been an attempted route around obstacles, an ineffective policy response or some other controller behavior. Its internal intention is unknown. What is established is that the displacement did not culminate in detected acquisition or placement (R0121–R0124, R0125–R0127).
+
+Conversely, the successful step-4 navigation and late arm motion show that the robot was **not globally frozen throughout the episode**.
+
+### Synchronization and perception are unresolved, not established root causes
+
+Offline raw records show `vla_desync: true` before/after external navigation operations and `false` after skill calls (for example, R0171, R0179, R0189, R0195, R0207). Without the field’s operational definition or controller history, this does not prove stale observations caused failure.
+
+The broad utensil/drawer identification is visually plausible, but valid back-projections do not certify grasp-point accuracy or reachability. Because no close acquisition interaction was demonstrated, the record cannot isolate a fine perception or grasp-planning error.
+
+## Final synthesis
+
+The supported trajectory is:
+
+**initial approach stall → two capped skill executions without grasp, including substantial relocation away → partial waypoint recovery without restored access → another navigation stall and ineffective lateral clearance → two more capped, contact-free skill executions → stop as stuck.**
+
+The failure developed primarily around **access, positioning and unsuccessful recovery**, before any verified object transfer. The drawer was already open; no drawer-opening operation was needed or demonstrated.
+
+Narrowly supported avoidance measures are to distinguish floor visibility from full-robot traversability, verify that a reached waypoint restores task access, and assess retries using actual displacement, target visibility and grasp evidence—not `ok: true` alone. This record does not support prescribing a specific escape direction or grasp pose.

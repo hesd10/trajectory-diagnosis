@@ -1,0 +1,99 @@
+# C265 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **move the jam onto the digital scale for weighing and close the cabinet** (R0001). The recorded outcome was partial completion: the jam reached the scale, but remained non-upright, and the cabinet remained incompletely closed.
+
+This diagnosis uses only the supplied frames, tool records, state feedback, and historical Planner statements. Video seconds and tool steps have **no established exact correspondence** (R0002–R0003); they are therefore described separately. The 256×256 views, intermittent occlusion, and missing continuous wrist imagery, contact forces, and detailed object geometry limit conclusions about grasp quality, contact, and collision mechanisms. No readable weight measurement or independent later verification is supplied.
+
+## Chronological process and important findings
+
+### 1. Inspection and localization
+
+At video **0–2.7 s**, a small red-lidded container—the task’s jam target—is visible on the open upper cabinet shelf, beside a separate blue carton. The digital scale is on the counter below, in front of and to the left of a tall gray/beige appliance (R0004–R0006). The step-0 images provide clearer views of these relations (R0104–R0106).
+
+Initial feedback reports:
+- Jam upright, but not on the scale.
+- Gripper far from the object.
+- Cabinet not closed; overall success false (R0102–R0103).
+
+The Planner inspected the scene and requested three pixel-back-projection batches before selecting the arm skill (R0170–R0177, R0204–R0205). All sampled pixels returned valid coordinates. These are successful geometric queries, **not independent confirmation that each point belongs to the intended object**. The task prompt, rather than those coordinates, was passed to the subsequent learned skill (R0178).
+
+### 2. Transfer succeeds spatially, but placement orientation fails
+
+In the video, the arm reaches toward the jam around **2.7–6.8 s**, then moves down toward the counter. The red-lidded container leaves its shelf location while the blue carton remains behind (R0006–R0011). By approximately **10.85–13.6 s**, the jam is being lowered onto the scale (R0012–R0014).
+
+At **14.95–17.65 s**, the container is visibly tipped rather than standing in its original upright orientation. The hand then withdraws, leaving it on the platform (R0015–R0018). Occlusion during lowering prevents identifying the exact first tipping instant or whether it began before or after release.
+
+The **first individual `rldx_arm` execution**, ending at tool step 1, encapsulated this transfer:
+- `grasp_detected=true`, identifying the generic object `"obj"`.
+- At return, `grasped=false` and `grasp_contact=false`.
+- `ok=true`, but `status="cap"` after 40 chunks/320 applied steps (R0108).
+
+Those fields do not establish continuous grasp stability. Nevertheless, the visual relocation and task predicate support a real transfer: `packaged_food_on_digital_scale` became true while `obj_upright` became false. The gripper was still classified as near the object, and the cabinet remained open (R0109; R0111–R0113).
+
+The Planner explicitly recognized the tilted placement and continued the full-task skill because it had made progress (R0207). Thus, the remaining orientation problem was acknowledged, not merely discovered offline.
+
+### 3. Withdrawal and partial cabinet closure
+
+At tool step 2, the gripper became far from the jam, while the jam stayed on the scale and non-upright (R0116). The second arm call again exhausted its cap without task success (R0115–R0117).
+
+In the video, the hand moves largely outside the agent view around **20.4–46.2 s**. The jam remains in essentially the same tipped position (R0019–R0038). This is not enough to diagnose a robot freeze: the end effector is mostly out of frame, and endpoint states show substantial arm displacement.
+
+The right cabinet door visibly swings inward around **47.55–54.35 s**, reaching an apparently closed position by roughly **55.7 s** (R0039–R0045). Independently, step-3 images show the door still angled outward, while step-4 images show it covering the right cabinet opening (R0125–R0127; R0132–R0134). These observations support the Planner’s account of partial cabinet progress (R0209–R0210), although no separate right-door closure predicate is provided.
+
+The whole-cabinet check remained false throughout steps 3–4, as did the upright check (R0123, R0130). Closing one door therefore did not complete the cabinet requirement.
+
+### 4. Continued arm motion does not resolve the remaining conditions
+
+From approximately **57.1–70.65 s**, the arm sweeps leftward across the foreground and toward the remaining open side of the cabinet (R0046–R0056). Later frames show repeated wrist-position and orientation changes, but no visible completion of that door’s closure or correction of the jam (R0057–R0075, **72–96.5 s**).
+
+The Planner interpreted the motion as a left-door approach and intended push, issuing further unchanged full-task arm calls (R0210–R0211). That is an interpretation of the skill’s activity—not proof of effective door contact.
+
+Steps 5 and 6 retained exactly the same task predicates: jam on scale, gripper far, jam not upright, cabinet not closed (R0137, R0144). Both calls returned `ok=true` with `status="cap"` (R0136, R0143). The process had therefore reached a **task-progress plateau despite continuing arm motion**.
+
+### 5. Explicit repositioning and broader skill calls fail to recover
+
+After step 6, the Planner acknowledged unchanged checks and attempted recovery:
+1. Re-localize pixels believed to represent the left door.
+2. Retract and raise the hand.
+3. Switch from `rldx_arm` to `rldx_skill`, described by the Planner as a full-body attempt (R0190–R0194, R0212–R0214).
+
+The step-7 `move_to` genuinely reached its commanded endpoint: final distance was approximately **0.0077 m**. Relative to step 6, the end effector moved about 0.10 m in negative world x and 0.15 m upward (R0142, R0149–R0150). This supports successful repositioning, but not the stronger claim that the entire path was collision-free. Task predicates did not improve (R0151).
+
+Two subsequent `rldx_skill` calls again ran 320 steps each and ended at their caps (R0157, R0164). Although `base_clip` changed from 0.1 to null, reported base drift was only 0.001 m per call; there is no evidence of a substantial stance adjustment.
+
+Late video frames show continued hand motion near the counter and cabinet, followed by little visible scene change. The tipped jam remains on the scale and the left cabinet opening remains exposed through **129.1 s** (R0076–R0099, particularly R0087–R0099).
+
+At step 9, the predicates were still unchanged and success remained false (R0165–R0166). The Planner recorded and finished the run as **stuck**, rather than claiming completion (R0198–R0201, R0216). Those final summaries are contemporaneous reports, not another verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Placement failure: orientation, not failure to reach the target
+
+The strongest supported diagnosis is that the transfer achieved the destination relation but failed to preserve or establish an upright resting pose.
+
+**Possible mechanisms**, if supported by additional contact evidence, would include rotation during transport, a tilted release, or tipping during contact with the platform. The supplied views cannot distinguish them. The observed transfer and initial grasp detection argue against “never acquired the jam,” while the absence of a grasp at return is compatible with ordinary release and does not itself prove a drop (R0108–R0109; R0012–R0018).
+
+### Cabinet failure: ineffective remaining-door manipulation
+
+The right door visibly moved toward closure, so the skill was not wholly incapable of cabinet manipulation. However, later movements did not close the remaining opening.
+
+A poor approach pose, ineffective contact direction, reach limitation, or learned-policy stall **could** explain the plateau. None is established: force data and door-joint trajectories are absent. The nearby appliance may have constrained space, but visibility of an obstacle does not prove that a collision caused failure.
+
+The recovery changed the hand pose and available skill mode without changing either unmet condition. This weakens an explanation based solely on one fixed hand pose, but does not rule out broader geometric or control limitations.
+
+### Planner, tool, skill, and grading are distinct
+
+- **Planner:** repeatedly continued the same full-task prompt, then explicitly repositioned and changed skill mode. No separate jam-righting command was issued despite recognition of the tilt.
+- **Learned skill:** generated the detailed transfer and cabinet motions within capped calls; these were not individually specified Planner actions.
+- **Tools:** completed their calls successfully at the interface level. `ok=true` did not imply the task was complete.
+- **Task grading:** consistently retained two unmet conditions after the transfer—uprightness and whole-cabinet closure—and never reported success.
+
+The offline `vla_desync` flags were true initially and after direct repositioning, but false after learned-skill calls (R0171, R0179, R0193, R0195, R0197). Their semantics are unspecified; they do not establish a synchronization fault as the cause.
+
+## Final synthesis
+
+The trajectory shows **successful jam relocation, a persistently tipped placement, successful-looking closure of one cabinet door, and ineffective attempts on the remaining door**. Repositioning succeeded locally, but the two subsequent skill calls did not recover task progress.
+
+The narrowly supported lesson is to assess destination, uprightness, gripper clearance, and cabinet closure separately rather than treating transfer or tool completion as task success. After repeated unchanged checks, a recovery directed at the specific unmet condition would be more diagnostic than another unchanged full-task call. The evidence does not justify prescribing a particular grasp, push direction, or collision remedy.

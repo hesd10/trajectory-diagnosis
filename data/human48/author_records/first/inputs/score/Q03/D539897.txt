@@ -1,0 +1,104 @@
+# Q03 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **securely place the lid on the blender**, not merely move it above the opening (R0001).
+
+The supplied evidence includes sampled video frames, tool-step images and robot states, tool results, and historical Planner commentary. Video seconds and tool steps have **no established exact correspondence**; they are reported separately below (R0002–R0003). The video’s first frame is not guaranteed to be the reset state.
+
+The dark upright appliance is the blender; the separate dark, approximately square piece is identifiable as its lid from the manipulation sequence and close-up images. The countertop supports both, with a potted plant to the right. Occlusion, low image resolution, and missing contact-force and continuous depth data limit conclusions about grasp security, rim alignment, and release mechanics. Planner statements are interpretations, not independent physical verification.
+
+## Chronological process and important findings
+
+### 1. Inspection and selection of the full-body skill
+
+At tool step 0, the blender is open, while the robot partly obscures the adjacent countertop (R0104–R0106). In the early video samples, the arm moves toward the right-hand counter area; the separate lid becomes visible there around **6.85–13.7 seconds** (R0009–R0014).
+
+The Planner inspected the scene, read a prior seed-0 success summary and three-command recipe, and requested back-projection of pixels it associated with the blender opening (R0177–R0184, R0215–R0217). That prior success concerned another recorded attempt, not this run. The current sequence did not simply replay its arm-only → manual move → full-body ordering.
+
+The Planner chose a full-body skill because it considered the blender near the arm’s reach limit and the lid obscured (R0218). This establishes the **decision rationale**, not a verified reachability constraint. The initial back-projection returned valid coordinates, but numerical validity does not establish that the selected pixels represented the intended opening (R0184).
+
+### 2. Initial acquisition and transport: genuine partial progress
+
+The video shows the lid rising with the gripper around **15.05–16.45 seconds**, then being transported toward the blender around **17.8–19.2 seconds** (R0015–R0018). This is substantive progress: the lid leaves its separate counter location and reaches the opening region.
+
+At tool step 1, the images also support the lid being held near the gripper, away from the blender (R0111–R0113). The first `rldx_skill` invocation reports:
+
+- `grasp_detected: true`, `grasped: true`, and `held_apart: true`;
+- but `grasp_contact: false` and `grasp_obj: null`;
+- `ok: true`, with termination at `status: "cap"` after 320 applied action steps (R0108).
+
+Thus, visual evidence supports acquisition, but the feedback does **not** establish an object-identified, contact-confirmed secure grasp. Task success remained false (R0110). The Planner elected to continue the same full-task prompt to complete placement (R0220).
+
+### 3. Placement-region stall, followed by the lid returning to the counter
+
+Around **19.2–24.65 seconds**, the lid/gripper assembly reaches the top of the blender. Subsequent samples through approximately **60.3 seconds** show a prolonged near-static configuration there, with small arm changes but no clearly established completed seating and withdrawal (R0018–R0048).
+
+Tool steps 2 and 3 similarly show the lid at the opening region, including close-up views of its upper surface (R0118–R0127). Both calls report no detected grasp and false task success (R0115–R0124). Between those endpoints, the end-effector position changes by only about one centimetre, and step 3 reports `peak_lift: 0.005` (R0114, R0121–R0122). These observations support **stalled progress**, although endpoint data do not reveal every intervening action.
+
+The Planner interpreted step 2 as the lid appearing over the opening, then recognized little visible change after step 3. It nevertheless requested another full-body call before adjusting the approach (R0221–R0222).
+
+By **61.65 seconds**, the lid is visibly separate from the opening, beside the blender base on the countertop; it remains there as the arm withdraws (R0049–R0051, 61.65–64.4 seconds). Tool-step-4 views independently show the lid beside the base and the blender open (R0132–R0134). The corresponding skill result reports an open gripper, no detected grasp, and false success (R0129–R0131).
+
+**The supported transition is unsuccessful placement followed by the lid being back on the counter.** The evidence does not resolve whether it slipped, was released while misaligned, or was displaced during subsequent motion. Nor does it establish precisely when any secure grip was lost.
+
+### 4. First recovery: successful arm repositioning, unsuccessful reacquisition
+
+After recognizing the lid on the counter, the Planner localized visible surfaces and selected a fresh approach (R0193–R0196, R0223–R0224).
+
+At step 5, it commanded `move_delta [-0.1, -0.05, 0.15]`. The arm reached the requested displacement within a reported final distance of about **5.3 mm**; images show the gripper raised while the lid remains beside the blender (R0136, R0139–R0141). This was a successful **repositioning operation**, not a successful lid manipulation.
+
+Two further full-body skill invocations followed at steps 6 and 7. Both exhausted their 320-action-step caps without a detected grasp or task success (R0143–R0152). Video samples around **69.85–90.4 seconds** show repeated approaches and retreats near the lid. The lid changes orientation—appearing more edge-on around 79.45–89.05 seconds—and ends nearer the counter’s front edge (R0055–R0070). This is consistent with disturbance during attempted acquisition, but exact contact mechanics are not visible.
+
+A notable additional change occurs at step 7: reported base drift rises to **0.126 m**, compared with roughly 0–0.004 m in preceding full-body calls. Recorded base position corroborates the displacement (R0142, R0149–R0150). A viewpoint change is also visible around **94.55–95.9 seconds**, without proving an exact step correspondence (R0073–R0074).
+
+### 5. Second recovery: refined approach and arm-only execution
+
+The Planner then used wrist-camera back-projection to refine the lid location. The returned median was approximately **(0.6363, −2.4094, 0.9457)** (R0203–R0204). It selected a target 25 cm above that location and switched to arm-only execution to keep the base steady (R0227–R0229).
+
+At step 8, `move_to [0.636, -2.409, 1.196]` reached its target within approximately **0.69 mm**, with the gripper open (R0157). Again, this confirms positional execution, not correct finger alignment or graspability.
+
+The two subsequent `rldx_arm` calls, steps 9 and 10, each reported:
+
+- `base_clip: 0.1` and only about 0.001 m base drift;
+- no detected grasp;
+- cap termination after 320 action steps;
+- false task success (R0164–R0173).
+
+Later video samples show additional low approaches, withdrawals, and wrist reorientation, but no renewed transport of the lid to the opening (R0076–R0099, **98.65–130.15 seconds**). Final tool-step views show the blender still open and the lid remaining separately at the front of the counter, partly obscured in some views (R0174–R0176).
+
+The Planner ended the run as `stuck` after **eight VLA calls and two manual movements** (R0211–R0214, R0231). This is consistent with the observed persistent failure, but the written summary and `finish` result are not a separate verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Placement did not become secure
+
+A **misaligned or unstable lid–rim relationship** is a plausible explanation for the prolonged top-of-blender stall and eventual separate lid position. Counterevidence to a simple “never reached the target” account is the visible transport and sustained position at the opening region (R0017–R0048).
+
+However, the evidence cannot distinguish geometric misalignment from inadequate retention, an unsuccessful release, or interference during withdrawal. Apparent overlap in these views is not proof of seating.
+
+### Later failure centred on reacquiring the lid
+
+After the lid returned to the counter, repeated approaches changed its pose without producing a sustained grasp or successful transfer. The images and repeated no-grasp feedback support a **persistent reacquisition problem**, rather than merely a final seating problem (R0132–R0176).
+
+If the lid’s low profile, changing orientation, or edge location reduced finger access, that could explain the difficulty. Those mechanisms remain conditional: there are no contact measurements or sufficiently detailed finger–lid geometry to isolate one.
+
+### Base motion may have complicated recovery, but was not the original cause
+
+The step-7 displacement could have changed reach and approach geometry. Yet the placement stall and unsuccessful acquisition attempts already existed before it. Furthermore, switching to arm-only execution substantially reduced base drift without restoring success (R0150, R0164, R0171). Base motion therefore cannot explain the entire failure.
+
+### Repetition and feedback interpretation mattered at the Planner level
+
+The Planner continued the unchanged full-task prompt through several capped calls, including after recognizing little change at the opening (R0221–R0222). It later made two meaningful recovery changes: repositioning the arm, then refining localization and restricting base motion.
+
+The record supports **limited recovery effectiveness**, not proof that another prompt or motion would have succeeded. Each VLA invocation contained many internal actions; these were skill execution, not separately documented Planner decisions.
+
+All eight VLA calls returned `ok: true` but stopped at their configured cap. This indicates that execution completed to its limit, not that the physical subgoal or task succeeded. Likewise, `peak_lift` is not evidence of lid lifting when object identity and grasp confirmation are absent. Benchmark success remained false at every recorded step, while empty progress fields mean **unknown progress**, not zero progress (R0102–R0173).
+
+The offline `vla_desync` flags occur at the initial state and after manual moves, then return false after subsequent VLA calls. Without defined semantics or evidence of stale control, they do not establish a causal synchronization failure (R0178, R0198–R0210).
+
+## Final synthesis
+
+This run achieved **initial lid acquisition and transport**, then stalled at the blender opening without verified seating. The lid subsequently returned to the countertop. Two accurately executed approach adjustments and a switch to arm-only control did not overcome repeated reacquisition failure. Final images and benchmark feedback agree that the blender remained unclosed.
+
+The narrowly supported avoidance lesson is to distinguish **approach accuracy, grasp indication, apparent rim overlap, and verified closure**. Neither a completed tool call nor repeated capped execution should substitute for evidence that the lid is securely seated. The supplied record does not justify prescribing a particular force, grasp pose, or insertion correction.

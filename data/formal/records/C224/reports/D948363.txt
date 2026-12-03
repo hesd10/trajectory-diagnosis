@@ -1,0 +1,99 @@
+# C224 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **preheat the oven by turning its temperature knob**; no target temperature was specified (R0001).
+
+The evidence contains tool-step states, historical Planner statements, tool results, and supplied frames from a 99.6-second agent-view recording. **Video seconds and tool steps have no established exact correspondence**, and video frame zero is not guaranteed to be the reset state (R0002–R0003). The chronology below therefore keeps those timelines separate.
+
+The images show a closed oven beneath another appliance, with two round controls flanking a central display and a horizontal door handle below. The Planner selected the right-hand control as the temperature knob; the close-up at step 4 supports that interpretation, although its markings are not sufficiently clear here to establish an exact setting (R0104, R0133, R0210–R0213). There is no continuous contact-force, knob-angle, or oven-temperature record. Consequently, small or transient knob movements and heating cannot be independently established.
+
+## Chronological process and findings
+
+### 1. Inspection and initial localization
+
+The Planner inspected step 0 and queried two clusters of image pixels. Back-projection returned valid points with median positions near:
+
+- `(0.624, −3.393, 1.292)`
+- `(0.618, −2.822, 1.294)`
+
+These were interpreted as the two oven controls (R0170–R0175, R0206–R0207). The results establish successful geometric queries—not, by themselves, correct semantic identification or a feasible grasp.
+
+The initial end-effector height was approximately 1.292 m, similar to the queried control heights, but it was not demonstrably engaged with either knob (R0100, R0104–R0106). The Planner chose the complete task instruction for the arm skill rather than issuing a separate explicit rotation command (R0176).
+
+### 2. First arm attempt and continuation: the hand ends below the controls
+
+At **step 1**, the first `rldx_arm` execution applied 320 action steps and reached its 40-chunk cap. It returned `ok: true`, but no detected grasp/contact and no task success. The end effector ended at height **0.983 m**, roughly 31 cm below the localized control height (R0107–R0110).
+
+The Planner then continued the same instruction once, describing an intention to preserve skill history (R0209). At **step 2**, another 320-step execution again capped, with the same negative grasp/contact fields and false success. The end effector finished still lower, at **0.937 m** (R0114–R0117). The endpoint images show the hand beside the oven’s right side, below its control panel; close views are dominated by the door/frame rather than the knob (R0111–R0120).
+
+**Independent video observation:** between **0 and 2.1 seconds**, the hand moves from the upper/front region toward the right edge and below the controls. Across approximately **4.2–32.5 seconds**, it remains largely beside the oven at a lower level, with relatively small pose changes and no clearly resolved knob rotation (R0004–R0035). This supports early loss of useful control alignment, but does not identify an exact action or tool-step onset.
+
+### 3. First recovery: positioning succeeds, manipulation does not
+
+After recognizing the low-hand configuration, the Planner re-localized the selected control at approximately `(0.614, −2.824, 1.294)` and consulted a historical policy-memory file (R0180–R0183, R0210–R0211). That file records context for the Planner’s decisions; it is not evidence that its rules were applicable or physically effective.
+
+Two explicit moves followed:
+
+- **Step 3:** move to `(0.754, −2.764, 1.107)`, reaching within **5.4 mm** of the requested point.
+- **Step 4:** move to `(0.754, −2.824, 1.294)`, reaching within **8.5 mm**.
+
+These were genuine waypoint-reaching successes. The hand was restored to approximately control height, and the step-4 close-up clearly exposed the selected knob (R0121–R0134). The Planner described the final point as providing about 14 cm of panel clearance; the command does provide that approximate coordinate offset, but actual finger clearance from the panel is not independently measured (R0212).
+
+The subsequent individual skill executions again failed to establish task completion:
+
+| Execution | Endpoint behavior and result |
+|---|---|
+| **Step 5 — `rldx_arm` restart** | End-effector height fell to **1.138 m**. The fingers closed nearly together, but grasp/contact detection remained false; the call capped and success remained false (R0135–R0138). |
+| **Step 6 — same-skill continuation** | End-effector height fell further to **1.034 m**, with the fingers still nearly closed. Again, the call capped with no detected grasp/contact and no success (R0142–R0145). |
+
+The step-5 close view places the knob above the hand and shows the door-handle region prominently; by step 6, the close view is again down on the door/frame (R0139–R0148). Thus, **closing the fingers was a robot-state change, not evidence of acquiring the knob**.
+
+In the video, a renewed upward/right-side approach is visible around **33.55–36.7 seconds**. Through approximately **40.85–59.75 seconds**, the hand adjusts near the right end of the door handle and beneath the control. By **60.8–66 seconds**, the arm changes configuration again without a resolved knob turn or door opening (R0036–R0067). These observations are consistent with renewed attempts, but are not assigned exact tool boundaries.
+
+### 4. Second recovery and switch to the broader skill
+
+After step 6, another back-projection placed the selected point near `(0.617, −2.817, 1.294)`, close to the previous estimate (R0192–R0193).
+
+At **step 7**, the Planner commanded an open-gripper move to `(0.717, −2.817, 1.294)`, nominally 10 cm offset from the selected point. The end effector reached approximately `(0.719, −2.813, 1.283)`, within **11.5 mm** of the waypoint, and the fingers reopened (R0149–R0150). The close view again showed the knob (R0154). This was another successful staging recovery, not successful knob operation.
+
+The Planner then switched from `rldx_arm` to `rldx_skill`, explicitly intending to permit base as well as arm adjustment (R0215–R0217):
+
+- **Step 8:** the hand again ended lower, at **1.036 m**; the call capped after 320 steps, with no detected grasp/contact and false success (R0156–R0159).
+- **Step 9:** the continuation ended at **0.995 m**, again capped with negative grasp/contact fields and false success. Reported base drift increased to **0.034**, versus **0.005** in the preceding call (R0163–R0166).
+
+The final robot state also has asymmetric finger joint positions, but without contact forces or identified contacting bodies this cannot establish a collision or grasp (R0163).
+
+In the video, the hand rises near the right-side control region around **67.05–68.1 seconds**, then gradually returns below it through approximately **79.65–85.95 seconds**. The late frames show persistent low/right-side positioning and some scene-relative shift, without an evident successful turn or oven-door change (R0068–R0099).
+
+### 5. Termination and grading
+
+All **six VLA executions**—four `rldx_arm`, two `rldx_skill`—returned `ok: true` but exhausted their 40-chunk limits. Each reported 320 applied action steps and negative grasp/contact fields (R0108, R0115, R0136, R0143, R0157, R0164). These are completed executions, **not successful task outcomes**.
+
+Recorded task success remained false through step 9. Progress fields were empty/unknown, which does not prove that absolutely no intermediate progress occurred (R0102–R0103, R0165–R0166).
+
+The Planner saved a report and finished with status **`stuck`** (R0200–R0203, R0219). That accurately reflects the recorded noncompletion. Its stronger statement that all calls lacked contact should be read as **no detected contact in the returned feedback**, not a verified absence of every transient physical touch. The saved report and finish response are not independent later verification.
+
+## Explanations, competing evidence, and uncertainty
+
+### Best-supported process failure: control-height recovery was not maintained
+
+The strongest recurring pattern is that explicit positioning restored the hand to approximately knob height, but each subsequent skill sequence ended substantially below it. This occurred before and after both recovery interventions and persisted after the tool switch (R0107, R0114, R0128, R0135, R0142, R0149, R0156, R0163).
+
+That localizes the failure to **establishing and sustaining a productive knob interaction**, rather than merely failing to move the arm or reach the staging waypoints. There is no demonstrated transition from approaching the control to securely engaging and rotating it.
+
+### Conditional causes
+
+- **If the skill mislocalized the interaction point or selected an unsuitable approach/orientation**, it could explain repeated movement toward the door/handle region. Endpoint images support that spatial pattern, but do not prove what the policy perceived or intended.
+- **If approach geometry, reachability, or fixture interference constrained the hand**, changing height alone may not have supplied a usable grasp pose. Successful waypoint moves argue against a general inability to reach control height, but do not establish that the required finger alignment and rotation were feasible.
+- **A localization or control-identity error remains possible**, but repeated estimates were close and the step-4/7 close-ups exposed the intended control. This weighs against a large inconsistent position estimate, without proving the selected surface point was the knob’s manipulation center (R0181, R0193, R0133, R0154).
+- **Base restriction is not a sufficient explanation on this evidence.** The arm-tool calls reported `base_clip: 0.1`, while the later skill calls reported no such clipping value; nevertheless, both later executions reproduced the low-hand outcome (R0143, R0157, R0164). That does not rule out a stance problem, but the switch did not visibly resolve it.
+- **A synchronization fault is unproven.** Offline raw records mark `vla_desync: true` initially and after manual moves, then false after skill executions. Without its operational definition or internal transition history, this flag cannot be promoted to the cause or assumed to have been known to the Planner (R0171, R0185–R0189, R0195–R0197).
+
+The Planner did adapt rather than repeat indefinitely: it re-localized twice, made three staging moves, changed tools, and eventually stopped. However, its continuations yielded no demonstrated recovery of knob engagement. Calling the last continuation “required” was a historical Planner assertion, not an established requirement of this task (R0218).
+
+## Final synthesis
+
+**The robot repeatedly recovered an approach position but failed to convert that position into verified knob engagement and rotation.** Tool execution and waypoint reaching worked; manipulation repeatedly returned below the control. Neither the supplied images nor task feedback establish preheating, and final success was false.
+
+The narrowly supported avoidance lesson is to **avoid treating capped execution, finger closure, or waypoint arrival as evidence of knob operation**. Any further attempt would need evidence of maintained knob-relative alignment and actual control-state change before claiming progress. This record does not justify prescribing a particular rotation direction, force, wrist angle, or additional displacement.

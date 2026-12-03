@@ -1,0 +1,92 @@
+# C261 trajectory diagnosis
+
+## Task and evidence limits
+
+The requested sequence was to **open the microwave, transfer the bowl containing the waffle into it, close the door, and turn it on** (R0001).
+
+The evidence includes tool-step records, delivered camera snapshots, Planner commentary, and sampled frames from a 160.75-second agent-view recording. Video time and tool steps cannot be aligned exactly; frame zero is not guaranteed to be the reset state (R0002–R0003). Accordingly, video intervals and tool-step findings are reported separately.
+
+The images support object and door-motion observations, but do not establish contact forces, precise grasp geometry, or why a motion occurred. Planner statements and its final report are interpretations, not independent verification. Offline diagnostics are not assumed to have been known to the Planner.
+
+## Chronological process and important findings
+
+### 1. Initial scene and unsuccessful approach
+
+The initial images show a bowl containing a small round food item on the counter to the left of the stove, with the microwave closed above the stove. The task and benchmark identify the food as the waffle; the initial predicates report `waffle_in_bowl=true`, `bowl_in_microwave=false`, and `microwave_on=false` (R0004, video 0.0 s; R0102, R0104–R0106, step 0).
+
+The Planner sampled image pixels to localize the bowl and microwave face, then requested navigation toward approximately `(0.043, −1.505)` with a 0.65 m tolerance (R0188–R0192; R0226–R0228). Back-projection returned valid coordinates, but numerical validity alone does not verify the semantic identity of the sampled surfaces.
+
+**The first clear execution failure was the base approach.** Navigation ended after 300 steps with `ok=false`, `stuck=true`, a reported movement of about 0.067 m, and a remaining target distance of 0.855 m—outside the requested tolerance (R0108, step 1). Early video samples show only a small viewpoint change followed by little visible change through about 15.2 s (R0004–R0013).
+
+The Planner described the approach as blocked near the stove, re-localized, and chose to run the full-task skill from the resulting stance (R0194–R0198; R0229–R0230). The location is plausible from the images, but the exact obstacle or navigation failure mechanism is not established.
+
+### 2. Repeated handle-area interaction before successful opening
+
+The first VLA execution, at step 2, moved the arm toward the microwave’s right-side handle/control region. It ended with no detected grasp, while the door remained closed and the bowl stayed on the counter (R0115–R0120). The Planner continued because it interpreted the arm as having reached the handle area (R0232).
+
+At step 3, the tool reported `grasp_detected=true`, `grasped=true`, and `held_apart=true`, but simultaneously reported `grasp_contact=false` and `grasp_obj=null` (R0122). The delivered close-up places the gripper near the handle, supporting a handle-interaction attempt, but not an identified, secure grasp of either the handle or bowl (R0125–R0127). The Planner treated this signal as grounds to preserve continuity (R0233).
+
+At step 4, the gripper was open and displaced from the handle, with no detected grasp and no placement progress (R0128–R0134). Video independently shows repeated approaches near the right edge of the microwave, including a prolonged nearly stationary posture around 35.5–55.8 s, followed by withdrawal and renewed approach (R0025–R0048). This was extended interaction without visible bowl transport, not a motionless or crashed execution.
+
+### 3. Genuine door-opening progress, but no bowl acquisition
+
+The door subsequently opened. In video, outward swing is clearly apparent around 76.1–77.8 s, and it opens farther around 86.25–87.95 s (R0049–R0050, R0055–R0056). Delivered step-5 and step-6 views show the exposed microwave cavity and turntable, without the bowl inside (R0141, R0148). Thus, the Planner’s reports of an open microwave at these stages are supported by physical imagery (R0235–R0236).
+
+This was real completion of an intermediate operation even though the available task predicates did not change: they did not include a door-open flag. The bowl remained outside and the microwave remained off (R0137, R0144).
+
+The arm then moved around and below the open door. At approximately 106.55–108.25 s, it passes into the image region near the bowl and partially occludes it, but there is no visible sustained bowl lift or transport (R0067–R0068). The bowl is still on the counter in subsequent frames. At step 7, the cavity remains empty in a delivered view, and the skill reports no detected grasp (R0150–R0155).
+
+### 4. Door closure reversed the useful intermediate state
+
+Around 109.95–113.35 s, the arm rises near the door’s lower edge while the door swings back toward the microwave and appears closed by the later sample. The bowl remains on the counter (R0069–R0071). Step-8 images likewise show a closed door with the bowl outside, and the placement predicate remains false (R0158, R0160–R0162).
+
+This is the central task-level regression: **the robot opened the microwave, but failed to transition to bowl transfer before the door closed again.** Closing the door was part of the requested task, but only after loading; here it did not complete that intended sequence.
+
+The Planner recognized the regression and changed strategy rather than continuing indefinitely from the same arm configuration (R0238).
+
+### 5. Successful arm repositioning did not recover the task
+
+After re-localizing the bowl, the Planner commanded an arm move to `(0.554, −1.454, 1.249)` (R0212–R0214). The move reached within approximately 0.008 m of its commanded endpoint and returned `ok=true` (R0164, step 9). This is evidence of successful **pose execution**, not successful bowl acquisition.
+
+The Planner initially described the intended reposition as “above” the bowl, then more narrowly as lowering the empty gripper and shifting toward the bowl side (R0238–R0239). Its own reported bowl coordinate was approximately `(0.454, −2.210, 0.962)`. The commanded endpoint therefore remained about 0.76 m away in the y direction and 0.29 m higher; it was not directly above that reported bowl position. This does not prove a coordinate error—the move may have been an intentionally partial restage—but it limits the claim that the bowl approach had been solved.
+
+Two further full-task VLA executions followed at steps 10 and 11. Both ended without detected grasp or contact and without predicate progress (R0171–R0179). Late video shows continued arm movements mainly over the stove/right-counter region, while the bowl remains left of the stove and the microwave remains closed (R0080–R0099, approximately 128.55–160.7 s). No recovery of the loading sequence is evident.
+
+### 6. Tool completion, task grading, and Planner termination
+
+There were **nine VLA calls**: seven at steps 2–8 and two at steps 10–11. Each applied 320 actions in 40 chunks, returned `ok=true`, and stopped with `status="cap"` (R0115, R0122, R0129, R0136, R0143, R0150, R0157, R0171, R0178). These were capped skill executions, not nine successful task completions.
+
+At every recorded checkpoint:
+
+- The waffle remained classified as inside the bowl.
+- The bowl was not classified as inside the microwave.
+- The microwave was not classified as on.
+- Overall success remained false.
+
+The final snapshot and benchmark agree on the unsuccessful endpoint (R0179–R0183). The Planner saved a report and finished with status `stuck` (R0220–R0223). That report is a summary of the same run, not a later verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Working stance may have constrained manipulation
+
+The failed navigation and small subsequent base drift support a possible reach or approach-geometry limitation. However, the robot did eventually open the door, so the stance did not make all microwave interaction impossible. The evidence does not establish whether bowl acquisition was unreachable, poorly approached, or simply not selected effectively by the skill.
+
+### The opening-to-transfer transition was the main behavioral breakdown
+
+The strongest supported diagnosis is failure to acquire and transport the bowl after opening. The arm repeatedly interacted with the fixture, but the loaded bowl remained outside. This could reflect ineffective task sequencing, local control difficulty around the door, or an unsuccessful bowl approach. The record does not reveal the VLA’s internal subgoal selection.
+
+### Door closure may have resulted from arm contact, but intent is unknown
+
+The temporal association between arm motion near the lower door edge and closure supports possible mechanical pushing or collision (R0069–R0071). Alternatives include deliberate but premature closing behavior or passive door motion after release. Without force or contact history, neither the contact mechanism nor an intentional “close” decision can be asserted.
+
+### Grasp and synchronization diagnostics are not causal proof
+
+The step-3 grasp-positive signal lacks object identification and contact confirmation; it cannot establish bowl possession. Likewise, reported `peak_lift` values cannot be interpreted as bowl lifting without object tracking.
+
+Offline `vla_desync` changes appear around analytic actions and subsequent skill executions (R0193, R0199, R0215, R0217). Their semantics are unspecified here. They do not establish a synchronization fault or prove that the restage caused the later stall.
+
+## Final synthesis
+
+The run achieved **temporary microwave opening**, but not bowl transfer or activation. Its trajectory was: unsuccessful base approach, prolonged handle-area interaction, genuine opening, unsuccessful transition toward the bowl, closure with the bowl still outside, and an arm-only restage followed by two unproductive retries. The waffle-in-bowl relation was preserved throughout the recorded checkpoints.
+
+The narrowly supported avoidance lesson is to distinguish fixture progress from loading progress: a capped call or grasp flag does not establish transfer, and renewed door motion should not count as advancement when the bowl remains outside. Any further recovery would need to re-establish bowl-relative approach geometry and an unobstructed loading path; this record does not justify a specific corrective pose or guarantee that repositioning would succeed.

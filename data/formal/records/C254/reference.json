@@ -1,0 +1,159 @@
+{
+  "case_id": "C254",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot reached the task mug on the cabinet shelf but its initial repeated grasp attempts did not establish a pickup.",
+      "necessary_components": [
+        "The target was the upright handled mug on the shelf above the coffee machine.",
+        "The arm approached the mug and continued attempting to grasp it.",
+        "The mug remained on the shelf rather than being lifted away during this initial phase."
+      ],
+      "auxiliary_evidence": [
+        "Two arm-skill returns reached their execution cap and reported no detected grasp.",
+        "Wrist images show the gripper close to the mug, first closed and later open."
+      ],
+      "importance": "Establishes that execution reached the correct object but stalled at acquisition, rather than progressing to transport.",
+      "evidence": [
+        "R0104 and R0106, tool step 0: upright mug on the elevated cabinet shelf above the machine.",
+        "R0111-R0112 and R0118-R0119, steps 1-2: gripper at the mug, which remains upright on the shelf.",
+        "R0174 and R0176, stream lines 153 and 187: repeated arm commands with negative grasp feedback.",
+        "Viewed video frames R0004-R0008, R0010, R0012, R0014, R0016, R0020, R0024, R0028, R0031-R0032: approach followed by prolonged activity at shelf height without visible transport."
+      ],
+      "time_scope": "Initial phase, tool steps 0-2. Video independently shows approach and shelf-level stalling approximately 0-32.1 seconds; exact tool-step/video alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Tool ok=true or peak_lift proves that the mug was successfully lifted."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "After the initial failures, the robot deliberately repositioned the open gripper and retried the same mug, without recovering a grasp.",
+      "necessary_components": [
+        "The repositioning followed the unsuccessful initial attempts.",
+        "The open gripper moved back from the mug, sideways and slightly upward.",
+        "Renewed attempts at the same shelf mug still did not acquire it."
+      ],
+      "auxiliary_evidence": [
+        "Fresh agent-view depth samples preceded the repositioning.",
+        "The move_to command succeeded; subsequent calls switched from rldx_arm to rldx_skill.",
+        "The returned gripper positions alternated between nearly closed and open during the renewed attempts."
+      ],
+      "importance": "Distinguishes an attempted approach correction from uninterrupted repetition and records that this recovery did not work.",
+      "evidence": [
+        "R0178 and R0180, stream lines 225 and 263: renewed localization and completed repositioning.",
+        "R0118-R0119 versus R0125-R0126: changed open-gripper approach relative to the mug.",
+        "R0132-R0133 and R0139-R0140: renewed proximity to the upright shelf mug.",
+        "R0182 and R0184, steps 4-5: subsequent skill returns still report no grasp.",
+        "R0032-R0036 and later sampled frames through R0060: visible restaging followed by renewed shelf-level activity."
+      ],
+      "time_scope": "Tool steps 3-5, after step 2 and before the scripted fallback. Video shows repositioning around 32.1-36.7 seconds and subsequent shelf-level attempts through about 64.2 seconds; exact cross-clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": []
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "A wrist-depth-guided scripted grasp also failed: the arm rose above the mug without carrying it off the shelf.",
+      "necessary_components": [
+        "After the renewed skill attempts failed, fresh wrist-camera depth measurements were used for a scripted fallback grasp of the same mug.",
+        "The fallback did not acquire the mug.",
+        "The arm ended above the mug while the mug remained upright on the shelf."
+      ],
+      "auxiliary_evidence": [
+        "The scripted command returned ok=false at stage lift.",
+        "The wrist samples were near z=1.499 m; the returned end-effector height was about 1.591 m.",
+        "The reported final position error was approximately 0.072 m."
+      ],
+      "importance": "Captures a distinct recovery strategy and prevents mistaking the arm's upward movement for successful object lifting.",
+      "evidence": [
+        "R0140 and R0186, step 5/stream line 368: wrist view of the mug and fresh depth results.",
+        "R0188, step 6/stream line 404: scripted_grasp command and failed lift-stage return.",
+        "R0146-R0148: raised gripper and mug still on the cabinet shelf.",
+        "R0061-R0073: arm rises, then remains above the visibly separate upright mug."
+      ],
+      "time_scope": "Wrist localization after tool step 5, followed by tool step 6. Video shows the upward maneuver approximately 65.35-71.05 seconds and the raised pose through 79.1 seconds; exact tool/video mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The lift-stage label means the mug itself was lifted.",
+        "A specific collision, friction problem or grasp-geometry defect is established as the cause."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "Resuming the task skill after the fallback moved the empty arm away from the mug, and further continuation did not recover the pickup.",
+      "necessary_components": [
+        "The task skill resumed after the failed scripted grasp.",
+        "The arm moved rightward in the agent view and lowered away from its above-mug pose without carrying the mug.",
+        "Further continuation failed to restore a successful mug approach or pickup."
+      ],
+      "auxiliary_evidence": [
+        "The returned gripper-object proximity changed from near at step 6 to far at steps 7-8.",
+        "Both late skill returns reported no grasp."
+      ],
+      "importance": "Explains the late loss of engagement with the target and why the execution ended without recovery.",
+      "evidence": [
+        "R0190 and R0192, steps 7-8: resumed task-skill commands, no grasp and gripper far from the object.",
+        "R0146 versus R0153-R0154 and R0160-R0161: transition from above the mug to an empty arm away from it.",
+        "R0074-R0082: rightward withdrawal from the mug.",
+        "R0084, R0088 and R0092-R0099: continued late activity away from the shelf mug without transport."
+      ],
+      "time_scope": "Tool steps 7-8, following step 6. Video withdrawal occurs approximately 80.25-89.4 seconds, with no recovered pickup in inspected later frames through 108.9 seconds; exact cross-clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The late withdrawal was transport of a held mug or retreat after successful placement."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "The execution ended stuck: the mug was still on the cabinet shelf, no dispenser placement was achieved, and the machine was reported off.",
+      "necessary_components": [
+        "The task mug ended upright on the cabinet shelf, not under the coffee-machine dispenser.",
+        "Machine activation was not achieved; final feedback reported the machine off and task success false.",
+        "The execution explicitly finished with status stuck."
+      ],
+      "auxiliary_evidence": [
+        "Returned task-progress checkpoints consistently reported contact_check=false and the machine off.",
+        "The last environment return had robocasa_terminated=false; the separate finish operation recorded stuck."
+      ],
+      "importance": "States the achieved endpoint and formal outcome without confusing attempted actions or successful tool execution with task completion.",
+      "evidence": [
+        "R0160 and R0162, tool step 8, and R0099, video frame 2178: final upright mug on the shelf above the machine.",
+        "R0192, stream line 478: final success=false and coffee_machine__turned_on=false.",
+        "R0195-R0196, stream line 523: finish request and return with status stuck."
+      ],
+      "time_scope": "Final tool step 8 and subsequent finish at stream line 523; final video image at 108.9 seconds. Exact mapping between these clocks is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The machine-off feedback is direct pixel evidence.",
+        "A successful placement or button activation occurred."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json; supplied task, video and alignment metadata R0001-R0003.",
+    "Raw records inspected with read_records: R0168, R0170, R0172, R0174, R0176, R0178, R0180, R0182, R0184, R0186, R0188, R0190, R0192, R0195-R0196.",
+    "Original state pixels viewed: R0104-R0106, R0111-R0112, R0118-R0119, R0125-R0126, R0132-R0133, R0139-R0140, R0146-R0148, R0153-R0154, R0160-R0162.",
+    "Original video pixels viewed: R0004-R0008, R0010, R0012, R0014, R0016, R0020, R0024, R0028, R0031-R0036, R0040, R0044, R0048, R0052, R0056, R0060-R0082, R0084, R0088, R0092-R0099."
+  ],
+  "limitations": [
+    "Video presentation time, tool steps and stream/wall-clock records have no exact recorded alignment.",
+    "Visual review used selected original frames, including adjacent frames around meaningful transitions, not every video frame. Arm occlusion and 256-pixel imagery limit instantaneous contact judgments.",
+    "The specific physical cause of grasp failure remains unresolved. No continuous depth, contact-force record or precise scene graph establishes it.",
+    "Recorded vla_desync changes do not establish an implementation definition or causal mechanism.",
+    "The tracked visible shelf mug is the task target; no simulator object-model identity is required or claimed.",
+    "Historical actor summaries and embedded task-memory claims were not used as independent proof of physical events. Machine state and formal success are attributed to feedback, not pixels."
+  ],
+  "protocol_issues": []
+}

@@ -1,0 +1,451 @@
+## Original stage 1
+{
+  "sensory_input": [
+    {
+      "observation": "Seen at tool_step 0: both compartments are exposed. A red elongated, steak-like object rests on a right-side shelf, a purple cylindrical object stands on the shelf above it, and a silver bottle-like object stands on a left-side shelf. The robot arm is in front of the openings.",
+      "objects_relations": [
+        "seen: red object on right shelf below purple object",
+        "seen: silver object on left shelf",
+        "reported: task identifies a steak in the fridge",
+        "inferred: right compartment is fridge and left compartment is freezer"
+      ],
+      "refs": ["R0001", "R0104", "R0105", "R0106"],
+      "uncertainty": "The red object is consistent with the requested steak. Exact object-to-feedback-label correspondence and compartment geometry are not independently established by RGB."
+    },
+    {
+      "observation": "At tool_steps 0–1, feedback reports both doors not closed, both distractors in place, and item_in_freezer=false. Step 1 images show the arm near the upper-right shelf and the purple object close to the gripper; the red object remains visible below.",
+      "objects_relations": [
+        "seen: gripper near purple object",
+        "reported: grasp_detected=true and grasp_obj=fridge_distractor at step 1",
+        "reported: terminal grasp_contact=false and grasped=false"
+      ],
+      "refs": ["R0101", "R0102", "R0108", "R0109", "R0111", "R0112", "R0113", "R0178", "R0186"],
+      "uncertainty": "Detection during a bounded call and its terminal grasp fields are distinct. Proximity alone does not establish sustained contact."
+    },
+    {
+      "observation": "At tool_step 2, the purple cylinder lies on the upper-left shelf, the upper-right shelf appears empty, and the red object remains on the right shelf below. Feedback changes fridge_distractor_in_place to false.",
+      "objects_relations": [
+        "seen: purple cylinder on left shelf, separate from gripper",
+        "seen: red object still on right shelf",
+        "reported: item_in_freezer=false",
+        "reported: grasp_detected=true for fridge_distractor, but terminal grasp_contact=false and grasped=false"
+      ],
+      "refs": ["R0115", "R0116", "R0118", "R0119", "R0120", "R0188"],
+      "uncertainty": "Visual continuity supports relocation of the purple object. Its association with fridge_distractor is supported by feedback but is not an independently supplied identity mapping."
+    },
+    {
+      "observation": "At tool_step 3, the right door is partly swung across its compartment, with the gripper near its handle/front. The left compartment remains exposed, showing the purple cylinder above the silver object.",
+      "objects_relations": [
+        "seen: right door occludes right-side contents",
+        "seen: purple and silver objects remain visible on separate left shelves",
+        "reported: neither door is closed; target placement remains false"
+      ],
+      "refs": ["R0122", "R0123", "R0125", "R0126", "R0127", "R0190"],
+      "uncertainty": "Door angle, contact, and hidden right-side contents cannot be recovered precisely."
+    },
+    {
+      "observation": "At tool_step 4, both door fronts appear closed and the gripper is near the central handles. At steps 5–7, the hand remains near the lower handle region; RGB does not clearly resolve a small opening, while feedback reports freezer_closed=false and fridge_closed=true.",
+      "objects_relations": [
+        "reported: both doors closed at step 4",
+        "reported: freezer closure reverses to false at step 5 and remains false through step 7",
+        "seen: contents occluded by door fronts at steps 4–7",
+        "reported: item_in_freezer=false and fridge_distractor_in_place=false throughout"
+      ],
+      "refs": ["R0129", "R0130", "R0132", "R0133", "R0134", "R0136", "R0137", "R0139", "R0140", "R0141", "R0143", "R0144", "R0146", "R0147", "R0148", "R0150", "R0151", "R0153", "R0154", "R0155", "R0192", "R0194", "R0196", "R0198"],
+      "uncertainty": "Closed-looking RGB fronts do not determine the benchmark closure threshold. The planner's description of a slightly open freezer is a report, not a measured angle."
+    },
+    {
+      "observation": "At tool_step 8, the hand is lower along the handle region after the requested adjustment. At step 9 it is higher again; at step 10 it is extended leftward away from the handles. Both door fronts appear closed in these endpoint images.",
+      "objects_relations": [
+        "reported: move_delta returned ok=false and final_dist=0.36170933721261395",
+        "reported: both doors closed at steps 8–10",
+        "reported: item_in_freezer=false, fridge_distractor_in_place=false, freezer_distractor_in_place=true",
+        "seen: final gripper has no visibly held food object"
+      ],
+      "refs": ["R0157", "R0158", "R0160", "R0161", "R0162", "R0164", "R0165", "R0167", "R0168", "R0169", "R0171", "R0172", "R0174", "R0175", "R0176", "R0202", "R0204", "R0206"],
+      "uncertainty": "Contents are hidden. Failed motion completion does not identify a physical obstruction or cause."
+    },
+    {
+      "observation": "Recorded robot poses change throughout steps 0–10. Base y changes from approximately -1.155 to -1.850. End-effector z is approximately 1.292 initially, 1.480 at step 2, 0.917 at step 7, 0.774 at step 8, 0.971 at step 9, and 0.761 at step 10. Gripper joint magnitudes are approximately 0.04 after step 0.",
+      "objects_relations": [
+        "reported: robot base and end-effector repositioning",
+        "reported: step 8 endpoint is lower in recorded z than step 7 despite the requested positive-z adjustment"
+      ],
+      "refs": ["R0100", "R0107", "R0114", "R0121", "R0128", "R0135", "R0142", "R0149", "R0156", "R0163", "R0170"],
+      "uncertainty": "These are robot-state reports, not an exact object-relative scene reconstruction. Joint positions do not establish grasped-object identity or contact force."
+    },
+    {
+      "observation": "Recorded low-resolution back-projections return four valid samples per query. At step 0, agentview and wrist sample medians are [-0.275,-0.5083,1.3384] and [0.1747,-0.5251,1.0134]. At step 7, the agentview median is [0.0084,-0.9033,1.1931], with sampled z values spanning approximately 0.976–1.350.",
+      "objects_relations": [
+        "reported: selected pixels mapped to world-coordinate samples",
+        "planner-attributed: initial samples concern steak and freezer shelf; later samples concern fridge handle",
+        "unknown: precise sampled surface identities"
+      ],
+      "refs": ["R0179", "R0180", "R0181", "R0182", "R0199", "R0200", "R0213", "R0214", "R0222", "R0223"],
+      "uncertainty": "Sparse historical back-projection outputs are not continuous depth or verified object geometry. The planner's reachability estimate is not adopted as ground truth."
+    },
+    {
+      "observation": "Across video PTS 0.0–17.2 s, the initial shelf arrangement is visible while the arm approaches and changes posture near the upper-right purple object. The purple object becomes tilted or partly occluded near the fingers. The red object remains on the shelf below and the silver object remains on the left.",
+      "objects_relations": [
+        "seen: hand approaches purple object rather than the lower red object",
+        "seen: both compartment interiors remain exposed",
+        "unknown: exact onset and persistence of grasp contact"
+      ],
+      "refs": ["R0004", "R0005", "R0006", "R0007", "R0008", "R0009", "R0010", "R0011", "R0012", "R0013", "R0014", "R0015"],
+      "uncertainty": "Sampled RGB includes arm occlusion. No tool-step alignment is assigned."
+    },
+    {
+      "observation": "Across video PTS 18.75–32.8 s, the purple object moves with the hand from the right side across the divider toward the upper-left shelf. At 31.25–32.8 s it lies on that shelf and the hand withdraws. The red object remains visible on the right shelf.",
+      "objects_relations": [
+        "seen: purple object changes from right-side location to left shelf",
+        "inferred: transport and release of purple object",
+        "seen: red object remains separate from the moving hand"
+      ],
+      "refs": ["R0016", "R0017", "R0018", "R0019", "R0020", "R0021", "R0022", "R0023", "R0024", "R0025"],
+      "uncertainty": "Some transfer frames occlude the object. Exact release timing, contact, and stable support geometry are unresolved."
+    },
+    {
+      "observation": "Across video PTS 34.35–45.3 s, the arm withdraws and lowers while the compartments remain open. The purple cylinder stays on the upper-left shelf, the silver object stays below it, and the red object stays on the right shelf.",
+      "objects_relations": [
+        "seen: relocated purple object remains separate from gripper",
+        "seen: no visible red-object transfer in these samples"
+      ],
+      "refs": ["R0026", "R0027", "R0028", "R0029", "R0030", "R0031", "R0032", "R0033"],
+      "uncertainty": "Only sampled views are supplied; this is not a claim about every intervening frame."
+    },
+    {
+      "observation": "Across video PTS 46.85–53.1 s, the right door swings across the right compartment, obscuring the red object. Across 54.65–59.35 s, the hand moves toward the left door and that door swings inward until both fronts appear closed.",
+      "objects_relations": [
+        "seen: right contents become occluded first",
+        "seen: left contents subsequently become occluded",
+        "seen: gripper near door/handle regions during the swings"
+      ],
+      "refs": ["R0034", "R0035", "R0036", "R0037", "R0038", "R0039", "R0040", "R0041", "R0042"],
+      "uncertainty": "RGB does not establish applied forces, exact hinge angles, sealing, or the closure predicate."
+    },
+    {
+      "observation": "Across video PTS 60.9–115.6 s, the hand repeatedly changes orientation and height near the central/lower handle region. The fronts remain closed-looking, without a clearly exposed interior in the supplied samples.",
+      "objects_relations": [
+        "seen: repeated hand movement adjacent to handles",
+        "seen: food objects remain occluded",
+        "unknown: small door opening or sustained handle engagement"
+      ],
+      "refs": ["R0043", "R0044", "R0045", "R0046", "R0047", "R0048", "R0049", "R0050", "R0051", "R0052", "R0053", "R0054", "R0055", "R0056", "R0057", "R0058", "R0059", "R0060", "R0061", "R0062", "R0063", "R0064", "R0065", "R0066", "R0067", "R0068", "R0069", "R0070", "R0071", "R0072", "R0073", "R0074", "R0075", "R0076", "R0077", "R0078"],
+      "uncertainty": "No exact mapping to the reported freezer closure reversal or manual adjustment is available."
+    },
+    {
+      "observation": "Across video PTS 117.15–128.1 s, the hand moves near the handles, sweeps outward leftward by 121.85 s, then returns toward them. Across 129.65–137.45 s it makes further local movements near the left handle.",
+      "objects_relations": [
+        "seen: retreat from and return to handle region",
+        "seen: door fronts remain closed-looking",
+        "seen: no visibly carried object"
+      ],
+      "refs": ["R0079", "R0080", "R0081", "R0082", "R0083", "R0084", "R0085", "R0086", "R0087", "R0088", "R0089", "R0090", "R0091", "R0092"],
+      "uncertainty": "These movements cannot be assigned to individual tool calls or an exact recovery boundary."
+    },
+    {
+      "observation": "Across video PTS 139.05–148.4 s, the arm lowers and moves leftward away from the handles, with further wrist changes. At the last frame, both door fronts appear closed and the gripper is left of the handles without a visibly held object.",
+      "objects_relations": [
+        "seen: final arm separated from central handle region",
+        "seen: both interiors occluded",
+        "unknown: final visual locations of steak and distractors"
+      ],
+      "refs": ["R0093", "R0094", "R0095", "R0096", "R0097", "R0098", "R0099"],
+      "uncertainty": "The final video observation is at 148.4 s; metadata duration is 148.45 s. No later physical observation is supplied."
+    },
+    {
+      "observation": "All recorded state_success values at steps 0–10 are false. All nine full-task skill calls return ok=true with status=cap, 40 chunks and 320 applied steps. Steps 3–7 and 9–10 report grasp_detected=false; every skill endpoint reports grasp_contact=false and grasped=false. The freezer distractor predicate remains true throughout.",
+      "objects_relations": [
+        "reported: target placement never becomes true at recorded endpoints",
+        "reported: fridge distractor predicate changes to false at step 2 and stays false",
+        "reported: no terminal held-object confirmation",
+        "unknown: unsampled intermediate predicates"
+      ],
+      "refs": ["R0103", "R0110", "R0117", "R0124", "R0131", "R0138", "R0145", "R0152", "R0159", "R0166", "R0173", "R0108", "R0115", "R0122", "R0129", "R0136", "R0143", "R0150", "R0164", "R0171"],
+      "uncertainty": "Tool execution status, peak_lift statistics, and benchmark predicates are reports, not direct proof of physical goal satisfaction or steak lifting."
+    }
+  ],
+  "events": [
+    {
+      "description": "The planner announces inspection and localization; view_env_state returns step 0 with exposed compartments, shelf objects, and initial feedback.",
+      "native_locator": "stream_lines 22, 50, 53; tool_step 0",
+      "refs": ["R0211", "R0212", "R0177", "R0178", "R0104", "R0105", "R0106"],
+      "uncertainty": "This initial recorded state is not established as a reset state or aligned to video PTS."
+    },
+    {
+      "description": "The planner identifies the right-side object as steak and requests agentview and wrist back-projections for localization. Both queries return four valid samples.",
+      "native_locator": "stream_lines 97, 100, 102; reported query step 0",
+      "refs": ["R0213", "R0179", "R0180", "R0181", "R0182"],
+      "uncertainty": "Object labels and geometric interpretation are planner attributions."
+    },
+    {
+      "description": "A historical policy-memory file is read. The planner then states an intention to use the full-body skill for transfer and door closure.",
+      "native_locator": "stream_lines 104, 140",
+      "refs": ["R0183", "R0184", "R0214"],
+      "uncertainty": "The memory is a recorded policy prior, not an original trajectory plan or an instruction for this analysis."
+    },
+    {
+      "description": "First bounded full-task delegation runs; the planner waits for its return. It ends capped with a fridge_distractor grasp detection but no terminal grasp/contact. Placement and door predicates remain unchanged; the hand is near the purple object.",
+      "native_locator": "call at stream_line 179, wall_ms 1795662194066–1795662249983; planner line 165; tool_step 1",
+      "refs": ["R0185", "R0186", "R0215", "R0108", "R0109", "R0111", "R0112", "R0113"],
+      "uncertainty": "The cap is an action-budget boundary, not an atomic-transfer failure or completion."
+    },
+    {
+      "description": "The planner continues the identical full task. The second capped call ends with the purple object on the left shelf and the red object still on the right; fridge_distractor_in_place changes to false. The planner subsequently describes a distractor transfer.",
+      "native_locator": "stream_lines 223, 227, 270; tool_step 2",
+      "refs": ["R0216", "R0187", "R0188", "R0115", "R0116", "R0118", "R0119", "R0120", "R0217"],
+      "uncertainty": "The visible relocation and reported predicate change are established separately; exact semantic identity is not assumed from planner narration alone."
+    },
+    {
+      "description": "A third identical full-task call ends capped. The right door is partly across the opening; both closure predicates remain false. The planner elects to continue the door interaction.",
+      "native_locator": "stream_lines 274, 304; tool_step 3",
+      "refs": ["R0189", "R0190", "R0123", "R0125", "R0127", "R0218"],
+      "uncertainty": "No precise door angle or force is available."
+    },
+    {
+      "description": "A fourth capped delegation ends with both closure predicates true and both fronts visibly closed-looking. Target placement remains false. The planner proposes continuing so the fridge can be reopened and the steak retrieved.",
+      "native_locator": "stream_lines 308, 354; tool_step 4",
+      "refs": ["R0191", "R0192", "R0130", "R0132", "R0134", "R0219"],
+      "uncertainty": "Door closure does not establish transfer completion."
+    },
+    {
+      "description": "A fifth capped delegation reverses freezer_closed from true to false while fridge_closed stays true. The hand remains near the handles; the planner describes a slightly open freezer and continues fixture interaction.",
+      "native_locator": "stream_lines 358, 390; tool_step 5",
+      "refs": ["R0193", "R0194", "R0137", "R0139", "R0141", "R0220"],
+      "uncertainty": "The closure reversal is feedback; the small opening is not clearly measurable in RGB."
+    },
+    {
+      "description": "A sixth identical delegation ends capped with unchanged task predicates and no detected grasp. The planner reports no visible progress and chooses one further retry.",
+      "native_locator": "stream_lines 394, 424; tool_step 6",
+      "refs": ["R0195", "R0196", "R0143", "R0144", "R0146", "R0148", "R0221"],
+      "uncertainty": "Endpoint similarity does not prove absence of all intermediate motion or contact."
+    },
+    {
+      "description": "A seventh identical delegation ends capped, again with unchanged predicates and no detected grasp. The planner changes strategy from continuation to relocalization and a small arm adjustment.",
+      "native_locator": "stream_lines 429, 463; tool_step 7",
+      "refs": ["R0197", "R0198", "R0150", "R0151", "R0153", "R0155", "R0222"],
+      "uncertainty": "The description of two stalled calls is historical planner assessment."
+    },
+    {
+      "description": "The planner requests another back-projection and states the adjustment goal: retract slightly and raise the hand for a clearer approach to the fridge handle.",
+      "native_locator": "stream_lines 466, 501; query step 7",
+      "refs": ["R0199", "R0200", "R0223"],
+      "uncertainty": "The samples do not independently verify the handle's exact position or a collision-free path."
+    },
+    {
+      "description": "Manual move_delta [0.07,-0.12,0.2] ends after 80 steps with ok=false. Reported end-effector z decreases from the previous endpoint. Freezer_closed returns to true, and both doors are reported closed. The planner then requests a fresh full-body attempt.",
+      "native_locator": "stream_lines 504, 542; tool_step 8",
+      "refs": ["R0201", "R0202", "R0149", "R0156", "R0157", "R0158", "R0160", "R0162", "R0224"],
+      "uncertainty": "The record establishes unsuccessful target attainment, not why it happened or whether motion caused closure."
+    },
+    {
+      "description": "The eighth full-task delegation follows the manual adjustment. It ends capped, with changed hand pose but unchanged task predicates and no detected grasp. The planner chooses one continuation to try to regain access.",
+      "native_locator": "stream_lines 546, 584; tool_step 9",
+      "refs": ["R0203", "R0204", "R0164", "R0165", "R0167", "R0169", "R0225"],
+      "uncertainty": "A fresh-attempt intention is explicit; no door reopening is established by this endpoint."
+    },
+    {
+      "description": "The ninth full-task delegation ends capped. The arm is extended leftward; both doors remain reported closed, item_in_freezer remains false, and no grasp is detected.",
+      "native_locator": "stream_line 588; tool_step 10",
+      "refs": ["R0205", "R0206", "R0171", "R0172", "R0173", "R0174", "R0175", "R0176"],
+      "uncertainty": "The final physical locations of occluded objects cannot be checked visually."
+    },
+    {
+      "description": "The planner announces stopping, writes an audit, and calls finish with status stuck. The write and finish return confirmations; the final model-text record is empty.",
+      "native_locator": "stream_lines 636, 639, 641, 645; final text wall_ms 1795662643104",
+      "refs": ["R0226", "R0207", "R0208", "R0209", "R0210", "R0227"],
+      "uncertainty": "The audit and finish summaries are historical interpretations, not additional independent physical evidence."
+    },
+    {
+      "description": "Video begins with both compartment interiors exposed, purple object upper-right, red object below it, and silver object on the left. The arm starts moving toward the upper-right shelf.",
+      "native_locator": "video PTS 0.0–4.7 s; frames 0–94",
+      "refs": ["R0004", "R0005", "R0006", "R0007"],
+      "uncertainty": "This starts a separate video-clock sequence; it is not aligned to event 0."
+    },
+    {
+      "description": "The hand repeatedly approaches and changes posture near the purple object; the object tilts or is occluded near the fingers while the red object remains below.",
+      "native_locator": "video PTS 6.25–17.2 s; frames 125–344",
+      "refs": ["R0008", "R0009", "R0010", "R0011", "R0012", "R0013", "R0014", "R0015"],
+      "uncertainty": "Exact grasp onset is unresolved."
+    },
+    {
+      "description": "The purple object travels with the hand from the right shelf region across the divider into the upper-left shelf region.",
+      "native_locator": "video PTS 18.75–29.7 s; frames 375–594",
+      "refs": ["R0016", "R0017", "R0018", "R0019", "R0020", "R0021", "R0022", "R0023"],
+      "uncertainty": "Transport is inferred from visible object-hand motion despite intermittent occlusion; no force or exact trajectory is inferred."
+    },
+    {
+      "description": "The purple object is left lying on the upper-left shelf as the gripper separates and withdraws. The red object remains on the right.",
+      "native_locator": "video PTS 31.25–32.8 s; frames 625–656",
+      "refs": ["R0024", "R0025"],
+      "uncertainty": "Release is inferred; its exact instant and contact mechanics are not visible."
+    },
+    {
+      "description": "The arm retreats and lowers while the exposed shelf-object arrangement remains unchanged in the supplied samples.",
+      "native_locator": "video PTS 34.35–45.3 s; frames 687–906",
+      "refs": ["R0026", "R0027", "R0028", "R0029", "R0030", "R0031", "R0032", "R0033"],
+      "uncertainty": "No exact relation to a tool-call boundary is assigned."
+    },
+    {
+      "description": "The right door swings inward across its compartment, hiding the red object; the hand moves along the front/handle region.",
+      "native_locator": "video PTS 46.85–53.1 s; frames 937–1062",
+      "refs": ["R0034", "R0035", "R0036", "R0037", "R0038"],
+      "uncertainty": "Closure threshold and physical contact are not measured."
+    },
+    {
+      "description": "The hand moves toward the left door; that door swings inward, concealing the purple and silver objects. Both fronts appear closed by 59.35 s.",
+      "native_locator": "video PTS 54.65–59.35 s; frames 1093–1187",
+      "refs": ["R0039", "R0040", "R0041", "R0042"],
+      "uncertainty": "Apparent closure is distinct from the feedback predicate."
+    },
+    {
+      "description": "The arm repeatedly changes hand pose near the central/lower handles over an extended interval, without clearly exposing either interior in the supplied samples.",
+      "native_locator": "video PTS 60.9–115.6 s; frames 1218–2312",
+      "refs": ["R0043", "R0044", "R0045", "R0046", "R0047", "R0048", "R0049", "R0050", "R0051", "R0052", "R0053", "R0054", "R0055", "R0056", "R0057", "R0058", "R0059", "R0060", "R0061", "R0062", "R0063", "R0064", "R0065", "R0066", "R0067", "R0068", "R0069", "R0070", "R0071", "R0072", "R0073", "R0074", "R0075", "R0076", "R0077", "R0078"],
+      "uncertainty": "A slight reopening cannot be excluded or temporally matched to feedback."
+    },
+    {
+      "description": "The hand moves near the handles, retreats outward leftward, returns, and resumes local movements near the left handle. The interiors remain occluded.",
+      "native_locator": "video PTS 117.15–137.45 s; frames 2343–2749",
+      "refs": ["R0079", "R0080", "R0081", "R0082", "R0083", "R0084", "R0085", "R0086", "R0087", "R0088", "R0089", "R0090", "R0091", "R0092"],
+      "uncertainty": "This visible retreat/return is not assigned to the manual recovery command."
+    },
+    {
+      "description": "The arm moves down and left of the handles with further wrist changes through the last frame. Both fronts remain closed-looking; no held food object is visible.",
+      "native_locator": "video PTS 139.05–148.4 s; frames 2781–2968; metadata duration 148.45 s",
+      "refs": ["R0093", "R0094", "R0095", "R0096", "R0097", "R0098", "R0099", "R0002"],
+      "uncertainty": "No physical event is inferred for the unsampled remainder after the last frame."
+    }
+  ],
+  "subgoals": [
+    {
+      "id": "G01",
+      "goal": "The steak is picked up from its fridge shelf and held for transfer.",
+      "origin": "task_derived",
+      "plan_refs": ["R0001"],
+      "end_observation": "After the early manipulation, the red steak-like object remains on the right shelf at tool_step 2 and in later open-compartment video samples. The visibly transported object is purple. No recorded endpoint confirms a held steak.",
+      "end_refs": ["R0118", "R0119", "R0120", "R0025", "R0033", "R0171"],
+      "event_indices": [3, 4, 16, 17, 18, 19],
+      "uncertainty": "This is a task-derived postcondition, not an original planner skill boundary. Red-object identity is strongly suggested but not independently mapped."
+    },
+    {
+      "id": "G02",
+      "goal": "The steak rests on any freezer shelf, released from the gripper.",
+      "origin": "task_derived",
+      "plan_refs": ["R0001"],
+      "end_observation": "A purple cylinder is visibly left on the upper-left shelf, while the red object remains on the right before door closure. item_in_freezer is false at every recorded endpoint, including step 10.",
+      "end_refs": ["R0024", "R0025", "R0033", "R0116", "R0172"],
+      "event_indices": [4, 17, 18, 19, 13],
+      "uncertainty": "The target placement is not established. The purple object's correspondence to fridge_distractor remains a supported association rather than a precise identity mapping."
+    },
+    {
+      "id": "G03",
+      "goal": "Both fridge and freezer doors are closed after the steak transfer.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0214", "R0185", "R0001"],
+      "end_observation": "Both doors are reported closed at step 4, but target placement is still false. Freezer closure then reverses at step 5, remains false through step 7, and returns true at steps 8–10. Final images show closed-looking fronts.",
+      "end_refs": ["R0130", "R0137", "R0144", "R0151", "R0158", "R0172", "R0174", "R0176", "R0099"],
+      "event_indices": [5, 6, 7, 8, 9, 11, 13, 20, 21, 24],
+      "uncertainty": "Closure is supported separately by RGB appearance and feedback, but the prerequisite steak transfer is not established."
+    },
+    {
+      "id": "G04",
+      "goal": "The fridge is reopened and the steak retrieved during continued full-task execution.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0219"],
+      "end_observation": "Through steps 5–7, fridge_closed remains true and item_in_freezer remains false. The freezer closure predicate becomes false, but the target fridge access and steak retrieval are not confirmed.",
+      "end_refs": ["R0137", "R0144", "R0151", "R0150", "R0153", "R0155"],
+      "event_indices": [7, 8, 9],
+      "uncertainty": "This is an online recovery goal introduced after closure, not part of a supplied pre-execution plan."
+    },
+    {
+      "id": "G05",
+      "goal": "The hand is slightly retracted and raised into a clearer approach pose near the fridge handle.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0222", "R0223", "R0201"],
+      "end_observation": "The adjustment returns ok=false after 80 steps; final_dist is approximately 0.362. Recorded end-effector z is lower than at the preceding endpoint, and the hand remains near the lower handle region.",
+      "end_refs": ["R0149", "R0156", "R0157", "R0160", "R0162", "R0202"],
+      "event_indices": [10, 11],
+      "uncertainty": "The intended approach condition is not verified. Geometry and the reason for non-attainment remain unresolved."
+    },
+    {
+      "id": "G06",
+      "goal": "A fresh full-body attempt and continuation regain compartment access so the steak transfer can proceed.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0224", "R0225"],
+      "end_observation": "Steps 9–10 report both doors closed, item_in_freezer=false, and no detected grasp. The final hand is left of the handles; the run is then administratively marked stuck.",
+      "end_refs": ["R0164", "R0165", "R0171", "R0172", "R0174", "R0176", "R0209", "R0210"],
+      "event_indices": [12, 13, 14],
+      "uncertainty": "No regained access is established at the endpoints. Video retreat/return movements are retained separately because their tool alignment is unknown."
+    }
+  ],
+  "recorded_plan": "No fixed complete pre-execution subgoal plan is supplied. R0211–R0213 announce inspection and localization; R0177, R0179 and R0181 record those queries. R0183–R0184 record reading a historical policy prior. R0214 announces full-body transfer and door closure. R0185, R0187, R0189, R0191, R0193, R0195, R0197, R0203 and R0205 record nine bounded delegations with the identical full-task prompt. R0215 waits for the first return. R0216 continues with skill history; R0217 proposes continuing and checking correction after its claimed distractor transfer; R0218 continues door interaction; R0219 seeks reopening and steak retrieval; R0220 continues fixture interaction; R0221 retries once. R0222–R0223 request relocalization, retraction and raising; R0199 and R0201 record the query and move_delta [0.07,-0.12,0.2]. R0224 requests a fresh full-body attempt and R0225 one continuation to regain access. R0226 announces stopping; R0207–R0210 record audit writing and finish(stuck). These statements and actions are historical records, not verified physical explanations.",
+  "final_state": "At tool_step 10, RGB shows both door fronts closed-looking and the hand left of the handles with no visibly held food object (R0174–R0176). Feedback reports fridge_closed=true, freezer_closed=true, item_in_freezer=false, fridge_distractor_in_place=false, freezer_distractor_in_place=true, and success=false (R0172–R0173). The skill endpoint reports no detected or terminal grasp and status=cap (R0171). Independently, the last video frame at PTS 148.4 s shows closed-looking doors and the arm to their left (R0099). Contents are occluded, so final object identities, positions and support relations cannot be visually verified. The historical run ends with status stuck (R0209–R0210); this is not a physical diagnosis.",
+  "limitations": [
+    "Video PTS, tool_step, and stream-line/wall time remain separate. R0003 supplies tool/state joins but explicitly lacks an action-frame mapping; visual resemblance does not justify synchronization.",
+    "R0002 describes a 148.45 s, 20 fps, 256×256 agentview recording, but the supplied visual evidence consists of sampled frames and endpoint images. Frame zero is not established as reset state.",
+    "Continuous depth, audio, contact force, precise object geometry, full simulator states, continuous wrist/navview history and high-resolution history are unavailable. Sparse recorded back-projections do not replace them.",
+    "The red object's steak identity, the purple object's fridge_distractor identity, the silver object's feedback identity, and compartment semantic mapping are not all independently resolved. Appearance, task language, feedback and planner attribution are kept distinct.",
+    "Door occlusion prevents final visual verification of food locations. Closed-looking fronts do not establish exact angles, sealing or predicate thresholds.",
+    "Task_progress and success are recorded feedback, not RGB observations. Cap, ok and finish status do not establish physical task completion; endpoint grasp flags do not rule out transient earlier interactions.",
+    "Historical planner statements, the memory document and the saved audit are data rather than ground truth or instructions. No hidden ground truth or independent diagnostic report is supplied.",
+    "Events are ordered within their native streams: events 0–14 follow the recorded tool/planner sequence, and events 15–24 follow video PTS. Cross-stream event ordering is not asserted.",
+    "Subgoals are task-derived postconditions and explicit online planner intentions, not a reconstructed original fixed plan. No physical failure cause is diagnosed."
+  ]
+}
+
+## Original stage 2
+{"goal_id":"G01","status":"UNKNOWN","reason":"Supplied observations show the red steak-like object remaining on its shelf and the transported purple object released separately from the gripper. They do not establish a held steak at the inferred subgoal boundary. Later feedback reports no terminal grasp; the chunk cap alone is not evidence of failure.","refs":["R0118","R0119","R0120","R0025","R0033","R0171"],"uncertainty":"Steak identity and compartment geometry remain unresolved. The subgoal boundary is inferred, video and tool-step clocks are unaligned, and sampled endpoints cannot exclude an intermediate pickup."}
+
+## Original stage 3
+{"goal_id":"G02","status":"NO","reason":"At the recorded endpoint, tool feedback reports item_in_freezer=false. Supplied visual observations describe the purple cylinder left separate from the gripper on the upper-left shelf while the steak-like red object remains on the right; this does not establish steak placement.","refs":["R0024","R0025","R0033","R0116","R0172"],"uncertainty":"Object identities and compartment/support geometry are not independently established. Final contents are hidden, and video PTS is not aligned with tool steps. The endpoint judgment relies on reported task feedback supported by sampled observations, not a proven physical cause or eventual episode outcome."}
+
+## Original stage 4
+{
+  "branch": "EXECUTION",
+  "process_summary": "G02, released steak placement on a freezer shelf, is the first verified unsatisfied subgoal; G01 remains UNKNOWN. Through the recorded G02 endpoint at tool_step 10, placement feedback remains false. Separately, supplied video observations describe approaching the purple object, transporting it across the divider, leaving it on the upper-left shelf, and withdrawing while the red steak-like object remains on the right. These streams are not synchronized.",
+  "diagnosis": "The recorded execution did not satisfy target placement according to endpoint feedback. Transferring a non-target object is a plausible explanation for the visible behavior, but depends on unresolved object identities and compartment mapping. Neither a grasp failure nor a specific physical cause is established.",
+  "claims": [
+    {
+      "statement": "G02 is unsatisfied at the recorded endpoint because item_in_freezer is reported false.",
+      "strength": "reported_feedback",
+      "refs": ["R0116", "R0172"],
+      "counterevidence": "The observations describe an object deposited on a shelf, but do not establish that it is the steak or that the shelf is in the freezer.",
+      "uncertainty": "This is an endpoint feedback judgment, not direct visual verification of final contents or an eventual episode outcome."
+    },
+    {
+      "statement": "Supplied visual observations describe the purple object moving with the hand and subsequently remaining separate on the upper-left shelf, while the red object remains on the right.",
+      "strength": "observation",
+      "refs": ["R0016", "R0023", "R0024", "R0025", "R0033"],
+      "counterevidence": "Intermittent occlusion and sparse sampling limit continuity.",
+      "uncertainty": "Release is inferred; exact contact mechanics, stable support geometry, object identities, and compartment semantics remain unresolved."
+    },
+    {
+      "statement": "A non-target-object transfer could explain why visible transport did not satisfy steak placement.",
+      "strength": "hypothesis",
+      "refs": ["R0024", "R0025", "R0033", "R0172"],
+      "counterevidence": "Neither the red object's steak identity nor the purple object's non-target identity is independently established.",
+      "uncertainty": "This is a conditional explanation, not a proven cause or an alignment of video events with tool feedback."
+    },
+    {
+      "statement": "Terminal grasp feedback does not establish that no earlier pickup occurred; G01 therefore remains UNKNOWN.",
+      "strength": "reported_feedback",
+      "refs": ["R0118", "R0119", "R0120", "R0171"],
+      "counterevidence": "Visible purple-object transport is compatible with an earlier temporary hold.",
+      "uncertainty": "Endpoint grasp flags and capped skill execution cannot determine intermediate steak possession."
+    }
+  ],
+  "relevant_native_times": [
+    "tool_step 10: recorded G02 endpoint; not aligned to video PTS",
+    "video PTS 18.75–29.7 s: purple-object transport observations",
+    "video PTS 31.25–32.8 s: shelf deposition and hand separation observations",
+    "video PTS 34.35–45.3 s: withdrawal and persistent sampled arrangement"
+  ],
+  "unresolved": [
+    "Steak, purple-object, and distractor identities.",
+    "Compartment semantics and precise shelf/support geometry.",
+    "Cross-stream timing and exact subgoal boundary.",
+    "Intermediate steak pickup and final visually occluded contents.",
+    "Physical cause of unsatisfied placement."
+  ]
+}

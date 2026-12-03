@@ -1,0 +1,118 @@
+# C082 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move the middle plastic bottles into the plastics group and the middle glass bottles into the glass group—not merely grasp or relocate them (R0001).
+
+The evidence includes sampled frames from a 176-second agent-view recording, three camera images at each recorded tool step, robot states, skill feedback, and historical Planner commentary. **Video seconds and tool steps have no established exact correspondence**; they are cited separately below (R0002–R0003). Missing continuous wrist views, contact forces, object trajectories, and precise scene geometry limit conclusions about slips, collisions, and release timing.
+
+The historical success file and recipe concern an earlier seed-0 attempt, not verification of this run. Their reported success cannot be transferred to C082 (R0184–R0185, R0194–R0195).
+
+## Chronological process and important findings
+
+### 1. Inspection and delegation
+
+Initially, the middle cluster contains a blue-capped, labelled bottle, a brown bottle, and a pale/grey ribbed bottle, most clearly distinguished in the step-0 close view. A large dark bottle and a smaller amber bottle stand toward the left; blue-capped bottles are visible toward the right in later unobstructed views. These appearances support interpreting the left and right arrangements as the glass and plastics destinations, respectively, but appearance alone does not establish every object's material or task identity (R0104–R0106; R0125).
+
+The Planner inspected the initial state, queried four sets of image pixels for world coordinates, and read the historical recipe (R0186–R0197). Valid back-projections establish that the queried pixels yielded coordinates, not that the bottle identities or destination assignments were correct.
+
+The Planner then delegated the entire task to `rldx_skill`, intending that it grasp, sort, and reposition as necessary (R0227). The recorded execution consists of **eleven calls with the same full-task prompt**, rather than separately commanded pick, carry, and place subgoals (R0198–R0218). No manual motion, release, or reset command appears in this execution sequence.
+
+### 2. Early manipulation changes the cluster but does not sort it
+
+In the video, the gripper approaches the middle cluster around **3.7–7.4 seconds**. By approximately **11.1 seconds**, the blue-labelled bottle is lying sideways and the brown bottle is also tilted or lying beside it. Small repeated arm movements then occur around the disturbed cluster through roughly **40.75 seconds**, without a visible transfer into either destination group (R0006–R0010; R0011–R0026).
+
+The tool-step evidence independently shows incomplete early grasping:
+
+- **Step 1:** `bottle_plastic_middle` is reported as detected, with `peak_lift: 0.093`, but endpoint `grasp_contact`, `grasped`, and `held_apart` are all false.
+- **Step 2:** the same object is reported with a larger `peak_lift: 0.2`, but those endpoint grasp indicators remain false (R0108, R0115).
+
+These results are compatible with transient acquisition, lifting followed by loss or release, or imperfect grasp detection. They do **not** establish a secure retained grasp at either endpoint. The images show the pale bottle near the gripper and the displaced neighbouring bottles (R0111–R0113, R0118–R0120).
+
+The Planner treated contact and increasing lift as reasons to continue, explicitly invoking preservation of the skill's motion history (R0229–R0230). That rationale is a recorded Planner decision, not proof that uninterrupted continuation was necessary or effective.
+
+### 3. Plastic acquisition succeeds locally, but placement does not
+
+At **step 3**, the evidence becomes substantially stronger for actual acquisition of the pale plastic target: feedback names `bottle_plastic_middle`, reports contact and grasp as true, and records `peak_lift: 0.343`. The close view shows the pale ribbed bottle directly in front of the gripper (R0122, R0126–R0127).
+
+This is genuine local progress toward the task, but not sorting success. Both grouping predicates remain false. `on_table` changes to false at this step, which is consistent with a target being held aloft and **does not by itself prove a floor drop** (R0123–R0124).
+
+In the video, the arm raises and withdraws around **42.6–53.7 seconds**, while the blue-labelled bottle remains sideways on the tabletop (R0027–R0033). Later, a pale bottle is clearly visible on the floor beneath the near side of the island, for example at **68.55 and 74.1 seconds** (R0041, R0044). It persists in later views.
+
+The floor bottle's appearance, the preceding pale-plastic grasp, and its absence from the subsequent held-object views strongly support identifying it as the manipulated plastic target. Nevertheless, the supplied images do not expose a continuous release-to-floor trajectory. **The exact loss time and whether it slipped, was released, or was displaced through contact remain unresolved.**
+
+Importantly, the blue-labelled bottle still lying on the table is a separate visible object; it should not be confused with the pale bottle on the floor (R0044, R0054; R0182–R0183).
+
+### 4. The skill switches to the glass target
+
+At **step 4**, the reported grasp identity changes to `bottle_glass_middle`. Contact and grasp are true, and the close image shows the brown bottle at the gripper. Its reported lift during that call is only `0.038` (R0129, R0133).
+
+The video shows the arm returning to the brown middle bottle around **57.4–62.95 seconds**, then lifting it around **64.8–70.4 seconds** (R0035–R0042). This supports acquisition of the second material type, not completion of the first.
+
+The Planner noticed the switch to glass and explicitly acknowledged that neither grouping check had passed, yet continued the same full-task call (R0232). Thus, the transition was not accompanied by a demonstrated plastic-placement verification or recovery.
+
+### 5. A large excursion interrupts the transfer
+
+At **step 5**, the glass grasp remains true and `peak_lift` reaches `0.344`, but reported base displacement rises sharply to `2.555`. The base position changes from approximately `(2.724, −3.710)` at step 4 to `(0.887, −1.936)` at step 5. Camera images show the robot near the appliance-side cabinetry, still holding the brown bottle (R0128, R0135–R0141).
+
+In the video, a substantial departure from the island is visible around **74.1–87.05 seconds**: the view traverses the island end, ovens, cabinetry, and wall while the arm remains retracted (R0044–R0051). This is a major deviation from a direct local tabletop transfer, although its internal purpose is unknown.
+
+The Planner recognized that the base had moved away from the table and chose another identical call while waiting for a return (R0233).
+
+There is then **partial recovery**:
+
+- At **step 6**, reported base displacement is `2.227`, and the images place the robot back beside the island with the brown bottle still held (R0142–R0148).
+- In the video, the island re-enters view around **88.9–96.3 seconds** (R0052–R0056).
+
+Returning to the work area restores access, but does not resolve placement or recover the floor bottle.
+
+### 6. Persistent glass-holding and placement stall
+
+For **steps 6–11**, every endpoint reports `bottle_glass_middle` as grasped with contact. Close views consistently show the brown bottle retained in front of the robot rather than standing with the destination bottles (R0143, R0150, R0157, R0164, R0171, R0178; R0147, R0154, R0161, R0168, R0175, R0182).
+
+The video from approximately **98.15–175.95 seconds** shows repeated shifts along the island and relatively little arm deployment toward a completed placement. The pale bottle remains on the floor, and the blue-labelled bottle remains sideways on the tabletop (R0057–R0099). The robot is moving, but the relevant object relationships are not converging to the requested sorted arrangement.
+
+The Planner progressively recognized this distinction: first noting absent placement, then unchanged grouping checks, and finally several calls without placement progress. Nevertheless, it continued unchanged until call eleven (R0235–R0238).
+
+At step 11:
+
+- `plastic_ok: false`
+- `glass_ok: false`
+- `on_table: false`
+- `success: false`
+
+The glass bottle remains held, with the pale floor bottle also visible in the close view (R0178–R0183). The Planner then saved a report and finished with status `stuck` (R0220–R0223, R0239). Those actions record termination of the attempt, not a subsequent physical verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Acquisition worked better than transfer and placement
+
+The strongest process diagnosis is **partial grasping success followed by failed object disposition**. Both named middle targets were acquired at recorded endpoints, but neither grouping predicate ever passed (R0122–R0131, R0178–R0180).
+
+For the plastic target, loss during withdrawal is plausible. An intentional but misplaced release or an interaction with the table, robot, or another object is also possible. Missing contact and release trajectories prevent choosing among these mechanisms. The early toppling of neighbouring bottles establishes disturbed manipulation, but does not establish the later floor-loss mechanism.
+
+### The glass failure is not well explained by repeated grasp loss
+
+Repeated contact-positive endpoints and consistent close images argue against persistent failure to hold the glass bottle. Instead, the observed problem is failure to transition from carrying to depositing it (R0133, R0140, R0147–R0182).
+
+If the skill was unable to select or reach a placement configuration, its retracted-arm carrying posture and repeated base adjustments would be consistent with that difficulty. Destination uncertainty or an ineffective navigation/placement policy are competing possibilities. There is insufficient evidence to identify a collision, unreachable pose, controller defect, or material misclassification as the cause.
+
+### Repetition prolonged the stall, but its counterfactual benefit is unknown
+
+The Planner repeatedly renewed the same broad instruction despite unchanged grouping results and later explicit recognition of stalled placement (R0235–R0238). This maintained the unsuccessful pattern rather than introducing a distinct recovery operation.
+
+However, the evidence does not show that a different prompt, manual intervention, or reset would have succeeded. Likewise, the earlier recipe was read but not executed; its existence does not prove that it was suitable for this scene.
+
+### Tool completion and grading must remain separate
+
+Each skill call reports `ok: true`, but also `status: "cap"` after 40 chunks and 320 applied action steps. These are capped executions, not successful sorting reports (R0108–R0178). A completed call can contain both useful grasping and unsuccessful placement.
+
+The benchmark feedback consistently reports failure of both material-group predicates. `all_far` changes from true initially to false after step 1, but its implementation is not supplied; that change alone cannot establish correct progress or identify a specific geometric violation (R0102, R0109).
+
+Finally, `vla_desync` is true in the initial raw state and false in subsequent results. That flag does not establish a causal synchronization fault, particularly without its operational definition (R0187, R0199–R0219).
+
+## Final synthesis
+
+This run progressed from inspection to disturbed middle-cluster manipulation, then a confirmed plastic grasp, an unsuccessful plastic disposition with a pale bottle subsequently visible on the floor, and a confirmed glass grasp. A large base excursion was followed by a return to the island, but **recovery stopped at returning: the glass remained held and placement stalled through repeated unchanged calls**.
+
+The narrowly supported avoidance lesson is to distinguish **grasp evidence, retained transport, verified placement, and completed grouping**. Here, lift detections and successful tool returns repeatedly coexisted with failed task predicates. Reassessing after repeated unchanged placement outcomes is supported; a specific grasp, release, navigation, or reset remedy is not established by this recording.

@@ -1,0 +1,104 @@
+# C252 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to retrieve **cinnamon and honey from the cabinet and place both next to the mug** (R0001).
+
+The initial images show an open upper cabinet containing a dark-capped cylinder labeled cinnamon on the left and a transparent, tan-filled container on the right, consistent with the requested honey. A small red/orange object sits behind them. The red mug is on the counter below, in front of a coffee machine (R0104–R0106, step 0). The honey identification is less visually explicit than the cinnamon label; the records do not establish which target corresponds to benchmark `obj1` versus `obj2`.
+
+Evidence includes sampled video frames spanning 0–111.4 seconds, tool-step images, robot states, tool feedback, and historical Planner statements. **Video seconds cannot be mapped exactly to tool steps** (R0002–R0003). Frame zero is not guaranteed to be the reset state. Missing continuous wrist imagery, contact forces, joint-limit diagnostics, and precise scene geometry prevent a definitive mechanical diagnosis. Offline feedback is not automatically evidence of what the Planner knew.
+
+## Chronological process and important findings
+
+### 1. Inspection and localization
+
+The Planner inspected step 0 and described the targets as being in the open cabinet above the mug (R0163; R0197–R0200). It then requested three agent-view back-projection batches. All queried pixels returned valid world coordinates (R0165–R0170).
+
+This establishes that geometric queries worked, **not that every selected point correctly represented a target or a feasible grasp**. The point results contain no independent semantic labels. The starting benchmark state recorded neither target on the counter or close to the destination, with success false (R0102–R0103).
+
+### 2. First two skill calls: approach followed by stagnation
+
+At steps 1 and 2, the Planner invoked the same complete-task `rldx_skill` prompt. Its stated reason for the second call was to preserve motion history (R0171, R0173; R0201). That rationale is a Planner claim; continuity of internal policy state is not independently demonstrated.
+
+Each individual skill execution applied **320 action steps in 40 chunks**, reached `status: "cap"`, and returned `ok: true`. Both reported:
+
+- `grasp_contact: false`
+- `grasp_detected: false`
+- `grasped: false`
+- `grasp_obj: null`
+
+Thus, the tool calls ran, but neither established a reported grasp (R0108, R0115).
+
+There was genuine approach progress: the end effector rose from approximately 1.288 m at step 0 to 1.525 m at step 1, and the wrist image brought the right-hand container directly into view. By step 2, the end-effector position was only about 1.4 cm from its preceding endpoint, with the fingers still nearly closed and neither bottle transferred (R0100, R0107, R0112, R0114, R0119–R0120). All target-placement predicates remained false (R0109–R0110, R0116–R0117).
+
+The separate video sequence shows the arm rising toward the cabinet over roughly **0–7 seconds**, followed by small repeated posture changes with little net progress through approximately **31.65 seconds** (R0004–R0010; R0011–R0031). This supports an early approach plateau, but not an exact failure-onset time or exact call boundary.
+
+### 3. First recovery: open and raise the gripper
+
+After two unsuccessful calls, the Planner requested wrist-view localization and chose an approach adjustment toward what it identified as cinnamon on the left (R0175–R0178; R0202–R0203).
+
+At step 3, `move_to` commanded an open gripper and target position `[0.324, -3.502, 1.665]`. The arm moved upward and the gripper opened, but the tool exhausted 200 steps with `ok: false`, ending **2.95 cm from the requested position** (R0121–R0122).
+
+This was a partial physical repositioning, not a successful waypoint attainment. The wrist image at that endpoint was dominated by a wooden cabinet surface, while another view still showed both containers standing on the shelf (R0126–R0127). The visual obstruction does not by itself prove collision or penetration.
+
+In the video, a substantial posture change occurs around **32.85–34 seconds**, followed by another near-static interval through about **42.2 seconds** (R0032–R0040). It resembles the recorded repositioning phase, but an exact correspondence is unavailable.
+
+### 4. Second skill pair: cinnamon-facing approach without acquisition
+
+The Planner acknowledged that the servo had stopped approximately 3 cm short, then retried the full task twice (R0204–R0205; R0181, R0183).
+
+At steps 4 and 5, the wrist images centered the cinnamon container between the visible open fingers; the honey-like container remained to its right. Wider images continued to show both targets on the cabinet shelf (R0133–R0134, R0140–R0141).
+
+Both skill executions again consumed 40 chunks/320 action steps and ended at the cap, with no reported grasp. Their endpoints remained at almost the same height, approximately 1.570 m, with only about 1 cm net positional difference between steps 4 and 5 (R0128–R0129, R0135–R0136). No placement predicate changed (R0130–R0131, R0137–R0138).
+
+The video independently shows arm rotation and repositioning around **43.4–56.3 seconds**, followed by a prolonged cabinet-side plateau beginning around **57.45 seconds** (R0041–R0053). No bottle is visibly carried toward the mug.
+
+### 5. Second recovery: advance and lower, again stopping short
+
+The Planner next sampled pixels it described as the cinnamon cap. Back-projection returned four points at height 1.5748 m, with median position `[0.2085, -3.5377, 1.5748]` (R0185–R0186). It interpreted the cap as approximately 10 cm behind the gripper and proposed advancing 5 cm and lowering 3 cm with the fingers open (R0206–R0207).
+
+At step 6, the commanded target was `[0.264, -3.538, 1.54]`. The actual end effector moved only about **2 cm** from its step-5 endpoint. After 100 steps, `move_to` returned `ok: false` with a **4.77 cm residual error** (R0135, R0142–R0143). Both containers remained visibly on the shelf (R0147–R0148).
+
+The Planner interpreted this second shortfall as suggesting a constrained cabinet approach, then tested whether the full-body skill could resolve it (R0208). That is a plausible hypothesis, not a verified cause.
+
+### 6. Final skill pair and termination
+
+Steps 7 and 8 repeated the unchanged full-task prompt. Each again reached the 320-step cap without reported grasp contact or acquisition (R0150, R0157). The end effector changed little: the step-7 and step-8 endpoints differ by only approximately **3.4 mm**, with the gripper open (R0149, R0156).
+
+Final images show both containers upright in the cabinet and the mug still below; neither target is beside it (R0160–R0162). Video samples from approximately **73.9 seconds through 111.4 seconds** likewise show a persistent near-static cabinet approach, rather than retrieval or placement (R0067–R0099).
+
+At step 8, all four target proximity/support predicates and overall success remained false (R0158–R0159). The Planner saved a “stuck” report and called `finish` with that status (R0193–R0196, R0210). Those operations recorded the outcome; they did not independently verify physical success.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Strongest supported finding: persistent pre-grasp stagnation
+
+The failure occurred **before successful acquisition**, not during transport or release. Six skill executions produced no reported grasp, endpoint images repeatedly showed the objects still supported by the shelf, and no placement phase is visible. Two repositioning attempts changed the approach but did not restore sustained progress.
+
+The initial nearly closed gripper and later persistently open gripper also show that stagnation was not limited to one fixed finger configuration (R0108, R0115, R0129, R0157).
+
+### A constrained approach is plausible, but its mechanism is unknown
+
+If cabinet clearance, reachability, or controller limits restricted motion, that could explain both failed waypoint attempts and repeated convergence to similar poses. The arm’s proximity to cabinet structure and the surface-dominated step-3 wrist view are consistent with this possibility (R0122, R0126, R0143).
+
+However, the evidence cannot distinguish obstruction from kinematic limits, pose-control difficulty, or policy behavior. `grasp_contact: false` is not a general “no collision” signal. No force or collision record identifies a specific obstructing surface.
+
+### Perception or grasp-pose error remains possible
+
+Valid back-projected points do not guarantee a correct object identity, grasp center, clearance margin, or approach orientation. The Planner’s statements that cinnamon was “aligned” and that all objects were localized therefore exceed what coordinate validity alone proves (R0205, R0193).
+
+Counterevidence to gross misidentification is the readable cinnamon label and its repeated clear appearance in wrist images (R0106, R0133, R0140). These support target recognition, but not a mechanically feasible grasp pose.
+
+### Repeated policy behavior may have prolonged the stall
+
+All six calls used the same effective prompt and reached the same chunk limit; none was overridden. Repetition after each adjustment returned to low-progress behavior. This is consistent with a policy repeatedly selecting ineffective local actions, but internal actions and policy state are unavailable.
+
+Likewise, `peak_lift` values—including 0.25 in the first call—must not be read as bottle-lift evidence: no object identity accompanies that metric, and grasp feedback and images do not corroborate acquisition (R0108).
+
+Offline `vla_desync` flags were true initially and after manual moves, but false after the skill calls. Without defined semantics, they do not establish synchronization failure as the cause (R0164, R0180, R0182, R0188, R0190).
+
+## Final synthesis
+
+**The robot reached the cabinet but never progressed from approach to a supported grasp.** Six capped skill executions, interleaved with two partially achieved open-gripper repositionings, ended in persistent stagnation. Both targets remained on the shelf, and the final task grade was false.
+
+The narrowly supported lesson is to distinguish call completion, achieved motion, grasp acquisition, and placement success. Here, repeated capped calls and failed waypoint attainment warranted reassessment rather than treating another identical call as demonstrated progress. The evidence supports checking grasp geometry and approach feasibility before further repetition, but it does **not** identify a specific collision, faulty coordinate, or guaranteed corrective motion.

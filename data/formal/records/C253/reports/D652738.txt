@@ -1,0 +1,130 @@
+# C253 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to retrieve the mug from the cabinet, place it beneath the coffee-machine dispenser, and press start (R0001).
+
+The supplied images show a cream-colored patterned mug on an accessible wooden shelf, a black coffee machine on the counter to its right, and a toaster to the left. A small red object remains on the shelf; it is not the manipulated target. No cabinet-door opening is shown (R0104–R0106; video R0004–R0006, 0–4.35 s).
+
+This diagnosis uses the supplied frames, tool records, robot states, benchmark feedback, and historical Planner text. Important limits:
+
+- Video seconds and tool steps have **no established exact correspondence** (R0002–R0003).
+- The images are low resolution; continuous wrist views, force measurements, and precise object geometry are unavailable.
+- Planner statements about “resistance,” “correct placement,” or button identity are interpretations, not independent physical measurements.
+- `ok: true`, call completion, and task success are separate outcomes. The exact definitions of the benchmark proximity/contact predicates are not supplied.
+
+## Chronological process and important findings
+
+### 1. Retrieval and placement made substantial early progress
+
+The Planner inspected the scene, read historical strategy notes, localized candidate target pixels, and selected the full-task VLA skill (R0317–R0325; R0405–R0406). The historical recipe in R0320 documents information consulted; it does not establish that its claimed successful approach applied here.
+
+**Physical evidence:** The hand approaches the mug at approximately 4.35–13.1 s. By 15.3–17.5 s the mug has left the shelf and is moving beside the gripper toward the coffee machine. It is subsequently lowered onto the machine’s drip-tray area and appears upright beneath the dispenser by approximately 26.2–30.6 s (R0006–R0018).
+
+**Tool-step evidence:** At step 1, the mug is visibly off the shelf near the gripper, despite the skill returning `grasp_detected: false` and `grasped: false` (R0108; R0111–R0113). Step 2 shows the mug on the tray, an open gripper nearby, and `contact_check: true`; that execution reports `grasp_detected: true` but no remaining grasp (R0115–R0120).
+
+These observations support successful transport and release. They also show why the grasp flags cannot alone reconstruct the physical grasp history: step 1’s negative flags coexist with clear object displacement, while step 2’s positive detection coexists with release. Exact grasp onset and the detector’s semantics remain unresolved.
+
+### 2. Repeated full-task execution stalled around the controls
+
+After step 2, the Planner explicitly interpreted placement as achieved and continued the same full-task prompt to obtain button activation (R0409–R0411). Steps 3–5 returned without turning on the machine; `contact_check` remained true (R0122–R0138).
+
+Each of these individual VLA executions reached its configured cap: 40 chunks, eight action steps per chunk, 320 applied steps. Their `ok: true` results therefore establish execution, **not completion of the requested task** (R0108, R0115, R0122, R0129, R0136).
+
+The video independently shows a prolonged period of hand repositioning around the machine front, above and beside the mug, rather than further object transport. The mug remains upright where visible (R0019–R0040, approximately 32.75–78.65 s). The failure is thus not primarily an inability to retrieve the mug: progress stalls after placement, during attempted interaction with the machine.
+
+### 3. First manual button approach: proximity without activation
+
+After recognizing repeated lack of activation, the Planner localized a candidate control near world position `[4.854, -3.359, 1.222]` (R0335–R0336; R0412–R0415).
+
+The recovery sequence was:
+
+1. Retreat backward/upward with the gripper open.
+2. Close the fingers after clearance.
+3. Approach the localized control.
+4. Command a small inward displacement.
+
+The retreat and closure completed successfully at steps 6–7; both “far” predicates became true while `contact_check` stayed true (R0143–R0152). This was a meaningful clearance recovery that preserved the recorded placement condition.
+
+The subsequent approach did not converge: step 8 exhausted 200 steps with about **14.8 mm** target error. Step 9’s commanded 30 mm positive-x movement also failed, ending about **35.1 mm** from its target (R0157, R0164). At both endpoints the gripper was classified as near the button, but the machine remained off (R0158, R0165).
+
+Robot states also show substantial base movement during these arm commands: base x decreased from approximately 4.421 at step 7 to 4.368 at step 8 and 4.278 at step 9, with rotation (R0149, R0156, R0163). The Planner described resistance (R0417), but the directly supported findings are failed target tracking and coincident base displacement—not a measured contact force or identified collision surface.
+
+Video frames around 83–94 s show the hand at the upper/front control region while the viewpoint changes and the mug stays on the tray (R0042–R0047). These are compatible observations, not an exact alignment to steps 8–9.
+
+### 4. Re-localization and finer adjustments did not resolve activation
+
+The Planner resumed full-task VLA execution at steps 10–11. Both calls again reached their caps without activation (R0171–R0180). It then re-localized the presumed power control using agent and wrist views; the wrist estimate was approximately `[4.8475, -3.3390, 1.2182]` (R0349–R0352; R0419–R0421).
+
+Steps 12–13 repeated the successful retreat-and-close pattern. Steps 14–15 again failed to reach the requested control targets, with approximately **12.4 mm** and **28.1 mm** residual errors (R0185–R0208).
+
+The Planner interpreted this as the hand catching on the control face and changed the approach height (R0425). Steps 16–17 backed off/lowered the hand and closed it again. Steps 18–21 then approached and applied small positive-x and upward adjustments. These motion calls returned `ok: true`, but **none activated the machine** (R0213–R0250).
+
+Notably, step 20’s requested 15 mm positive-x displacement produced only about 5.5 mm net positive-x movement and was accepted with approximately 9.6 mm residual error (R0233, R0240–R0241). Thus “successful motion” did not demonstrate the intended fingertip travel or button depression.
+
+The video shows extended small adjustments near the front panel, interrupted by a withdrawal and renewed approach, while the mug remains on the tray (R0048–R0071, approximately 96.15–146.4 s).
+
+### 5. Wrist reorientation and another press increased the positioning problem
+
+At steps 22–23 the Planner switched to `rldx_arm`, still using the complete task prompt, to seek a different wrist posture (R0431–R0432). Both executions changed orientation but reached the same 320-step cap without activation; their results included `base_clip: 0.1` and nonzero base drift (R0254–R0264). This wrapper did not produce a completely stationary base.
+
+A further manual approach failed at step 24. Step 25 withdrew and shifted the hand, exposing four control symbols in the wrist image. Re-localization again placed the selected power-symbol region near `[4.8454, -3.3396, 1.2186]` (R0269–R0281; R0381–R0382).
+
+The next press attempt, step 26, was a larger positioning failure:
+
+- Target: `[4.860, -3.319, 1.219]`.
+- Endpoint: approximately `[4.787, -3.317, 1.215]`.
+- Residual error: **72.8 mm**.
+- Base x changed from approximately 4.187 to 3.993 during the call (R0275, R0282–R0285).
+
+The Planner attributed this to the press pushing the base backward and reducing reach (R0437). The displacement is established; its mechanical cause and an actual joint/reach limit are not. Video frames show continued panel-side posture changes and substantial viewpoint movement late in this phase (R0072–R0083, approximately 148.55–172.6 s).
+
+### 6. Base repositioning recovered distance, not task completion
+
+The Planner retracted the arm, queried visible floor geometry, and navigated closer to the machine (R0385–R0390; R0438–R0441).
+
+Step 27 restored both “far” predicates while retaining `contact_check: true`. Step 28 navigation returned `ok: true` at **0.597 m** from its target, satisfying the requested 0.6 m tolerance (R0290–R0299). This establishes navigation-goal acceptance, not verified manipulation alignment.
+
+There is a small accounting uncertainty: navigation’s reported starting position differs from the preceding step-27 base state (R0289, R0297). The supplied records do not explain that difference.
+
+After new localization, two more `rldx_arm` executions at steps 29–30 still failed to activate the machine (R0391–R0398). Late video frames show further hand movements around the panel and a withdrawal/re-approach, with the mug remaining on the tray when visible (R0085–R0099, approximately 176.95–207.55 s).
+
+The final recorded state was:
+
+- `contact_check: true`
+- `coffee_machine__turned_on: false`
+- `gripper_button_far: true`
+- `gripper_obj_far: true`
+- `success: false`
+
+(R0312–R0313). The Planner then recorded and finished the run as “stuck” (R0399–R0402; R0444). That report is not a separate verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most supported bottleneck: ineffective control contact
+
+The repeated near-button classifications, non-convergent approaches, small actual displacements, and unchanged machine state support an activation-stage interaction failure.
+
+**If** the hand or wrist contacted the housing before a fingertip reached the button, this could explain stalled translation and coincident base motion. Close-up images showing the machine’s top/front region dominating the wrist view are compatible with that explanation (R0161, R0203, R0238–R0252). They do not prove which robot surface contacted which machine surface.
+
+### Localization alone was insufficient
+
+An initial targeting error remains plausible: the first estimate differed laterally from later wrist estimates. However, the later estimates were closely consistent, a power symbol was visible, and repeated approaches to that region still failed (R0352, R0382; R0217, R0280).
+
+This weakens a simple “one bad pixel” explanation. It does **not** rule out a mismatch between the commanded end-effector reference point and the actual pressing fingertip, unsuitable orientation, or contact with a neighboring surface. No validated button-normal direction, fingertip offset, or button displacement is supplied.
+
+### Base displacement may have compounded the problem
+
+Base translation and rotation during several nominal arm commands could have degraded subsequent reach and alignment. The large step-26 displacement makes this especially plausible. But earlier attempts already failed, and closer navigation did not restore activation. Reach alone is therefore not an adequate explanation (R0156–R0164; R0282–R0283; R0297–R0313).
+
+### Placement loss is not supported
+
+The mug remains upright on the tray in repeated views, and `contact_check` remains true at every recorded endpoint from step 2 onward. There is no supplied evidence of a drop, tipping event, or later regrasp. Nevertheless, that predicate alone does not establish exact dispenser alignment, liquid delivery, or an unchanged mug pose between samples.
+
+Offline `vla_desync` flags also do not establish a causal fault: they change after manual intervention and return false after VLA execution, without activation recovering (for example R0338, R0346, R0374). Their implementation and causal significance are unknown.
+
+## Final synthesis
+
+**The robot retrieved and placed the mug, then persistently failed to activate the coffee machine.** Recovery preserved the mug and repeatedly restored clearance, but localized approaches, small presses, wrist reorientation, and base repositioning never produced a recorded on-state.
+
+The narrow supported lesson is to distinguish **control proximity and accepted motion from actual activation**. Repeated targeting of the same region was not enough. Any follow-up should first discriminate fingertip alignment, housing contact, and base-motion effects rather than assume that a larger push would work. The supplied evidence does not justify a specific corrected press direction, force, or guaranteed remedy.

@@ -1,0 +1,96 @@
+# C179 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to retrieve **the tomato and cream cheese from the fridge, put both in the blender, and turn it on** (R0001).
+
+The evidence includes sampled video frames spanning 113.85 seconds, tool-step images and robot states, tool feedback, and historical Planner statements. Video seconds and tool steps **cannot be aligned exactly** (R0002–R0003). Frame zero is not guaranteed to be the reset state. Missing continuous wrist imagery, contact forces, and object trajectories limit conclusions about grasp mechanics and the dropped object’s destination.
+
+Planner statements and its final report are interpretations, not independent verification. In particular, the remaining pale round object on the upper shelf must not be confused with the red tomato that was carried.
+
+## Chronological process and findings
+
+### 1. Initial inspection: accessible fridge, but more than one round object
+
+The fridge is already open in the first supplied images. Step 0 shows a **red round object and a separate pale peach-colored round object** near the upper shelf, with a pale rectangular item below (R0104–R0106). The red object’s later close-up and green stem support identifying it as the tomato; the lower rectangular item is consistent with the cream cheese identified by the Planner. The other round object’s exact identity is not established.
+
+The Planner inspected the scene and requested two batches of pixel back-projections before invoking the full-task skill (R0163–R0169, R0191–R0194). Both batches returned valid coordinates, at approximately 1.07 m and 1.45 m height respectively (R0166, R0168). These results establish sampled surface locations, **not semantic identity or collision-free reachability**. The Planner’s assertion that both ingredients were within reach was therefore an interpretation, not a demonstrated grasp plan (R0194).
+
+### 2. Initial acquisition succeeded; transport remained local
+
+At video 0–7.2 s, the arm moves around the upper-shelf objects; by approximately 8.4–16.8 s, it withdraws and the viewpoint moves away from the fridge (R0004–R0018). Occlusion prevents a precise visual grasp-onset time.
+
+The step evidence is clearer:
+
+- **Step 1:** tool feedback reports contact and a held `"vegetable"`, with `peak_lift: 0.198`; a close-up shows the red, green-stemmed object in front of the gripper (R0108, R0112).
+- **Step 2:** contact and held-object indicators remain true, and another close-up shows the same tomato-like object carried near the open fridge (R0115, R0119).
+
+This supports successful initial tomato acquisition and retention through step 2. The pale round object and lower rectangular item remain in the fridge (R0111–R0113).
+
+The Planner chose to continue the same full-task skill twice, describing the tomato as held and then “securely held” while repositioning (R0196–R0197). Holding was supported; **grasp robustness was not measured**.
+
+Video approximately 16.8–34.75 s shows repeated changes of viewpoint around the adjacent cabinets and fridge, with the carried red object partly visible at the right edge (R0018–R0033). This is local repositioning, not demonstrated arrival at the blender. No blender interaction is visible.
+
+### 3. The carried object was lost before any placement milestone
+
+At **35.95 s**, a red/orange object appears below the gripper, near the lower arm and cabinet front; in subsequent samples it disappears from view (R0034–R0036). Together with the earlier carried-object views, this strongly supports a drop or loss of retention around this interval. The frames do not establish its landing location.
+
+Separately, the trace brackets the held-to-empty transition between **steps 2 and 3**:
+
+- Step 2: `grasp_contact: true`, `grasped: true` (R0115).
+- Step 3: `grasp_contact: false`, `grasped: false`, gripper position approximately zero, despite `grasp_detected: true` and the retained `"vegetable"` label (R0121–R0122).
+- The step-3 close-up no longer shows the carried tomato (R0126).
+
+The lingering detection flag must not override the current contact/holding indicators and imagery. Its precise temporal semantics are unspecified.
+
+The Planner recognized the empty gripper and elected to continue the full-task skill for recovery (R0198). Neither blender milestone was true at this point (R0123–R0124). The video interval and tool-step transition are consistent, but their exact correspondence is unknown.
+
+### 4. Recovery returned to the fridge but approached the remaining upper-shelf object
+
+Video approximately **40.75–63.5 s** shows the robot returning toward the fridge, where the pale round object and lower rectangular item remain visible (R0038–R0057). At approximately **64.7–80.3 s**, the arm extends toward the upper shelf and then makes relatively small posture changes without visibly extracting anything (R0058–R0071).
+
+The corresponding trace sequence—not an exact timing alignment—shows:
+
+- Step 4: no detected grasp or contact after another full-task invocation (R0129).
+- Step 5: again no grasp/contact, with the base almost unchanged but the arm extended substantially farther into the fridge (R0128, R0135–R0136).
+- Step-5 close-up: the gripper faces the **pale round object**, not the previously carried red tomato; the rectangular item remains below (R0140–R0141).
+
+This is an important distinction: the later shelf object is not evidence that the lost tomato returned to its original position. Both objects were present initially (R0106).
+
+The Planner first continued to seek a new grasp, then acknowledged two calls ending without contact and re-localized what it identified as cream cheese (R0199–R0200). Nevertheless, the actual skill prompt remained the complete original task; no ingredient-specific recovery instruction was issued (R0175, R0177).
+
+### 5. A manual staging movement executed, but did not restore progress
+
+After another back-projection, the Planner requested a **+0.2 m world-x end-effector movement**, described as retracting the empty gripper toward the fridge opening (R0179–R0181, R0201).
+
+The movement itself is well supported: end-effector x changed from approximately 0.100 to 0.301 m, with a reported final target distance of about 0.011 m (R0135, R0142–R0143). This establishes a successful positional adjustment—not successful recovery. Both task milestones remained false (R0144–R0145).
+
+The subsequent two full-task invocations, steps 7 and 8, again returned no grasp or contact, approximately open gripper positions, and negligible base displacement (R0150, R0157). Images still show the gripper facing the pale upper-shelf object and the rectangular item below (R0154–R0155, R0161–R0162).
+
+Late video, approximately **82.7–113.85 s**, similarly shows persistent upper-shelf reaching with small wrist/arm changes and no visible extraction or departure (R0073–R0099). The brief posture change near 81.5 s should not be assigned to the manual command with certainty.
+
+### 6. Execution ended as stuck, not completed
+
+There were **seven invocations of the same VLA skill**, plus one manual movement. Each skill invocation returned `ok: true` but also `status: "cap"`, with 40 chunks and 320 applied action steps (R0108, R0115, R0122, R0129, R0136, R0150, R0157). These are bounded executions, not seven successful task completions.
+
+At every recorded task checkpoint, `objs_inside_blender` and `turned_on` were false; final success was false (R0102–R0103 through R0158–R0159). The combined containment flag alone does not specify each ingredient’s location, but the images and grasp history provide no evidence of either ingredient being placed in the blender.
+
+The Planner saved a report and called `finish` with status `"stuck"` (R0187–R0190, R0204). Those administrative actions do not add an independent physical verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+- **Loss of grasp during local repositioning is strongly supported.** A held red object is documented at steps 1–2, a falling-looking object appears around 35.95 s, and the gripper is empty at step 3. However, slipping, commanded release, and collision-induced loss cannot be distinguished. There is no force history or sufficiently detailed finger/object motion to identify the mechanism.
+
+- **Later recovery may have targeted the wrong object or remained in an ineffective approach state.** The upper-shelf close-ups repeatedly center the remaining pale object, while cream cheese remains below. This is compatible with target confusion, an inappropriate continuation state, or unsuccessful approach geometry. It does not prove which explanation applies: visual proximity is not evidence of the VLA’s internal target selection.
+
+- **A shelf/reach constraint is possible, but not demonstrated.** Extended-arm postures, repeated small movements, and absent grasp contact support ineffective reaching. They do not establish a collision, joint limit, or mechanically trapped arm. The manual movement succeeded, showing at least some available motion.
+
+- **Repeated caps describe the execution boundary, not the root cause.** Early capped calls made useful progress; later capped calls did not. The record therefore does not support diagnosing the entire failure simply as insufficient call duration.
+
+- **“Fresh attempt” and preserved history are Planner claims.** Offline raw results show `vla_desync: true` after the manual move and false after the next skill call (R0182, R0184). Without defined flag semantics, this neither proves an internal reset nor establishes desynchronization as the cause.
+
+## Final synthesis
+
+The run achieved **initial tomato acquisition**, then **lost the carried object during local repositioning**. Recovery returned to the fridge but persisted in unproductive upper-shelf approaches, apparently facing a different round object. A successful 20 cm arm adjustment did not restore grasping or task progress. Cream cheese remained visibly in the fridge, and no blender placement or activation was established.
+
+The narrowly supported avoidance lesson is to distinguish **current holding, object identity, and task progress** before repeating a capped full-task execution. This record supports reassessing those conditions after the loss; it does not justify a particular grip-force change, collision fix, or guaranteed recovery trajectory.

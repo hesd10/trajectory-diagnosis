@@ -1,0 +1,1661 @@
+{
+  "L1": {
+    "case_key": "392e9fdc05341d72afbc2e4571d35332183f983b8c5c0e91d5c0eccc31b0b3c4",
+    "stage": "L1",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "The instruction is to fully slide the top oven rack out (R0001), not remove an arbitrary tray or move the oven door. The target is identified as rack_level 1 with should_pull true in benchmark feedback. Initial current_pos is 0.5 and success is false (R0102–R0103). The metric's units and full-extension threshold are not supplied. The scene shows an oven in a tall dark-wood cabinet, an exposed wire-grid region, a pale horizontal interior/front surface, and a dark door/panel projecting below the opening. These visually distinct surfaces are not assumed to be the same object. Video seconds, tool steps, and stream lines are separate timelines; R0002–R0003 provide no precise video/tool synchronization.",
+    "objects": [
+      "OVEN: silver/black oven opening in the tall dark-wood cabinet at image right, beside the tan tiled wall.",
+      "TARGET-RACK: the task-designated top oven rack, rack_level 1 in feedback; exposed silver wire-grid structure in the opening is the visual rack-area landmark, but exact top-level boundary/contact points are partly obscured.",
+      "PALE-SURFACE: bright pale horizontal surface above/adjacent to the visible wire grid; not independently identified as the target rack.",
+      "LOWER-PANEL: dark framed oven door/panel projecting below the opening, visible in the initial auxiliary view and subsequent side views; not a transported task object.",
+      "ARM-GRIPPER: white articulated arm with dark joints and two-finger end effector, initially high in front of the oven and later low/right near the opening.",
+      "BASE/CAMERA: mobile robot base and moving observation frame; changes in cabinet/wall perspective must not be read as rack translation."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "At tool step 0 the robot is beside the oven, with its raised arm obscuring part of the opening. The wire-grid region and lower projecting panel are partly visible across the three views. Benchmark feedback reports target position 0.5, rack_level 1, should_pull true, and success false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0100",
+          "R0102",
+          "R0103",
+          "R0104",
+          "R0105",
+          "R0106"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Initial partial visibility does not establish the rack's exact extension or a grasp; current_pos is a benchmark scalar, not a visual measurement.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "The Planner identifies rack occlusion, samples four pixels on the visible oven area, and receives valid back-projections with median [0.422,-3.2581,0.6785]. It judges the surface within manipulation range and delegates alignment/pulling to the full-task skill.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0144",
+          "R0145",
+          "R0166",
+          "R0167",
+          "R0146"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Back-projection validity establishes returned geometry, not that the points lie on a graspable top-rack edge. The range judgment is historical Planner text.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 102,
+            "end": 161
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "The first full-task rldx_skill call lowers/repositions the arm from its initial pose to the opening area. At returned step 1 the end effector is lower, the grid is exposed in the auxiliary view, and the fingers are not shown carrying a rack. The call applies 320 steps/40 chunks and ends at status cap with ok true, but all returned grasp/contact indicators are false; current_pos is 0.4995 and success remains false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0100",
+          "R0104",
+          "R0107",
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0146"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Tool ok indicates execution, not extraction. Returned grasp fields and endpoint images do not exclude transient contact during the call.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 161,
+            "end": 161
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "After observing near-unchanged rack feedback and no detected grasp, the Planner repeats the identical full-task prompt to preserve alignment history. At step 2 the gripper lies largely at the right edge of agentview and an auxiliary view looks away from the rack toward nearby cabinetry. The second call again reaches 40 chunks/320 steps, cap and ok true, with no detected grasp/contact. Position is 0.499 and success false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0169",
+          "R0148",
+          "R0114",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0118",
+          "R0119",
+          "R0120"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The changed arm pose is established, but no continuous rack engagement or extraction is established. These endpoint observations are not assigned exact video seconds.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "domain": "stream_line",
+            "start": 233,
+            "end": 238
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "In the early video the wrist descends from high in front of the oven toward the right/lower opening (0–6.8 s), then rotates and shifts down/left near the exposed grid/front edge (7.55–11.35 s). The cabinet and grid stay broadly fixed relative to each other while the arm changes pose; no rack is visibly carried with the gripper.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0009",
+          "R0011",
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0018",
+          "R0019"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The gripper and rack edge overlap in projection; contact, gripping, and precise separation cannot be inferred from overlap. This is an independent video episode, not a synchronized caption of E03.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 11.35
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "The early approach includes a distinct reversal: at 12.1 s the wrist shifts right/lower behind the foreground arm, then returns upward/left toward its previous near-opening area by 13.6–14.35 s. Subsequent small corrections are followed by a broader rightward withdrawal through 18.15–21.15 s, leaving most of the end effector outside the frame. The visible grid does not accompany this excursion.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0019",
+          "R0020",
+          "R0021",
+          "R0022",
+          "R0023",
+          "R0024",
+          "R0025",
+          "R0026",
+          "R0028",
+          "R0029",
+          "R0030",
+          "R0031",
+          "R0032"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Withdrawal and return describe visible arm movement, not a proven grasp-release cycle. The exact fingertip path and transient contact remain occluded.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 11.35,
+            "end": 14.35
+          },
+          {
+            "domain": "video_seconds",
+            "start": 15.1,
+            "end": 21.15
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "From 21.15 through 31.7 s the foreground arm and visible oven/grid relationship show little change in the supplied neighboring frames; the end effector is mostly beyond the right edge. There is no visible sustained outward rack transfer in this interval.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0032",
+          "R0033",
+          "R0035",
+          "R0037",
+          "R0039",
+          "R0041",
+          "R0043",
+          "R0045",
+          "R0046"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Off-frame fingertip motion and sub-sample events remain unobserved. This is a low-change sampled interval, not proof that the controller stopped executing.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 21.15,
+            "end": 31.7
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "After the two unsuccessful skill returns, the Planner explicitly changes approach: it re-localizes the rack/oven area with five pixels. Returned points have median [0.2918,-3.0688,0.679]; four have height near 0.679 and one 0.7968. It then requests navigation toward rounded median xy [0.292,-3.069], intending to get closer and face the area.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0170",
+          "R0150",
+          "R0151",
+          "R0171",
+          "R0152"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The samples are not semantically verified rack grasp points. Intent to improve the approach is historical Planner text, not evidence of successful recovery.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 276,
+            "end": 327
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "The navigation recovery changes the base pose and viewpoint but fails its requested tolerance: navigate_to runs 150 steps, returns stuck true and ok false, final_dist 0.66304085 for tol 0.65, and reports moved 0.0894952 from its own recorded start. Across returned steps 2 to 3, benchmark current_pos decreases from 0.499 to 0.3582, while success stays false. Thus a substantial recorded target-state change accompanies the recovery interval, unlike the tiny changes during the first two skills.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0114",
+          "R0116",
+          "R0118",
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0124",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0153"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The scalar decrease is known; its physical direction and contact mechanism are not. The navigation result's start differs from step-2 base position, so its moved field is not equated to the entire between-state displacement. No specific obstacle is identified.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 327,
+            "end": 327
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "The video contains a distinct viewpoint transition at 31.7–34 s: the wood cabinet side broadens, the wall/oven perspective shifts, and the lower projecting panel becomes clearer. The view then settles through 39.25 s, with the end effector still near the right boundary. This is camera-relative scene change, not by itself evidence that the rack moved with the gripper.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0046",
+          "R0047",
+          "R0048",
+          "R0049",
+          "R0050",
+          "R0051",
+          "R0053",
+          "R0055",
+          "R0056"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The transition is qualitatively consistent with a changed robot viewpoint, but cannot be precisely joined to E09. Perspective and occlusion prevent measuring rack travel in this window.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 31.7,
+            "end": 34
+          },
+          {
+            "domain": "video_seconds",
+            "start": 34,
+            "end": 39.25
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "After the failed navigation, the Planner acknowledges that the base stopped short and the rack-position feedback changed to about 0.358. It re-localizes from the new frame: four back-projections return median [0.4772,-3.1525,0.6782], with three points near height 0.678 and one at 1.077. It judges the oven surface closer and starts another full-task skill.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0172",
+          "R0154",
+          "R0155",
+          "R0173",
+          "R0156"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Renewed localization and retry are observed recovery actions. The median is not a verified top-rack handle location; the Planner's distance estimate is not an independent physical measurement.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 365,
+            "end": 406
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "The third full-task skill returns at step 4 with the arm lower and nearer the lower/right opening than at step 3. It again reaches cap after 40 chunks/320 steps, reports ok true but no detected grasp/contact, and leaves current_pos almost unchanged at 0.3578 with success false. Auxiliary views do not show a rack retained by the fingers.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0121",
+          "R0125",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0132",
+          "R0133",
+          "R0134"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The retry changes arm pose but does not establish successful rack engagement. Lack of detected contact is limited to the returned feedback.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 406,
+            "end": 406
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "In the later video, the gripper re-enters farther from the right and advances leftward toward the lower opening: an approach around 40.05–41.55 s is followed by a rightward retreat at 42.3 s; it returns leftward through 43.05–47.6 s. It then lowers/right-shifts around 49.1 s and returns toward the opening through 50.6–53.6 s. The visible grid/oven relationship remains broadly unchanged during these arm excursions.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0057",
+          "R0058",
+          "R0059",
+          "R0060",
+          "R0061",
+          "R0063",
+          "R0064",
+          "R0066",
+          "R0067",
+          "R0068",
+          "R0069",
+          "R0070",
+          "R0071",
+          "R0072",
+          "R0074",
+          "R0075"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "These are distinguishable approach/retreat episodes, not demonstrated pulls or releases. The forearm and image boundary obscure exact finger/rack contact; no exact assignment to skill-call boundaries is made.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 40.05,
+            "end": 42.3
+          },
+          {
+            "domain": "video_seconds",
+            "start": 43.05,
+            "end": 47.6
+          },
+          {
+            "domain": "video_seconds",
+            "start": 48.35,
+            "end": 53.6
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "The Planner responds to the third unsuccessful return by giving the closer approach a second identical call. At step 5 the end-effector pose and all three views are very similar to step 4. The fourth skill again returns cap, 40 chunks/320 steps, ok true, and no detected grasp/contact. Current_pos is 0.3575 and success remains false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0174",
+          "R0158",
+          "R0128",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Near-matching endpoints do not imply no internal movement. They do establish that this retry did not reach the benchmark goal.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 443,
+            "end": 448
+          }
+        ]
+      },
+      {
+        "event_id": "E15",
+        "statement": "After the later approach, the gripper shifts back slightly by 54.4 s and remains near the lower/right opening with small pose variations through the final supplied frame at 71.75 s. The rack-area grid remains associated with the oven; no rack is visibly transported away or shown fully extracted. The projecting lower panel remains present.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0075",
+          "R0076",
+          "R0077",
+          "R0079",
+          "R0082",
+          "R0085",
+          "R0088",
+          "R0091",
+          "R0094",
+          "R0096",
+          "R0097",
+          "R0098",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The exact extension cannot be read from these oblique, partly occluded images. Lack of visual full extraction is complemented, not replaced, by final benchmark failure in E14/E16.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 53.6,
+            "end": 71.75
+          }
+        ]
+      },
+      {
+        "event_id": "E16",
+        "statement": "The execution ends without successful extraction: final benchmark position is 0.3575 versus initial 0.5, and every supplied success checkpoint is false. The historical Planner writes an unsuccessful-attempt audit and calls finish with status stuck; the finish result confirms that status. Its summary attributes failure to no rack contact and an obstruction, but those are historical explanations rather than independent proof of continuous contact absence or a particular collision.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0102",
+          "R0103",
+          "R0110",
+          "R0117",
+          "R0124",
+          "R0131",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0175",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0163"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Final non-success and stuck termination are established. Physical obstruction identity, any brief contact, and the cause/direction of the intervening rack-state change remain unresolved.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 499,
+            "end": 504
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "Initial scene and grounding: E01–E02",
+        "finding": "Compared all three step-0 views. Arm occlusion, exposed grid, pale surface and lower panel are distinguished; localization yields geometry but does not identify a rack grasp point.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0145",
+          "R0166"
+        ],
+        "remaining_gap": "Exact top-rack edge/extension and semantic identity of sampled surfaces."
+      },
+      {
+        "scope": "First skill and early local approach: E03, E05",
+        "finding": "Step-0/1 views and neighboring early frames show lowering/reorientation toward the opening, not visible rack transport. Returned position barely changes and grasp indicators are false.",
+        "evidence_refs": [
+          "R0104",
+          "R0111",
+          "R0112",
+          "R0007",
+          "R0011",
+          "R0015",
+          "R0019",
+          "R0108",
+          "R0109"
+        ],
+        "remaining_gap": "Transient fingertip contact cannot be excluded; no exact video-to-skill boundary."
+      },
+      {
+        "scope": "Early reversal, return, withdrawal and second skill: E04, E06–E07",
+        "finding": "Checked neighbors around 12.1–14.35 s and 18.15–21.15 s, rather than treating two calls as one static attempt. A return follows the short retreat, then a larger rightward withdrawal and a prolonged low-change view. Step-2 auxiliary view loses the grid; benchmark remains near 0.499.",
+        "evidence_refs": [
+          "R0020",
+          "R0021",
+          "R0022",
+          "R0023",
+          "R0028",
+          "R0031",
+          "R0032",
+          "R0046",
+          "R0118",
+          "R0119",
+          "R0115",
+          "R0116"
+        ],
+        "remaining_gap": "No evidence of a grasp-release cycle or transient achieved full extension; off-frame motion remains hidden."
+      },
+      {
+        "scope": "Relocalization and navigation recovery: E08–E10",
+        "finding": "Actual recovery includes re-localization, a navigation attempt, a changed base/viewpoint, and a known benchmark position decrease. Compared step-2/3 views and the existing camera-turn neighbors. Navigation is unsuccessful, but apparent image movement is not equated to rack motion.",
+        "evidence_refs": [
+          "R0151",
+          "R0122",
+          "R0116",
+          "R0123",
+          "R0118",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0046",
+          "R0047",
+          "R0048",
+          "R0049"
+        ],
+        "remaining_gap": "Q001: physical interpretation of the scalar change. Q003: blocker or other cause of navigation stall. No event-scale supplementary images are available."
+      },
+      {
+        "scope": "Renewed localization and third skill: E11–E12",
+        "finding": "The Planner explicitly notices the changed position, re-localizes, and retries. The endpoint arm lowers; the rack feedback then changes only 0.0004. Multiple views show no carried rack and do not expose a definite finger/rack engagement.",
+        "evidence_refs": [
+          "R0172",
+          "R0155",
+          "R0125",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0129",
+          "R0130"
+        ],
+        "remaining_gap": "Grasp-point identity and transient contact; returned points include substantially different heights."
+      },
+      {
+        "scope": "Later consequential local turns: E13",
+        "finding": "Existing neighbors show an approach/retreat around 41.55–42.3 s, renewed approach through 47.6 s, and a lower/right excursion around 49.1 s followed by return through 53.6 s. These distinct movements are retained, without inventing successful pulls.",
+        "evidence_refs": [
+          "R0058",
+          "R0059",
+          "R0060",
+          "R0061",
+          "R0067",
+          "R0068",
+          "R0069",
+          "R0070",
+          "R0071",
+          "R0075"
+        ],
+        "remaining_gap": "Q002: occluded contact and any very brief rack movement between samples; continuous wrist views unavailable."
+      },
+      {
+        "scope": "Fourth skill, late sampled interval and endpoint: E14–E16",
+        "finding": "Compared step-4/5 multiview endpoints and late video neighbors. The final retry leaves almost the same pose and position, with no visible extraction and benchmark failure. Historical stuck termination is separate from physical completion.",
+        "evidence_refs": [
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0076",
+          "R0082",
+          "R0096",
+          "R0099",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0163"
+        ],
+        "remaining_gap": "Exact rack extension remains visually unmeasurable; final failure is nevertheless known."
+      },
+      {
+        "scope": "Cross-phase support, transfer, progress and visibility audit",
+        "finding": "No supplied phase establishes clearance of the rack from oven support or gripper-supported transport. This does not erase the known scalar change during recovery. No observed full-success state is later lost; possible physical inward regression is not asserted as proven without a defined metric direction. All four skill calls, both same-prompt continuations, all three localizations and the failed navigation are retained.",
+        "evidence_refs": [
+          "R0108",
+          "R0115",
+          "R0122",
+          "R0123",
+          "R0129",
+          "R0136",
+          "R0138",
+          "R0145",
+          "R0151",
+          "R0155",
+          "R0002",
+          "R0003"
+        ],
+        "remaining_gap": "No precise synchronization, support/contact telemetry, or additional fixed-package evidence can settle the remaining local mechanism questions."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "This draft uses two explicitly separate temporal accounts: the tool/stream sequence establishes decisions and returned outcomes, while the sampled video establishes local motion episodes without assigning them exact tool-call boundaries.\n\nInitially the robot is beside the built-in oven, its raised arm partly hiding the rack area (E01). The task is to extend the top rack fully. The visible wire grid, pale surface and projecting lower panel are kept distinct; neither image overlap nor a valid back-projected pixel identifies a grasp. The Planner first grounds the visible oven surface, then sends the entire task to rldx_skill (E02). The first call lowers the end effector toward the opening but returns capped, without detected grasp/contact, with the rack-position scalar essentially unchanged and success false (E03). Knowing this, the Planner repeats the same prompt rather than changing the target or control instruction. The second return likewise reports no detected grasp/contact and almost no scalar change (E04).\n\nThe early video makes the physical attempt more specific than 'two failed calls': the arm descends and rotates beside the opening (E05); a short retreat at 12.1 s is followed by a return by 13.6–14.35 s, then a broader rightward withdrawal leaves the end effector largely outside the image by 21.15 s (E06). The supplied subsequent frames remain low-change through 31.7 s (E07). The visible grid is not shown traveling with the fingers in these excursions. This supports arm-motion observations, not a claim that a grasped rack was released or that every contact was absent.\n\nThe recorded recovery is substantive and ordered: renewed pixel localization, navigation toward the resulting median xy, navigation failure, then localization again from the changed viewpoint (E08–E11). Navigation returns stuck and finishes just outside its requested tolerance. Across its surrounding state checkpoints the target-position scalar drops from 0.499 to 0.3582 (E09). That recorded change is retained even though its physical cause and direction are unresolved. The video independently shows a strong cabinet/wall perspective change followed by a settled side view (E10); this cannot alone be used to measure rack displacement. The historical claim that an obstruction stopped the robot is not upgraded to an identified collision.\n\nThe Planner notices both the short navigation result and changed rack feedback, re-localizes, judges the oven closer, and launches a third identical full-task skill (E11). The returned arm is lower, but the skill is again capped, with no detected grasp/contact and position nearly unchanged at 0.3578 (E12). In the later video the wrist makes several distinguishable approaches and retreats: a reversal around 41.55–42.3 s, renewed leftward approach through 47.6 s, and a lower/right excursion around 49.1 s followed by another return through 53.6 s (E13). No corresponding rack transport is established. The Planner gives this approach one further identical call; the fourth return is again capped and unsuccessful, at position 0.3575 (E14). Late video shows small adjustments and continued proximity to the opening, not an extracted rack (E15).\n\nThe final result is therefore known failure to complete the requested extraction, not merely uncertainty about completion: all six benchmark success checkpoints are false, and the execution explicitly finishes stuck after writing its audit (E16). Each skill's ok true denotes tool execution, not task success. The endpoint observations leave the rack area associated with the oven and the gripper nearby, without established rack possession. The main unresolved physical questions are transient engagement, the meaning and mechanism of the recovery-interval rack-state decrease, and the cause of the navigation stall. No mechanism is selected in L1.",
+    "coverage_gaps": [
+      "Q001 remains unknown: current_pos decreases by 0.1408 across steps 2–3, but its units/direction, exact physical rack travel, and contact pathway are not established. This uncertainty does not weaken the observed feedback change.",
+      "Q002 remains unknown: negative returned grasp/contact flags and sampled occluded views cannot establish continuous absence of transient contact. No supplied image establishes sustained gripper-supported rack transport.",
+      "Q003 remains unknown: failed navigation and stuck status are known, but the specific obstacle or alternative stall mechanism is not identified.",
+      "R0002–R0003 explicitly lack a precise video/tool mapping; video turn times have not been converted to tool steps, wall-clock times, or stream lines. Navigation's own start position also differs from the previous stored base position.",
+      "The fixed package has low-resolution sampled agentview frames and tool-step multiview endpoints, not continuous wrist/navview, depth, contact forces, full state, or a synchronized rack trajectory. Exact finger separation, support contacts, and brief between-frame events remain unavailable.",
+      "No supplementary evidence request was made: all supplied neighboring frames and multiview endpoints were reviewed directly. Re-reading identical records would not densify the consequential windows. Accordingly query_updates is empty; Q001–Q003 record the specific unresolved gaps.",
+      "Historical Planner summaries establish what it said and decided, not ground-truth obstruction/contact mechanisms. No historical memory or original complete subgoal plan was supplied, and none is inferred."
+    ]
+  },
+  "L2": {
+    "case_key": "392e9fdc05341d72afbc2e4571d35332183f983b8c5c0e91d5c0eccc31b0b3c4",
+    "stage": "L2",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "The task is 'Fully slide the top oven rack out' (R0001). Target feedback identifies rack_level 1 and should_pull true. Success requires the requested extension, not merely reaching the oven, executing a capped skill, moving the door or removing an arbitrary surface. At step 0 current_pos is 0.5 and success false (R0102–R0103). Units and the success threshold are unspecified. The exposed wire grid is tracked as the rack-area landmark, separately from the pale surface and lower projecting panel; the top-rack edge and extension are not fully visible. The timeline below preserves all L1 event IDs. Tool-step/stream events and video episodes form separate, partially ordered tracks, not an invented frame-to-action synchronization (R0002–R0003).",
+    "objects": [
+      "OVEN: silver/black oven opening in the tall dark-wood cabinet at image right, beside the tan tiled wall.",
+      "TARGET-RACK: the task-designated top oven rack, rack_level 1 in feedback; exposed silver wire-grid structure in the opening is the visual rack-area landmark, but exact top-level boundary/contact points are partly obscured.",
+      "PALE-SURFACE: bright pale horizontal surface above/adjacent to the visible wire grid; not independently identified as the target rack.",
+      "LOWER-PANEL: dark framed oven door/panel projecting below the opening, visible in the initial auxiliary view and subsequent side views; not a transported task object.",
+      "ARM-GRIPPER: white articulated arm with dark joints and two-finger end effector, initially high in front of the oven and later low/right near the opening.",
+      "BASE/CAMERA: mobile robot base and moving observation frame; changes in cabinet/wall perspective must not be read as rack translation."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "At tool step 0 the robot is beside the oven, with its raised arm obscuring part of the opening. The wire-grid region and lower projecting panel are partly visible across the three views. Benchmark feedback reports target position 0.5, rack_level 1, should_pull true, and success false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0100",
+          "R0102",
+          "R0103",
+          "R0104",
+          "R0105",
+          "R0106"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Initial partial visibility does not establish the rack's exact extension or a grasp; current_pos is a benchmark scalar, not a visual measurement.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "The Planner identifies rack occlusion, samples four pixels on the visible oven area, and receives valid back-projections with median [0.422,-3.2581,0.6785]. It judges the surface within manipulation range and delegates alignment/pulling to the full-task skill.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0144",
+          "R0145",
+          "R0166",
+          "R0167",
+          "R0146"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Back-projection validity establishes returned geometry, not that the points lie on a graspable top-rack edge. The range judgment is historical Planner text.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 102,
+            "end": 161
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "The first full-task rldx_skill call lowers/repositions the arm from its initial pose to the opening area. At returned step 1 the end effector is lower, the grid is exposed in the auxiliary view, and the fingers are not shown carrying a rack. The call applies 320 steps/40 chunks and ends at status cap with ok true, but all returned grasp/contact indicators are false; current_pos is 0.4995 and success remains false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0100",
+          "R0104",
+          "R0107",
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0146"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Tool ok indicates execution, not extraction. Returned grasp fields and endpoint images do not exclude transient contact during the call.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 161,
+            "end": 161
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "After observing near-unchanged rack feedback and no detected grasp, the Planner repeats the identical full-task prompt to preserve alignment history. At step 2 the gripper lies largely at the right edge of agentview and an auxiliary view looks away from the rack toward nearby cabinetry. The second call again reaches 40 chunks/320 steps, cap and ok true, with no detected grasp/contact. Position is 0.499 and success false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0169",
+          "R0148",
+          "R0114",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0118",
+          "R0119",
+          "R0120"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The changed arm pose is established, but no continuous rack engagement or extraction is established. These endpoint observations are not assigned exact video seconds.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "domain": "stream_line",
+            "start": 233,
+            "end": 238
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "In the early video the wrist descends from high in front of the oven toward the right/lower opening (0–6.8 s), then rotates and shifts down/left near the exposed grid/front edge (7.55–11.35 s). The cabinet and grid stay broadly fixed relative to each other while the arm changes pose; no rack is visibly carried with the gripper.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0009",
+          "R0011",
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0018",
+          "R0019"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The gripper and rack edge overlap in projection; contact, gripping, and precise separation cannot be inferred from overlap. This is an independent video episode, not a synchronized caption of E03.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 11.35
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "The early approach includes a distinct reversal: at 12.1 s the wrist shifts right/lower behind the foreground arm, then returns upward/left toward its previous near-opening area by 13.6–14.35 s. Subsequent small corrections are followed by a broader rightward withdrawal through 18.15–21.15 s, leaving most of the end effector outside the frame. The visible grid does not accompany this excursion.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0019",
+          "R0020",
+          "R0021",
+          "R0022",
+          "R0023",
+          "R0024",
+          "R0025",
+          "R0026",
+          "R0028",
+          "R0029",
+          "R0030",
+          "R0031",
+          "R0032"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Withdrawal and return describe visible arm movement, not a proven grasp-release cycle. The exact fingertip path and transient contact remain occluded.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 11.35,
+            "end": 14.35
+          },
+          {
+            "domain": "video_seconds",
+            "start": 15.1,
+            "end": 21.15
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "From 21.15 through 31.7 s the foreground arm and visible oven/grid relationship show little change in the supplied neighboring frames; the end effector is mostly beyond the right edge. There is no visible sustained outward rack transfer in this interval.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0032",
+          "R0033",
+          "R0035",
+          "R0037",
+          "R0039",
+          "R0041",
+          "R0043",
+          "R0045",
+          "R0046"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Off-frame fingertip motion and sub-sample events remain unobserved. This is a low-change sampled interval, not proof that the controller stopped executing.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 21.15,
+            "end": 31.7
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "After the two unsuccessful skill returns, the Planner explicitly changes approach: it re-localizes the rack/oven area with five pixels. Returned points have median [0.2918,-3.0688,0.679]; four have height near 0.679 and one 0.7968. It then requests navigation toward rounded median xy [0.292,-3.069], intending to get closer and face the area.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0170",
+          "R0150",
+          "R0151",
+          "R0171",
+          "R0152"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The samples are not semantically verified rack grasp points. Intent to improve the approach is historical Planner text, not evidence of successful recovery.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 276,
+            "end": 327
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "The navigation recovery changes the base pose and viewpoint but does not reach its requested tolerance. Between returned steps 2 and 3 the recorded base xy changes from [1.0241215,-3.5599625] to [0.7696834,-3.5288280], and its orientation changes. The navigation result itself reports 150 steps, stuck true, ok false, final_dist 0.66304085 for tol 0.65, and moved 0.0894952 from its own start xy [0.8533113,-3.5606989]. Across these state checkpoints, benchmark current_pos decreases from 0.499 to 0.3582, a decrease of 0.1408, while success remains false. This is the principal recorded target-state change; it is not successful outward extraction.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0114",
+          "R0116",
+          "R0118",
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0124",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0153"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The position change and failed navigation are established. The navigation-internal start is not the step-2 base position, so its moved field is not the full checkpoint-to-checkpoint displacement. Rack motion direction, instantaneous contact and any physical blocker remain unknown; the scalar decrease alone is not a visually proven inward push.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 327,
+            "end": 327
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "The video contains a distinct viewpoint transition at 31.7–34 s: the wood cabinet side broadens, the wall/oven perspective shifts, and the lower projecting panel becomes clearer. The view then settles through 39.25 s, with the end effector still near the right boundary. This is camera-relative scene change, not by itself evidence that the rack moved with the gripper.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0046",
+          "R0047",
+          "R0048",
+          "R0049",
+          "R0050",
+          "R0051",
+          "R0053",
+          "R0055",
+          "R0056"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The transition is qualitatively consistent with a changed robot viewpoint, but cannot be precisely joined to E09. Perspective and occlusion prevent measuring rack travel in this window.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 31.7,
+            "end": 34
+          },
+          {
+            "domain": "video_seconds",
+            "start": 34,
+            "end": 39.25
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "After the failed navigation, the Planner acknowledges that the base stopped short and the rack-position feedback changed to about 0.358. It re-localizes from the new frame: four back-projections return median [0.4772,-3.1525,0.6782], with three points near height 0.678 and one at 1.077. It judges the oven surface closer and starts another full-task skill.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0172",
+          "R0154",
+          "R0155",
+          "R0173",
+          "R0156"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Renewed localization and retry are observed recovery actions. The median is not a verified top-rack handle location; the Planner's distance estimate is not an independent physical measurement.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 365,
+            "end": 406
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "The third full-task skill returns at step 4 with the arm lower and nearer the lower/right opening than at step 3. It again reaches cap after 40 chunks/320 steps, reports ok true but no detected grasp/contact, and leaves current_pos almost unchanged at 0.3578 with success false. Auxiliary views do not show a rack retained by the fingers.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0121",
+          "R0125",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0132",
+          "R0133",
+          "R0134"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The retry changes arm pose but does not establish successful rack engagement. Lack of detected contact is limited to the returned feedback.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 406,
+            "end": 406
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "In the later video, the gripper re-enters farther from the right and advances leftward toward the lower opening: an approach around 40.05–41.55 s is followed by a rightward retreat at 42.3 s; it returns leftward through 43.05–47.6 s. It then lowers/right-shifts around 49.1 s and returns toward the opening through 50.6–53.6 s. The visible grid/oven relationship remains broadly unchanged during these arm excursions.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0057",
+          "R0058",
+          "R0059",
+          "R0060",
+          "R0061",
+          "R0063",
+          "R0064",
+          "R0066",
+          "R0067",
+          "R0068",
+          "R0069",
+          "R0070",
+          "R0071",
+          "R0072",
+          "R0074",
+          "R0075"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "These are distinguishable approach/retreat episodes, not demonstrated pulls or releases. The forearm and image boundary obscure exact finger/rack contact; no exact assignment to skill-call boundaries is made.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 40.05,
+            "end": 42.3
+          },
+          {
+            "domain": "video_seconds",
+            "start": 43.05,
+            "end": 47.6
+          },
+          {
+            "domain": "video_seconds",
+            "start": 48.35,
+            "end": 53.6
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "The Planner responds to the third unsuccessful return by giving the closer approach a second identical call. At step 5 the end-effector pose and all three views are very similar to step 4. The fourth skill again returns cap, 40 chunks/320 steps, ok true, and no detected grasp/contact. Current_pos is 0.3575 and success remains false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0174",
+          "R0158",
+          "R0128",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Near-matching endpoints do not imply no internal movement. They do establish that this retry did not reach the benchmark goal.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 443,
+            "end": 448
+          }
+        ]
+      },
+      {
+        "event_id": "E15",
+        "statement": "After the later approach, the gripper shifts back slightly by 54.4 s and remains near the lower/right opening with small pose variations through the final supplied frame at 71.75 s. The rack-area grid remains associated with the oven; no rack is visibly transported away or shown fully extracted. The projecting lower panel remains present.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0075",
+          "R0076",
+          "R0077",
+          "R0079",
+          "R0082",
+          "R0085",
+          "R0088",
+          "R0091",
+          "R0094",
+          "R0096",
+          "R0097",
+          "R0098",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The exact extension cannot be read from these oblique, partly occluded images. Lack of visual full extraction is complemented, not replaced, by final benchmark failure in E14/E16.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 53.6,
+            "end": 71.75
+          }
+        ]
+      },
+      {
+        "event_id": "E16",
+        "statement": "The attempt ends unsuccessfully after four full-task skills and one failed navigation recovery. Final benchmark current_pos is 0.3575 versus initial 0.5, a net decrease of 0.1425; the intervening 0.1408 decrease across steps 2–3 accounts for almost all of that change. All six supplied success checkpoints are false. At the final tool-step views the gripper remains near the oven and no rack is shown carried or fully extracted. The Planner writes an unsuccessful-attempt audit and calls finish with status stuck, which the finish result confirms. Its claims of no rack contact and a blocking obstruction remain attributed historical explanations.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0102",
+          "R0103",
+          "R0109",
+          "R0110",
+          "R0116",
+          "R0117",
+          "R0123",
+          "R0124",
+          "R0130",
+          "R0131",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0175",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0163"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Final benchmark non-success and stuck termination are known. There is no recorded successful checkpoint or demonstrated successful extraction followed by loss. The exact extension, transient contacts, blocker identity and cause/direction of the principal target-state change remain unresolved.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 499,
+            "end": 504
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "E01–E02: initial relationship and first localization",
+        "finding": "Initial agentview and auxiliary views distinguish arm occlusion, grid, pale surface and projecting lower panel. The first pixel batch returns geometry on the visible oven area; the actual skill receives only the full task prompt, not these points as explicit grasp coordinates.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0144",
+          "R0145",
+          "R0146",
+          "R0166",
+          "R0167"
+        ],
+        "remaining_gap": "The top-rack grasp edge and semantic identity of the sampled surfaces are not independently verified."
+      },
+      {
+        "scope": "E03–E04: first two skill calls and decision boundary",
+        "finding": "Both calls execute to cap without benchmark completion. The arm endpoint changes from raised to near-opening to largely right-edge; the step-1 grid view is replaced by a different auxiliary view at step 2. Before the second call, the Planner explicitly recognizes near-constant position and no detected grasp, then deliberately repeats the prompt.",
+        "evidence_refs": [
+          "R0100",
+          "R0107",
+          "R0108",
+          "R0109",
+          "R0111",
+          "R0112",
+          "R0114",
+          "R0115",
+          "R0116",
+          "R0118",
+          "R0119",
+          "R0169"
+        ],
+        "remaining_gap": "Returned grasp/contact flags do not describe every instant. Continuity of any internal policy state is not verified by the Planner's stated intent to preserve history."
+      },
+      {
+        "scope": "E05–E07: early approach, short retreat/return, larger withdrawal and low-change interval",
+        "finding": "The existing neighboring images support a downward approach, a 12.1 s retreat and return by 13.6–14.35 s, followed by broader withdrawal through 21.15 s. Grid/cabinet relationships do not show corresponding carried-rack motion. From 21.15–31.7 s the supplied views change little while the hand is mostly outside the frame. These are retained as ordered local episodes, not collapsed into generic retries.",
+        "evidence_refs": [
+          "R0004",
+          "R0007",
+          "R0013",
+          "R0019",
+          "R0020",
+          "R0021",
+          "R0022",
+          "R0023",
+          "R0028",
+          "R0031",
+          "R0032",
+          "R0039",
+          "R0046"
+        ],
+        "remaining_gap": "Q002: precise contact/separation and brief off-frame changes; no supplemental temporal window is available."
+      },
+      {
+        "scope": "E08–E10: renewed localization and navigation recovery",
+        "finding": "Re-localization precedes a bounded navigation action. Actual base position and orientation change, and the final distance remains greater than tolerance. Step-2/3 benchmark feedback establishes a substantial scalar decrease. The video viewpoint turn changes cabinet/wall perspective, so it cannot independently establish rack transport or quantify travel.",
+        "evidence_refs": [
+          "R0150",
+          "R0151",
+          "R0152",
+          "R0114",
+          "R0121",
+          "R0122",
+          "R0116",
+          "R0123",
+          "R0118",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0046",
+          "R0047",
+          "R0048",
+          "R0049",
+          "R0056"
+        ],
+        "remaining_gap": "Q001: rack displacement direction and cause. Q003: why navigation stalled. The navigation-internal start differs from the prior checkpoint; no unsupported intermediate path is supplied."
+      },
+      {
+        "scope": "E11–E12: localization after the failed restage and third skill",
+        "finding": "The Planner notices the short navigation result and scalar change, re-localizes from the new frame and retries. The arm lowers at the returned step, but target feedback stays near 0.358 and success remains false. Auxiliary views do not show a retained rack.",
+        "evidence_refs": [
+          "R0172",
+          "R0154",
+          "R0155",
+          "R0173",
+          "R0156",
+          "R0125",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0129",
+          "R0130",
+          "R0131"
+        ],
+        "remaining_gap": "The returned median is not proven to be a usable target-rack grasp location; brief engagement remains unresolved."
+      },
+      {
+        "scope": "E13: later approaches and consequential direction changes",
+        "finding": "Existing neighbors distinguish the approach to 41.55 s and retreat at 42.3 s, the renewed approach through 47.6 s, and the 49.1 s lower/right excursion followed by return through 53.6 s. Motion belongs visibly to the arm; the grid stays broadly associated with the oven.",
+        "evidence_refs": [
+          "R0057",
+          "R0059",
+          "R0060",
+          "R0061",
+          "R0067",
+          "R0068",
+          "R0069",
+          "R0070",
+          "R0071",
+          "R0075"
+        ],
+        "remaining_gap": "Q002: occluded fingertip contact and potential very brief target motion. No exact skill-call boundary is inferred."
+      },
+      {
+        "scope": "E14–E15: final same-prompt continuation and late local endpoint",
+        "finding": "The Planner gives the restaged approach its second call despite another negative return. Step-4/5 poses and multiview observations are very similar; the final scalar changes only 0.0003. Late video shows a slight retreat and small variations rather than demonstrated full extraction or gripper-supported rack transfer.",
+        "evidence_refs": [
+          "R0174",
+          "R0158",
+          "R0128",
+          "R0135",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0075",
+          "R0076",
+          "R0082",
+          "R0096",
+          "R0099"
+        ],
+        "remaining_gap": "Near-equal endpoints are not proof of zero internal motion; exact final extension remains obscured."
+      },
+      {
+        "scope": "E16 and cross-phase completeness: progress, regressions, support and termination",
+        "finding": "All four skill calls, three localizations, one navigation recovery and explicit stuck termination are retained. The substantial scalar decrease is retained rather than replaced by a blanket 'nothing moved' account. No recorded checkpoint succeeds and no visible successful full extension is followed by loss. No phase establishes rack clearance from support or transport by the gripper. Tool ok, benchmark success and historical explanations remain distinct.",
+        "evidence_refs": [
+          "R0102",
+          "R0103",
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0122",
+          "R0123",
+          "R0124",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0160",
+          "R0162",
+          "R0163"
+        ],
+        "remaining_gap": "Physical inward regression is not established solely by the undefined scalar; obstruction identity and any transient contact remain unknown."
+      },
+      {
+        "scope": "Question ledger and fixed evidence access",
+        "finding": "Q001–Q003 remain unknown for the same specific reasons recorded in L1. All useful initial observations have been integrated; no new evidence request or repetitive reread was made. Video and tool-step domains remain separate.",
+        "evidence_refs": [
+          "R0002",
+          "R0003",
+          "R0116",
+          "R0123",
+          "R0122",
+          "R0108",
+          "R0115",
+          "R0129",
+          "R0136"
+        ],
+        "remaining_gap": "No denser frames, crops, additional views, contact history or synchronized rack trajectory are available under this run's fixed capability."
+      }
+    ],
+    "query_updates": [],
+    "revisions": [
+      {
+        "event_id": "E09",
+        "action": "revise",
+        "reason": "Make the recovery's actual before/after base relation and the 0.1408 benchmark change explicit. Preserve failed navigation while distinguishing its internal start/moved result from the prior checkpoint; do not infer an inward push or specific obstruction.",
+        "evidence_refs": [
+          "R0114",
+          "R0121",
+          "R0122",
+          "R0116",
+          "R0123",
+          "R0124",
+          "R0153"
+        ]
+      },
+      {
+        "event_id": "E16",
+        "action": "revise",
+        "reason": "Integrate the final physical/feedback/termination relations and distinguish almost unchanged skill endpoints from the principal recovery-interval scalar change. Preserve established failure without upgrading the Planner's contact/obstruction explanation.",
+        "evidence_refs": [
+          "R0102",
+          "R0109",
+          "R0116",
+          "R0123",
+          "R0130",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0175",
+          "R0160",
+          "R0162",
+          "R0163"
+        ]
+      }
+    ],
+    "process_report": "L2 integrated process account\n\nEvent preservation and timing. All sixteen L1 events survive. E09 and E16 are explicitly revised to quantify the checkpoint changes and sharpen the endpoint account; no event is added or retracted. The recorded action order is E01–E04, E08–E09, E11–E12, E14 and E16. The independent video order is E05–E07, E10, E13 and E15. These tracks describe the same execution, but their numerical clocks are not interchangeable. In particular, neither the camera turn nor a visible withdrawal is assigned to a precise tool action without a synchronization source (R0002–R0003).\n\nInitial target and approach — E01–E03. The robot starts alongside the cabinet-mounted oven, with its raised arm masking part of the opening. The exposed grid, pale surface and lower projecting panel are distinct visual landmarks; the task-designated top rack is not a freely held object. Benchmark feedback starts at current_pos 0.5, rack_level 1, should_pull true and success false. Recognizing occlusion, the Planner back-projects four visible oven-area pixels. This gives a geometric median, not a verified rack edge. It judges the surface within reach and sends the exact task sentence to rldx_skill. No explicit grasp coordinates are passed in that call (R0144–R0146). By step 1, the arm is lower and near the opening, while an auxiliary view exposes the wire grid. The tool has executed 320 action steps in 40 chunks, ending at cap with ok true. Its returned grasp/contact fields are false; the target scalar is 0.4995 and success remains false. Thus arm approach occurs, but successful rack engagement or extraction is not established.\n\nContinuation and local turns — E04–E07. Before the second call the Planner explicitly acknowledges the near-0.500 position and absent detected grasp, then chooses an identical continuation to preserve alignment history (R0169). The second return again reaches the cap and reports no grasp/contact, with current_pos 0.499 and success false. Its agentview places most of the hand at the right boundary, and its auxiliary view no longer provides the same close grid view. The video adds important local structure: the wrist initially descends and rotates near the opening, retreats right/lower at 12.1 s, returns by 13.6–14.35 s, then makes a broader rightward withdrawal through 21.15 s. The supplied following frames show little change through 31.7 s. These are actual approach/withdrawal episodes, not evidence that the rack was ever held and released. The grid does not visibly accompany the hand, and the hand is partly hidden or off-frame. Endpoint grasp flags therefore support 'no detected grasp at return,' not the stronger claim that no transient contact occurred anywhere.\n\nChanged approach and failed recovery — E08–E10. After two unsuccessful calls, the Planner changes the approach rather than immediately making a third identical call. A five-pixel localization returns median [0.2918,-3.0688,0.679]; the next navigation command targets its rounded xy [0.292,-3.069] with tolerance 0.65 and a 150-step limit. Between returned steps 2 and 3 the base xy changes from approximately [1.0241,-3.5600] to [0.7697,-3.5288], and its orientation changes. Navigation nevertheless returns stuck true and ok false, with final distance 0.6630, just outside tolerance. Its reported moved distance is measured from a different internal starting pose, so that number is not used as the full between-checkpoint translation.\n\nThis recovery interval also contains the execution's principal recorded target-state change: current_pos decreases from 0.499 to 0.3582, by 0.1408. That change must not disappear into a summary that says the rack state never changed. Conversely, the undefined scalar and oblique images do not establish a particular physical inward push, contact event or regression mechanism. The video independently shows a large cabinet/wall perspective change at 31.7–34 s and a settled view afterward. This reveals more of the cabinet side and lower panel, but is not a direct measurement of rack travel. The recovery fails to complete navigation or the rack task. The Planner's later attribution to an obstruction is historical interpretation; the records establish a navigation stall, not the identity or location of a collision.\n\nReturn to localization and manipulation — E11–E13. The Planner sees that navigation stopped short and that rack feedback is now about 0.358, then re-localizes from the changed frame (R0172). The new four-point median is [0.4772,-3.1525,0.6782]; three points are near height 0.678 and one at 1.077. These are valid returned coordinates but not independently verified target-rack grasp points. Judging the oven surface closer, it retries the same full-task skill. At step 4 the arm is lower than at step 3, yet the call again ends capped with negative returned grasp/contact indicators. Position is 0.3578 and success false. The later video records more than a single undifferentiated attempt: the hand approaches through 41.55 s, retreats at 42.3 s, returns through 47.6 s, then moves lower/right around 49.1 s before returning toward the opening through 53.6 s. Those visible directional changes are retained even though exact finger contact and their alignment with skill boundaries are unknown. The rack-area grid remains broadly associated with the oven, rather than visibly accompanying the gripper.\n\nFinal continuation and outcome — E14–E16. After another negative result, the Planner gives the closer approach a second identical call. At the returned step 5, the arm pose and all three views closely resemble step 4. The fourth skill again consumes 40 chunks/320 steps and returns cap with ok true, but grasp/contact indicators remain false, current_pos is 0.3575 and benchmark success is false. Late video shows a small retreat by 54.4 s and subsequent small adjustments through 71.75 s, with the gripper near the lower/right opening. It does not show a fully extracted rack or a rack carried away; the lower panel remains present. The Planner then saves an unsuccessful-attempt audit and finishes stuck, confirmed by the finish result.\n\nProgress and endpoint assessment. The benchmark trajectory is 0.5 → 0.4995 → 0.499 → 0.3582 → 0.3578 → 0.3575. Almost all of the net decrease of 0.1425 occurs across the navigation-recovery checkpoints, while the four manipulation returns differ only slightly from their preceding checkpoints. This trajectory documents changed target feedback, not an established successful pull. Every supplied success checkpoint is false, so final task failure is known rather than merely unverified. There is no observed full-success state later lost. The visual endpoint keeps the rack area associated with the oven and the gripper nearby, with no established transfer of rack support to the fingers. Repeated tool completion is not physical task completion. The remaining uncertainties are local and specific: possible brief contact, the physical interpretation and cause of the main rack-state decrease, and the navigation stall's cause. They do not weaken the observed approaches, returns, pose changes, recovery actions, benchmark change or final unsuccessful termination.",
+    "coverage_gaps": [
+      "Q001 remains unknown: the recorded 0.499→0.3582 decrease is established, but metric units/direction, exact rack displacement, support/contact pathway and timing within the recovery interval are not. It cannot be converted into a proven inward push solely from these records.",
+      "Q002 remains unknown: supplied views and returned negative grasp/contact fields do not exclude transient engagement. No event establishes rack clearance from oven support, sustained gripper possession or successful extraction followed by release.",
+      "Q003 remains unknown: navigation did not reach tolerance and returned stuck, but no specific blocking fixture, collision or alternative controller-level stall mechanism is established.",
+      "Precise video-to-tool/stream synchronization is absent (R0002–R0003). Similar visual states and durations are not used to manufacture a conversion. The discrepancy between the prior checkpoint base position and navigation's internal start is retained.",
+      "Only supplied low-resolution video samples and endpoint multiview observations are available. Brief events, occluded fingertips and off-frame motions cannot be resolved through rereading the same records; no new evidence requests were made and query_updates remains empty.",
+      "Historical Planner statements establish its expressed knowledge and decisions at the relevant boundaries. They do not establish actual policy-state continuity, absence of all contact, or an identified obstruction. No historical memory, complete original subgoal plan, force history or full scene state is supplied."
+    ]
+  },
+  "L3": {
+    "case_key": "392e9fdc05341d72afbc2e4571d35332183f983b8c5c0e91d5c0eccc31b0b3c4",
+    "stage": "L3",
+    "mode": "codex_subscription_pilot",
+    "premise_checks": [
+      {
+        "premise_id": "P01",
+        "statement": "The four manipulation calls failed with no detected grasp/contact or demonstrated rack transport; this does not establish that the fingers never touched the rack.",
+        "event_ids": [
+          "E03",
+          "E04",
+          "E05",
+          "E06",
+          "E07",
+          "E12",
+          "E13",
+          "E14",
+          "E15",
+          "E16"
+        ],
+        "question_ids": [
+          "Q002"
+        ],
+        "evidence_refs": [
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0111",
+          "R0112",
+          "R0118",
+          "R0132",
+          "R0133",
+          "R0139",
+          "R0140",
+          "R0020",
+          "R0022",
+          "R0032",
+          "R0059",
+          "R0060",
+          "R0067",
+          "R0069",
+          "R0075",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "limited",
+        "retained_observation": "Each returned skill is capped after 40 chunks/320 steps, with negative grasp/contact indicators and benchmark failure. The video shows real approaches, withdrawals and returns, without demonstrated rack transport with the gripper. Arm/grid overlap, partial occlusion and off-frame fingertips leave brief contact unresolved. There is no positive evidence of sustained grasp to overturn the endpoint negatives, but those negatives are not a continuous contact record.",
+        "implication": "Investigate ineffective engagement conditionally. Do not explain a supposed slip, release or dropped rack: clearance from support and prior gripper possession are not established. A hypothesis of persistent failure to engage must allow transient contact."
+      },
+      {
+        "premise_id": "P02",
+        "statement": "The recovery interval contains a real benchmark scalar decrease; identifying it as an inward rack push caused by the robot requires additional evidence.",
+        "event_ids": [
+          "E08",
+          "E09",
+          "E10",
+          "E11",
+          "E16"
+        ],
+        "question_ids": [
+          "Q001"
+        ],
+        "evidence_refs": [
+          "R0116",
+          "R0123",
+          "R0124",
+          "R0114",
+          "R0121",
+          "R0122",
+          "R0118",
+          "R0125",
+          "R0046",
+          "R0047",
+          "R0048",
+          "R0049",
+          "R0172"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "limited",
+        "retained_observation": "Across tool steps 2–3, current_pos changes from 0.499 to 0.3582 while the base position/orientation changes and navigation returns unsuccessful. The 0.1408 decrease is established regardless of its mechanism. The video separately shows a viewpoint turn, not a synchronized view of measurable rack translation. No precise direction, support change or contact pathway follows from the supplied scalar semantics.",
+        "implication": "Any robot-induced rack-disturbance hypothesis is conditional on the scalar corresponding to physical rack displacement. Retain the measured change, but do not convert temporal association into a proven push, inward regression or grasp-mediated pull."
+      },
+      {
+        "premise_id": "P03",
+        "statement": "A physical obstruction stopped the navigation recovery.",
+        "event_ids": [
+          "E08",
+          "E09",
+          "E10",
+          "E16"
+        ],
+        "question_ids": [
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0152",
+          "R0122",
+          "R0153",
+          "R0121",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0175",
+          "R0162"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "not_established",
+        "retained_observation": "Navigation was requested toward [0.292,-3.069] with tolerance 0.65 and a 150-step limit. It returned stuck true, ok false and final_dist 0.66304085 after changing the robot pose. The Planner later described an obstruction. Neither the tool fields nor the supplied views identify a collision partner or establish physical blockage. The result's internal start position differs from the preceding stored base position.",
+        "implication": "Failed navigation is supported; the Planner's obstruction diagnosis is not independently verified. A physical interaction and a controller/path-following stall remain competing explanations. Do not diagnose a particular fixture collision or navigation implementation defect."
+      },
+      {
+        "premise_id": "P04",
+        "statement": "The Planner's localization supplied a verified, usable top-rack grasp point to the manipulation controller.",
+        "event_ids": [
+          "E02",
+          "E08",
+          "E11",
+          "E03",
+          "E12"
+        ],
+        "question_ids": [
+          "Q002"
+        ],
+        "evidence_refs": [
+          "R0166",
+          "R0144",
+          "R0145",
+          "R0146",
+          "R0150",
+          "R0151",
+          "R0152",
+          "R0154",
+          "R0155",
+          "R0156",
+          "R0167",
+          "R0171",
+          "R0173"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "not_established",
+        "retained_observation": "The first localization is explicitly of a visible oven surface while the rack is obscured. All three batches return valid geometric coordinates, but no semantic rack-edge verification is supplied. The second batch's rounded median xy is used as the navigation destination. The manipulation calls receive the full task sentence, not explicit grasp coordinates. The Planner's range estimates concern the surface/area it selected.",
+        "implication": "The evidence does not establish a localization error, but also does not establish successful rack-specific grounding. A geometric-access hypothesis must not claim that an incorrect coordinate was directly passed to the skill or that valid back-projection proves reachability of the rack."
+      }
+    ],
+    "hypotheses": [
+      {
+        "premise_ids": [
+          "P01",
+          "P04"
+        ],
+        "claim": {
+          "claim_id": "H01",
+          "statement": "Persistent ineffective approach geometry may have prevented the fingers from establishing sustained, useful engagement with the target rack. The repeated near-opening corrections and same-task continuations did not demonstrate correction of that condition. This is an explanation of failed engagement, not a claim that every contact was absent.",
+          "status": "Suspected",
+          "evidence_refs": [
+            "R0108",
+            "R0115",
+            "R0129",
+            "R0136",
+            "R0111",
+            "R0112",
+            "R0118",
+            "R0132",
+            "R0133",
+            "R0139",
+            "R0140",
+            "R0020",
+            "R0022",
+            "R0032",
+            "R0059",
+            "R0060",
+            "R0067",
+            "R0069",
+            "R0075",
+            "R0145",
+            "R0151",
+            "R0155",
+            "R0169",
+            "R0174"
+          ],
+          "counterevidence_refs": [
+            "R0107",
+            "R0114",
+            "R0121",
+            "R0128",
+            "R0135",
+            "R0112"
+          ],
+          "alternatives": [
+            "The approach may have been geometrically adequate, but the internal skill failed to close, orient or move the fingers appropriately; its action sequence is unavailable.",
+            "Brief rack contact may have occurred without sustained engagement or a useful pull direction. Returned negative fields do not exclude this.",
+            "Engagement may have been possible but rack resistance or support constraints prevented useful motion; no force or rail-state evidence establishes this alternative.",
+            "Occlusion may hide relevant motion; the visual absence of transport alone is not proof of a spatial reach failure."
+          ],
+          "uncertainty": "The cited counterevidence shows substantial arm-pose changes, a changed base approach and a close view of the grid, which argue against claiming that the hand simply never reached the oven or that all attempts had identical geometry. They do not establish successful finger/rack engagement. No rack-relative distance, grasp-edge verification or contact force identifies a specific alignment error. The Planner controls full-task calls, their repetition and base restaging; the realized finger motion is inside the skill, whose internal decisions are unavailable. Thus failure cannot be assigned uniquely to Planner grounding, skill control or physical access.",
+          "source_basis": "mixed"
+        },
+        "falsifier": "A synchronized trajectory showing correct rack-edge alignment and sustained load-bearing engagement during the unsuccessful calls would reject failure to establish engagement as the explanation. Evidence that motion was instead blocked after a secure grasp would favor a resistance/pull-path account. Verified adequate geometry with systematically inappropriate internal finger commands would narrow attribution away from approach geometry.",
+        "required_validation": "Would require rack-relative fingertip pose, continuous contact/gripper-state history and the skill's action sequence, synchronized to target motion. The fixed package supplies none of these at the necessary resolution. A controlled comparison would also have to distinguish changed geometry from changed controller behavior; no such validation is performed or available here.",
+        "intervention_candidate": "Unvalidated hypothesis: before another identical retry, verify a visible target-rack edge and a reachable approach relationship, then change the approach only if that check indicates a deficit. This might improve engagement if geometry is the limiting factor, but could be ineffective if internal grasp control or mechanical resistance is responsible. No specific grasp coordinates or safe motion are justified by this record.",
+        "online_input_requirements": "At the actual second-call boundary, the Planner already acknowledged near-0.500 feedback and no detected grasp (R0169); before the final continuation it again acknowledged absent detected contact/progress (R0174). Those existing observations could support reconsideration, but not a diagnosis of a particular alignment fault. The proposed check would additionally need target-specific geometry, visibility and clearance information available before the next decision. Offline video observations are not assumed to have been Planner inputs."
+      },
+      {
+        "premise_ids": [
+          "P02",
+          "P03"
+        ],
+        "claim": {
+          "claim_id": "H02",
+          "statement": "Conditional on the scalar decrease representing physical rack displacement, unintended robot–fixture interaction during base restaging may explain the principal target-state change. It could also contribute to the navigation stall, but a shared physical cause for the two outcomes is not established.",
+          "status": "Suspected",
+          "evidence_refs": [
+            "R0114",
+            "R0116",
+            "R0118",
+            "R0121",
+            "R0122",
+            "R0123",
+            "R0124",
+            "R0125",
+            "R0152",
+            "R0153"
+          ],
+          "counterevidence_refs": [
+            "R0115",
+            "R0046",
+            "R0047",
+            "R0048",
+            "R0049",
+            "R0126",
+            "R0127"
+          ],
+          "alternatives": [
+            "The target-state decrease and navigation stall may have independent causes; co-occurrence between two checkpoints does not show coupling.",
+            "The target may have evolved through passive settling or dynamics following earlier interaction rather than new contact during navigation.",
+            "A base or arm interaction may have occurred without any rack grasp; conversely, a brief unrecorded contact cannot be located to a particular robot part.",
+            "The scalar-to-visible-rack-motion premise may be incomplete: its direction and physical mapping are unspecified, so an inward rack-displacement account is not established.",
+            "Navigation may have stalled through its control/path behavior rather than a physical obstruction."
+          ],
+          "uncertainty": "The scalar decrease is much larger across the recovery checkpoints than across the skill endpoints, and the base changes pose while the arm remains near the oven area. That supports investigating the interval, not selecting a contact mechanism. Negative grasp feedback at step 2 counters an assumed securely grasped rack being dragged, but does not rule out incidental contact during navigation. The video counterevidence is nonconfirmatory: perspective changes can explain image displacement and the auxiliary views do not identify a collision. No supplied record establishes an explicit disengagement action, actual collision, or obstruction identity. The known control boundary is the Planner's navigate_to command and the tool's failed return; a tool-level defect or VLA-internal cause is not established.",
+          "source_basis": "mixed"
+        },
+        "falsifier": "A synchronized physical rack-pose trace showing no displacement despite the scalar change would reject the physical-displacement premise. A complete contact/clearance trace showing no robot–fixture interaction during the relevant interval, with the scalar change attributable to independent settling, would reject robot-induced disturbance. Demonstrated obstacle-free navigation stalling would separately reject the shared-obstruction explanation.",
+        "required_validation": "Would require the meaning of current_pos, synchronized rack pose and target feedback, base/arm trajectories covering the gap between the prior checkpoint and navigation's internal start, and contact/clearance history. To test a shared cause, the timing of rack change and the onset of navigation blockage must be resolved independently. These data are unavailable under the fixed evidence capability.",
+        "intervention_candidate": "Unvalidated hypothesis: verify arm/rack clearance before restaging the base, and condition any restage on a collision-free approach plan. If incidental interaction caused the state change, such a check could reduce disturbance. An automatic retraction is not justified without first knowing contact/support relationships, and could itself disturb the rack. No improvement or safe trajectory is claimed.",
+        "online_input_requirements": "Before navigation, the Planner had the two unsuccessful skill returns, the step-2 views and the new localization, and stated its intention to get closer (R0170–R0171). It did not yet have the step-3 scalar decrease. After navigation it explicitly noticed the changed value and stopped-short outcome (R0172). A preventive clearance check would need information obtainable before the move; the observed decrease can support only subsequent reassessment. Identifying a physical blocker would require more than the returned stuck flag."
+      }
+    ],
+    "causal_status": "Hypothesis_only",
+    "missing_evidence": [
+      "Q001 remains unknown. The supplied benchmark series establishes the target-state decrease, but current_pos units/direction, synchronized physical rack travel and the interaction responsible are unavailable.",
+      "Q002 remains unknown. No continuous rack-relative fingertip pose, contact force, gripper retention trace or internal skill actions establish whether engagement was absent, transient or mechanically ineffective.",
+      "Q003 remains unknown. Navigation's failed tolerance and stuck return are known, but no collision partner, clearance history or internal navigation trajectory establishes why it stalled.",
+      "No exact video/tool synchronization exists (R0002–R0003). Video excursions are retained as observations, not assigned to a decision boundary or action interval by approximate visual matching.",
+      "The navigation result starts from a different base pose than the preceding stored step (R0114, R0122). The intervening path cannot be reconstructed from the endpoints.",
+      "All hypotheses are bounded interpretations of the original fixed package. No additional evidence, counterfactual execution, intervention test or external state was obtained. No event is revised in L3: L2's observed motions, recovery actions, scalar change and final benchmark failure remain intact, while their physical mechanisms remain conditional.",
+      "The historical obstruction/no-contact summaries do not supply independent causal validation. No memory or original complete subgoal plan is available, and no causal claim depends on either."
+    ]
+  }
+}
+
+## Original stage L1 response
+L1 submitted successfully. No further stages performed.
+
+## Original stage L2 response
+L2 submitted successfully. No further stages performed.
+
+## Original stage L3 response
+L3 submitted successfully. No further stages performed.

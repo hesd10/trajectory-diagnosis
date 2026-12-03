@@ -1,0 +1,528 @@
+## Original stage 1
+{
+  "sensory_input": [
+    {
+      "observation": "At tool_step 0, RGB shows open appliance compartments, a recognizable fish lying on a shelf below a round orange food-like object, and the robot arm beside the shelves. Initial feedback reports both doors not closed and item_in_freezer=false.",
+      "objects_relations": [
+        "Seen: fish supported by the shelf below the round orange object.",
+        "Seen: robot beside exposed shelves and door panels.",
+        "Task-specified: this fish is to move from fridge to freezer.",
+        "Unknown: exact compartment boundaries, shelf dimensions, and object coordinates from RGB alone."
+      ],
+      "refs": ["R0001", "R0100", "R0101", "R0102", "R0103", "R0104", "R0105", "R0106", "R0212", "R0213"],
+      "uncertainty": "Fridge/freezer semantic identification uses task context and recorded feedback, not independently measured geometry. This is the initial supplied state, not a proven reset state."
+    },
+    {
+      "observation": "At tool_steps 1–4, close-up images repeatedly show the fish upright immediately in front of the gripper camera; other views show fish portions beside the arm near the left side of the compartment divider. The original shelf below the orange object is visibly clear.",
+      "objects_relations": [
+        "Seen: fish displaced from its original horizontal shelf pose and adjacent to the gripper.",
+        "Reported: refrigerated_item grasped=true and grasp_contact=true at all four endpoints.",
+        "Reported: item_in_freezer=false through step 3, then true at step 4.",
+        "Unknown: fish released onto, or stably supported by, a freezer shelf."
+      ],
+      "refs": ["R0107", "R0108", "R0109", "R0111", "R0112", "R0113", "R0114", "R0115", "R0116", "R0118", "R0119", "R0120", "R0121", "R0122", "R0123", "R0125", "R0126", "R0127", "R0128", "R0129", "R0130", "R0132", "R0133", "R0134"],
+      "uncertainty": "Visual evidence supports pickup and displacement, but does not establish secure contact mechanics or completed shelf placement. The tool label refrigerated_item is associated with the visible fish by context, not an independently supplied identity map."
+    },
+    {
+      "observation": "At tool_step 5, the fish remains visible close to the gripper, with a changed relation to the nearby shelf edge. The tool still reports a grasp, while held_apart changes to false and item_in_freezer returns to false.",
+      "objects_relations": [
+        "Seen: fish near the gripper and compartment shelving.",
+        "Seen: round orange object remains on the right-side upper shelf; a smaller orange object is visible on a left-side shelf.",
+        "Reported: grasped=true, grasp_contact=true, held_apart=false.",
+        "Reported: both door-closed flags remain false."
+      ],
+      "refs": ["R0135", "R0136", "R0137", "R0139", "R0140", "R0141"],
+      "uncertainty": "Neither a release nor a fall is established by this endpoint. The two orange objects' identities and correspondence to named distractor flags remain unresolved."
+    },
+    {
+      "observation": "At tool_step 6, the right-hand door covers its compartment, while left-side shelves remain exposed. The gripper has no clearly visible fish. Feedback changes fridge_closed to true and grasped to false.",
+      "objects_relations": [
+        "Seen: right panel near its closed configuration; left compartment still exposed.",
+        "Reported: fridge_closed=true, freezer_closed=false, item_in_freezer=false.",
+        "Reported: grasp_contact=false and grasped=false, but grasp_detected=true and grasp_obj=refrigerated_item remain in the call result."
+      ],
+      "refs": ["R0142", "R0143", "R0144", "R0146", "R0147", "R0148"],
+      "uncertainty": "The differing grasp fields are preserved rather than interpreted as a continuous contact history. Fish location is not established."
+    },
+    {
+      "observation": "At tool_steps 7–12, both appliance fronts appear nearly aligned, hiding the shelves. The arm changes position around the door fronts and lower handle region. No fish is clearly visible in these endpoint images.",
+      "objects_relations": [
+        "Seen: near-closed appearance of both door panels, without visible interior access.",
+        "Reported: fridge_closed=true, freezer_closed=false, item_in_freezer=false throughout.",
+        "Reported for skill endpoints 7–9 and 11–12: grasped=false, grasp_detected=false, grasp_contact=false.",
+        "Seen: wrist views variously face the doors, floor, or surrounding kitchen rather than the fish."
+      ],
+      "refs": ["R0153", "R0154", "R0155", "R0160", "R0161", "R0162", "R0167", "R0168", "R0169", "R0174", "R0175", "R0176", "R0181", "R0182", "R0183", "R0188", "R0189", "R0190", "R0150", "R0157", "R0164", "R0178", "R0185"],
+      "uncertainty": "Near-closed RGB appearance does not establish the freezer closure criterion. Nonvisibility does not locate the fish inside or outside the appliance."
+    },
+    {
+      "observation": "At tool_steps 13–15, the view shifts with base repositioning and subsequent arm movements. Door fronts remain visually near closed. Final images show the arm low in front of the appliance, with no identifiable fish.",
+      "objects_relations": [
+        "Seen: gripper repeatedly near the central handles or lower door front.",
+        "Seen: interior shelves and fish remain hidden.",
+        "Reported at step 15: no grasp detected or maintained."
+      ],
+      "refs": ["R0195", "R0196", "R0197", "R0202", "R0203", "R0204", "R0209", "R0210", "R0211", "R0199", "R0206"],
+      "uncertainty": "Visible proximity does not prove handle contact. Final fish support, location, and relation to any shelf remain unknown."
+    },
+    {
+      "observation": "Recorded robot states show substantial pose changes, without supplying object geometry: end-effector height rises from about 1.300 at step 0 to 1.514–1.538 at steps 1–4; later endpoint poses move lower and across the appliance front. Final recorded end-effector position is approximately [5.048, -1.921, 0.559].",
+      "objects_relations": [
+        "Reported: base x changes from approximately 4.997 initially to 4.250 by steps 8–12, then 4.471 at step 13 and 4.346 at step 15.",
+        "Reported: gripper joint positions vary, including near-zero values at step 11 and approximately opposing ±0.04 values at step 15.",
+        "Unknown: collision, clearance, or object support from robot coordinates alone."
+      ],
+      "refs": ["R0100", "R0107", "R0114", "R0121", "R0128", "R0135", "R0142", "R0149", "R0156", "R0163", "R0170", "R0177", "R0184", "R0191", "R0198", "R0205"],
+      "uncertainty": "These are recorded robot-state quantities, not an RGB-derived scene graph or evidence of contact forces."
+    },
+    {
+      "observation": "All supplied task-progress endpoints report both distractor-in-place flags true. Item-in-freezer is true only at step 4; fridge-closed becomes true at step 6 and remains true; freezer-closed remains false. Every supplied state_success value is false.",
+      "objects_relations": [
+        "Reported: transient freezer-placement criterion satisfaction, followed by reversal.",
+        "Reported: persistent fridge closure from step 6.",
+        "Reported: no endpoint satisfies the overall success flag.",
+        "Unknown: exact distractor identities and their unobserved trajectories."
+      ],
+      "refs": ["R0102", "R0109", "R0116", "R0123", "R0130", "R0137", "R0144", "R0151", "R0158", "R0165", "R0172", "R0179", "R0186", "R0193", "R0200", "R0207", "R0103", "R0110", "R0117", "R0124", "R0131", "R0138", "R0145", "R0152", "R0159", "R0166", "R0173", "R0180", "R0187", "R0194", "R0201", "R0208"],
+      "uncertainty": "These are benchmark/tool feedback, not direct visual observations or a physical explanation."
+    },
+    {
+      "observation": "Historical localization tools returned valid low-resolution point samples at steps 0, 9, 12, and 13. The step-0 navview median was [5.5771, -1.7915, 1.1322], whereas a separate agentview sample median was [5.8432, -1.9027, 0.5099]. Later agentview medians were near x=5.22–5.27 and y=-1.50–-1.52. A floor-height query returned 20 clusters.",
+      "objects_relations": [
+        "Reported: sampled pixels have tool-provided world coordinates.",
+        "Planner-attributed: initial navview samples identify the fish; later samples identify a freezer handle.",
+        "Unknown: independent semantic identity of sampled surfaces and exact handle geometry.",
+        "Unknown: collision-free space; floor clusters alone do not establish it."
+      ],
+      "refs": ["R0214", "R0215", "R0216", "R0217", "R0236", "R0237", "R0244", "R0245", "R0246", "R0247", "R0250", "R0251", "R0262", "R0263", "R0273", "R0274", "R0277", "R0278", "R0280"],
+      "uncertainty": "Sparse recorded back-projection results are not continuous depth or verified object geometry. Different sample sets are not assumed to measure the same physical point."
+    },
+    {
+      "observation": "Video PTS 0.00–12.30 s shows the arm approaching the fish-bearing shelf, changing wrist orientation, and moving upward and toward the divider. The orange object remains visible on the shelf above.",
+      "objects_relations": [
+        "Seen: fish-like shape on the lower visible shelf early in the sequence.",
+        "Seen: gripper moves into that shelf region, then away from the original shelf pose.",
+        "Unknown: exact pickup instant in the sampled video."
+      ],
+      "refs": ["R0004", "R0005", "R0006", "R0007", "R0008", "R0009"],
+      "uncertainty": "Arm and appliance occlusions limit continuous fish tracking. No tool-step alignment is assumed."
+    },
+    {
+      "observation": "Video PTS 14.75–68.90 s repeatedly shows the arm held near the central divider and left-side opening, with gradual pose/view changes but no clearly visible release. The round orange object remains on the right-side upper shelf.",
+      "objects_relations": [
+        "Seen: gripper region mostly obscured by the divider and robot.",
+        "Seen: open shelf region persists.",
+        "Unknown: fish support or exact position during this interval."
+      ],
+      "refs": ["R0010", "R0011", "R0012", "R0013", "R0014", "R0015", "R0016", "R0017", "R0018", "R0019", "R0020", "R0021", "R0022", "R0023", "R0024", "R0025", "R0026", "R0027", "R0028", "R0029", "R0030", "R0031", "R0032"],
+      "uncertainty": "Repeated similar RGB frames do not establish absence of small motion, maintained contact, or stable placement."
+    },
+    {
+      "observation": "Video PTS 71.35–88.55 s shows larger arm reorientation and withdrawal. A small orange object on a left-side shelf becomes visible. At 81.20 s, a slender fish-like shape is visible below that shelf region; later samples do not clearly locate it.",
+      "objects_relations": [
+        "Seen: gripper and arm move away from the divider toward the right/front.",
+        "Seen: two distinct orange food-like objects occupy different visible shelves.",
+        "Unresolved: identity and trajectory of the slender shape at 81.20 s.",
+        "Unknown: whether the fish was released, fell, or became occluded."
+      ],
+      "refs": ["R0033", "R0034", "R0035", "R0036", "R0037", "R0038", "R0039", "R0040"],
+      "uncertainty": "The sampled shape is insufficient to assert a fall, landing location, or continuous identity with the handled fish."
+    },
+    {
+      "observation": "Video PTS 91.00–103.30 s shows the right-hand door swing across its opening, followed by movement of the left-hand door toward the front plane. By 103.30 s, both fronts appear nearly aligned and the interior is hidden.",
+      "objects_relations": [
+        "Seen: right opening becomes covered before the left opening.",
+        "Seen: gripper moves near the right panel, then toward the left panel.",
+        "Unknown: latch engagement, exact door angles, or closure tolerances."
+      ],
+      "refs": ["R0041", "R0042", "R0043", "R0044", "R0045", "R0046"],
+      "uncertainty": "Visual door movement does not independently prove either named door's closure flag."
+    },
+    {
+      "observation": "Video PTS 105.80–152.50 s shows repeated gripper approaches, withdrawals, and rotations near the handles and door fronts, followed by a lower held pose. The appliance interior remains hidden.",
+      "objects_relations": [
+        "Seen: arm changes pose relative to central handles and dispenser region.",
+        "Seen: no identifiable fish carried in the visible gripper region.",
+        "Seen: door fronts retain a near-closed appearance."
+      ],
+      "refs": ["R0047", "R0048", "R0049", "R0050", "R0051", "R0052", "R0053", "R0054", "R0055", "R0056", "R0057", "R0058", "R0059", "R0060", "R0061", "R0062", "R0063", "R0064", "R0065", "R0066"],
+      "uncertainty": "Handle contact and closure are not resolved from proximity. No fish location follows from its nonvisibility."
+    },
+    {
+      "observation": "Video PTS 155.00–184.50 s shows the arm withdraw low and toward the right, briefly move partly out of view, then return toward the door fronts with several wrist orientations.",
+      "objects_relations": [
+        "Seen: retreat from and renewed approach to the appliance.",
+        "Seen: no visible change to interior accessibility.",
+        "Unknown: relation of these movements to individual recorded calls."
+      ],
+      "refs": ["R0067", "R0068", "R0069", "R0070", "R0071", "R0072", "R0073", "R0074", "R0075", "R0076", "R0077", "R0078", "R0079"],
+      "uncertainty": "This is a visual motion sequence, not a tool-aligned recovery diagnosis."
+    },
+    {
+      "observation": "Video PTS 186.95–201.70 s shows a change in viewing position followed by a relatively sustained gripper pose near the central handles. PTS 204.20–233.70 s shows renewed wrist rotations and lateral/lower movements, ending with the arm low in front of the appliance.",
+      "objects_relations": [
+        "Seen: door fronts remain near aligned throughout the late samples.",
+        "Seen: fish and shelves remain hidden.",
+        "Seen: final frame contains no identifiable fish in the gripper."
+      ],
+      "refs": ["R0080", "R0081", "R0082", "R0083", "R0084", "R0085", "R0086", "R0087", "R0088", "R0089", "R0090", "R0091", "R0092", "R0093", "R0094", "R0095", "R0096", "R0097", "R0098", "R0099"],
+      "uncertainty": "A viewing-position change alone does not establish a particular navigation action. Final door closure and fish placement cannot be verified visually."
+    }
+  ],
+  "events": [
+    {
+      "description": "Planner announces scene inspection and localization; initial state is viewed and two pixel batches are back-projected. The planner identifies the lower-shelf fish and announces a full-task delegation.",
+      "native_locator": "tool_step 0; stream_lines 25–151; view at line 54, probes at lines 103 and 105",
+      "refs": ["R0260", "R0261", "R0262", "R0263", "R0212", "R0213", "R0214", "R0215", "R0216", "R0217", "R0104", "R0105", "R0106"],
+      "uncertainty": "Planner semantic localization and reachability claims are historical interpretations, not verified geometry."
+    },
+    {
+      "description": "First bounded full-task skill call returns with reported fish grasp and lift. Endpoint images show the fish upright near the gripper and displaced from its initial shelf. Placement and both closure flags remain false.",
+      "native_locator": "tool_step 1; stream_line 199; wall interval 1795454272542–1795454339826 ms",
+      "refs": ["R0218", "R0219", "R0264", "R0108", "R0109", "R0111", "R0112", "R0113"],
+      "uncertainty": "The call reaches status=cap after 320 actions; this is a bounded full-task segment, not an atomic transfer failure or completed task."
+    },
+    {
+      "description": "Planner continues the identical full-task prompt. Step 2 retains reported grasp/contact and an upright fish close to the gripper; placement remains false.",
+      "native_locator": "tool_step 2; stream_lines 227 and 232",
+      "refs": ["R0265", "R0220", "R0221", "R0115", "R0116", "R0118", "R0119", "R0120"],
+      "uncertainty": "The planner's motion-history rationale is recorded intent; preservation of internal policy history is not independently established."
+    },
+    {
+      "description": "Another identical continuation ends with the fish still adjacent to the gripper near the divider and placement still false.",
+      "native_locator": "tool_step 3; stream_lines 259 and 264",
+      "refs": ["R0266", "R0222", "R0223", "R0122", "R0123", "R0125", "R0126", "R0127"],
+      "uncertainty": "Secure grasp and exact compartment occupancy are not established by the planner's wording."
+    },
+    {
+      "description": "Following a continuation intended to maintain the ongoing manipulation, item_in_freezer changes to true at step 4. Grasp/contact remain reported true, and both doors remain reported not closed.",
+      "native_locator": "tool_step 4; stream_lines 298 and 304",
+      "refs": ["R0267", "R0224", "R0225", "R0129", "R0130", "R0132", "R0133", "R0134"],
+      "uncertainty": "This is transient reported region membership, not visual confirmation of release or stable shelf support."
+    },
+    {
+      "description": "Planner continues with the explicit intention of closing both doors. At step 5, item_in_freezer reverses to false; grasp/contact remain true and held_apart becomes false. The fish remains visible beside the gripper.",
+      "native_locator": "tool_step 5; stream_lines 334 and 340",
+      "refs": ["R0268", "R0226", "R0227", "R0136", "R0137", "R0139", "R0140", "R0141"],
+      "uncertainty": "The flag reversal does not itself establish a physical displacement mechanism."
+    },
+    {
+      "description": "Planner asks the continuing skill to finish positioning the fish. Step 6 instead ends with fridge_closed newly true and no maintained grasp reported; freezer_closed and item_in_freezer remain false. Images show the right door covering its compartment and left shelves still exposed.",
+      "native_locator": "tool_step 6; stream_lines 372 and 377",
+      "refs": ["R0269", "R0228", "R0229", "R0143", "R0144", "R0146", "R0147", "R0148"],
+      "uncertainty": "Fish release time and final location are unresolved; the call's grasp_detected field remains true despite endpoint grasped=false."
+    },
+    {
+      "description": "Full-task continuation after reported fridge closure ends with both fronts appearing near closed, but freezer_closed and item_in_freezer remain false and no grasp is reported.",
+      "native_locator": "tool_step 7; stream_lines 406 and 412",
+      "refs": ["R0270", "R0230", "R0231", "R0150", "R0151", "R0153", "R0154", "R0155"],
+      "uncertainty": "Visual near-closure is not equivalent to the recorded freezer closure criterion."
+    },
+    {
+      "description": "Planner explicitly seeks completion of the nearly shut freezer motion through another full-task call. Step 8 retains the same task checks and no reported grasp.",
+      "native_locator": "tool_step 8; stream_lines 446 and 451",
+      "refs": ["R0271", "R0232", "R0233", "R0157", "R0158", "R0160", "R0161", "R0162"],
+      "uncertainty": "No physical reason for unchanged checks is supplied."
+    },
+    {
+      "description": "Planner retries once more before repositioning. Step 9 has unchanged task checks, no reported grasp, and the arm low in front of the appliance.",
+      "native_locator": "tool_step 9; stream_lines 485 and 490",
+      "refs": ["R0272", "R0234", "R0235", "R0164", "R0165", "R0167", "R0168", "R0169"],
+      "uncertainty": "No-contact feedback concerns the recorded grasp fields, not all possible robot-door contact."
+    },
+    {
+      "description": "Recovery boundary: planner re-localizes the presumed freezer handle, then commands arm retraction/raising to [4.825, -1.256, 0.836]. move_to ends ok=false after 200 steps, final_dist approximately 0.660, with no task-check change.",
+      "native_locator": "tool_step 9 probe to tool_step 10 action; stream_lines 522, 525, 560, 563",
+      "refs": ["R0273", "R0274", "R0236", "R0237", "R0238", "R0239", "R0170", "R0171", "R0172", "R0174", "R0175", "R0176"],
+      "uncertainty": "The target was not reached according to tool feedback; clearance and any obstruction remain unknown."
+    },
+    {
+      "description": "After acknowledging the unsuccessful staging move, planner starts a fresh full-task attempt. Step 11 reports no grasp and unchanged task checks despite a changed arm/gripper pose.",
+      "native_locator": "tool_step 11; stream_lines 592 and 597",
+      "refs": ["R0275", "R0240", "R0241", "R0177", "R0178", "R0179", "R0181", "R0182", "R0183"],
+      "uncertainty": "The planner calls the attempt fresh; only recorded command and feedback boundaries are established."
+    },
+    {
+      "description": "Planner issues a second full-task continuation before base adjustment. Step 12 again reports no grasp and unchanged placement/closure checks.",
+      "native_locator": "tool_step 12; stream_lines 628 and 633",
+      "refs": ["R0276", "R0242", "R0243", "R0184", "R0185", "R0186", "R0188", "R0189", "R0190"],
+      "uncertainty": "The planner's reference to a required second call is historical text, not a supplied task requirement."
+    },
+    {
+      "description": "Recovery planning resumes: planner samples the presumed handle again and queries low-height map clusters to choose a closer base position.",
+      "native_locator": "after tool_step 12; stream_lines 668, 671, 673",
+      "refs": ["R0277", "R0244", "R0245", "R0246", "R0247"],
+      "uncertainty": "The records provide sparse coordinates and clusters, not verified handle identity or a complete traversability map."
+    },
+    {
+      "description": "Planner commands navigation toward [5.268, -1.524] with tolerance 0.75. The tool reports movement of approximately 0.123, final_dist approximately 0.810, ok=false, and stuck=false after 300 steps. Task checks remain unchanged.",
+      "native_locator": "tool_step 13; stream_lines 703 and 706",
+      "refs": ["R0278", "R0248", "R0249", "R0191", "R0192", "R0193", "R0195", "R0196", "R0197"],
+      "uncertainty": "The tool's own start position differs from the preceding endpoint state; no missing motion or cause is invented. Planner's clear-floor claim is not independently verified."
+    },
+    {
+      "description": "Planner acknowledges the missed navigation distance, re-samples the presumed handle, and announces another full-task attempt from the closer position.",
+      "native_locator": "after tool_step 13; stream_lines 735, 738, 766",
+      "refs": ["R0279", "R0250", "R0251", "R0280"],
+      "uncertainty": "The stated approximately 0.76 m handle distance is a planner estimate, not verified object geometry."
+    },
+    {
+      "description": "Full-task retry at step 14 ends with no reported grasp and unchanged task checks. The gripper is visible near the door/dispenser region.",
+      "native_locator": "tool_step 14; stream_line 771",
+      "refs": ["R0252", "R0253", "R0198", "R0199", "R0200", "R0202", "R0203", "R0204"],
+      "uncertainty": "Near-door imagery does not establish productive contact."
+    },
+    {
+      "description": "Planner explicitly requests one more continuation to recover the transfer or finish freezer closure. Step 15 again reports no grasp, item_in_freezer=false, freezer_closed=false, and fridge_closed=true.",
+      "native_locator": "tool_step 15; stream_lines 806 and 811",
+      "refs": ["R0281", "R0254", "R0255", "R0205", "R0206", "R0207", "R0208", "R0209", "R0210", "R0211"],
+      "uncertainty": "The final bounded skill call returns ok=true/status=cap, not physical task completion."
+    },
+    {
+      "description": "Planner records the run as stuck, writes an audit describing transient placement and unconfirmed final fish location, and calls finish(status=stuck). The write and finish tools acknowledge those administrative actions; a later planner text record is empty.",
+      "native_locator": "stream_lines 851, 854, 856, 860; final supplied wall timestamp 1795455041126 ms",
+      "refs": ["R0282", "R0256", "R0257", "R0258", "R0259", "R0283"],
+      "uncertainty": "Administrative termination and historical audit statements add no new physical observation."
+    },
+    {
+      "description": "Independent video track: the gripper approaches the fish-bearing shelf, changes orientation, and moves upward/toward the divider.",
+      "native_locator": "video PTS 0.00–12.30 s; frames 0–246",
+      "refs": ["R0004", "R0005", "R0006", "R0007", "R0008", "R0009"],
+      "uncertainty": "Exact grasp onset is obscured; this interval is not assigned to any tool call."
+    },
+    {
+      "description": "The arm remains near the divider/left opening through a long sequence of similar sampled views, with small pose changes and no clearly observed release.",
+      "native_locator": "video PTS 14.75–68.90 s; frames 295–1378",
+      "refs": ["R0010", "R0011", "R0012", "R0013", "R0014", "R0015", "R0016", "R0017", "R0018", "R0019", "R0020", "R0021", "R0022", "R0023", "R0024", "R0025", "R0026", "R0027", "R0028", "R0029", "R0030", "R0031", "R0032"],
+      "uncertainty": "Fish position and support remain occluded; a stationary-object conclusion is not warranted."
+    },
+    {
+      "description": "The arm makes larger wrist and elbow adjustments near the open compartments. A small left-shelf orange object is exposed; a slender fish-like shape appears below that shelf region in the 81.20 s sample.",
+      "native_locator": "video PTS 71.35–81.20 s; frames 1427–1624",
+      "refs": ["R0033", "R0034", "R0035", "R0036", "R0037"],
+      "uncertainty": "The slender shape's identity and motion are unresolved; no fall or landing event is asserted."
+    },
+    {
+      "description": "The gripper withdraws rightward and downward from the open interior, exposing more shelving. The fish is not clearly located in the following samples.",
+      "native_locator": "video PTS 83.65–88.55 s; frames 1673–1771",
+      "refs": ["R0038", "R0039", "R0040"],
+      "uncertainty": "Nonvisibility does not identify a release location."
+    },
+    {
+      "description": "The right-hand door swings across its opening and remains near its closed position as the gripper moves away.",
+      "native_locator": "video PTS 91.00–95.95 s; frames 1820–1919",
+      "refs": ["R0041", "R0042", "R0043"],
+      "uncertainty": "Exact closure and robot-door contact are not measured."
+    },
+    {
+      "description": "The gripper moves toward the left side; the left door moves toward the front plane. Both door fronts appear nearly aligned by 103.30 s.",
+      "native_locator": "video PTS 98.40–103.30 s; frames 1968–2066",
+      "refs": ["R0044", "R0045", "R0046"],
+      "uncertainty": "Near-alignment is not proof of full freezer closure."
+    },
+    {
+      "description": "The arm approaches and withdraws around the handles, with a changing viewpoint; the interior remains hidden and no identifiable fish is visible in the gripper.",
+      "native_locator": "video PTS 105.80–130.40 s; frames 2116–2608",
+      "refs": ["R0047", "R0048", "R0049", "R0050", "R0051", "R0052", "R0053", "R0054", "R0055", "R0056", "R0057"],
+      "uncertainty": "No specific skill or navigation boundary is assigned from visual similarity."
+    },
+    {
+      "description": "Further gripper rotations and approaches toward the central door area are followed by a lowered, comparatively stable pose.",
+      "native_locator": "video PTS 132.85–152.50 s; frames 2657–3050",
+      "refs": ["R0058", "R0059", "R0060", "R0061", "R0062", "R0063", "R0064", "R0065", "R0066"],
+      "uncertainty": "No observable interior or fish-state change is established."
+    },
+    {
+      "description": "The arm retreats low/right, partly leaves the view, then returns and repeatedly changes orientation near the appliance front.",
+      "native_locator": "video PTS 155.00–184.50 s; frames 3100–3690",
+      "refs": ["R0067", "R0068", "R0069", "R0070", "R0071", "R0072", "R0073", "R0074", "R0075", "R0076", "R0077", "R0078", "R0079"],
+      "uncertainty": "This visual reversal is preserved without identifying its physical cause."
+    },
+    {
+      "description": "The viewpoint shifts, then the gripper remains near the central handles across several similar frames while the door fronts retain their near-closed appearance.",
+      "native_locator": "video PTS 186.95–201.70 s; frames 3739–4034",
+      "refs": ["R0080", "R0081", "R0082", "R0083", "R0084", "R0085", "R0086"],
+      "uncertainty": "No exact association with the recorded base-navigation action is available."
+    },
+    {
+      "description": "Late arm rotations and lateral/lower movements continue until the final supplied frame. The arm ends low in front of the appliance; shelves and fish remain hidden.",
+      "native_locator": "video PTS 204.20–233.70 s; frames 4084–4674; metadata duration 233.75 s",
+      "refs": ["R0087", "R0088", "R0089", "R0090", "R0091", "R0092", "R0093", "R0094", "R0095", "R0096", "R0097", "R0098", "R0099", "R0002"],
+      "uncertainty": "No later physical observation is supplied; final near-closed appearance does not resolve the closure feedback."
+    }
+  ],
+  "subgoals": [
+    {
+      "id": "G01",
+      "goal": "The fish is picked up from its initial fridge shelf and held for transfer.",
+      "origin": "task_derived",
+      "plan_refs": ["R0001"],
+      "end_observation": "At step 1, the fish is upright beside the gripper and absent from its original shelf pose; feedback reports refrigerated_item grasped=true. This supports pickup, without proving contact mechanics.",
+      "end_refs": ["R0108", "R0112", "R0113"],
+      "event_indices": [0, 1, 19],
+      "uncertainty": "This decomposition is task-derived, not an original fixed planner plan. Exact pickup time is unknown."
+    },
+    {
+      "id": "G02",
+      "goal": "The fish is transferred to and left supported on any freezer shelf.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0263", "R0218", "R0265", "R0266", "R0267"],
+      "end_observation": "Step 4 briefly reports item_in_freezer=true while the fish remains close to the gripper and grasped=true. Step 5 reverses the placement flag. Stable released shelf placement is not observed.",
+      "end_refs": ["R0129", "R0130", "R0133", "R0136", "R0137", "R0140"],
+      "event_indices": [1, 2, 3, 4, 5, 20, 21],
+      "uncertainty": "The planner delegated the entire task, not a separately guaranteed atomic placement skill. Shelf support and exact freezer boundary remain unresolved."
+    },
+    {
+      "id": "G03",
+      "goal": "Both fridge and freezer doors are closed after the transfer.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0268"],
+      "end_observation": "The next call ends with both closure flags false and placement false. Later step 6 reports fridge_closed=true; freezer_closed remains false through step 15, despite near-closed door appearance.",
+      "end_refs": ["R0137", "R0144", "R0153", "R0207", "R0209"],
+      "event_indices": [5, 6, 7, 23, 24],
+      "uncertainty": "The planner's switch toward door closure followed a reported placement flag, not verified released placement. Full door closure is not visually confirmed."
+    },
+    {
+      "id": "G04",
+      "goal": "After the placement-flag reversal, the fish is positioned successfully on a freezer shelf.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0269"],
+      "end_observation": "Step 6 reports item_in_freezer=false and grasped=false. Images no longer establish fish location; the fridge door has moved across its opening.",
+      "end_refs": ["R0143", "R0144", "R0146", "R0147", "R0148"],
+      "event_indices": [6, 21, 22],
+      "uncertainty": "The planner's statement that the fish shifted is not treated as a measured trajectory. Release, fall, and final support remain unknown."
+    },
+    {
+      "id": "G05",
+      "goal": "The remaining transfer and freezer-closure conditions are satisfied while the fridge remains closed.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0270", "R0271", "R0272"],
+      "end_observation": "Steps 7–9 retain fridge_closed=true, freezer_closed=false, item_in_freezer=false, and no reported grasp. The appliance looks nearly closed externally.",
+      "end_refs": ["R0150", "R0151", "R0157", "R0158", "R0164", "R0165", "R0153", "R0160", "R0167"],
+      "event_indices": [7, 8, 9, 25, 26],
+      "uncertainty": "The end of this phase is the explicit switch to restaging, not an original preplanned boundary."
+    },
+    {
+      "id": "G06",
+      "goal": "The empty gripper is retracted and raised to a staging pose clear of the door before another approach.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0273", "R0274", "R0238"],
+      "end_observation": "move_to reports ok=false and final_dist approximately 0.660 from the commanded pose after 200 steps. The requested staging position is not reached according to feedback.",
+      "end_refs": ["R0170", "R0171", "R0174", "R0239"],
+      "event_indices": [10],
+      "uncertainty": "Door clearance is an intended postcondition, not a verified physical relation."
+    },
+    {
+      "id": "G07",
+      "goal": "A renewed full-task attempt from the current pose leaves the fish on a freezer shelf and both doors closed.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0275", "R0276", "R0240", "R0242"],
+      "end_observation": "Steps 11–12 report no grasp and no improvement in placement or freezer closure. The interior and fish remain hidden.",
+      "end_refs": ["R0178", "R0179", "R0185", "R0186", "R0181", "R0188"],
+      "event_indices": [11, 12],
+      "uncertainty": "No assumption is made that either bounded continuation had to finish the entire task."
+    },
+    {
+      "id": "G08",
+      "goal": "The base reaches within 0.75 of the commanded planar approach target near the presumed freezer handle.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0277", "R0278", "R0248"],
+      "end_observation": "Navigation reports final_dist approximately 0.810, ok=false, and stuck=false, with some movement. Subsequent images show a changed approach view but no improved task checks.",
+      "end_refs": ["R0192", "R0193", "R0195", "R0197", "R0249"],
+      "event_indices": [13, 14, 15],
+      "uncertainty": "The target is a recorded coordinate, not verified handle geometry. The planner's floor-clear claim and later distance estimate remain interpretations."
+    },
+    {
+      "id": "G09",
+      "goal": "From the revised approach position, recover fish placement and finish freezer closure, leaving both doors closed.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0279", "R0280", "R0281", "R0252", "R0254"],
+      "end_observation": "Final step 15 reports fridge_closed=true, freezer_closed=false, item_in_freezer=false, both distractor flags true, and success=false. Images show near-aligned door fronts and no identifiable fish. The planner ends the run as stuck.",
+      "end_refs": ["R0206", "R0207", "R0208", "R0209", "R0210", "R0211", "R0258", "R0259"],
+      "event_indices": [16, 17, 18, 27, 28, 29],
+      "uncertainty": "Late video events provide an independent visual trajectory, not exact alignment with these recovery calls. Fish location and full freezer closure remain unresolved."
+    }
+  ],
+  "recorded_plan": "No fixed complete pre-execution subgoal plan is supplied. Actual historical statements/actions are: inspect and localize the task objects (R0260–R0263; R0212–R0217); delegate the entire task to rldx_skill and wait for feedback (R0218, R0264); continue the identical prompt while reporting pickup/holding near the divider (R0265–R0267; R0220, R0222, R0224); continue to close both doors after the placement flag becomes true (R0268, R0226); continue positioning after that flag clears (R0269, R0228); continue the remaining task and nearly shut freezer motion, then retry before repositioning (R0270–R0272; R0230, R0232, R0234); re-localize the presumed handle and retract/raise the gripper using move_to (R0273–R0274; R0236, R0238); resume full-task calls after staging fails (R0275–R0276; R0240, R0242); re-localize, query floor-height clusters, and navigate toward the handle target with tolerance 0.75 (R0277–R0278; R0244, R0246, R0248); re-localize after navigation misses its requested distance and retry twice (R0279–R0281; R0250, R0252, R0254); save an audit and finish as stuck (R0282, R0256, R0258). There are 13 full-task skill calls, each recorded as 40 chunks/320 applied actions with ok=true and status=cap. These are bounded delegations, not evidence that the task was physically completed. R0283 contains no further plan text.",
+  "final_state": "At tool_step 15, feedback reports fridge_closed=true, freezer_closed=false, item_in_freezer=false, both distractor-in-place flags=true, and success=false (R0207–R0208). The skill reports grasped=false, grasp_contact=false, and grasp_detected=false (R0206). Final step images and the independent final video sample at PTS 233.70 s show near-aligned appliance fronts, hidden interiors, and the arm low in front with no identifiable fish (R0209–R0211, R0099). The fish's final location, shelf support, and exact compartment membership are unknown. The run is administratively marked stuck (R0258–R0259); no physical success is inferred.",
+  "limitations": [
+    "Video PTS, ordinal tool_step, and stream-line/wall time are separate clocks. R0003 explicitly provides no video-to-tool mapping; event ordering is chronological within each track, not a fabricated shared timeline.",
+    "The supplied video metadata describes 233.75 s at 20 fps, but analysis uses the supplied sampled frames, spanning PTS 0.00–233.70 s. Frame zero is not established as a reset state (R0002). Events between samples cannot be reconstructed exactly.",
+    "Continuous depth, audio, contact forces, exact 3D scene geometry, continuous wrist/navview video, high-resolution history, and full simulator states are unavailable. Recorded sparse back-projections do not replace these modalities.",
+    "Online endpoint images and offline video frames have different visibility status. Offline observations are not presumed to have been available to the historical planner.",
+    "Fish identity is visually clear initially and in close-up held-object images, but continuity to the slender shape at PTS 81.20 s and its final location is unresolved. Orange objects are not independently identified or conclusively matched to distractor labels.",
+    "Door fronts can look nearly closed while freezer_closed remains false. Exact door angles, latch state, closure thresholds, and interior geometry are not supplied.",
+    "Task-progress, grasp, robot-state, success, and localization values are reported feedback, not direct visual ground truth. Peak-lift values do not by themselves establish fish displacement when no grasp is reported.",
+    "Raw results report vla_desync=true at steps 0, 10, and 13 and false at skill endpoints; the flag's physical significance is unspecified. No causal explanation is inferred from it.",
+    "Historical planner claims about secure holding, clear floor, handle identity/distances, and final audit interpretation are retained as statements or intentions, not independent observations.",
+    "Administrative tool completion, ok=true, status=cap, and finish(status=stuck) are distinguished from physical goal satisfaction. No hidden ground truth or independent diagnostic report is supplied, and this summary makes no causal diagnosis."
+  ]
+}
+
+## Original stage 2
+{"goal_id":"G01","status":"YES","reason":"At the tool_step 1 endpoint, supplied visual observations describe the fish upright beside the gripper and displaced from its original shelf pose. Feedback separately reports refrigerated_item grasped=true and grasp_detected=true. Together these support pickup and holding for transfer, independently of the delegation's cap status.","refs":["R0001","R0108","R0112","R0113"],"uncertainty":"The association between refrigerated_item and the visible fish is contextual, not independently verified. Exact pickup time, contact mechanics, and precise compartment geometry remain unresolved."}
+
+## Original stage 3
+{"goal_id":"G02","status":"UNKNOWN","reason":"At the inferred step-5 boundary, observations show the fish near the gripper and shelving, not a verified release or stable shelf placement. Tool feedback reports grasped=true at steps 4–5 while item_in_freezer changes from true to false. This does not establish that the fish was left supported on a freezer shelf; chunk caps alone do not prove failure.","refs":["R0129","R0130","R0133","R0136","R0137","R0140"],"uncertainty":"Shelf support and the exact freezer boundary remain unresolved. The refrigerated_item label is associated with the visible fish only by context. Neither release nor a fall is established, and no eventual episode verdict is inferred."}
+
+## Original stage 4
+{"goal_id":"G03","status":"NO","reason":"At the recorded endpoint, tool feedback reports fridge_closed=true but freezer_closed=false; at the earlier step-5 boundary both were false. Thus the reported closure criterion was not satisfied. Observed near-closed door appearance does not confirm full closure, and transfer completion is unverified.","refs":["R0137","R0144","R0207","R0209"],"uncertainty":"Closure flags are tool feedback, not direct physical measurements. Exact door geometry, fish location and support, and distractor identities remain unresolved. No physical cause or eventual episode verdict is inferred."}
+
+## Original stage 5
+{
+  "branch": "EXECUTION",
+  "process_summary": "G03 is the first verified unsatisfied subgoal; G02 remains UNKNOWN, not failed. Pickup is supported by supplied visual observations and grasp feedback. At step 4, item_in_freezer briefly became true while grasp remained reported; at step 5 it returned to false without verified shelf placement. Fridge closure was reported from step 6 onward. Subsequent full-task calls and recovery movements did not establish freezer closure through the recorded step-15 boundary.",
+  "diagnosis": "The verified execution shortfall is the reported unmet freezer-closure criterion, despite visually near-closed doors. Ineffective door interaction or incomplete closing motion are plausible explanations, but neither is established. Uncertain targeting and unsuccessful recovery movements provide context, not proof of a physical cause. Fish placement remains unresolved and cannot be identified as causing the closure shortfall.",
+  "claims": [
+    {
+      "statement": "The supplied endpoint observations support pickup and displacement of the fish, but do not verify its release onto a freezer shelf.",
+      "strength": "observation",
+      "refs": ["R0108", "R0112", "R0113", "R0133", "R0140"],
+      "counterevidence": "Step-4 feedback reports item_in_freezer=true, providing limited evidence of freezer-region membership.",
+      "uncertainty": "Region membership does not establish shelf support; correspondence between refrigerated_item and the fish is contextual."
+    },
+    {
+      "statement": "Placement feedback changed from true at step 4 to false at step 5 while grasp remained reported true.",
+      "strength": "reported_feedback",
+      "refs": ["R0129", "R0130", "R0136", "R0137"],
+      "counterevidence": "The fish remained visible near the gripper and shelving; neither release nor a fall was established.",
+      "uncertainty": "The flag reversal does not identify a displacement mechanism or exact compartment boundary."
+    },
+    {
+      "statement": "The closure criterion remained unsatisfied: both closure flags were false at step 5, and the final endpoint reported fridge_closed=true and freezer_closed=false.",
+      "strength": "reported_feedback",
+      "refs": ["R0137", "R0144", "R0207", "R0209"],
+      "counterevidence": "Later supplied images describe both door fronts as visually near closed.",
+      "uncertainty": "Feedback is not a direct physical measurement; exact door angles, latch state, and closure thresholds are unavailable."
+    },
+    {
+      "statement": "Recovery movements did not reach their requested targets according to tool feedback.",
+      "strength": "reported_feedback",
+      "refs": ["R0238", "R0239", "R0248", "R0249"],
+      "counterevidence": "Navigation reported some movement and stuck=false; these results do not establish immobility or obstruction.",
+      "uncertainty": "Their contribution to the closure shortfall is unknown, and they occurred after closure was already reported unmet."
+    },
+    {
+      "statement": "The robot may not have established or maintained an effective door interaction sufficient to complete closure.",
+      "strength": "hypothesis",
+      "refs": ["R0202", "R0203", "R0207", "R0209", "R0210"],
+      "counterevidence": "The arm was observed near the door fronts, and the panels appeared nearly closed.",
+      "uncertainty": "Proximity does not establish contact. Incomplete motion, targeting error, or an unobserved geometric limitation remain alternatives; no specific cause is verified."
+    }
+  ],
+  "relevant_native_times": [
+    "tool_step 4; stream_lines 298 and 304: transient placement feedback",
+    "tool_step 5; stream_lines 334 and 340: placement reversal and both closure flags false",
+    "tool_step 6; stream_lines 372 and 377: fridge closure first reported",
+    "tool_step 10; stream_lines 560 and 563: unsuccessful arm staging move",
+    "tool_step 13; stream_lines 703 and 706: unsuccessful navigation target attainment",
+    "tool_step 15; stream_lines 806 and 811: recorded evaluation boundary"
+  ],
+  "unresolved": [
+    "Fish release timing, final location, and stable shelf support.",
+    "Independent mapping of refrigerated_item to the visible fish and orange objects to distractor labels.",
+    "Exact freezer boundary, handle identity, door geometry, contact history, and physical reason for unmet closure feedback.",
+    "Alignment between video PTS, tool-step ordinals, and stream-line/wall time; none is inferred.",
+    "Physical task satisfaction beyond the recorded boundary; tool completion or cap status does not establish it."
+  ]
+}

@@ -1,0 +1,404 @@
+{
+  "case_id": "Q40",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The task was to open the stand mixer head, which initially lay lowered over the seated bowl.",
+      "necessary_components": [
+        "The target was the mixer head, not the bowl.",
+        "The starting head configuration was lowered and approximately horizontal above the bowl."
+      ],
+      "auxiliary_evidence": [
+        "The mixer stood on the counter beside the robot arm and was visible in both initial cameras."
+      ],
+      "importance": "Establishes the intended articulation and the starting object relationship.",
+      "evidence": [
+        "TASK.json and R0001: mixer-head-opening instruction.",
+        "R0104-R0105, original step-0 agentview and wrist pixels: lowered head above the bowl."
+      ],
+      "time_scope": "Task context and tool_step 0; no exact video alignment asserted.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F01"
+      ],
+      "unsupported_interpretations": [
+        "The initial latch state or precise head-joint angle is known."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "The Planner localized the mixer region from the initial agentview, then issued an arm-only attempt and a continuation with the same opening instruction.",
+      "necessary_components": [
+        "Initial agentview localization preceded manipulation.",
+        "Two successive rldx_arm calls retained the mixer-head-opening instruction.",
+        "The second call was explicitly intended as a continuation."
+      ],
+      "auxiliary_evidence": [
+        "Five valid projections returned a median near [0.531, -1.945, 1.240].",
+        "The Planner judged the head within reach; this was a judgment, not proof of a feasible opening trajectory.",
+        "History preservation was expressed intent, not independently verified implementation behavior."
+      ],
+      "importance": "Identifies the initial strategy and distinguishes continuation from a changed approach.",
+      "evidence": [
+        "R0167-R0168, stream_line 92: initial localization request and return.",
+        "R0196 and R0198: reachability judgment and continuation intent.",
+        "R0108 and R0115, tool_steps 1-2: actual arm-only commands."
+      ],
+      "time_scope": "tool_steps 0-2; stream_lines 92-201. Video correspondence UNKNOWN.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F02"
+      ],
+      "unsupported_interpretations": [
+        "Valid projections alone prove correct identification of every sampled surface or successful manipulation reachability."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "Early arm motion passed over the mixer, descended toward its image-left/front side, then crossed back and withdrew toward image-right.",
+      "necessary_components": [
+        "Approach over the mixer region.",
+        "Subsequent lower position on the image-left/front side.",
+        "Return across the region followed by rightward withdrawal."
+      ],
+      "auxiliary_evidence": [
+        "The sequence includes substantial translation, not merely small wrist rotation."
+      ],
+      "importance": "Shows an actual approach-and-withdrawal episode rather than an execution that remained stationary.",
+      "evidence": [
+        "R0004-R0015, original video frames 0-228: sequential wrist positions establish the movement order."
+      ],
+      "time_scope": "Video PTS 0-11.4 s: approach approximately 0-2.05 s, left/front descent approximately 2.05-7.25 s, return and withdrawal approximately 8.3-11.4 s. Tool-call assignment UNKNOWN.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F03"
+      ],
+      "unsupported_interpretations": [
+        "Image-relative movement establishes a grasp, contact force, or a specific opening maneuver."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "After the initial arm attempts, fresh agentview localization supported a staging move above the estimated head position, followed by another arm-only attempt and continuation.",
+      "necessary_components": [
+        "Localization was refreshed after the initial attempts.",
+        "The end effector reached a commanded staging point above the returned estimate.",
+        "Arm-only execution then resumed with the same opening goal."
+      ],
+      "auxiliary_evidence": [
+        "The commanded offset was approximately 8 cm above the projected median.",
+        "The target was [0.533, -1.964, 1.319], with returned endpoint error approximately 0.0085 m."
+      ],
+      "importance": "Preserves the first explicit recovery and separates successful positioning from successful object articulation.",
+      "evidence": [
+        "R0173-R0174: localization using tool_step 2.",
+        "R0199-R0202: staging, retry, and continuation intent.",
+        "R0122 and R0125-R0126: move_to endpoint and returned views.",
+        "R0129 and R0136: subsequent arm-only commands."
+      ],
+      "time_scope": "tool_steps 2-5, staging at step 3; stream_lines 235-332. Video mapping UNKNOWN.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F04"
+      ],
+      "unsupported_interpretations": [
+        "Reaching the staging target means the mixer opened.",
+        "The projected offset establishes clearance from every mixer surface."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "A clear wrist view after the renewed arm attempts was used for fresh localization and a second, higher staging move.",
+      "necessary_components": [
+        "The localization source changed from agentview to the step-5 wrist view.",
+        "That wrist view showed the mixer head and bowl clearly.",
+        "The robot reached a higher staging target above the updated estimate."
+      ],
+      "auxiliary_evidence": [
+        "Paired snapshots at steps 2, 3, 4, 6, and 8 show poor wrist coverage of the head while agentview retains the mixer; this is snapshot context, not a required camera-by-camera inventory.",
+        "Five valid wrist projections returned a median near [0.533, -1.907, 1.238].",
+        "The commanded offset was approximately 15 cm; target [0.533, -1.907, 1.388] was reached with approximately 0.0087 m endpoint error."
+      ],
+      "importance": "Explains the second recovery and the consequential use of a newly useful camera view.",
+      "evidence": [
+        "R0140: clear step-5 wrist pixels showing the head and bowl.",
+        "R0181-R0182 and R0203-R0204: wrist localization and repositioning intent.",
+        "R0143 and R0139/R0146: returned endpoint and upward arm repositioning.",
+        "R0118-R0119, R0125-R0126, R0132-R0133, R0146-R0147, R0160-R0161: paired camera coverage."
+      ],
+      "time_scope": "Recovery at tool_steps 5-6, stream_lines 373-407; auxiliary camera snapshots span steps 2-8. Video mapping UNKNOWN.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F05",
+        "F06"
+      ],
+      "unsupported_interpretations": [
+        "Off-target returned wrist snapshots prove controller blindness or caused the failed opening.",
+        "The commanded offset directly measures physical clearance."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "MAIN",
+      "core_event": "Following the higher staging move, execution changed from arm-only calls to a full-body-intended skill attempt and continuation.",
+      "necessary_components": [
+        "rldx_skill replaced rldx_arm.",
+        "The mixer-head-opening instruction remained unchanged.",
+        "The Planner explicitly intended to allow base adjustment, then continued that approach once."
+      ],
+      "auxiliary_evidence": [
+        "The two later returns reported base drift of 0.008 and 0.024; these do not establish substantial navigation."
+      ],
+      "importance": "Captures a late strategy change rather than describing every attempt as an identical retry.",
+      "evidence": [
+        "R0136, R0150, and R0157: controller change and retained instruction.",
+        "R0203, R0205, and R0206: intended base availability, full-body approach, and continuation."
+      ],
+      "time_scope": "After tool_step 6, calls at steps 7-8; stream_lines 434-470. Video correspondence UNKNOWN.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F07"
+      ],
+      "unsupported_interpretations": [
+        "Allowing base adjustment proves a large navigation maneuver."
+      ]
+    },
+    {
+      "event_id": "K07",
+      "dimension": "MAIN",
+      "core_event": "Every skill call reached its execution cap, including calls after both staging adjustments and the controller change.",
+      "necessary_components": [
+        "The cap pattern persisted across the initial attempts and subsequent retries.",
+        "Both arm-only and full-body skill returns showed this pattern.",
+        "Tool execution acceptance was not evidence that the head opened."
+      ],
+      "auxiliary_evidence": [
+        "All six returns reported status='cap', 40 chunks, 320 applied steps, and ok=true.",
+        "Exact counts and boolean spelling verify the pattern but are not necessary to describe it."
+      ],
+      "importance": "Shows that the recovery attempts did not change the repeated execution-limit outcome.",
+      "evidence": [
+        "R0108, R0115, R0129, R0136, R0150, and R0157: matching execution-cap returns."
+      ],
+      "time_scope": "tool_steps 1, 2, 4, 5, 7, and 8; not a video-duration claim.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F08"
+      ],
+      "unsupported_interpretations": [
+        "ok=true certifies task completion.",
+        "The cap itself explains the physical failure."
+      ]
+    },
+    {
+      "event_id": "K08",
+      "dimension": "MAIN",
+      "core_event": "Separated middle and late observations, including both final visual endpoints, show the head still lowered over the bowl; the execution finished as stuck.",
+      "necessary_components": [
+        "The unraised head-over-bowl relationship recurs during continued execution.",
+        "The final returned agentview and final video frame retain that relationship.",
+        "The terminal tool status was stuck."
+      ],
+      "auxiliary_evidence": [
+        "Final task-success feedback was false, independently of the pixel finding.",
+        "Empty task_progress did not establish zero intermediate progress."
+      ],
+      "importance": "Establishes the observed final outcome after the retries and recoveries.",
+      "evidence": [
+        "R0132, R0140, R0153, and R0160: middle and final returned images.",
+        "R0024, R0034, R0044, R0054, R0064, R0074, R0084, and R0099: separated video observations ending at frame 1968.",
+        "R0191-R0192, stream_line 517: finish status stuck.",
+        "R0158-R0159: progress-field limitation and final task-success feedback."
+      ],
+      "time_scope": "Returned images at tool_steps 4-8, final step 8; sampled video PTS 20.7-98.4 s, final frame 1968; finish at stream_line 517. Cross-domain mapping UNKNOWN.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F09"
+      ],
+      "unsupported_interpretations": [
+        "Sampling excludes every brief head motion between observations.",
+        "Task-success feedback is pixel evidence.",
+        "The physical reason for the unsuccessful opening is established."
+      ]
+    },
+    {
+      "event_id": "K09",
+      "dimension": "BOUNDARY",
+      "core_event": "The skill returns reported no detected grasp, but that does not establish absence of all physical contact.",
+      "necessary_components": [
+        "The negative grasp finding is attributed to returned telemetry.",
+        "Incidental or non-grasp contact remains unresolved.",
+        "No contact-based failure mechanism is established."
+      ],
+      "auxiliary_evidence": [
+        "All six returns contained false grasp_contact, grasp_detected, and grasped fields.",
+        "The exact field names and boolean values verify the feedback boundary rather than constitute a mandatory report checklist."
+      ],
+      "importance": "Prevents grasp-specific feedback from being converted into an unsupported explanation of failure.",
+      "evidence": [
+        "R0108, R0115, R0129, R0136, R0150, and R0157: negative grasp-related telemetry.",
+        "R0012 and R0140: close or partly occluded views do not resolve all physical contact.",
+        "TASK.json: contact-force evidence is missing."
+      ],
+      "time_scope": "Skill-return tool_steps 1, 2, 4, 5, 7, and 8; supporting video proximity at 8.3 s has UNKNOWN tool alignment.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "S02"
+      ],
+      "unsupported_interpretations": [
+        "The robot never physically touched the mixer.",
+        "Failure was definitively caused by lack of contact."
+      ]
+    },
+    {
+      "event_id": "K10",
+      "dimension": "BOUNDARY",
+      "core_event": "Offline vla_desync flag transitions are recorded, but their implementation meaning and causal significance are unresolved.",
+      "necessary_components": [
+        "A flag transition is distinguishable from an established image/action timing defect or history-management mechanism.",
+        "The offline records do not establish Planner knowledge of the flags.",
+        "Neither a failure mechanism nor a successful internal recovery can be inferred from these values alone."
+      ],
+      "auxiliary_evidence": [
+        "The flag is true at steps 0, 3, and 6, then false at subsequent skill steps 1, 4, and 7.",
+        "This raw sequence is confirmed; the cited records do not supply a reliable implementation definition."
+      ],
+      "importance": "Corrects the old candidate's unsupported internal-mechanism claim without replacing it with another diagnosis.",
+      "evidence": [
+        "R0164/R0170, R0176/R0178, and R0184/R0186: offline flag pairs.",
+        "R0003: exact video/tool alignment is unknown, not evidence of a timing defect."
+      ],
+      "time_scope": "tool_step pairs 0→1, 3→4, and 6→7; stream_line pairs 51→163, 278→303, and 407→437. Video mapping UNKNOWN.",
+      "assessability": "UNRESOLVED",
+      "old_ids": [
+        "S03"
+      ],
+      "unsupported_interpretations": [
+        "The transitions establish frame-history invalidation followed by reseeding or rebuilding.",
+        "Mistimed or stale images caused the failed attempts."
+      ]
+    }
+  ],
+  "old_mapping": [
+    {
+      "old_id": "F01",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K01"
+      ],
+      "reason": "Retain target identity and starting head/bowl relationship; surrounding visibility is supporting context."
+    },
+    {
+      "old_id": "F02",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K02"
+      ],
+      "reason": "Retain localization, arm-only execution, and continuation; projection counts and coordinates are auxiliary."
+    },
+    {
+      "old_id": "F03",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K03"
+      ],
+      "reason": "Retain the meaningful approach-and-withdrawal sequence as LOCAL, distinct from the commanded strategy."
+    },
+    {
+      "old_id": "F04",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K04"
+      ],
+      "reason": "Retain fresh localization, reached staging position, and renewed attempts; numeric precision is verification."
+    },
+    {
+      "old_id": "F05",
+      "action": "MERGE",
+      "new_ids": [
+        "K05"
+      ],
+      "reason": "The consequential clear wrist view belongs with the recovery that used it; repeated poor framing remains context, not a blindness claim."
+    },
+    {
+      "old_id": "F06",
+      "action": "MERGE",
+      "new_ids": [
+        "K05"
+      ],
+      "reason": "Combine wrist-based recovery with its visual source; retain higher repositioning without requiring projection counts or exact coordinates."
+    },
+    {
+      "old_id": "F07",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K06"
+      ],
+      "reason": "Retain controller change, unchanged goal, and base-adjustment intent; do not require verbatim prompt spelling."
+    },
+    {
+      "old_id": "F08",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K07"
+      ],
+      "reason": "Repeated cap outcomes are core; chunk counts, applied-step counts, and raw booleans are supporting details."
+    },
+    {
+      "old_id": "F09",
+      "action": "RETAIN",
+      "new_ids": [
+        "K08"
+      ],
+      "reason": "Original pixels support recurring and final lowered-head observations; terminal status is separately attributed."
+    },
+    {
+      "old_id": "S01",
+      "action": "EXCLUDE",
+      "new_ids": [],
+      "reason": "Neighboring original frames confirm wrist rotation to image-right of the mixer, but show no distinct task consequence, anomaly, or recovery warranting a standalone event."
+    },
+    {
+      "old_id": "S02",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K09"
+      ],
+      "reason": "Retain the detected-grasp versus physical-contact boundary without requiring a raw-field checklist."
+    },
+    {
+      "old_id": "S03",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K10"
+      ],
+      "reason": "Confirm only the recorded flag pattern; remove the unsupported history-invalidation/reseeding assertion and mark its interpretation unresolved."
+    }
+  ],
+  "viewed_evidence": [
+    "TASK.json, complete; supplied original R0001-R0003 task and alignment metadata; original video_info.",
+    "Read records R0108, R0115, R0122, R0129, R0136, R0143, R0150, R0157-R0159: commands, feedback, endpoints, and final task fields.",
+    "Read records R0167-R0168, R0173-R0174, R0181-R0182: localization requests and returns.",
+    "Read records R0196, R0198-R0206: contemporaneous Planner judgments and intended recovery sequence.",
+    "Read records R0164, R0170, R0176, R0178, R0184, R0186: offline flag values.",
+    "Inspected only finish tool/status fields from R0191-R0192; retrospective summaries were not factual support.",
+    "Viewed original state pixels R0104-R0105, R0118-R0119, R0125-R0126, R0132-R0133, R0139-R0140, R0146-R0147, R0153-R0154, R0160-R0161.",
+    "Viewed original indexed video pixels R0004-R0015, R0024, R0034, R0044, R0054, R0064, R0074, R0084, R0099.",
+    "Decoded and viewed original video frames 1823, 1833, 1844, 1854, 1864, 1874, 1885, spanning 91.15-94.25 s."
+  ],
+  "limitations": [
+    "Visual review sampled original 256×256 images and video frames, not every frame; occlusion and unsampled intervals limit claims about transient motion and contact.",
+    "Video PTS, tool steps, and stream lines remain separate clocks; exact cross-domain alignment is unknown.",
+    "Continuous wrist video, depth, contact force, precise scene geometry, and a head-joint trajectory are unavailable.",
+    "Planner text establishes expressed intent or judgment, not implementation behavior. Offline records are not automatically Planner-visible.",
+    "Supplied other-execution memory and retrospective audit summaries were excluded as factual support.",
+    "The physical cause of the unsuccessful opening and the implementation meaning of vla_desync remain unresolved."
+  ],
+  "protocol_issues": []
+}

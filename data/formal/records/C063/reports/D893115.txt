@@ -1,0 +1,119 @@
+# C063 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to gather **four empty soda cans into a cluster next to the stove** (R0001). The record supports partial collection: one blue can was placed beside the cooktop, and one red can was transported there but released at its edge. Two other cans were not collected. The run ended with a persistent stall near a toaster.
+
+This diagnosis uses the supplied images, tool calls, feedback, and historical Planner statements—not the Planner’s final summary as independent confirmation.
+
+- Video timestamps and tool steps have **no established exact correspondence** (R0002–R0003). They are cited separately below.
+- The video evidence consists of supplied sampled frames from a 403.4-second recording. Its first frame is not guaranteed to be the reset state.
+- Low-resolution images, occlusion, and missing continuous depth/contact-force data limit conclusions about support, collision, and grasp mechanics.
+- Object IDs `can2` and `can3` come from tool feedback; their blue/red appearance is corroborated by images. The remaining cans cannot confidently be assigned numeric IDs.
+- `ok:true` and a completed call are not task success. The VLA calls repeatedly ended at `status:"cap"` after 320 applied steps; task success remained false.
+
+## Chronological process and important findings
+
+### 1. Initial acquisition and successful blue-can delivery
+
+The initial delivered views face a countertop oven, with no can clearly visible (R0104–R0106, step 0). The Planner chose the full-task, full-body skill to find and approach cans (R0385).
+
+The first execution reported grasping `can2`, with contact and a peak lift of 0.313. A blue can is visible close to the gripper in the returned images (R0108, R0111–R0112, step 1). The sampled video does not clearly expose the initial contact event, so its precise onset and approach geometry cannot be reconstructed.
+
+The next two executions maintained reported contact with `can2` while the robot moved through the kitchen and reached the cooktop (R0115, R0122; R0119, R0125–R0126, steps 2–3). Importantly, a **different blue can remained beside the built-in oven** while the first was held (R0118–R0120). The video also shows that stationary blue can around 21.25–33.95 seconds (R0009–R0012).
+
+At step 4, the gripper was open and no longer contacting `can2`; images show a blue can upright on the counter immediately beside the cooktop (R0129, R0132–R0134). The video shows the placement approach around 50.95–59.45 seconds and the upright can by 63.7 seconds (R0016–R0019). This is genuine physical progress, not merely a successful tool return.
+
+The Planner then sampled pixels around the placed can. Back-projection returned a median near `(4.061, −0.276, 1.013)` (R0313–R0314), supporting a localized visible surface point—not a complete object pose or verified cluster target.
+
+### 2. Search, small base adjustment, and an island approach stall
+
+After releasing the blue can, the robot moved toward the toaster/refrigerator side of the kitchen without acquiring another object (R0136, R0143; R0139, R0146, steps 5–6). Video frames around 76.4–93.4 seconds show prolonged presence near the toaster counter, followed by movement past the refrigerator and around the island (R0022–R0030, 97.65–110.4 seconds).
+
+The Planner responded to two no-grasp calls by querying low-height geometry and requesting a short forward adjustment (R0392–R0395; R0319–R0324). The step-7 base movement was only about **2.2 cm**, although the call returned `ok:true` (R0150). The command parameter `forward:0.3` should not be read as a promised 0.3-metre displacement.
+
+The next full-body execution reached the island, where **two upright red cans** were visible near its stool-side edge (R0160–R0162, step 8). Pixel samples from two views returned surface points near their tops (R0327–R0330). Nevertheless, two further executions produced no reported grasp/contact and only small endpoint base changes of 0.043 and 0.056 (R0164, R0171, steps 9–10).
+
+The sampled video independently shows little change in the approach from approximately 114.65 to 144.35 seconds, with both cans still standing on the island (R0031–R0038). This is a localized **failure to transition from approach to grasp**, not failure to locate any cans.
+
+### 3. Targeted intervention restored manipulation progress
+
+The Planner explicitly recognized the contact-free stall and changed execution strategy: re-localize the nearer can, move the open gripper toward it, then use the arm-constrained skill (R0399–R0401).
+
+A wrist-view back-projection gave a surface point near `(3.890, −3.384, 1.029)` (R0335–R0336). The subsequent `move_to` reached approximately `(3.928, −3.449, 1.181)`, within 0.00173 of its commanded position, with the gripper open (R0178, step 11). This establishes successful endpoint positioning, not a grasp.
+
+The following `rldx_arm` execution reported grasp/contact with `can3` and a peak lift of 0.107; images show the nearer red can at the gripper while the other remains on the island (R0185, R0188–R0190, step 12). A second arm-constrained call retained the can and withdrew farther from the island (R0192, R0195–R0197, step 13).
+
+Video frames around 148.6–186.8 seconds show the reach, manipulation, and withdrawal, with one red can remaining behind (R0039–R0048). Thus, this intervention sequence was followed by a **successful local recovery**. The record does not isolate whether repositioning, the changed base constraint, renewed controller context, or their combination enabled it.
+
+### 4. Red-can transport slowed, then resumed
+
+The Planner switched back to full-body execution to carry the red can to the stove (R0403). Steps 14–15 show substantial base movement while feedback continues to identify `can3` as grasped (R0199, R0206). Returned close views corroborate that the red can remained with the gripper (R0203, R0210).
+
+The robot then lingered near the oven counter, where the other blue can was still visible. Steps 16–17 produced relatively small endpoint movements while retaining reported contact (R0213, R0220; R0216–R0224). Video frames show this slow phase around 208.05–242.0 seconds (R0053–R0061).
+
+The Planner chose continuation rather than interrupting the grasp sequence (R0406–R0408). Transport subsequently resumed: steps 18–19 moved toward and reached the cooktop, with the red can still held and the first blue can still standing nearby (R0227, R0234; R0230–R0239). Video frames around 246.25–276.0 seconds show the corresponding broader progression (R0062–R0069).
+
+This recovery is counterevidence to treating every low-motion call as irreversible failure. However, it does not establish that “preserving history,” as the Planner described it, caused transport to resume.
+
+### 5. Red-can release reached the stove area but did not establish valid placement
+
+At step 20, feedback changed from current grasp/contact to `grasped:false` and `grasp_contact:false`, although `grasp_detected:true` still described a grasp detected during the call (R0241). Images place the red can at the cooktop’s right/front edge, near the previously delivered blue can (R0244–R0246).
+
+The video shows the red can being lowered around 284.45–288.7 seconds and standing separately from the withdrawing gripper by 292.95 seconds. It remains visible there through subsequent retreat (R0071–R0079, through 318.45 seconds). There is **no visible floor drop** in these samples.
+
+The grading result is less favorable than the visual impression of “two cans together”:
+
+- At step 20, `on_counter` remained false, as did `close_to_stove`, `cluster_ok`, and overall success (R0242–R0243).
+- Those failures persisted at the end (R0298–R0299).
+- The Planner first described the release as beside the blue can, then acknowledged that it appeared to be on the cooktop edge and might require correction (R0411–R0412).
+
+The evidence therefore supports a release into the stove area, **not a verified valid counter placement**. Because the grading implementation is absent, the global `on_counter:false` cannot conclusively be assigned to this particular can. The cooktop-edge location makes that interpretation plausible, but exact support and predicate semantics remain unresolved.
+
+### 6. Persistent terminal stall at the toaster counter
+
+The Planner deferred placement correction and continued toward the remaining cans (R0411–R0414). The robot instead returned to the toaster counter. Steps 23–25 showed no detected grasp/contact; after arriving, endpoint base changes dropped to 0.052 and 0.032 (R0262, R0269, R0276). Images show the gripper facing a counter region with no can visible (R0265–R0281).
+
+The video shows arrival around 326.95–339.65 seconds, followed by mostly local arm/posture changes rather than departure (R0081–R0091, through 369.4 seconds).
+
+The Planner localized counter-edge pixels, commanded a backward/turning adjustment, and sampled the changed view again (R0369–R0374; R0416–R0419). The base moved approximately **7.6 cm** and changed orientation at step 26 (R0282–R0283).
+
+This second recovery attempt did not restore collection:
+
+- Step 27 still reported no grasp/contact.
+- Step 28 had only 0.003 base drift; the fingers closed nearly fully, but no object was detected as grasped (R0290, R0297).
+- Final images and video samples still show the robot at the toaster counter, without a can in the gripper (R0300–R0302; R0093–R0099, 377.9–403.35 seconds).
+
+The Planner then saved a report and called `finish` with `status:"stuck"` (R0379–R0382). Those actions recorded termination; they did not provide an independent physical verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Execution and supervision contributed differently
+
+**Planner decisions:** The Planner repeatedly supplied the unchanged four-can task, interspersed with perception queries and three direct positioning interventions. It successfully changed strategy at the island, but later deferred a questionable placement and continued broad-task calls despite repeated no-contact outcomes (R0399–R0403, R0412, R0415–R0421).
+
+**Tool behavior:** The calls executed and returned feedback. Repeated `status:"cap"` indicates bounded executions ending at their action limit, not completed subgoals. No reported tool error explains the terminal stall.
+
+**Individual VLA execution:** The same full-task interface produced different outcomes: acquisition, transport, release, navigation, and prolonged local motion. For example, step 12 achieved a grasp under the arm-constrained interface, while step 28 closed the gripper without acquiring an object (R0185 versus R0297).
+
+**Task grading:** Success remained false throughout. The reported distance fields include `i:3` and an almost unchanged `d_stove≈2.643`, even while other cans visibly moved. Without predicate code, these values should not be interpreted as the distance of the currently held can or proof that no physical progress occurred (R0102, R0200, R0242, R0298).
+
+### Plausible causes remain conditional
+
+- **Approach geometry or controller-state sensitivity:** The island recovery is consistent with a poor approach pose being improved by direct repositioning and constrained execution. It does not prove unreachable geometry or identify which intervention mattered.
+- **Repeated local controller behavior at the toaster:** The terminal pattern is consistent with a navigation/manipulation stall or inappropriate target selection. The images and small motions support the pattern, but cannot establish an internal policy mechanism.
+- **Physical obstruction:** Counter proximity could have constrained movement. However, no force/contact trace establishes collision, and the robot previously departed this area. A specific blocking object cannot be identified.
+- **Support-surface mismatch:** The red can’s cooktop-edge location may explain the counter predicate failure. The upright, apparently stable appearance argues against equating that failure with a fall.
+- **Desynchronization:** Offline raw results mark `vla_desync:true` after direct interventions, but subsequent VLA results return false; the island intervention was also followed by a successful grasp (R0338–R0340, R0372–R0378). These flags do not establish desynchronization as the terminal cause or show what the Planner knew.
+
+## Final synthesis
+
+This was **partial collection with one successful local recovery, followed by unresolved placement and persistent collection failure**:
+
+1. Blue `can2` was acquired, transported, and released upright beside the cooktop.
+2. An island approach stalled; direct gripper repositioning followed by arm-constrained execution recovered a grasp of red `can3`.
+3. Red-can transport slowed but resumed; release occurred at the cooktop edge without verified valid counter support.
+4. The remaining red and blue cans had no recorded subsequent pickup.
+5. Repositioning at the toaster did not break the final no-contact stall.
+
+Narrowly supported avoidance lessons are to distinguish **call completion from subgoal completion**, check support after release, and reconsider execution strategy when repeated capped calls produce no contact or meaningful progress. This record supports those checks, but not a guaranteed corrective motion, a specific collision diagnosis, or a proven controller repair.

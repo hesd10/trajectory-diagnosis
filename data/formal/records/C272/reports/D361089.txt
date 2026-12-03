@@ -1,0 +1,121 @@
+# C272 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to put meat/seafood on the cutting board and vegetables in the bowl (R0001). The initial images show three ingredients inside an open refrigerator: a recognizable drumstick on an upper shelf, and a red meat-like piece beside an elongated green/yellow vegetable below. The latter two cannot be identified more specifically with confidence (R0104–R0106, step 0).
+
+This diagnosis uses the supplied images, tool records, feedback and historical Planner statements. Video seconds and tool steps are **separate timelines**; their exact alignment is unknown (R0002–R0003). The video starts after reset, and the supplied frames do not establish every intervening contact or motion. Continuous depth, force data and complete scene states are unavailable. Planner explanations are evidence of its interpretation, not independent proof of physical events.
+
+**Main finding:** the robot successfully transferred the drumstick, then failed to retrieve either remaining ingredient. The later trajectory was dominated by empty-handed movement between the refrigerator and counter. A deliberate navigation re-stage did not restore retrieval.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and ingredient localization
+
+At step 0, all placement predicates and overall success were false (R0102–R0103). The Planner identified the three shelf items and queried three sets of image pixels. Back-projection returned valid coordinates for all queried points, but coordinate validity alone does not verify object identity or grasp suitability (R0186–R0193; Planner interpretation in R0230).
+
+The Planner initially considered the ingredients reachable while the destinations were outside its current view, and delegated the complete sorting task to the full-body skill (R0231, R0194). It also read historical manipulation guidance (R0188–R0189); that document explains possible decision context but is not evidence that a particular strategy would work here.
+
+### 2. Drumstick acquisition and transport: productive continuation
+
+In the sampled video, the gripper approaches the upper-shelf drumstick during approximately **0–10.2 s**. By **11.9–17 s**, the drumstick is visibly carried away while the other two ingredients remain on the lower shelf (R0004–R0014). There is little visible change in several early frames, but the sequence ultimately establishes a successful pickup rather than a persistent grasp failure.
+
+At tool steps **1–3**, feedback consistently reports:
+
+- `grasp_obj: random_ingredient`;
+- positive grasp/contact detection and an object held at the call endpoint;
+- no completed placement yet.
+
+The corresponding images identify that held object as the drumstick, linking the generic `random_ingredient` label to a visible object in this run (R0108–R0123; R0111–R0112, R0118–R0119, R0125–R0126). This label should not be confused with the separately tracked `meat` object.
+
+The Planner continued the identical full-task prompt while the grasp remained productive. At step 2 it also queried destination pixels, then continued toward placement (R0198–R0203, R0233–R0236). Images show a brown bowl to the left of the cutting board, both on the counter beside the oven and cooktop (R0120, R0127).
+
+The video contains an extended interval of nearly unchanged held-object posture around **20.45–40.85 s**, followed by closer positioning and lowering toward the board around **42.55–57.85 s** (R0016–R0038). This is slow or low-change progress, not evidence of object loss. The available records do not establish whether the interval reflects hesitant control, waiting or another internal execution condition.
+
+### 3. Drumstick placement succeeds and remains preserved
+
+By **59.55 s**, the drumstick visibly rests on the cutting board and the gripper has withdrawn; it remains there as the robot moves away (R0039–R0041, 59.55–63 s).
+
+Separately, step **4** records the decisive state transition:
+
+- `random_on_cutting_board` and `random_placement_correct` become true;
+- `grasped` and current grasp contact become false;
+- the gripper is marked far from all three ingredients;
+- the other meat and vegetable placement predicates remain false.
+
+The step-4 image also shows the drumstick on the board (R0129–R0132). Here, loss of grasp contact is consistent with **successful release**, not failed retention. The simultaneous `grasp_detected: true` and `grasped: false` need not be contradictory: they can describe a grasp detected during the call and no object held at its end.
+
+The Planner correctly recognized partial completion and continued for the remaining ingredients (R0237). Overall task success was still false (R0131).
+
+### 4. Subsequent retrieval stalls; the refrigerator is now closed
+
+After placement, sampled video frames show empty-handed travel along the counter, including the coffee-machine end, followed by returns toward the oven/refrigerator area (R0042–R0058, approximately **64.7–91.9 s**). This is not a clean, direct return-and-retrieve sequence.
+
+The refrigerator is visibly closed in the later views, clearly at **93.6–97 s** (R0059–R0061), with an earlier partial closed-front view at **78.3 s** (R0050). It was still open during departure at **17 s** (R0014). **The actual closing motion is not shown in the supplied samples**, so neither its precise onset nor its cause can be assigned.
+
+At tool step **6**, the delivered images clearly show closed refrigerator doors; the Planner explicitly notices this and says it will continue the skill to regain access (R0146–R0148, R0239). Thus, this was not merely an offline diagnosis unavailable to the Planner.
+
+However, steps **5–8** report no detected ingredient grasp and no additional placement. The robot changes position substantially, but the task predicates remain unchanged (R0136–R0159). Step 7 returns it to the bowl/board area with the drumstick still correctly placed and the bowl empty (R0153–R0155). The Planner notices the failed collection, permits another call, then decides to re-stage after further non-progress (R0240–R0241).
+
+The strongest supported description is **failure to re-establish productive retrieval**, not a failed second grasp: no second ingredient grasp is demonstrated. Also, ingredient-grasp feedback does not independently prove the absence of every possible contact with a door or fixture.
+
+### 5. Navigation recovery completes, but manipulation does not recover
+
+After step 8, the Planner selects pixels it interprets as the refrigerator handle. Back-projection returns points with nearly identical horizontal coordinates and differing heights, compatible with a vertical feature, although the tool itself does not certify “handle” identity (R0214–R0215, R0241–R0242).
+
+It then issues the only explicit navigation intervention:
+
+- target XY: `[-0.094, -0.892]`;
+- tolerance: `0.65`;
+- reported movement: approximately `0.959`;
+- final target distance: approximately `0.648`.
+
+The navigation tool returns `ok: true`, consistent with reaching its specified tolerance (R0164, step 9). The delivered images show a closer refrigerator/handle view, but the door remains closed and no ingredient placement changes (R0165–R0169).
+
+This is **navigation success under a distance criterion**, not proof of a manipulation-ready stance or successful door access. The Planner re-localizes the feature and restarts the same full-task skill rather than issuing a separately evidenced door-opening action (R0218–R0220, R0243).
+
+Steps **10–11** again yield no detected ingredient grasp and no new placement. Step 10 reports approximately `1.999` base displacement and ends away from the refrigerator; step 11 returns toward the destination counter (R0170–R0179). The Planner recognizes the departure without retrieval, allows one continuation, then stops as stuck (R0244–R0245).
+
+The later video similarly shows repeated refrigerator/oven/counter traversals, with the gripper empty and no demonstrated reopening or retrieval (R0080–R0099, approximately **129.35–161.7 s**).
+
+### 6. Final state and execution layers
+
+The final images show **one drumstick on the board and an empty bowl** (R0181–R0183; R0099 at 161.7 s). At step 11, the drumstick-associated placement predicates remain true, while `meat_on_cutting_board`, `vegetable_in_bowl` and overall success remain false (R0179–R0180). The remaining ingredients are not directly visible at the end; their exact final locations are therefore not independently confirmed.
+
+The different execution layers agree on incompleteness but mean different things:
+
+- **Planner:** made ten full-task skill calls, one navigation intervention, and finally declared `stuck` (R0194–R0226).
+- **Each VLA invocation:** ran 40 chunks/320 applied steps and ended with `status: cap`, including both productive and unproductive calls (e.g., R0108, R0129, R0178).
+- **Tool status:** `ok: true` indicates execution did not report a tool-level failure; it does not establish successful sorting.
+- **Task grading:** remained false, with only the drumstick placement achieved.
+- **Finish/report tools:** recorded the Planner’s outcome; they provided no additional physical verification (R0224–R0227).
+
+## Explanations, competing evidence and unresolved issues
+
+### Closed-door access is a plausible obstacle, not a proven root cause
+
+If the two uncollected items remained inside, the closed refrigerator created an additional access requirement. This explanation fits the initial shelf locations, later closed-door images and lack of further retrieval.
+
+However, closure alone does not explain why the skill repeatedly moved away rather than opening the door. The evidence cannot determine whether the door closed through incidental robot contact, passive dynamics or another mechanism. The Planner’s claim that retrieval stalled “after the refrigerator closed” is consistent with the broad sequence, but does not establish causation (R0224, R0226).
+
+### The behavior suggests a post-placement sequencing or access problem
+
+The skill demonstrated pickup, retained transport and accurate release for the first object. Later calls instead produced empty-handed travel without advancing the remaining task conditions. This supports a **phase-specific failure after the first placement**, rather than a general inability to manipulate ingredients.
+
+Conditionally, the policy may have failed to select or execute the needed access/retrieval sequence. Competing explanations include unsuitable approach pose, target visibility, orientation or policy limitations. None is isolated by the available evidence.
+
+### Re-staging tested proximity, not the whole access problem
+
+The navigation intervention genuinely changed the robot’s position and returned a closer handle view. Its failure to restore retrieval argues against the narrow explanation that simply being nearer would suffice. It does not rule out stance or reach problems: the navigation criterion checked horizontal distance, not grasp alignment or door-opening feasibility (R0164–R0169).
+
+Likewise, the large `base_drift` values show displacement, not necessarily uncontrolled drift. Substantial movement was useful during the successful transport as well (R0115). Its diagnostic significance later comes from **movement without task progress**.
+
+### No demonstrated contamination event
+
+The unplaced ingredients and empty bowl establish incomplete separation, but the supplied evidence does not show meat entering the bowl, vegetables entering the board area, or a specific contamination contact. The task’s preventive purpose should not be converted into an observed contamination incident.
+
+## Final synthesis
+
+This run achieved and preserved one correct placement, then failed at the transition back to ingredient retrieval. Once the refrigerator was observed closed, repeated full-task VLA calls produced travel rather than restored access. A handle-localized navigation re-stage succeeded only in reaching its distance tolerance; two subsequent calls still produced no additional placement.
+
+The narrowly supported lesson is to distinguish **productive capped continuation**—as during the retained drumstick grasp—from **repeated capped execution without semantic progress**. For a future attempt, evidence supports checking door access and a usable retrieval stance before treating navigation completion as recovery, while preserving the already-correct drumstick placement. The record does not support a specific motion correction or a definitive mechanism for the refrigerator closure.

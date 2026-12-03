@@ -1,0 +1,114 @@
+# C032 — Trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **preheat the oven by turning its temperature knob**, not to open the oven door (R0001). The images show a lower oven with two controls flanking a display, a horizontal door handle beneath them, and a separate appliance above. The right-hand control is consistent with the temperature knob: its close-up includes temperature markings (R0133, R0161).
+
+The evidence comprises tool-step states and images, tool calls, historical Planner commentary, and sampled frames from a 130.7-second recording. **Video seconds and tool steps cannot be aligned exactly**; they are discussed separately below (R0002–R0003). Frame zero is not guaranteed to be the reset state. There is no continuous wrist view, force history, knob-joint trajectory, door-joint trajectory, or thermal measurement. Consequently, grasp identity, small knob rotations, and actual heating cannot always be established.
+
+Historical Planner interpretations are evidence of its decisions—not independent confirmation of physical events. Offline metadata is not presumed to have been available to it.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and control localization
+
+At step 0, the robot inspected the scene. The oven door appears closed, with the arm initially obscuring part of the control area (R0104–R0106; video R0004, 0.0 s).
+
+The Planner identified two visible knobs and decided they were reachable without intentional base repositioning (R0222–R0223). Two back-projection queries returned valid point clusters near:
+
+- `[0.629, −3.391, 1.293]`
+- `[0.621, −2.814, 1.294]`
+
+These are geometrically valid sampled locations, not automatic confirmation of the objects’ functions or a feasible grasp pose (R0186–R0189). Subsequent localization consistently selected the second region as the right-hand target.
+
+**Normal progress:** the system obtained scene observations and repeatable target coordinates before acting. However, the complete task sentence—not those coordinates—was passed to the learned arm skill (R0190).
+
+### 2. First two arm-skill executions: movement below the controls
+
+At steps 1–2, the Planner invoked `rldx_arm` twice with the unchanged task instruction. Each execution applied 320 actions in 40 chunks and returned `status: "cap"` with `ok: true`; neither reported a grasp or grasp contact, and task success remained false (R0108–R0117).
+
+The end effector descended from approximately **z = 1.288 m** initially to **0.948 m** and then **0.914 m**, well below the approximately **1.294 m** target location (R0100, R0107, R0114; R0189). Step images show the gripper beside the lower-right door region rather than enclosing the knob (R0111–R0112, R0118–R0119).
+
+The video independently shows the arm moving down and right early, followed by prolonged small movements beside the door: approximately **1.4–31.65 s**, without an evident successful knob operation (R0005–R0027). This establishes an early below-control approach, not its exact contact history.
+
+The Planner correctly recognized the first call’s limit termination and lack of reported contact, then chose one continuation intended to preserve skill history (R0225). After the second call, it identified the below-control endpoint and changed strategy (R0226).
+
+### 3. First recovery: successful waypoint positioning, unsuccessful task interaction
+
+The Planner re-localized the right knob near `[0.619, −2.811, 1.294]` and issued two `move_to` commands: first to a clearance waypoint, then to approximately knob height (R0194–R0199; R0227–R0228).
+
+These motions achieved their commanded positions with final errors of roughly **5.8 mm** and **11.4 mm** (R0122, R0129). At step 4, the close-up clearly includes the temperature control (R0133). Thus, the recovery successfully improved positioning and visibility; it did not itself establish knob engagement.
+
+Two further `rldx_arm` executions followed at steps 5–6. Both again reached their 40-chunk limits without reported grasp/contact or task success (R0136–R0145). Their final end-effector positions were almost identical, around `[0.617, −2.755, 1.171]`: approximately **12 cm below the localized knob height**, with less than 4 mm positional difference between those endpoints (R0135, R0142).
+
+The step images place the gripper near the handle’s right end, below the knob (R0139–R0140, R0146–R0147). Correspondingly, video frames around **35.75–66.0 s** show a sustained interaction near that area with little apparent task advancement, although the viewpoint gradually shifts (R0030–R0052).
+
+**Important finding:** gross waypoint execution worked, but the learned skill repeatedly returned to a lower interaction region. The recovery changed the starting pose without resolving the subsequent manipulation.
+
+### 4. Second recovery and switch to full-body skill
+
+The Planner explicitly recognized another below-knob stall, re-localized the same target region, and staged slightly above it before changing to the full-body skill (R0231–R0233).
+
+The new target estimate, `[0.6235, −2.814, 1.2945]`, remained close to previous estimates (R0205). Step 7’s `move_to` reached approximately `[0.766, −2.811, 1.329]`, within **5.6 mm** of its commanded position (R0150). The target knob was visible in the returned close-up (R0154).
+
+At step 8, `rldx_skill` changed the interaction:
+
+- End-effector height fell to approximately **1.201 m**, still below the localized knob center.
+- The gripper narrowed.
+- Feedback switched to `grasp_detected: true`, `grasped: true`, and `held_apart: true`.
+- However, `grasp_contact` remained **false**, and `grasp_obj` remained **null**.
+- Execution again ended at the chunk cap, with task success false (R0156–R0159).
+
+This was a **change in grasp-related feedback**, not verified acquisition of the temperature knob. The returned views place the hand around the right-hand handle/control boundary, with the knob above it (R0160–R0162). Video frames around **67.4–81.15 s** show a brief repositioning and renewed approach to this region (R0053–R0063).
+
+### 5. Repeated full-body execution: ambiguous “progress,” then visible door opening
+
+The Planner interpreted step 8’s grasp report as progress and continued the identical task instruction (R0234). After step 9, it also claimed that the knob’s visible angle had changed (R0235).
+
+That claim needs qualification. The wrist viewpoints and end-effector orientations changed substantially between observations (R0156, R0163; R0161, R0168). A change in screen orientation alone does not establish knob rotation relative to its panel. Some physical rotation cannot be excluded, but neither its magnitude nor achievement of a heating setting is demonstrated.
+
+At steps 9–11, every full-body execution retained the same mixed grasp feedback—positive grasp flags, no identified object, and no reported grasp contact—and every execution reached its cap without task success (R0164–R0180).
+
+The strongest physical evidence of the wrong interaction appears at **step 10**: the oven door is visibly displaced outward, exposing a gap and interior/rack detail, while the gripper remains near its handle (R0174–R0176). In the separate video sequence, the door/handle projects increasingly outward around **97.65–110.0 s** (R0075–R0084). These observations support **door opening rather than verified temperature adjustment**; they do not pinpoint the first handle contact.
+
+The Planner then recognized the handle-versus-knob error but deliberately issued one more unchanged full-body call, hoping preserved history would allow correction (R0236; R0214). No correction to the intended task is established. At step 11, the door still appears displaced, although less open than at step 10, and the hand remains at the handle region (R0181–R0183). Late video frames likewise show continued handle-area interaction rather than a clear release and retargeting (R0085–R0099, 111.4–130.65 s).
+
+### 6. Termination and grading
+
+The run contained **eight learned-skill invocations**—four arm-only and four full-body—and **three manual waypoint motions**, arranged as two restaging attempts (R0190–R0215). Each learned invocation was a bounded execution; its `ok: true` did not mean the oven task succeeded.
+
+Task-success feedback was false at every recorded step. Progress fields were missing or empty and explicitly classified as **unknown**, not proof of zero physical progress (for example, R0158–R0159 and R0179–R0180).
+
+The Planner finally recorded the run as `stuck` and finished (R0216–R0219, R0237). The file write and finish acknowledgement confirm reporting and termination, not an additional physical verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most strongly supported: persistent interaction below the intended control
+
+Repeated low endpoints, handle-adjacent images, and eventual door opening support a trajectory in which the robot failed to maintain engagement with the intended knob and instead manipulated the door region.
+
+If the skill confused the nearby handle with the knob, that would explain the repeated descent and later door displacement. Alternatively, the skill may have targeted the knob but suffered an approach-orientation, reach, or contact-execution error that brought the fingers onto the handle. The evidence does not distinguish these internal mechanisms.
+
+### Gross localization failure is less supported, but precise grasp geometry remains uncertain
+
+Repeated target estimates were consistent, and waypoint moves reached their specified positions with small errors (R0195, R0205; R0122, R0129, R0150). This weighs against a large, unstable coordinate error.
+
+It does **not** validate the sampled surface point as the correct grasp center, the chosen offsets, wrist orientation, or fingertip clearance. Accurate arrival at a staging waypoint is not accurate contact with a knob.
+
+### Grasp feedback encouraged continuation without establishing object identity
+
+The Planner’s “grasp means progress” interpretation exceeded the available evidence: the object field was null and the contact flag was false (R0157, R0234). Those flags may reflect different detection criteria, but their implementation is not supplied. They cannot independently prove either a true knob grasp or a false-positive grasp.
+
+The later door opening is stronger evidence of fixture interaction than the generic grasp label. Continuing unchanged after recognizing that event did not produce an observed recovery (R0236–R0237).
+
+### Base motion and synchronization are not established root causes
+
+Despite the “arm-only” label, base position and orientation changed during those executions; the reported per-call drift reached 0.04 m at step 6 (R0142–R0143). Such motion could affect alignment, but allowing full-body movement did not resolve the task.
+
+Offline `vla_desync` flags were true initially and after manual moves, then false in returned learned-skill results (R0185, R0197–R0209). Without defined semantics or internal synchronization traces, these flags do not establish stale observations or explain the failure.
+
+## Final synthesis
+
+This was **successful localization and restaging followed by persistent manipulation failure**. The learned executions repeatedly approached below the temperature control; full-body execution introduced positive but object-unspecific grasp feedback and ultimately visible door opening. The Planner initially overinterpreted that feedback, later recognized the wrong interaction, attempted one further continuation, and stopped with success still false.
+
+The narrowly supported avoidance lesson is to **verify the contacted object and control-relative state change before treating a grasp report as task progress**. Once door opening was recognized, reassessment was better supported than assuming another identical continuation would correct it. The evidence does not justify prescribing a particular replacement grasp pose, turn angle, controller change, or guaranteed repair.

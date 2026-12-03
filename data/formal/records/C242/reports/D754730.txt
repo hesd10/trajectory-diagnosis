@@ -1,0 +1,113 @@
+# C242 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to transfer the chicken drumstick and garlic from their separate plates into the brown bowl, then place the filled bowl in the refrigerator (R0001). **Both food transfers succeeded; refrigerator placement did not.** The bowl ended on the floor outside the open fridge, and subsequent recovery attempts ended with the robot unable to make meaningful navigation progress.
+
+This diagnosis uses the supplied images, tool records, progress flags and historical Planner statements. Video seconds and tool steps are separate timelines with no exact mapping (R0002–R0003). The video evidence supplied here consists of sampled frames; contact forces, continuous depth and complete simulator states are unavailable. Historical Planner explanations are evidence of its interpretation, not proof of physical causes.
+
+## Chronological process and important findings
+
+### 1. Initial scene and delegation
+
+The island initially held a drumstick on a red-rimmed plate, an empty brown bowl, and garlic on a light-blue plate. Stools lined the robot-facing edge (R0004, 0 s; R0104–R0106, step 0). Initial grading marked neither food in the bowl and the bowl outside the fridge (R0102).
+
+The Planner inspected the scene, read a prior-task memory, and requested three pixel back-projections before choosing a full-body task skill (R0205–R0214; R0259–R0260). The memory described a different seed using cucumber rather than garlic; it does not establish anything about this run’s outcome (R0208). The actual skill prompt consistently named **garlic**, not cucumber (e.g., R0108).
+
+The Planner delegated the entire instruction to `rldx_skill`, rather than issuing separate food, bowl and door commands. Across the run, ten calls used the same full-task prompt. Each returned `ok: true` but `status: "cap"` after 40 chunks and 320 applied action steps (R0108–R0157, R0171, R0178). These are bounded execution results, not declarations that the task was completed.
+
+### 2. Garlic transfer succeeds; chicken approach is slower
+
+At approximately 4–10 s, the gripper approaches the garlic, lifts it from the blue plate, moves over the bowl and releases it. The garlic is visible inside the bowl by 10.1 s (R0006–R0009). Step-1 close views independently show the garlic in the bowl and the blue plate empty; grading changes `vegetable_in_bowl` to true (R0112–R0113; R0109).
+
+Here, the generic tool identity `vegetable` corresponds to the garlic visible in the scene. The step-1 feedback reports a detected vegetable grasp and lift, but no object held at the endpoint—consistent with a completed transfer and release, rather than a failed grasp (R0108).
+
+The robot then spends an extended period repositioning and approaching the chicken. Sampled views around 12–36 s show relatively slow changes near the island edge and stools (R0010–R0022). Step 2 reports 0.420 m base displacement, no detected grasp and no new task predicate (R0115–R0116). The Planner interpreted this as an unfinished approach and continued the same skill (R0263). There is insufficient evidence to call this interval a collision-induced stall; eventual progress argues against a persistent blockage at this stage.
+
+### 3. Chicken transfer and loaded-bowl transport succeed
+
+Around 38–46.55 s, the gripper reaches the drumstick’s plate and transfers the food toward the bowl; the red-rimmed plate becomes empty (R0023–R0027). At step 3, a close image clearly shows **both the garlic and drumstick inside the bowl**, corroborated by both food predicates becoming true (R0126; R0123). The skill reports a detected chicken grasp with 0.147 m peak lift, followed by an unheld endpoint (R0122).
+
+After further positioning over the bowl, it is visibly lifted around 58.7–60.7 s and carried away from the island (R0033–R0036). Steps 4 and 5 report an active bowl grasp, contact and a partially closed gripper; both food predicates remain true (R0129–R0130; R0136–R0137). Images also show the foods retained during transport (R0134, R0140–R0141).
+
+The robot travels around the island and along the kitchen counters toward the refrigerator, visibly retaining the bowl through approximately 82.95 s (R0035–R0045). Thus, neither initial food handling nor general loaded transport was the principal failure.
+
+### 4. Refrigerator interaction ends with the bowl on the floor
+
+The crucial physical deviation occurs at the refrigerator.
+
+At approximately 85–93.1 s, the fridge interior is exposed and the gripper/bowl assembly is near the opening, partly occluded by the door and robot arm (R0046–R0050). By 95.1 s, the gripper is visibly empty and the bowl appears below it near floor level. Subsequent frames clearly show the bowl on the floor outside the refrigerator (R0051–R0057, 95.1–107.25 s).
+
+The corresponding trace sequence independently brackets the change:
+
+- **Step 5:** bowl grasped, both foods inside (R0136–R0141).
+- **Step 6:** bowl no longer grasped, gripper open, and `bowl_in_fridge` still false (R0143–R0144).
+- **Step-6 image:** bowl and food contents visible on the floor beside the open fridge (R0147).
+
+This places the unsuccessful bowl release/loss within the execution that produced step 6, without assigning exact video seconds to that call. The sampled video narrows the visible transition to roughly 93–95 s, but does not reveal its detailed contact sequence.
+
+The Planner explicitly recognized the floor placement. It nevertheless treated the open fridge as “fixture progress” and continued the same full-task skill, expecting retrieval and placement (R0267). No separate Planner command to put the bowl on the floor is recorded. That physical outcome arose within the delegated skill execution.
+
+### 5. Repeated skill calls fail to retrieve the bowl
+
+After the floor event, the robot moves away empty-handed. Video frames show it turning away from the fridge, moving around the island/wall area and toward the oven, before returning to a distant view of the bowl (R0058–R0074, approximately 109.3–141.65 s).
+
+At steps 7 and 8, the skill reports no detected grasp, no held object and substantial base displacements of 1.470 m and 3.160 m, respectively. All task predicates remain unchanged (R0150–R0158). These calls produced motion but no evidence of retrieval.
+
+The Planner first allowed another continuation, then acknowledged two calls without contact or task progress (R0268–R0269). It issued a small turn at step 9 and queried low-height scene geometry (R0164; R0233–R0234). It then resumed the unchanged full-task prompt for steps 10 and 11 (R0235–R0238).
+
+Those two calls also detected no grasp and made no grading progress. Step 10 substantially repositioned the base; step 11 displaced it only 0.112 m (R0171–R0179). Images show the bowl still on the floor ahead of the open fridge and the robot beside the island stools (R0174–R0183). Around 149.75–157.85 s, the sampled video likewise shows little positional change and no approach of the gripper to the bowl (R0078–R0082).
+
+### 6. Targeted navigation recovery also fails
+
+The Planner then changed from repeated full-task execution to explicit recovery navigation.
+
+It back-projected pixels interpreted as the bowl and fridge shelf. The resulting median heights were approximately 0.093 m and 0.780 m, consistent with a floor-level target and an elevated shelf, although the projections themselves do not identify objects (R0239–R0242; Planner interpretation in R0273–R0274).
+
+The ensuing recovery sequence was:
+
+| Step | Command and observed result |
+|---|---|
+| **12** | Navigate toward `[4.195, -1.045]`, tolerance 0.6 m. Returned `ok: false`, `stuck: true` after 300 steps, with 3.153 m remaining and only 0.0206 m reported movement (R0185). |
+| **13** | Lateral base command. Returned `ok: true`, but actual horizontal displacement was only about 0.012 m (R0192). |
+| **14** | Navigate to a newly back-projected aisle waypoint `[4.416, -3.215]`, tolerance 0.2 m. Returned `ok: false`, `stuck: true` after 300 steps, with 1.117 m remaining and 0.0463 m movement (R0199; R0249–R0250). |
+
+The first navigation tool’s reported movement uses its own recorded start position, which differs from the preceding step endpoint; it should not be substituted for the complete inter-step displacement (R0177, R0185).
+
+Late images consistently place stools immediately beside the robot, while the bowl remains distant on the floor (R0189, R0196, R0203–R0204). Video frames from roughly 163.9–192.25 s show prolonged near-stationarity, with modest viewpoint changes but no bowl retrieval (R0085–R0099).
+
+The Planner stopped and recorded `stuck` (R0253–R0256; R0278). Final grading retained both food predicates and `gripper_far: true`, but `bowl_in_fridge: false` and overall success false (R0200–R0201). The saved summary and finish acknowledgement are not independent verification.
+
+## Explanations, competing evidence and unresolved issues
+
+### Why did the bowl reach the floor?
+
+The strongest supported conclusion is **failed placement or loss of support at the fridge**, not failure to carry the bowl there.
+
+A release before stable shelf support is plausible: the bowl was held near the opening, then the gripper was open and the bowl was below it. Alternatively, the bowl could have slipped, collided with the door/shelf, or been deliberately released by the skill in an unsuccessful intermediate maneuver. Occlusion and missing force/action detail prevent distinguishing these mechanisms (R0046–R0052; R0143–R0147).
+
+The bowl surviving a substantial transport interval with its contents retained is counterevidence to a general inability to grasp it (R0134–R0141). An open refrigerator is also not evidence that the bowl was ever safely supported inside. No sampled grading state reports refrigerator placement.
+
+### Why did recovery fail?
+
+There are two distinguishable failures:
+
+1. **The skill did not recover the displaced object.** Four subsequent full-task calls—steps 7, 8, 10 and 11—produced no detected grasp or new task progress. They moved the robot away, around the kitchen and eventually into a low-progress pose (R0150, R0157, R0171, R0178). A difficulty interpreting or recovering from the unusual floor-bowl state is plausible, but the skill’s internal reasoning is unavailable.
+2. **Explicit navigation could not substantially reposition the base.** Two `stuck` results and the negligible lateral response establish persistent recovery difficulty (R0185, R0192, R0199).
+
+Stool or island contact is a plausible explanation for the latter, given nearby stool geometry. However, the tool reports only that navigation was stuck; the attribution to an obstruction “beside the island stools” comes from the Planner (R0275). Controller limitations, local path-selection problems or other unobserved contacts remain alternatives. A visually clear destination does not establish clearance for the robot’s whole body.
+
+The initial successful travel and later very limited motion argue against a run-wide inability to navigate. The exact onset and physical location of any contact cannot be identified.
+
+### What the status fields do—and do not—establish
+
+- `ok: true` on capped skill calls means execution occurred, not task completion.
+- `grasp_detected: true` with `grasped: false` can describe an earlier grasp followed by release; it is not necessarily contradictory.
+- The step-13 lateral command demonstrates that a successful tool return can accompany negligible useful motion.
+- Raw `vla_desync` flags change around manual actions, but their operational meaning is unspecified. Earlier failure occurred while the field was false, so these flags do not establish the cause (R0226–R0232, R0236–R0238).
+
+## Final synthesis
+
+This run achieved **food loading and loaded transport**, then failed during the transition from holding the bowl to supporting it inside the fridge. The filled bowl reached the floor outside the open appliance. Repeated full-task continuations did not retrieve it; subsequent targeted recovery was blocked by persistent low-motion navigation near the island stools.
+
+The narrowly supported lessons are to distinguish **fixture progress from object-placement progress**, verify bowl support and containment before accepting a release as placement, and assess recovery by actual displacement and object contact rather than tool completion. The evidence does **not** justify a specific release-control fix, collision attribution or escape maneuver.

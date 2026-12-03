@@ -1,0 +1,126 @@
+# Q21 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to place the **mushroom and eggplant in the pot**, retrieve the **spatula**, and lightly stir the vegetables (R0001).
+
+The evidence contains sampled video frames, step-linked camera images, robot states, tool feedback, and historical Planner commentary. Video seconds and tool steps are **not exactly aligned**; the intervals below describe visual phases, not reconstructed call boundaries (R0002–R0003). The first video frame is not guaranteed to be the reset state.
+
+There is no continuous wrist/depth/contact-force record or complete object-state history. Consequently, grasp feedback and images can support particular interactions, but cannot establish every release, landing, collision, or final containment relation. Historical task-memory guidance and Planner statements are evidence of decision-making, not independent proof of physical success.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and full-task delegation
+
+The robot initially faced the stove, with a black pot ahead. A purple eggplant was visible on the counter to the pot’s right; the arm obscured other objects (R0104–R0106, step 0). The Planner explicitly acknowledged uncertain mushroom and spatula positions before starting the skill (R0232–R0234).
+
+It inspected task-memory guidance, back-projected selected pixels, and queried countertop clusters (R0186–R0195). Those operations returned coordinates and geometric clusters, not verified object identities or grasp feasibility. The historical memory advocated repeated full-task calls and bounded recovery, helping explain the subsequent strategy; its claimed previous validation results do not validate this run (R0187).
+
+The Planner then delegated the entire instruction to `rldx_skill`, rather than issuing separate vegetable-placement and stirring commands (R0196).
+
+### 2. Substantial early progress: mushroom placement and eggplant grasp
+
+The first skill call detected an interaction with `veg1`, with reported `peak_lift: 0.274`, but ended with no retained grasp or grasp contact (R0108, step 1). Crucially, the close-up image shows a brown mushroom inside the pot, providing stronger placement evidence than the tool flag alone (R0112). This supports the Planner’s mushroom-placement interpretation (R0236).
+
+The second call ended with `veg2` grasp contact, `grasped: true`, and `held_apart: true` (R0115, step 2). Images show the purple eggplant held over or partly within the pot opening, with the mushroom visible below (R0119–R0120). Together, these images and feedback strongly associate `veg1` with the mushroom and `veg2` with the eggplant.
+
+In the video, the arm makes two broad right-counter-to-pot excursions: one reaches the pot around **11.45–16.4 s**, and another around **29.5–37.7 s** (R0011–R0014; R0022–R0027). These are consistent with the early handling sequence, but the agent-view frames alone do not resolve both grasp-and-release events.
+
+**Finding:** Mushroom placement and eggplant acquisition were genuine progress. Eggplant acquisition was not yet proof of completed placement.
+
+### 3. Transition toward the spatula, with containment unresolved
+
+At step 3, the skill no longer held `veg2`; the gripper was open, and the base had moved substantially, with reported `base_drift: 0.376` (R0121–R0122). The Planner interpreted this as eggplant release followed by movement toward the spatula (R0238).
+
+The images clearly establish the new target: a flat, pale spatula blade with a brown riveted handle lying on the counter beside a gray appliance (R0126). The Planner selected handle pixels and obtained a median position near **(0.326, −0.863, 0.949)** (R0202–R0203; R0239).
+
+The video independently shows departure from the pot and movement toward that appliance/counter area around **39.3–47.5 s** (R0028–R0033).
+
+However, the record does **not** clearly show the eggplant settling in the pot after release. Several later views show a pale pot-bottom region without recognizable vegetables (for example R0127, step 3; R0176, step 10; R0183, step 11). These views do not positively corroborate continued containment. Their angle, resolution, and occlusion also prevent a confident claim that either vegetable fell out or disappeared.
+
+**Finding:** The robot stopped holding the eggplant and transitioned to utensil retrieval. Successful eggplant placement—and final retention of both vegetables—remains unverified.
+
+### 4. Persistent utensil-retrieval stall before manual intervention
+
+Two further unchanged skill calls ended with:
+
+- no detected grasp;
+- no grasp contact;
+- an open gripper;
+- little reported lifting motion (R0129 and R0136, steps 4–5).
+
+The spatula remained visibly flat on the counter in both returned close-ups (R0133, R0140). Thus, the failure was not merely an ambiguous detector result: the images also show that retrieval had not occurred.
+
+The video shows a prolonged near-static posture beside the gray appliance, approximately **49.15–80.3 s**, with little visible task progress (R0034–R0053). This is the clearest sustained visual stall, though its exact division among tool calls is unknown.
+
+The Planner first allowed another unchanged continuation, then recognized two consecutive no-contact calls and decided to re-localize and attempt a hover recovery (R0240–R0242).
+
+**Finding:** The utensil-acquisition failure was already established before either manual recovery command.
+
+### 5. Hover recovery failed its target and substantially changed the robot pose
+
+After refreshing the presumed handle center to approximately **(0.317, −0.864, 0.952)**, the Planner commanded `move_to` at **(0.317, −0.864, 1.072)**—about 12 cm above it (R0208–R0210; R0242).
+
+The primitive applied 200 steps but returned **`ok: false`**, ending **0.052 m** from the requested position (R0143, step 6). This was not simply a successful hover with an inconvenient image:
+
+- Base x changed from approximately **0.878 to 1.203 m**.
+- End-effector orientation changed markedly.
+- The wrist view became strongly tilted and partially obstructed, while the spatula was still visible on the counter (R0135, R0142, R0147).
+
+The video also shows a substantial viewpoint and arm-posture change around **81.9–90.1 s** (R0054–R0059), without establishing its exact call boundary.
+
+The Planner correctly acknowledged the missed target and base shift, then resumed the full-task skill (R0243).
+
+### 6. Further skill calls did not recover contact
+
+Steps 7 and 8 again ended without any detected grasp or grasp contact. Unlike the earlier open-gripper stall, the gripper was now nearly closed (R0150, R0157). Returned wrist views were dominated by the nearby appliance, with only part of the brown handle visible (R0154, R0161).
+
+The video shows a prolonged extended-arm posture near the appliance through roughly **95.05–121.25 s**, again without visible utensil transport to the pot (R0062–R0078).
+
+The Planner recognized the continuing failure and increased base-to-target distance, then chose navigation recovery (R0244–R0246).
+
+### 7. Navigation succeeded geometrically, but manipulation remained unsuccessful
+
+Using refreshed handle coordinates, the Planner called `navigate_to` with a **0.65 m** tolerance. It returned `ok: true`, reporting **0.316 m** of movement and a final target distance of **0.621 m** (R0164, step 9).
+
+That result establishes satisfaction of the navigation tool’s distance criterion—not an unobstructed grasp pose. The returned images still poorly exposed the target, and a subsequent constrained map query produced **zero clusters**, with only five matched pixels (R0168–R0169; R0220–R0221). The Planner explicitly recognized that the handle could not be resolved from that view, but resumed the unchanged full-task skill (R0247–R0248).
+
+The final two skill calls still detected no grasp or contact (R0171, R0178, steps 10–11). Step 10 reported substantial base motion and `peak_lift: 0.244`; without an identified grasp, that number is not evidence of a lifted spatula. The Planner described withdrawal toward the stove (R0249), consistent with the video’s later return toward the stove area around **124.5–144.2 s** (R0080–R0092).
+
+The final frames show the gripper near the pot/stove, but no visible spatula-mediated stirring (R0093–R0099, **145.8–155.65 s**; R0181–R0183, step 11).
+
+## Explanations, competing evidence, and unresolved issues
+
+### A local approach or grasp problem is plausible, but its mechanism is unknown
+
+The strongest diagnosis is **persistent failure to acquire the spatula after early vegetable handling**. Clear wrist images show the utensil remaining on the counter, while repeated skill feedback reports no grasp.
+
+If the approach was poorly aligned, constrained by the appliance, or outside a useful arm configuration, that could explain the near-static behavior. The close appliance proximity, failed hover, and later obstructed views support these possibilities.
+
+However, there is no force or collision record proving blockage. Nor does proximity to the appliance prove that the skill mistook it for the spatula. Earlier wrist images clearly exposed the utensil, so complete visual invisibility cannot explain the whole stall.
+
+### Manual recovery changed the configuration but did not originate the failure
+
+The hover intervention produced a substantial base/orientation change and failed its positional tolerance. It may have made the subsequent grasp configuration less favorable. Nevertheless, steps 4–5 had already failed without contact, so this intervention cannot be assigned as the original cause (R0129, R0136, R0143).
+
+The offline raw records mark `vla_desync: true` after manual movement and navigation, then false after resumed skill calls (R0211–R0215; R0219; R0223). These flags do not establish hidden-policy damage, explain its mechanism, or prove that the Planner knew those values.
+
+### Repetition consumed action budgets without restoring interaction
+
+There were **nine skill calls**. Each used the same full-task prompt and ended at **40 chunks / 320 applied steps**, with `status: "cap"` and `ok: true` (R0108–R0178). These were completed, capped executions—not nine successful task completions.
+
+The Planner’s early continuation preserved real progress, especially the held eggplant. Later continuations repeatedly produced no utensil contact, including after both recovery attempts. The evidence supports ineffective recovery in this run, but does not establish which alternative action would have succeeded.
+
+### Placement and grading are separate uncertainties
+
+The mushroom was visibly inside the pot at step 1. The eggplant was visibly held over it at step 2. Neither observation establishes the final two-vegetable containment state.
+
+Benchmark feedback remained **`success: false` and `success_time: 0`** throughout, including the final step (R0102–R0103; R0179–R0180). Without the grading predicate, this cannot identify whether the unmet conditions were stirring alone, vegetable containment, or multiple requirements.
+
+## Final synthesis
+
+This run achieved **confirmed early mushroom placement and eggplant grasping**, then stalled during **spatula acquisition**. Repeated skill executions failed to establish utensil contact. A hover recovery missed its target and shifted the robot substantially; navigation later met its distance tolerance but did not yield a successful grasp. No spatula-mediated stirring is evidenced.
+
+The Planner ultimately marked the run **stuck**, after nine skill calls and two manual recovery commands (R0226–R0229). That disposition agrees with the persistent retrieval failure and benchmark result, but does not resolve the vegetables’ final positions.
+
+The narrowly supported avoidance lesson is to keep **call completion, navigation proximity, object acquisition, and task completion separate**. In particular, a missed hover or successful navigation distance should not be treated as a verified grasp-ready pose, and repeated no-contact caps should not be counted as semantic progress. The supplied evidence does not justify a specific collision remedy or a guaranteed recovery maneuver.

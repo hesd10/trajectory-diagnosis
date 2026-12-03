@@ -1,0 +1,200 @@
+{
+  "case_id": "C253",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot retrieved the task mug from the elevated open shelf and placed it upright on the coffee machine's drip tray beneath the dispenser.",
+      "necessary_components": [
+        "The transferred object is the task mug initially on the open wooden shelf above the counter.",
+        "The mug moves with the gripper away from the shelf and downward toward the coffee machine.",
+        "It is subsequently left upright beneath the dispenser, before the button-activation retries."
+      ],
+      "auxiliary_evidence": [
+        "The mug is cream-colored with printed decoration.",
+        "Placement/contact feedback changes from false to true at tool step 2.",
+        "Step 2 reports grasp_detected=true but grasped=false at return; these endpoint fields do not negate the visible transfer."
+      ],
+      "importance": "Establishes successful retrieval and placement rather than treating the entire execution as an unsuccessful grasp attempt.",
+      "evidence": [
+        "R0104 and R0106: initial mug on the open shelf.",
+        "R0111-R0112: mug off the shelf beside the gripper near the machine.",
+        "Original video frames 270, 290, 310 and 330: mug carried away from the shelf; frames 450, 490, 530, 570 and 610: lowering and placement at the tray.",
+        "R0118 and R0146: upright mug beneath the dispenser, remaining there after the hand moves away.",
+        "R0328, tool step 2: placement/contact feedback becomes true."
+      ],
+      "time_scope": "Tool steps 0-2 establish initial transfer and placement; step 6 confirms persistence after hand withdrawal. Separately, video PTS approximately 13.5-30.6 s shows the transfer and lowering. Exact video/tool-step mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A closed cabinet door was opened.",
+        "Endpoint grasped=false proves that the mug was never retrieved.",
+        "The precise grasp mechanism or release instant is established."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "After placement, continued task-level skills failed to start the machine; the robot then tried a localized closed-finger button approach and inward press, followed by further skill attempts, still without activation.",
+      "necessary_components": [
+        "Repeated post-placement skill attempts work around the coffee machine without starting it.",
+        "The robot withdraws the open hand backward and upward from the mug, then closes the fingers before approaching the selected front control.",
+        "The approach and inward press fail to complete their commanded motions, despite reaching the button vicinity.",
+        "Resuming the task-level skill afterward also leaves the machine off."
+      ],
+      "auxiliary_evidence": [
+        "The initial control localization is recorded at stream line 371.",
+        "The first approach and press return ok=false at steps 8 and 9.",
+        "The vla_desync field changes with the action transitions; no implementation or causal interpretation is required."
+      ],
+      "importance": "Explains the transition from successful mug handling to a stalled start-button stage and the first unsuccessful recovery strategy.",
+      "evidence": [
+        "R0330, R0332 and R0334, steps 3-5: repeated skill calls with machine-off feedback.",
+        "R0338 and R0340, steps 6-7: backward/upward withdrawal followed by finger closure; R0146 and R0153-R0154 show the resulting poses.",
+        "R0342 and R0344, steps 8-9: unsuccessful approach and inward displacement commands; R0160-R0161 and R0167-R0168 show the hand at the machine's upper front.",
+        "R0346 and R0348, steps 10-11: resumed skills without activation; R0181-R0182 show the subsequent hand/control relationship.",
+        "R0415-R0417: contemporaneous statements identify the intended button approach and press, not a verified contact mechanism."
+      ],
+      "time_scope": "Tool steps 3-11; stream lines 253-587. Exact correspondence to video PTS is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Being near the button or returning a successful skill call proves that the button was depressed.",
+        "The failed inward movement alone proves a particular collision or force."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "Later button retries changed the approach height and wrist orientation, but these adjustments did not activate the machine.",
+      "necessary_components": [
+        "After a renewed approach and lateral adjustment fail, the hand backs away and lowers before closing again.",
+        "The robot then advances toward the control, makes inward presses and raises the hand.",
+        "Subsequent arm-skill attempts rotate the wrist into a different posture; another correction and withdrawal still do not resolve activation."
+      ],
+      "auxiliary_evidence": [
+        "Agent and wrist back-projections at step 11 refine the same power-symbol control.",
+        "A further wrist measurement at step 25 again locates that control.",
+        "Exact offsets, query counts and individual successful motion returns are supporting details, not separate task achievements."
+      ],
+      "importance": "Shows that the middle phase contains deliberate geometric recovery attempts rather than only repetitions of an unchanged press.",
+      "evidence": [
+        "R0350 and R0352 with R0182: front-control localization from agent and wrist views.",
+        "R0354-R0364, steps 12-17: renewed preparation, failed approach/nudge, backward/downward adjustment and reclosure.",
+        "R0203, R0210, R0217 and R0224: changing hand viewpoint relative to the machine's top edge and power symbol.",
+        "R0366-R0372, steps 18-21: approach, inward motions and upward adjustment, with machine-off feedback.",
+        "R0374-R0380, steps 22-25, and R0259, R0266, R0273, R0280: changed wrist orientation, unsuccessful correction and withdrawal."
+      ],
+      "time_scope": "Tool steps 12-25; stream lines 627-1142 include the associated measurements and actions. Video/tool-step mapping remains unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A successful small motion necessarily produced successful button contact.",
+        "The visible top-edge proximity uniquely establishes why activation failed."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "A later attempted press coincided with a substantial backward base displacement; the robot retracted the arm, moved the base closer, and retried manipulation without starting the machine.",
+      "necessary_components": [
+        "During the step-26 approach, the base shifts away from the machine while the hand falls short of its target.",
+        "The arm is withdrawn backward and upward before the base approaches the machine again.",
+        "Manipulation resumes from the closer base position, but activation is still unsuccessful."
+      ],
+      "auxiliary_evidence": [
+        "Between steps 25 and 26, base x decreases by approximately 0.19 m; the approach ends about 0.073 m from its target.",
+        "The navigation call returns success at its requested working-distance tolerance.",
+        "A floor-map query precedes navigation; its cluster counts are not necessary to explain the recovery."
+      ],
+      "importance": "Captures a consequential robot-state anomaly and a distinct base-repositioning recovery, rather than attributing the entire stall only to fingertip adjustments.",
+      "evidence": [
+        "R0380 and R0384: before/after base positions and failed step-26 approach.",
+        "R0279 and R0286-R0288: changed robot stance and extended arm near the machine.",
+        "R0386 and R0293: arm withdrawal at step 27.",
+        "R0390 and R0300-R0301: navigation closer at step 28.",
+        "R0396 and R0398, with R0307 and R0314-R0316: subsequent manipulation remains unsuccessful."
+      ],
+      "time_scope": "Tool steps 25-30, with the anomaly at step 26 and repositioning at steps 27-28; stream lines 1111-1409. Exact video alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Contact force is proven to have pushed the base backward.",
+        "A hard arm-reach limit is established as the sole failure cause."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "The execution ended stuck at machine activation, with the mug placement preserved and final success false.",
+      "necessary_components": [
+        "The mug remains upright at the drip tray beneath the dispenser through the later retries and final observation.",
+        "Final feedback reports the machine off and the gripper clear of both mug and button.",
+        "The robot explicitly finishes with status stuck rather than reporting task completion."
+      ],
+      "auxiliary_evidence": [
+        "Placement/contact feedback remains true in returned states from step 2 onward.",
+        "The final simulator return has robocasa_terminated=false; the separate finish tool ends the execution as stuck.",
+        "No dispensing or completed coffee-making cycle is established by the inspected pixels."
+      ],
+      "importance": "Separates preserved partial progress from overall task failure and distinguishes the explicit stopping decision from simulator success.",
+      "evidence": [
+        "Later video samples R0072, R0075, R0078, R0080, R0082, R0084, R0086, R0088, R0091, R0094, R0097 and R0099: mug remains at the machine tray.",
+        "R0316: final alternate view clearly shows the upright mug beneath the outlet.",
+        "R0398, step 30: contact_check=true, machine off, both gripper-clearance flags true, success=false and robocasa_terminated=false.",
+        "R0401-R0402, stream line 1455: finish request and return with status stuck."
+      ],
+      "time_scope": "Placement persistence is supported by later sampled video and returned states through step 30; final video observation is 207.55 s. Explicit finish occurs at stream line 1455, without a known video-time mapping.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Mug placement alone constitutes complete task success.",
+        "Final clearance feedback is itself pixel evidence of exact physical separation."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "BOUNDARY",
+      "core_event": "The precise physical reason for failed button activation is unresolved.",
+      "necessary_components": [
+        "Observed approach shortfalls, changing hand poses and base displacement do not establish actual button travel or contact force.",
+        "No unique physical cause can be assigned to the activation failure from these records and images."
+      ],
+      "auxiliary_evidence": [
+        "The wrist images show a power-symbol control, but proximity to its image location is not proof of depression.",
+        "Historical robot statements about resistance or catching are interpretations, not force measurements."
+      ],
+      "importance": "Prevents an observed failed recovery from being converted into unsupported certainty about collision geometry, reach limits or machine malfunction.",
+      "evidence": [
+        "R0342, R0344, R0358, R0360, R0378 and R0384: motion shortfalls without force or button-travel measurements.",
+        "R0182, R0217, R0224 and R0280: visible controls and changing approach geometry.",
+        "TASK.json: contact force and a precise 3D scene graph are unavailable."
+      ],
+      "time_scope": "Button-attempt phase, approximately tool steps 8-30; no exact video/action synchronization.",
+      "assessability": "UNRESOLVED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A specific collision, defective button, wrong target, reach limit or desynchronization mechanism is conclusively responsible."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json read completely; supplied task, alignment, action/state/progress records and contemporaneous robot statements inspected. Historical narrative claims were not treated as ground truth.",
+    "Raw records checked through read_records: R0328, R0330, R0332, R0334, R0338, R0340, R0342, R0344, R0346, R0348, R0350, R0352, R0354, R0356, R0358, R0360, R0362, R0364, R0366, R0368, R0370, R0372, R0374, R0376, R0378, R0380, R0382, R0384, R0386, R0390, R0396, R0398, R0401, R0402.",
+    "State pixels viewed: R0104, R0106, R0111, R0112, R0118, R0119, R0139, R0146, R0153, R0154, R0160, R0161, R0167, R0168, R0181, R0182, R0188, R0195, R0202, R0203, R0209, R0210, R0216, R0217, R0223, R0224, R0230, R0231, R0238, R0245, R0252, R0259, R0265, R0266, R0272, R0273, R0279, R0280, R0286, R0287, R0288, R0293, R0295, R0300, R0301, R0307, R0314, R0315, R0316.",
+    "Indexed video pixels viewed: R0004, R0006, R0008, R0010, R0012, R0014, R0016, R0018, R0020, R0022, R0026, R0030, R0034, R0038, R0042, R0046, R0050, R0054, R0058, R0062, R0066, R0070, R0072, R0075, R0078, R0080, R0082, R0084, R0086, R0088, R0091, R0094, R0097, R0099.",
+    "Additional original video frames decoded and viewed: 270, 290, 310, 330, 450, 490, 530, 570, 610."
+  ],
+  "limitations": [
+    "Video PTS, tool steps and stream/wall-clock times are separate clocks with unknown exact mapping.",
+    "Visual review used sampled original frames and discrete camera images, not every video frame; occlusion limits precise grasp, release and button-contact timing.",
+    "Continuous wrist/nav video, continuous depth, audio, contact force and a precise 3D scene graph are unavailable.",
+    "Feedback establishes reported task predicates, not their implementation or exact physical contact semantics. Offline availability does not by itself establish Planner knowledge.",
+    "No implementation-level or causal meaning was inferred from vla_desync changes."
+  ],
+  "protocol_issues": [
+    "The supplied index embeds a task-memory excerpt in R0320 despite the no-memory rule. That excerpt was excluded from the reference's factual support; no external memory was accessed."
+  ]
+}

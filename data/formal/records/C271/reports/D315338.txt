@@ -1,0 +1,111 @@
+# C271 trajectory diagnosis
+
+## Task and evidence limits
+
+The requested outcome was **meat/seafood on the cutting board and vegetables in the bowl**, to avoid cross-contamination (R0001).
+
+The scene contains a drumstick-shaped meat item, a brown mushroom-like item, and a pale rounded ingredient in an open refrigerator. A wooden cutting board and black bowl sit on the adjacent counter (R0104–R0106, step 0). Tool feedback identifies the manipulated objects as `meat_ingredient`, `vegetable_ingredient`, and `random_ingredient`. The pale item corresponds to the latter; its exact food identity and category are not independently specified. The Planner ultimately calls both non-meat objects vegetables, but that remains a historical interpretation rather than authoritative classification (R0273, R0275).
+
+This diagnosis uses the supplied images and records only. Video seconds and tool steps are separate timelines with **no exact correspondence** (R0002–R0003). The sampled 256×256 frames cannot establish every contact, release, or intervening movement. Continuous depth, force data, and complete object trajectories are unavailable. Offline records are not assumed to have been Planner-visible.
+
+## Chronological process and important findings
+
+### 1. Inspection and delegation
+
+The Planner inspected step 0, sampled image pixels for back-projection, and chose the full-task skill because it expected both grasping and base repositioning to be necessary (R0219–R0231; R0279–R0280).
+
+The scene interpretation was broadly consistent with the images. However, numerical back-projection validity did not establish object identity: one closely spaced pixel set produced substantially different coordinates, including an outlier around `[0.979, −0.533, 1.516]` (R0224). There is no evidence that this particular sample caused a later error or was passed into the VLA skill.
+
+Initially, all placement predicates and overall success were false (R0102–R0103).
+
+### 2. First transfer: physical progress, but no accepted placement
+
+At step 1, the skill reported contact and a held `random_ingredient`; the close image shows the pale object near the gripper (R0108, R0112). At step 2, the object was no longer held and was visibly resting on the cutting board, with the bowl empty (R0115, R0118–R0120).
+
+The video independently shows the approach to the counter around **15.75–23.65 s**, lowering over the board around **26.3–28.9 s**, and the pale object left on the board by **31.55 s** (R0010–R0016). This is a genuine pickup-and-transfer sequence, not merely reported tool completion.
+
+Nevertheless, `random_in_bowl` and `random_placement_correct` remained false (R0116). The Planner noticed the rejected placement but continued the unchanged full-task prompt, hoping the policy would correct the sorting (R0282). If the pale ingredient is a vegetable, as the Planner later stated, the board was the wrong destination. Its exact category is less certain than its observed board placement.
+
+### 3. Prolonged meat-grasp difficulty
+
+The robot returned to the refrigerator and worked near the drumstick. In the video, approaches and small adjustments begin around **36.8–52.55 s**, followed by a long interval of very similar poses near the lower shelf, especially **55.2–94.6 s** (R0018–R0040). These samples support prolonged low progress, not necessarily complete immobility between frames.
+
+Tool steps 3–6 clarify the failure:
+
+- Steps 3–4 reported `grasp_detected: true` for the meat, but **no endpoint contact and no retained grasp** (R0122, R0129).
+- Steps 5–6 reported neither detected grasp nor contact, with negligible reported `peak_lift` values (R0136, R0143).
+- Close images continued to show the drumstick beside the gripper in the refrigerator (R0126, R0140, R0147).
+
+The Planner initially characterized this as contact and alignment adjustment, then recognized consecutive no-contact attempts and chose an arm repositioning intervention (R0283–R0286). “Contact detected during the attempt” should not be equated with a stable grasp: the supplied endpoint fields explicitly say otherwise.
+
+### 4. Arm repositioning produced partial recovery, then the meat was lost from the grasp
+
+After wrist-view localization, the Planner commanded an open-gripper move upward into a different approach pose (R0243–R0245; R0287). At step 7, `move_to` returned **`ok: false`**, stopping about **4.9 cm** from its target after 200 steps. Yet the recorded end-effector height increased from roughly 1.091 m to 1.230 m, and the gripper opened (R0142, R0149–R0150). Thus the tool failed its target criterion while still making a meaningful physical change.
+
+The next skill execution, step 8, reported a held meat object with contact, supported by the close image of the drumstick at the gripper (R0157, R0161). This was a real local recovery from the preceding acquisition failures.
+
+At step 9, however, the meat was no longer held; contact was false and `meat_on_cutting_board` remained false (R0164–R0166). The images show the remaining brown ingredient on the upper shelf, but do not locate the drumstick (R0167–R0169).
+
+The video’s refrigerator manipulation around **115.65–139.3 s** includes substantial occlusion; afterward the drumstick is no longer clearly visible in its original lower-shelf location (R0048–R0057). It does **not** establish the exact release time or landing location. The Planner’s later description of a drumstick “lost during transfer” is compatible with the grasp-state change, but a particular drop trajectory or floor landing is unverified (R0290, R0299).
+
+### 5. Second transfer: the vegetable also goes to the board
+
+At step 10, the skill reported contact and a held `vegetable_ingredient`; the close image shows the brown mushroom-like object near the gripper over the counter (R0171, R0175). At step 11, it was no longer held, and the board visibly contained both the pale and brown items while the bowl remained empty (R0178, R0181).
+
+Video frames show acquisition from the upper shelf around **141.95–149.8 s**, movement toward the counter at **152.45 s**, and lowering over the board through approximately **162.95 s**. By **165.6 s**, the brown item is visible beside the pale one on the board (R0058–R0067).
+
+This is the clearest sorting error: the tool-labelled vegetable was physically transferred to the board rather than the bowl. `vegetable_in_bowl` remained false (R0179). The Planner recognized this but again allowed the same full-task policy to attempt recovery (R0292).
+
+### 6. Recovery remained directed at the refrigerator
+
+Steps 12–13 produced no detected grasp or contact, while the arm worked around the refrigerator’s lower region (R0185, R0192; R0188–R0197). The video similarly shows repeated refrigerator-directed movements around **168.2–202.4 s**, without correction of the two board placements (R0068–R0081).
+
+The Planner then re-localized the counter and attempted navigation toward the bowl area (R0259–R0261; R0294–R0295). At step 14, navigation returned:
+
+- `ok: false`, `stuck: true`;
+- final target distance approximately **0.702 m**, outside the requested **0.55 m** tolerance;
+- only about **0.034 m** movement according to the tool’s own measure (R0199).
+
+The view changed and exposed the counter more clearly, but this was not successful arrival or proof of comfortable reachability (R0202–R0204). The Planner’s “blocked near the refrigerator” explanation is plausible, but the tool does not identify a blocking contact or obstacle.
+
+After further localization, steps 15–16 again ran the unchanged skill and ended without grasp detection or contact (R0263–R0272; R0206, R0213). The final video interval, approximately **220.8–249.7 s**, shows renewed refrigerator-directed movements followed by little visible change; the board contents remain in place (R0088–R0099).
+
+### 7. Recorded ending and grading
+
+At step 16, all four placement predicates remained false, and overall success was false (R0214–R0215). Final images corroborate the pale and brown items on the board and an apparently empty bowl; the meat’s final location remains unresolved (R0216–R0218).
+
+The Planner saved a report and invoked `finish` with status `stuck` (R0273–R0276). Those actions record its conclusion; they are **not an independent verification stage**.
+
+There is also a reporting discrepancy: the saved report says **13 VLA calls**, whereas the trace contains **14**—steps 1–6, 8–13, and 15–16. The two manual motion commands are correctly identifiable as steps 7 and 14.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Destination selection failed despite useful manipulation
+
+The robot could acquire and transport objects, but those capabilities did not yield correct sorting. The confirmed vegetable went to the board; the pale item also went there without satisfying its placement criterion.
+
+**Possible explanations** include object-category confusion, confusion between destinations, or a policy that continued a familiar refrigerator-to-board routine. The record cannot distinguish these mechanisms. Repeated movement directly over the board supports a destination-selection problem, but does not reveal the policy’s internal classification or intent.
+
+### Meat acquisition and retention were separate problems
+
+The long initial stall is consistent with poor grasp geometry or constrained shelf access. Nearby shelf surfaces and repeated low-progress poses support that possibility. However, no force or collision evidence identifies a specific obstruction.
+
+The later successful grasp shows acquisition was not impossible. Its occurrence after repositioning suggests the changed approach helped, but does not prove that intervention alone caused success. Subsequent loss could reflect slipping, collision, or commanded release; none is established by the supplied images.
+
+### Planner continuation did not become effective correction
+
+The Planner explicitly noticed rejected placement, meat loss, and repeated no-contact behavior, but mostly responded by reissuing the same task prompt. Its two physical interventions had different outcomes: arm repositioning preceded a successful grasp; navigation failed to reach its target. Neither produced final placement recovery.
+
+The claim that repeated calls preserved useful motion history was a Planner rationale, not independently verified behavior (R0281). Likewise, offline `vla_desync` flags after manual actions do not establish a synchronization fault as the cause; subsequent skill records show the flag cleared (R0246–R0248, R0262–R0270).
+
+### Tool execution and task success diverged
+
+Every recorded VLA invocation returned `ok: true` with **`status: "cap"`**, 40 chunks and 320 applied steps—not a verified task-completion result. Individual calls ranged from useful grasps to no-contact repetition. Similarly, `peak_lift` alone cannot establish object transport: step 13 reported a substantial value despite no detected grasp (R0192).
+
+No actual contamination event is demonstrated. The evidence establishes failure to achieve the requested segregation, not biological contamination or confirmed meat–vegetable contact.
+
+## Final synthesis
+
+The run combined **successful object transport, incorrect destination selection, prolonged meat-grasp difficulty, temporary grasp recovery followed by loss, and persistent ineffective recovery at the refrigerator**. The final failure grade agrees with the visible placements, but does not explain these distinct process failures by itself.
+
+Narrowly supported avoidance measures are to distinguish capped execution from placement success, check object–destination relations before advancing, and reconsider unchanged retries once repeated no-contact outcomes or visible misplacements persist. A specific grasp, collision, or navigation repair cannot be justified from this evidence alone.

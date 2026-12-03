@@ -1,0 +1,143 @@
+# C041 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to take a straw from the drawer in front of the robot and place it inside the glass cup on the dining counter (R0001).
+
+The evidence supports **successful drawer opening, straw acquisition and transport, followed by failed placement and ineffective recovery**. This conclusion comes from the supplied images and feedback, not merely the Planner’s final “stuck” report.
+
+Important limits:
+
+- Video presentation time and tool steps have **no established exact correspondence** (R0002–R0003). Video intervals and tool-step findings below describe compatible sequences, not exact synchronized boundaries.
+- The supplied video frames are low-resolution samples of a 96-second recording. Continuous wrist imagery, contact forces and precise object poses are unavailable. Frame zero is not guaranteed to be the reset state (R0002).
+- Historical Planner statements and task-memory advice are evidence of reasoning, not ground truth or instructions for this diagnosis. Offline records are not assumed to have been Planner-visible.
+- No independent later verification is available.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and drawer opening
+
+The initial delivered images show the robot facing dark-blue cabinetry below a counter containing a coffee machine and toaster. Neither the straw nor the destination cup is visible in those initial views (R0104–R0106, step 0). The Planner identified the drawer as the immediate source and chose a full-task skill rather than separate scripted drawer and grasp actions (R0177–R0178).
+
+Before motion, it read historical task notes and requested back-projection of three image pixels interpreted as drawer-handle locations. The back-projection returned valid coordinates, but this establishes sampled surface locations—not independently verified handle identity (R0151–R0154). The subsequent `rldx_skill` request contained only the original task sentence, not those coordinates (R0155).
+
+In the video, the arm lowers toward the upper drawer handle around **4–12 seconds**. The drawer visibly opens around **13–14 seconds**, revealing a red-and-white striped straw (R0008–R0018). At tool step 1, delivered images independently show the open drawer and exposed straw (R0111–R0113).
+
+The first skill invocation therefore made useful progress despite ending without a straw grasp:
+
+- `grasp_contact:false`, `grasped:false`;
+- open gripper, approximately `0.039`;
+- `status:"cap"` after 40 chunks/320 applied action steps;
+- `ok:true`, but task success remained false (R0108–R0110).
+
+**Finding:** reaching the execution cap was not itself a physical failure. At this stage, the drawer had opened and the source object had become accessible.
+
+### 2. Straw acquisition
+
+The Planner recognized the exposed straw, sampled its image location, and repeated the same full-task prompt (R0157–R0160; R0180–R0181). Its claim that this would preserve motion history is a stated rationale; the records do not expose the skill’s internal memory.
+
+Visually, the gripper approaches the straw around **17–19 seconds**, remains near it with small adjustments through approximately **25 seconds**, then lifts it clear around **26–29 seconds** (R0021–R0033). These images establish eventual acquisition, but not the exact instant of first secure contact.
+
+At step 2, both images and feedback strongly support a real straw grasp: the striped straw is visible at the gripper, and feedback identifies `grasp_obj:"straw"` with contact and grasp true. The gripper has closed to approximately `0.007` (R0115; R0118–R0119). The straw is not yet in the cup, and task success remains false (R0116–R0117).
+
+**Finding:** this was not a persistent pickup failure. The second invocation successfully advanced the object from the drawer into the gripper.
+
+### 3. Transport to the dining counter
+
+The video shows the robot carrying the straw away from the drawer, past the sink area and around the counter end toward the stool-facing side of the dining counter, approximately **30–48 seconds** (R0034–R0052). The straw remains visible at the gripper throughout the sampled transport views.
+
+Although the route temporarily takes the cup out of view, the robot subsequently reaches it. Thus, that camera sequence does not by itself demonstrate navigation failure.
+
+At step 3:
+
+- feedback still reports a grasped straw with contact;
+- base displacement for the invocation is reported as `3.734`;
+- delivered images show the held straw and an upright cup ahead on the counter (R0121–R0127).
+
+The Planner then sampled pixels interpreted as the cup and continued the same skill for insertion and release (R0163–R0165; R0183–R0184). Again, the returned 3D points were not included as explicit motion targets in the next skill request.
+
+**Finding:** grasp retention and destination arrival were successful intermediate operations. The large base displacement here is consistent with useful transport, not necessarily uncontrolled drift.
+
+### 4. Placement attempt, cup tipping and straw separation
+
+The critical physical failure occurs at the dining counter.
+
+Around **49–56 seconds**, the arm moves the held straw toward the upright cup. The straw is oblique, and its lower end approaches or overlaps the cup opening in the image (R0053–R0060). Image overlap alone does not prove insertion.
+
+The cup begins to appear tilted around **57.55 seconds** and is clearly tipped toward the near counter edge by **58.6 seconds** (R0061–R0062). By **59.6 seconds**, the gripper is open, the cup is on its side, and the straw is separated from the gripper and outside the cup, extending downward in front of the counter over the stool area (R0063). The precise support of the loose straw—counter edge, stool, or another contact—is not resolved.
+
+The arm withdraws over approximately **60–64 seconds**, leaving that unsuccessful arrangement behind (R0064–R0068).
+
+Step 4 provides matching endpoint evidence:
+
+- delivered views show the sideways cup near the counter edge and the straw outside it (R0132–R0134);
+- `grasped:false`, `grasp_contact:false`, and gripper opening approximately `0.04`;
+- `straw_in_glass_cup:false`, `gripper_far:true`, and success false (R0129–R0131).
+
+The simultaneous `grasp_detected:true` and `grasp_obj:"straw"` do **not** establish a current hold: the same result explicitly says current contact and grasp are false. These fields may preserve detection during the invocation, but their exact temporal semantics are unspecified.
+
+**Finding:** the fourth invocation ended with loss of the intended containment relation and disturbance of the destination cup. This is the clearest transition from successful task progress to physical failure.
+
+### 5. Recovery attempts leave the target and stall elsewhere
+
+The Planner explicitly recognized the tipped cup and missed placement, then chose another unchanged full-task invocation as recovery (R0185; R0167). It subsequently recognized that this call had moved away without progress, yet repeated once more (R0186; R0169). The claimed requirement to repeat is historical reasoning, not an independently established constraint.
+
+The video shows departure from the failed placement area around **64–66 seconds**, followed by movement toward cabinets beneath a cooktop around **67–74 seconds** (R0068–R0078). This is visibly different from the original drawer area beneath the coffee machine and toaster.
+
+At step 5, the robot is at that cooktop-side cabinet, with:
+
+- reported base displacement `4.003`;
+- no detected grasp or grasp contact;
+- no straw-in-cup progress (R0135–R0141).
+
+For roughly **75–96 seconds**, the arm makes local motions near this cabinet rather than returning to the visible cup-and-straw failure site (R0079–R0099). Step 6 shows almost no net base movement (`0.001`), an open gripper, no grasp, and continued task failure (R0142–R0148).
+
+**Finding:** the attempted recovery did not restore contact with the straw or repair placement. It first relocated away from the relevant objects, then persisted in unrelated local motion.
+
+### 6. Termination and grading
+
+The Planner saved an audit and finished with status `stuck` (R0171–R0174). Those actions document its conclusion; they are not additional physical verification.
+
+All six skill invocations returned `ok:true` but also `status:"cap"` after 40 chunks/320 action steps (R0108, R0115, R0122, R0129, R0136, R0143). These are execution-level results, **not task-success declarations**.
+
+Every recorded task checkpoint reports `straw_in_glass_cup:false`. At the final checkpoint, `gripper_far:true` does not compensate for failed containment; overall success remains false (R0144–R0145). Checkpoint data cannot exclude a momentary intermediate overlap or insertion between observations, but no stable successful placement is demonstrated.
+
+## Explanations, competing evidence and unresolved issues
+
+### Placement mechanics
+
+A plausible explanation is **misaligned insertion producing destabilizing contact with the cup**. The straw descends obliquely near the opening, and the cup tips while the hand remains close, before the clearly open-gripper frame (R0058–R0063).
+
+However, the evidence cannot distinguish among:
+
+- the straw catching the rim;
+- direct gripper–cup contact;
+- a combination of lateral loading, cup sliding and subsequent release.
+
+There are no force measurements or sufficiently precise contact views to identify the causal body or exact contact onset. The sampled ordering makes “release alone caused all of the tipping” less persuasive, but does not fully resolve the sequence.
+
+### Recovery behavior
+
+The unchanged full-task skill **may have reverted to acquisition-like behavior** after losing the straw. Movement to cabinetry and repeated hand motions are compatible with that interpretation. Alternatively, the skill may have mislocalized its current task phase or relevant objects.
+
+Neither explanation is verified. No explicit recovery subgoal, internal policy state or intended cabinet identity is recorded. In particular, the video does not support describing this as a successful return to the original source drawer.
+
+### Planner versus skill responsibility
+
+The Planner selected and repeatedly dispatched the same composite skill. Within each invocation, the VLA skill produced the detailed arm, gripper and base motions. No separate manual release command appears in the supplied trace; the release and cup disturbance occurred during a skill execution.
+
+Continuation was initially productive: repeated calls advanced drawer opening to grasp and transport. Consequently, repetition itself is not a sufficient explanation of failure. Its limitation became evident after the placement scene changed: two further unchanged calls failed to address the displaced objects.
+
+The historical memory favored consecutive full-task calls, but its claimed winning pattern does not establish reliability in this episode (R0152). Its warning about recovery after **manual** release also does not prove the mechanism here, where no manual release is recorded.
+
+### Other possible causes
+
+Low resolution and cup transparency could have complicated localization, but a perception error is not demonstrated. Valid back-projected pixels do not establish accurate cup-rim geometry or show that the skill used the returned points (R0163–R0165).
+
+The offline initial result contains `vla_desync:true`, whereas subsequent skill results report false (R0150, R0156–R0170). There is insufficient evidence to attribute the later placement failure to persistent desynchronization.
+
+## Final synthesis
+
+The robot **opened the correct drawer, grasped the striped straw and transported it to the upright dining-counter cup**. During attempted insertion, the cup tipped near the counter edge; the straw was subsequently outside both cup and gripper. Two unchanged full-task continuations neither reacquired the straw nor repaired the cup arrangement, instead moving to and remaining near a different cabinet.
+
+The narrowly supported lesson is to distinguish productive continuation from recovery after a changed scene. A tipped cup plus released straw warrants renewed assessment of those objects; this record shows no benefit from two unchanged continuations. It does **not** establish a validated alternative grasp, insertion offset or recovery motion.

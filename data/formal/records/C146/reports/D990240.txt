@@ -1,0 +1,1767 @@
+{
+  "L1": {
+    "case_key": "e0e40a3f60968350bf6c0a5caf05857fc955fa5772ee0d320629c072627ecd3a",
+    "stage": "L1",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "Task R0001 requires moving the chicken drumstick and potato from separate plates into one bowl, then placing that loaded bowl in the fridge. Stable object identity is grounded in appearance, initial support and tracking, not the historical memory's different food example. The execution consists of 12 full-task rldx_skill calls, one navigation command and two arm move_to commands. Skill calls use the same task prompt, each returning status=cap after 40 chunks/320 applied steps; ok=true does not mean the physical task succeeded. Video seconds, tool steps and stream lines remain independent (R0002-R0003); mixed events cite independently observed domains without an exact synchronization claim. Benchmark progress is reported as feedback, not pixels.",
+    "objects": [
+      "Chicken: brown drumstick-shaped food initially on the left white plate; tracked into the ribbed bowl.",
+      "Potato: small yellow-brown oval food initially on the right white plate; named vegetable by feedback.",
+      "Bowl: blue-gray/dark ribbed outer wall and light interior, initially between the plates on the wooden counter; later held at the fridge.",
+      "Chicken plate: left white circular plate, emptied by the chicken transfer.",
+      "Potato plate: right white circular plate with tan center, emptied by the potato transfer.",
+      "Counter: wooden work surface supporting both plates and initially the bowl; stools underneath are scene landmarks, not established collision causes.",
+      "Fridge: tall gray appliance to the left of the preparation area, open when first observed; shelves and lower drawers visible in later nav views.",
+      "Robot/gripper: white mobile manipulator with dark joints and two-finger gripper; camera viewpoint moves with robot motion."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initially, the brown chicken drumstick rests on the left white plate, the yellow-brown potato on the right white plate, and the blue-gray ribbed bowl is empty between them on the wooden counter. The robot is beside the potato end. Initial benchmark feedback reports neither food in the bowl and the bowl not in the fridge.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0004",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0102",
+          "R0103"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Video frame zero is not certified as the reset state; the independently supplied step-0 views establish the initial arrangement. The fridge is outside these initial views.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 0
+          },
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "The gripper approaches and lowers over the right plate, lifts the potato clear of that plate, moves it toward the central bowl, and leaves it inside. The right plate is then empty. The step-1 wrist view directly shows the potato in the bowl; benchmark vegetable_in_bowl changes to true. The skill reports a detected vegetable grasp but no remaining grasp/contact at its endpoint.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0005",
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0108",
+          "R0109"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Transport is supported by the tracked food moving with the gripper and the before/after support relations. The exact release instant and detailed finger contact are not resolved (Q001).",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 2.2,
+            "end": 15.45
+          },
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 1
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "After the potato transfer, the empty gripper withdraws from the bowl/counter and the robot backs away. Two further full-task skill calls end without a detected grasp or additional food transfer. Step-2 then step-3 base positions move farther from the counter; the chicken remains on its plate and the potato remains in the counter-supported bowl.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0012",
+          "R0018",
+          "R0019",
+          "R0022",
+          "R0025",
+          "R0114",
+          "R0115",
+          "R0116",
+          "R0118",
+          "R0120",
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0125",
+          "R0127",
+          "R0272",
+          "R0273"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The scene shifts with the robot/camera; this is not evidence of plates sliding on the counter. No additional endpoint progress is established, but sparse observations cannot exclude brief unsampled motions (Q003).",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 17.65,
+            "end": 46.3
+          },
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 267,
+            "end": 312
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "The Planner re-localizes the chicken and requests navigation toward its plate at xy [2.35,-3.351], tolerance 0.65. The robot turns and approaches the chicken side, bringing the already-open fridge into view. Navigation returns ok=false, final distance 0.857, after 300 steps: a partial approach, not the requested positioning success. Chicken-on-plate and potato-in-bowl relations remain unchanged. The Planner then re-localizes chicken, bowl and fridge shelf.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0025",
+          "R0026",
+          "R0027",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0129",
+          "R0130",
+          "R0228",
+          "R0229",
+          "R0230",
+          "R0233",
+          "R0235",
+          "R0237",
+          "R0274",
+          "R0275"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The navigation result start position differs from the preceding stored step-3 position; no unrecorded maneuver is inferred from that discrepancy. Scene displacement during turning is camera/base motion. Back-projected samples are tool outputs, not an exact object geometry model.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 46.3,
+            "end": 50.7
+          },
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 315,
+            "end": 407
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "From the new base pose, two resumed full-task skill calls again end without a detected grasp or new task progress. The gripper stays below/near the counter edge in the supplied views, with only small arm changes; chicken remains on the plate and potato in the bowl. The Planner recognizes the repeated no-contact results and chooses renewed localization and arm staging.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0028",
+          "R0037",
+          "R0045",
+          "R0046",
+          "R0047",
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0139",
+          "R0141",
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0276",
+          "R0277",
+          "R0278"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The nearly unchanged sampled images do not establish zero motion throughout both calls. Their 40-chunk cap/ok=true results are execution feedback, not food-transfer success.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 52.9,
+            "end": 94.8
+          },
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 436,
+            "end": 510
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "Following refreshed chicken localization, a manual move_to raises and advances the empty, open gripper to [2.386,-3.62,1.2]. The tool reports success with approximately 0.0073 final position error. The new views show the arm above counter level approaching the chicken plate; the chicken is still supported by its plate and the potato remains in the bowl.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0242",
+          "R0243",
+          "R0244",
+          "R0150",
+          "R0151",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0279"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This is successful arm staging, not a grasp. Exact obstacle clearance along the entire waypoint path is not measured.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 513,
+            "end": 540
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "A second manual move_to advances the open gripper over the chicken plate to [2.364,-3.358,1.177], returning approximately 0.0024 final position error and ok=true. Chicken remains on the plate. The Planner then resumes the full-task skill from this overhead approach.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0157",
+          "R0158",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0246",
+          "R0280",
+          "R0281",
+          "R0047",
+          "R0048",
+          "R0049"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The video independently shows the renewed raised approach; its frames cannot be assigned precisely to the two manual commands.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 566,
+            "end": 600
+          },
+          {
+            "domain": "video_seconds",
+            "start": 94.8,
+            "end": 99.2
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "The renewed approach is followed by descent onto the chicken, lifting it clear of the left plate and moving it toward the bowl. The left plate becomes empty. At step 9, the wrist view shows the chicken inside the bowl with the potato also visible; benchmark feedback now reports both foods in the bowl. This recovers the stalled food-loading phase.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0049",
+          "R0050",
+          "R0051",
+          "R0052",
+          "R0053",
+          "R0161",
+          "R0167",
+          "R0168",
+          "R0169",
+          "R0165"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The arm occludes the bowl during the transfer. The in-bowl endpoint is established independently; precise release/contact timing remains unknown (Q001). Recovery after staging is temporal order, not proof that staging alone caused success.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 99.2,
+            "end": 108.05
+          },
+          {
+            "domain": "tool_step",
+            "start": 8,
+            "end": 9
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "After loading the chicken, the gripper engages the bowl. Step-9 feedback reports grasp_obj=bowl, grasped=true and grasp_contact=true. Subsequent video frames show the ribbed bowl leave its counter location and accompany the gripper away from the work surface, establishing bowl pickup rather than only rim contact.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0054",
+          "R0055",
+          "R0056",
+          "R0057",
+          "R0058",
+          "R0164",
+          "R0167",
+          "R0168",
+          "R0169"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The step-9 feedback alone does not establish when the bowl clears the counter; later video establishes clearance and transport. Exact grasp location and contact forces are unavailable.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 110.25,
+            "end": 119.05
+          },
+          {
+            "domain": "tool_step",
+            "start": 9,
+            "end": 9
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "The robot carries the loaded bowl away from the counter to the open fridge. The bowl remains at the gripper as the counter recedes and the fridge grows nearer; the step-10 multi-view observations place it outside the fridge opening, still held. Step-10 base displacement is about 1.513 according to the skill result, with both food predicates retained and bowl_in_fridge still false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0058",
+          "R0059",
+          "R0060",
+          "R0061",
+          "R0062",
+          "R0063",
+          "R0170",
+          "R0171",
+          "R0172",
+          "R0174",
+          "R0175",
+          "R0176"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Background movement is largely camera/base movement; actual bowl transport is supported by departure from the counter, the bowl-gripper relationship, and the new fridge-side endpoint. The fridge was already open when first visible; no door-opening operation is demonstrated.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 119.05,
+            "end": 130.1
+          },
+          {
+            "domain": "tool_step",
+            "start": 9,
+            "end": 10
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "The first fridge-side continuations bring the held bowl slightly closer/lower but do not place it on a shelf. From step 10 through step 12, the end effector lowers from z approximately 1.124 to 1.056 to 1.030 while the bowl remains at the gripper outside the lower opening. The corresponding independent video sequence shows gradual lowering followed by little displacement. Bowl contact/grasp feedback remains true and both foods remain credited in the bowl.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0063",
+          "R0066",
+          "R0069",
+          "R0072",
+          "R0073",
+          "R0074",
+          "R0170",
+          "R0177",
+          "R0184",
+          "R0178",
+          "R0185",
+          "R0179",
+          "R0186",
+          "R0176",
+          "R0181",
+          "R0182",
+          "R0183",
+          "R0188",
+          "R0189",
+          "R0190"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "No shelf-supported placement or gripper separation is visible. These observations do not identify an obstruction, collision, or reason for lowering (Q002). There is no precise frame-to-call mapping.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 130.1,
+            "end": 154.35
+          },
+          {
+            "domain": "tool_step",
+            "start": 10,
+            "end": 12
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "Further continuation leaves the loaded bowl near the same exterior fridge-side location. Through step 13 there is a modest wrist/arm pose adjustment and slight rise from the step-12 endpoint, not insertion. Sampled video over the middle of the stall shows very little bowl displacement. The gripper continues to hold the bowl and the benchmark relations do not improve or regress.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0074",
+          "R0078",
+          "R0082",
+          "R0086",
+          "R0088",
+          "R0184",
+          "R0191",
+          "R0192",
+          "R0193",
+          "R0195",
+          "R0196",
+          "R0197",
+          "R0285",
+          "R0286"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This is a sampled plateau with small pose changes, not proof of a perfectly static trajectory. Neither failed insertion contact nor an internal controller cause is established.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 154.35,
+            "end": 185.2
+          },
+          {
+            "domain": "tool_step",
+            "start": 12,
+            "end": 13
+          },
+          {
+            "domain": "stream_line",
+            "start": 748,
+            "end": 785
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "A later renewed upward adjustment raises the held bowl at the fridge exterior, rather than completing placement. Step-13 to step-14 end-effector z rises from approximately 1.047 to 1.102, and the supplied video neighbors show the bowl/gripper rise. The step-14 views still show the bowl outside; both foods remain in-bowl according to feedback. The Planner notices the lift and continues the same skill.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0088",
+          "R0090",
+          "R0091",
+          "R0092",
+          "R0093",
+          "R0094",
+          "R0191",
+          "R0198",
+          "R0199",
+          "R0200",
+          "R0202",
+          "R0203",
+          "R0204",
+          "R0287"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This is a visible directional change after the lower/near-static phase, not a demonstrated new grasp or successful insertion. The precise beginning of the rise is not synchronized to a call boundary.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 185.2,
+            "end": 198.45
+          },
+          {
+            "domain": "tool_step",
+            "start": 13,
+            "end": 14
+          },
+          {
+            "domain": "stream_line",
+            "start": 815,
+            "end": 815
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "The final continuation retains the bowl in the gripper outside the open fridge with only small additional pose change. Final wrist/nav views show chicken in the bowl and no shelf placement; final feedback reports chicken_in_bowl=true, vegetable_in_bowl=true, bowl_in_fridge=false, gripper_far=false, and success=false. The Planner saves its audit and finishes with status stuck. Thus food loading succeeded, but fridge storage and overall task completion did not.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0094",
+          "R0095",
+          "R0099",
+          "R0205",
+          "R0206",
+          "R0207",
+          "R0208",
+          "R0209",
+          "R0210",
+          "R0211",
+          "R0262",
+          "R0264",
+          "R0265",
+          "R0288"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The final potato relation relies on benchmark feedback because the close views partly obscure it. No supported food spill or bowl release is observed. 'Stuck' is the recorded finish status, not a diagnosis of mechanical jamming.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 198.45,
+            "end": 209.45
+          },
+          {
+            "domain": "tool_step",
+            "start": 15,
+            "end": 15
+          },
+          {
+            "domain": "stream_line",
+            "start": 820,
+            "end": 865
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "E01: grounding and historical context",
+        "finding": "Initial multi-view observations establish the two plate supports and empty central bowl. The Planner read task memory and localized surfaces before acting. The memory's different food example and prior success are only received historical text, not evidence of this execution's objects or outcome.",
+        "evidence_refs": [
+          "R0001",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0215",
+          "R0217",
+          "R0219",
+          "R0221",
+          "R0268"
+        ],
+        "remaining_gap": "Original fixed complete subgoal plan unavailable; no conclusions drawn from another execution."
+      },
+      {
+        "scope": "E02: potato pickup, transport and separation",
+        "finding": "Neighboring frames show approach, clearance from the right plate and motion toward the bowl; wrist and nav endpoints confirm potato inside and empty plate. No subsequent sampled regression is found.",
+        "evidence_refs": [
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0112",
+          "R0113"
+        ],
+        "remaining_gap": "Q001: exact release/contact transition between samples cannot be recovered with fixed evidence."
+      },
+      {
+        "scope": "E03: withdrawal and repeated no-progress calls",
+        "finding": "The arm withdraws and base endpoints back away; food/plate/bowl relations persist in alternate views. The view change must not be read as counter-object translation.",
+        "evidence_refs": [
+          "R0012",
+          "R0018",
+          "R0025",
+          "R0114",
+          "R0121",
+          "R0120",
+          "R0127",
+          "R0115",
+          "R0122"
+        ],
+        "remaining_gap": "Q003: unsampled short returns or contacts cannot be ruled out."
+      },
+      {
+        "scope": "E04: navigation recovery and renewed localization",
+        "finding": "The robot returns toward the chicken side and changes viewing angle; navigation stops short of its tolerance. Alternate view shows unchanged food supports and an open fridge. Back-projection is refreshed after the approach.",
+        "evidence_refs": [
+          "R0026",
+          "R0027",
+          "R0129",
+          "R0134",
+          "R0229",
+          "R0233",
+          "R0235",
+          "R0237"
+        ],
+        "remaining_gap": "Navigation-start versus prior stored-base discrepancy is unresolved; no obstacle cause inferred from ok=false or visible stools."
+      },
+      {
+        "scope": "E05: second no-contact pair",
+        "finding": "Neighbor images and three-view endpoints show near-stationary staging below the food surface, no newly held object and unchanged food relations. Small arm changes do not constitute pickup.",
+        "evidence_refs": [
+          "R0037",
+          "R0045",
+          "R0046",
+          "R0136",
+          "R0143",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0146",
+          "R0147",
+          "R0148"
+        ],
+        "remaining_gap": "Cannot certify continuous non-contact from endpoint feedback; Q003 remains."
+      },
+      {
+        "scope": "E06-E07: manual raised return and overhead staging",
+        "finding": "Two distinct successful arm waypoints are recorded after renewed chicken localization. Before/after wrist and nav views retain chicken on its plate and potato in the bowl; the empty gripper advances above the counter.",
+        "evidence_refs": [
+          "R0243",
+          "R0150",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0157",
+          "R0160",
+          "R0161",
+          "R0162"
+        ],
+        "remaining_gap": "No precise video alignment of the two waypoint boundaries or measured whole-path clearance."
+      },
+      {
+        "scope": "E08-E09: chicken loading followed by bowl engagement",
+        "finding": "Chicken clears its plate and travels with the gripper; the in-bowl wrist endpoint resolves the obscured placement. The subsequent bowl grip and counter departure are distinguished from the food transfer and from mere contact.",
+        "evidence_refs": [
+          "R0049",
+          "R0050",
+          "R0051",
+          "R0052",
+          "R0168",
+          "R0165",
+          "R0164",
+          "R0056",
+          "R0057",
+          "R0058"
+        ],
+        "remaining_gap": "Q001: chicken release instant; Q003: exact bowl pickup transition. Endpoint uncertainty is not expanded to deny either transfer."
+      },
+      {
+        "scope": "E10: transport to fridge",
+        "finding": "Loaded bowl tracks the gripper away from the counter and arrives outside the open fridge. Nav view distinguishes exterior holding from shelf support. No observed spill or loss of the grip during sampled transport.",
+        "evidence_refs": [
+          "R0058",
+          "R0059",
+          "R0060",
+          "R0062",
+          "R0171",
+          "R0172",
+          "R0175",
+          "R0176"
+        ],
+        "remaining_gap": "Continuous contact forces unavailable; no door-opening action established."
+      },
+      {
+        "scope": "E11-E13: consequential changes within the repeated fridge phase",
+        "finding": "Reviewed neighboring video frames together with every step-10 through step-14 multi-view endpoint: initial lowering/closer approach, a near-static interval with modest orientation change, then renewed raising are preserved separately. The bowl remains outside rather than gaining then losing shelf support.",
+        "evidence_refs": [
+          "R0063",
+          "R0069",
+          "R0074",
+          "R0078",
+          "R0086",
+          "R0092",
+          "R0094",
+          "R0176",
+          "R0182",
+          "R0183",
+          "R0189",
+          "R0190",
+          "R0196",
+          "R0197",
+          "R0203",
+          "R0204",
+          "R0177",
+          "R0184",
+          "R0191",
+          "R0198"
+        ],
+        "remaining_gap": "Q002: contact/clearance versus policy/control cause; Q003: brief unsampled excursions. Fixed evidence prevents event-scale densification, so no repeated sparse reread is presented as additional coverage."
+      },
+      {
+        "scope": "E14: final situation and termination",
+        "finding": "Final multi-view images retain the held bowl at the exterior opening. Benchmark feedback preserves both loaded-food predicates but denies fridge placement and success. The recorded finish agrees with incompletion, not with the skill's repeated ok=true flags.",
+        "evidence_refs": [
+          "R0099",
+          "R0206",
+          "R0207",
+          "R0208",
+          "R0209",
+          "R0210",
+          "R0211",
+          "R0264",
+          "R0265"
+        ],
+        "remaining_gap": "Final potato is partly occluded; containment is confirmed by feedback rather than independently resolved final pixels. Why insertion failed remains unknown."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "E01 establishes the initial task scene: chicken and potato on separate white plates, with an empty ribbed bowl between them. The Planner inspected views, read task-specific historical memory, and back-projected candidate object surfaces (R0215, R0217, R0219, R0221). That memory establishes what the Planner received, not current physical facts or a prediction of success.\n\nE02 is the first achieved transfer. The gripper descends at the potato plate, lifts the food and moves it into the bowl; the step-1 wrist view confirms the potato inside. The skill's detected vegetable grasp and endpoint absence of a held object are compatible with a completed transfer. Benchmark vegetable_in_bowl becomes true, while chicken loading and fridge storage remain incomplete. Exact release timing is not required to establish this endpoint.\n\nE03 then records a loss of useful approach, not a loss of the loaded potato: the empty gripper withdraws and the robot backs away during two continuing full-task calls. The chicken remains on its plate and the bowl stays on the counter. At the next decision boundary the Planner identifies the no-progress pair, refreshes chicken localization and attempts navigation (E04). This changes base position and orientation and exposes the open fridge, but returns outside the requested distance tolerance. The Planner refreshes chicken, bowl and shelf localization before resuming. The changing view does not show those counter objects sliding.\n\nTwo more skill calls from the new pose produce no additional food transfer (E05). The arm remains near/below the counter edge in sampled observations. The Planner again acknowledges no contact, re-localizes the chicken and executes two distinct recovery waypoints: first forward/upward to a raised approach (E06), then above the chicken plate (E07). Both arm commands succeed as positioning operations, with chicken still on its plate. The same full-task skill is resumed rather than replaced by a recorded manual grasp.\n\nE08 shows the recovered food-loading action: the chicken lifts clear of its plate and moves toward the bowl; the step-9 wrist view confirms the in-bowl endpoint and both food predicates are now true. The bowl is partly hidden during release, so the precise release instant remains unknown, not the transfer itself. E09 separately records the subsequent bowl engagement and pickup. Step-9 feedback reports a bowl grasp; later video shows the bowl leaving the counter with the gripper. These establish more than a hand merely touching a stationary bowl.\n\nE10 is successful transport of the loaded bowl to the open fridge, not successful storage. The bowl stays with the gripper as the counter recedes, and the step-10 nav view places it outside the opening. The fridge is already open when first visible; this record does not demonstrate a door-opening action. Both food predicates remain true during transport.\n\nThe remaining calls are not a single undifferentiated motion. E11 preserves the initial fridge-side lowering and modest closer approach through step 12, without shelf support or release. E12 preserves the prolonged near-static exterior holding interval and small orientation/height adjustment through step 13. E13 preserves renewed upward motion through step 14, which the Planner notices before continuing again. Across these phases, delivered grasp/contact feedback remains true, and alternate views continue to show the bowl outside. The video sequence independently shows lowering, a long plateau and a later rise, but no exact assignment of these frames to tool-call boundaries is made. No supported transient successful fridge placement or food-content regression appears in the supplied observations.\n\nE14 closes the process: the final call makes only a small further pose change, with the loaded bowl still held outside the open fridge. Final benchmark feedback reports both foods in the bowl, bowl_in_fridge=false, gripper_far=false and success=false. The Planner saves an audit and finishes stuck. This supports partial task achievement—both foods loaded and transported—but failed final storage. The endpoint is known even though the obstruction or control reason for non-placement is not. The historical audit's wording about repeated calls is not used to override the actual sequence: step 10 is transport, and steps 11-15 are five further calls after the step-10 fridge-side endpoint.\n\nAll meaningful phases were checked against existing neighboring video frames, tool-step views and execution records. No supplemental evidence was requested because this run allows only rereads of the same fixed package; they would not resolve the missing release instants or fridge interaction mechanism. Q001-Q003 record these specific residual gaps. This L1 draft describes the global process without attributing a collision, slip, mechanical jam or controller failure.",
+    "coverage_gaps": [
+      "Q001 (unknown): sparse frames and arm occlusion leave the exact potato/chicken contact and release instants unresolved; both in-bowl endpoints remain supported.",
+      "Q002 (unknown): why the held bowl fails to enter the fridge is unresolved. Images and feedback do not establish collision, shelf/door interference, reach limitation, or policy stall as the cause.",
+      "Q003 (unknown): shorter excursions, transient contacts and support changes between supplied samples cannot be audited. Existing observations establish the listed consequential phases, not continuous trajectory detail.",
+      "R0002-R0003 provide no genuine video-to-tool synchronization. Video frame zero is not certified as reset. Tool-step, video and stream-line ranges are deliberately not converted.",
+      "Only fixed 256x256 sampled images and delivered records are available. No new temporal windows, crops, views, force data, dense wrist/nav video, full simulation states or original complete subgoal plan can be obtained.",
+      "Final food containment is benchmark-supported; the potato is partly occluded in final views. Continuous absence of spills or transient placements is not proven by sparse endpoint feedback.",
+      "The navigation tool's reported start position differs from the preceding stored base position; no explanation is available in the fixed record, and no missing action is invented."
+    ]
+  },
+  "L2": {
+    "case_key": "e0e40a3f60968350bf6c0a5caf05857fc955fa5772ee0d320629c072627ecd3a",
+    "stage": "L2",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "R0001 requires transferring the chicken drumstick and potato from their separate plates into the central bowl, then putting that loaded bowl in the fridge. The target relations are food-in-bowl followed by bowl-in-fridge, not merely successful tool execution. Appearance, initial support and tracking ground the stable aliases below. The recorded execution contains 15 action commands: 12 full-task rldx_skill calls, one navigate_to and two move_to commands. All 12 skill calls retain the task prompt and return ok=true with status=cap after 40 chunks/320 applied steps; these flags do not establish physical completion. Initial benchmark predicates are false for both foods and fridge placement; final predicates credit both foods but not fridge placement or overall success. R0002-R0003 supply no exact video-to-tool synchronization. Time domains below are independent observation ranges, not converted timestamps. Historical memory and Planner statements document received context and decisions, not ground truth about contacts or causes.",
+    "objects": [
+      "Chicken: brown drumstick-shaped food initially on the left white plate; tracked into the ribbed bowl.",
+      "Potato: small yellow-brown oval food initially on the right white plate; named vegetable by feedback.",
+      "Bowl: blue-gray/dark ribbed outer wall and light interior, initially between the plates on the wooden counter; later held at the fridge.",
+      "Chicken plate: left white circular plate, emptied by the chicken transfer.",
+      "Potato plate: right white circular plate with tan center, emptied by the potato transfer.",
+      "Counter: wooden work surface supporting both plates and initially the bowl; stools underneath are scene landmarks, not established collision causes.",
+      "Fridge: tall gray appliance to the left of the preparation area, open when first observed; shelves and lower drawers visible in later nav views.",
+      "Robot/gripper: white mobile manipulator with dark joints and two-finger gripper; camera viewpoint moves with robot motion."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initially, the brown chicken drumstick rests on the left white plate, the yellow-brown potato on the right white plate, and the blue-gray ribbed bowl is empty between them on the wooden counter. The robot is beside the potato end. Initial benchmark feedback reports neither food in the bowl and the bowl not in the fridge.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0004",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0102",
+          "R0103"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Video frame zero is not certified as the reset state; the independently supplied step-0 views establish the initial arrangement. The fridge is outside these initial views.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 0
+          },
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "The gripper approaches and lowers over the right plate, lifts the potato clear of that plate, moves it toward the central bowl, and leaves it inside. The right plate is then empty. The step-1 wrist view directly shows the potato in the bowl; benchmark vegetable_in_bowl changes to true. The skill reports a detected vegetable grasp but no remaining grasp/contact at its endpoint.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0005",
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0108",
+          "R0109"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Transport is supported by the tracked food moving with the gripper and the before/after support relations. The exact release instant and detailed finger contact are not resolved (Q001).",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 2.2,
+            "end": 15.45
+          },
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 1
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "After the potato transfer, the empty gripper first withdraws from the bowl toward the counter edge; the robot then backs farther away during two further full-task skill calls. At step 2 the base is approximately [3.110,-4.305], and at step 3 [3.022,-4.438], compared with [3.144,-4.013] at step 1. Both calls report no detected grasp and no new food-loading progress at their endpoints. Alternate views retain the chicken on its plate and the potato in the counter-supported bowl. The Planner acknowledges backing away after step 2, continues once, then recognizes the two-call no-progress interval and initiates re-localization.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0012",
+          "R0018",
+          "R0019",
+          "R0022",
+          "R0025",
+          "R0114",
+          "R0115",
+          "R0116",
+          "R0118",
+          "R0120",
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0125",
+          "R0127",
+          "R0272",
+          "R0273",
+          "R0107"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The scene shifts with the robot/camera; this is not evidence of plates sliding on the counter. No additional endpoint progress is established, but sparse observations cannot exclude brief unsampled motions (Q003).",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 17.65,
+            "end": 46.3
+          },
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 267,
+            "end": 312
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "The Planner re-localizes the chicken and requests navigation toward its plate at xy [2.35,-3.351], tolerance 0.65. The robot turns and approaches the chicken side, bringing the already-open fridge into view. Navigation returns ok=false, final distance 0.857, after 300 steps: a partial approach, not the requested positioning success. Chicken-on-plate and potato-in-bowl relations remain unchanged. The Planner then re-localizes chicken, bowl and fridge shelf.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0025",
+          "R0026",
+          "R0027",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0129",
+          "R0130",
+          "R0228",
+          "R0229",
+          "R0230",
+          "R0233",
+          "R0235",
+          "R0237",
+          "R0274",
+          "R0275"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The navigation result start position differs from the preceding stored step-3 position; no unrecorded maneuver is inferred from that discrepancy. Scene displacement during turning is camera/base motion. Back-projected samples are tool outputs, not an exact object geometry model.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 46.3,
+            "end": 50.7
+          },
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 315,
+            "end": 407
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "From the new base pose, two resumed full-task skill calls again end without a detected grasp or new task progress. The gripper stays below/near the counter edge in the supplied views, with only small arm changes; chicken remains on the plate and potato in the bowl. The Planner recognizes the repeated no-contact results and chooses renewed localization and arm staging.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0028",
+          "R0037",
+          "R0045",
+          "R0046",
+          "R0047",
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0139",
+          "R0141",
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0276",
+          "R0277",
+          "R0278"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The nearly unchanged sampled images do not establish zero motion throughout both calls. Their 40-chunk cap/ok=true results are execution feedback, not food-transfer success.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 52.9,
+            "end": 94.8
+          },
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 436,
+            "end": 510
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "Following refreshed chicken localization, a manual move_to raises and advances the empty, open gripper to [2.386,-3.62,1.2]. The tool reports success with approximately 0.0073 final position error. The new views show the arm above counter level approaching the chicken plate; the chicken is still supported by its plate and the potato remains in the bowl.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0242",
+          "R0243",
+          "R0244",
+          "R0150",
+          "R0151",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0279"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This is successful arm staging, not a grasp. Exact obstacle clearance along the entire waypoint path is not measured.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 513,
+            "end": 540
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "A second manual move_to advances the open gripper over the chicken plate to [2.364,-3.358,1.177], returning approximately 0.0024 final position error and ok=true. Chicken remains on the plate. The Planner then resumes the full-task skill from this overhead approach.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0157",
+          "R0158",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0246",
+          "R0280",
+          "R0281",
+          "R0047",
+          "R0048",
+          "R0049"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The video independently shows the renewed raised approach; its frames cannot be assigned precisely to the two manual commands.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 566,
+            "end": 600
+          },
+          {
+            "domain": "video_seconds",
+            "start": 94.8,
+            "end": 99.2
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "The renewed approach is followed by descent onto the chicken, lifting it clear of the left plate and moving it toward the bowl. The left plate becomes empty. At step 9, the wrist view shows the chicken inside the bowl with the potato also visible; benchmark feedback now reports both foods in the bowl. This recovers the stalled food-loading phase.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0049",
+          "R0050",
+          "R0051",
+          "R0052",
+          "R0053",
+          "R0161",
+          "R0167",
+          "R0168",
+          "R0169",
+          "R0165"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The arm occludes the bowl during the transfer. The in-bowl endpoint is established independently; precise release/contact timing remains unknown (Q001). Recovery after staging is temporal order, not proof that staging alone caused success.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 99.2,
+            "end": 108.05
+          },
+          {
+            "domain": "tool_step",
+            "start": 8,
+            "end": 9
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "After loading the chicken, the gripper engages the bowl. Step-9 feedback reports grasp_obj=bowl, grasped=true and grasp_contact=true. Subsequent video frames show the ribbed bowl leave its counter location and accompany the gripper away from the work surface, establishing bowl pickup rather than only rim contact.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0054",
+          "R0055",
+          "R0056",
+          "R0057",
+          "R0058",
+          "R0164",
+          "R0167",
+          "R0168",
+          "R0169"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The step-9 feedback alone does not establish when the bowl clears the counter; later video establishes clearance and transport. Exact grasp location and contact forces are unavailable.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 110.25,
+            "end": 119.05
+          },
+          {
+            "domain": "tool_step",
+            "start": 9,
+            "end": 9
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "The robot carries the loaded bowl away from the counter to the open fridge. The bowl remains at the gripper as the counter recedes and the fridge grows nearer; the step-10 multi-view observations place it outside the fridge opening, still held. Step-10 base displacement is about 1.513 according to the skill result, with both food predicates retained and bowl_in_fridge still false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0058",
+          "R0059",
+          "R0060",
+          "R0061",
+          "R0062",
+          "R0063",
+          "R0170",
+          "R0171",
+          "R0172",
+          "R0174",
+          "R0175",
+          "R0176"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Background movement is largely camera/base movement; actual bowl transport is supported by departure from the counter, the bowl-gripper relationship, and the new fridge-side endpoint. The fridge was already open when first visible; no door-opening operation is demonstrated.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 119.05,
+            "end": 130.1
+          },
+          {
+            "domain": "tool_step",
+            "start": 9,
+            "end": 10
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "After the loaded bowl reaches the fridge exterior at step 10, two more full-task calls make modest position/pose changes without completing placement. At the step-10, step-11 and step-12 endpoints, the end effector lowers from z approximately 1.124 to 1.056 to 1.030; the base also moves slightly toward the fridge-side endpoint. Multi-view images keep the bowl at the gripper outside the opening, rather than on a shelf. Independently, the video observations at 130.1-154.35 seconds show gradual lowering followed by little displacement. Each delivered skill endpoint reports bowl contact/grasp, and each benchmark endpoint retains both foods in the bowl while bowl_in_fridge remains false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0063",
+          "R0066",
+          "R0069",
+          "R0072",
+          "R0073",
+          "R0074",
+          "R0170",
+          "R0177",
+          "R0184",
+          "R0178",
+          "R0185",
+          "R0179",
+          "R0186",
+          "R0176",
+          "R0181",
+          "R0182",
+          "R0183",
+          "R0188",
+          "R0189",
+          "R0190"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The visual and tool-step observations support the same qualitative phase, not a precise cross-domain alignment. No shelf-supported placement or gripper separation is visible in the supplied observations; brief unsampled changes cannot be excluded. Neither obstruction, collision nor the reason for lowering is established (Q002-Q003).",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 130.1,
+            "end": 154.35
+          },
+          {
+            "domain": "tool_step",
+            "start": 10,
+            "end": 12
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "Further continuation leaves the loaded bowl near the same exterior fridge-side location. At step 13 there is a modest wrist/arm orientation change and a slight rise from the step-12 endpoint, but the bowl is still held outside rather than placed inside. Independently, sampled video at 154.35-185.2 seconds shows very little bowl displacement. Step-13 feedback still reports a bowl grasp, both foods in the bowl and no fridge placement. These sampled relations show neither additional task achievement nor loss of the already-loaded foods. The Planner recognizes the exterior placement stall but issues another unchanged full-task prompt.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0074",
+          "R0078",
+          "R0082",
+          "R0086",
+          "R0088",
+          "R0184",
+          "R0191",
+          "R0192",
+          "R0193",
+          "R0195",
+          "R0196",
+          "R0197",
+          "R0285",
+          "R0286"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This is a sampled plateau with small pose changes, not proof of a perfectly static trajectory. Neither failed insertion contact nor an internal controller cause is established.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 154.35,
+            "end": 185.2
+          },
+          {
+            "domain": "tool_step",
+            "start": 12,
+            "end": 13
+          },
+          {
+            "domain": "stream_line",
+            "start": 748,
+            "end": 785
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "A later renewed upward adjustment raises the held bowl at the fridge exterior, rather than completing placement. Step-13 to step-14 end-effector z rises from approximately 1.047 to 1.102, and the supplied video neighbors show the bowl/gripper rise. The step-14 views still show the bowl outside; both foods remain in-bowl according to feedback. The Planner notices the lift and continues the same skill.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0088",
+          "R0090",
+          "R0091",
+          "R0092",
+          "R0093",
+          "R0094",
+          "R0191",
+          "R0198",
+          "R0199",
+          "R0200",
+          "R0202",
+          "R0203",
+          "R0204",
+          "R0287"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This is a visible directional change after the lower/near-static phase, not a demonstrated new grasp or successful insertion. The precise beginning of the rise is not synchronized to a call boundary.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 185.2,
+            "end": 198.45
+          },
+          {
+            "domain": "tool_step",
+            "start": 13,
+            "end": 14
+          },
+          {
+            "domain": "stream_line",
+            "start": 815,
+            "end": 815
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "The final continuation retains the bowl in the gripper outside the open fridge with only small additional pose change. Final wrist/nav views show chicken in the bowl and no shelf placement; final feedback reports chicken_in_bowl=true, vegetable_in_bowl=true, bowl_in_fridge=false, gripper_far=false, and success=false. The Planner saves its audit and finishes with status stuck. Thus food loading succeeded, but fridge storage and overall task completion did not.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0094",
+          "R0095",
+          "R0099",
+          "R0205",
+          "R0206",
+          "R0207",
+          "R0208",
+          "R0209",
+          "R0210",
+          "R0211",
+          "R0262",
+          "R0264",
+          "R0265",
+          "R0288",
+          "R0198",
+          "R0204"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The final potato relation relies on benchmark feedback because the close views partly obscure it. No supported food spill or bowl release is observed. 'Stuck' is the recorded finish status, not a diagnosis of mechanical jamming.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 198.45,
+            "end": 209.45
+          },
+          {
+            "domain": "tool_step",
+            "start": 14,
+            "end": 15
+          },
+          {
+            "domain": "stream_line",
+            "start": 820,
+            "end": 865
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "E01: grounding and historical context",
+        "finding": "Initial multi-view observations establish the two plate supports and empty central bowl. The Planner read task memory and localized surfaces before acting. The memory's different food example and prior success are only received historical text, not evidence of this execution's objects or outcome.",
+        "evidence_refs": [
+          "R0001",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0215",
+          "R0217",
+          "R0219",
+          "R0221",
+          "R0268"
+        ],
+        "remaining_gap": "Original fixed complete subgoal plan unavailable; no conclusions drawn from another execution."
+      },
+      {
+        "scope": "E02: potato pickup, transport and separation",
+        "finding": "Neighboring frames show approach, clearance from the right plate and motion toward the bowl; wrist and nav endpoints confirm potato inside and empty plate. No subsequent sampled regression is found.",
+        "evidence_refs": [
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0112",
+          "R0113"
+        ],
+        "remaining_gap": "Q001: exact release/contact transition between samples cannot be recovered with fixed evidence."
+      },
+      {
+        "scope": "E03: withdrawal and repeated no-progress calls",
+        "finding": "The early empty-hand withdrawal is followed by additional base retreat across steps 2 and 3. The Planner first continues after recognizing retreat, then re-localizes after the second unsuccessful continuation. Alternate views preserve chicken-on-plate and potato-in-bowl relations; scene motion is not mistaken for food motion.",
+        "evidence_refs": [
+          "R0012",
+          "R0018",
+          "R0025",
+          "R0114",
+          "R0121",
+          "R0120",
+          "R0127",
+          "R0115",
+          "R0122",
+          "R0107",
+          "R0272",
+          "R0273"
+        ],
+        "remaining_gap": "Q003: unsampled short returns or contacts cannot be ruled out."
+      },
+      {
+        "scope": "E04: navigation recovery and renewed localization",
+        "finding": "The robot returns toward the chicken side and changes viewing angle; navigation stops short of its tolerance. Alternate view shows unchanged food supports and an open fridge. Back-projection is refreshed after the approach.",
+        "evidence_refs": [
+          "R0026",
+          "R0027",
+          "R0129",
+          "R0134",
+          "R0229",
+          "R0233",
+          "R0235",
+          "R0237"
+        ],
+        "remaining_gap": "Navigation-start versus prior stored-base discrepancy is unresolved; no obstacle cause inferred from ok=false or visible stools."
+      },
+      {
+        "scope": "E05: second no-contact pair",
+        "finding": "Neighbor images and three-view endpoints show near-stationary staging below the food surface, no newly held object and unchanged food relations. Small arm changes do not constitute pickup.",
+        "evidence_refs": [
+          "R0037",
+          "R0045",
+          "R0046",
+          "R0136",
+          "R0143",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0146",
+          "R0147",
+          "R0148"
+        ],
+        "remaining_gap": "Cannot certify continuous non-contact from endpoint feedback; Q003 remains."
+      },
+      {
+        "scope": "E06-E07: manual raised return and overhead staging",
+        "finding": "Two distinct successful arm waypoints are recorded after renewed chicken localization. Before/after wrist and nav views retain chicken on its plate and potato in the bowl; the empty gripper advances above the counter.",
+        "evidence_refs": [
+          "R0243",
+          "R0150",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0157",
+          "R0160",
+          "R0161",
+          "R0162"
+        ],
+        "remaining_gap": "No precise video alignment of the two waypoint boundaries or measured whole-path clearance."
+      },
+      {
+        "scope": "E08-E09: chicken loading followed by bowl engagement",
+        "finding": "Chicken clears its plate and travels with the gripper; the in-bowl wrist endpoint resolves the obscured placement. The subsequent bowl grip and counter departure are distinguished from the food transfer and from mere contact.",
+        "evidence_refs": [
+          "R0049",
+          "R0050",
+          "R0051",
+          "R0052",
+          "R0168",
+          "R0165",
+          "R0164",
+          "R0056",
+          "R0057",
+          "R0058"
+        ],
+        "remaining_gap": "Q001: chicken release instant; Q003: exact bowl pickup transition. Endpoint uncertainty is not expanded to deny either transfer."
+      },
+      {
+        "scope": "E10: transport to fridge",
+        "finding": "Loaded bowl tracks the gripper away from the counter and arrives outside the open fridge. Nav view distinguishes exterior holding from shelf support. No observed spill or loss of the grip during sampled transport.",
+        "evidence_refs": [
+          "R0058",
+          "R0059",
+          "R0060",
+          "R0062",
+          "R0171",
+          "R0172",
+          "R0175",
+          "R0176"
+        ],
+        "remaining_gap": "Continuous contact forces unavailable; no door-opening action established."
+      },
+      {
+        "scope": "E11-E13: consequential changes within the repeated fridge phase",
+        "finding": "Neighboring video frames and all step-10 through step-14 multi-view endpoints retain three distinguishable subepisodes: lowering/closer approach, a near-static interval with wrist reorientation and slight endpoint rise, then a clearer upward adjustment. Bowl-to-gripper association and exterior position persist in the samples. No sampled shelf-supported achievement, release or loss of loaded-food progress is established; short hidden excursions remain unknown.",
+        "evidence_refs": [
+          "R0063",
+          "R0069",
+          "R0074",
+          "R0078",
+          "R0086",
+          "R0092",
+          "R0094",
+          "R0176",
+          "R0182",
+          "R0183",
+          "R0189",
+          "R0190",
+          "R0196",
+          "R0197",
+          "R0203",
+          "R0204",
+          "R0177",
+          "R0184",
+          "R0191",
+          "R0198"
+        ],
+        "remaining_gap": "Q002: contact/clearance versus policy/control cause; Q003: brief unsampled excursions. Fixed evidence prevents event-scale densification, so no repeated sparse reread is presented as additional coverage."
+      },
+      {
+        "scope": "E14: final situation and termination",
+        "finding": "Final multi-view images retain the held bowl at the exterior opening. Benchmark feedback preserves both loaded-food predicates but denies fridge placement and success. The recorded finish agrees with incompletion, not with the skill's repeated ok=true flags.",
+        "evidence_refs": [
+          "R0099",
+          "R0206",
+          "R0207",
+          "R0208",
+          "R0209",
+          "R0210",
+          "R0211",
+          "R0264",
+          "R0265"
+        ],
+        "remaining_gap": "Final potato is partly occluded; containment is confirmed by feedback rather than independently resolved final pixels. Why insertion failed remains unknown."
+      },
+      {
+        "scope": "E01-E14: integration, decision boundaries and completion accounting",
+        "finding": "All 14 L1 event IDs survive. The integrated ordering preserves the first food transfer, withdrawal, partial navigation return and refreshed localization, second no-progress pair, two arm waypoints, recovered chicken transfer, bowl pickup, transport, separate fridge-side subepisodes and final failure. Steps 11-15 are five calls after the step-10 arrival endpoint; the audit's phrase 'six subsequent' is not used to create an extra call. The Planner had delivered images and feedback at these decision boundaries, whereas the sampled continuous-video frames are offline evidence.",
+        "evidence_refs": [
+          "R0213",
+          "R0223",
+          "R0225",
+          "R0227",
+          "R0231",
+          "R0239",
+          "R0241",
+          "R0245",
+          "R0247",
+          "R0249",
+          "R0251",
+          "R0253",
+          "R0255",
+          "R0257",
+          "R0259",
+          "R0261",
+          "R0262",
+          "R0265"
+        ],
+        "remaining_gap": "No fixed complete original subgoal plan or VLA-internal action rationale is available. Existing evidence distinguishes issued Planner actions from skill-level motion, but does not explain the physical cause of non-placement."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "The complete L2 timeline retains E01-E14, with four explicit revisions: E03 makes withdrawal and continued retreat an ordered subepisode; E11 separates independent video/tool-step observations and scopes contact claims to delivered observations; E12 makes the sampled plateau and Planner continuation explicit; E14 includes its step-14 comparison. No event is retracted, and no new physical event is inferred from historical summaries.\n\nINITIAL ARRANGEMENT AND FIRST TRANSFER — E01-E02\nThe wooden counter initially supports an empty ribbed bowl between two white plates: the brown chicken drumstick on the left and yellow-brown potato on the right (R0004, R0104-R0106). Initial benchmark feedback credits neither food transfer nor fridge placement (R0102). The Planner receives historical task memory and localizes current scene surfaces (R0215, R0217, R0219, R0221). The memory is context the Planner read, not physical evidence or an instruction for this diagnosis.\n\nThe first skill operation approaches the potato plate, lowers, lifts the food clear and moves toward the central bowl. Video neighbors show the right plate empty after the lift and the gripper over the bowl; the step-1 wrist view directly establishes the potato inside (R0007-R0011, R0112-R0113). The before/after relation is plate-supported potato to bowl-contained potato, with the bowl still on the counter. The skill reports a detected vegetable grasp but no remaining grasp/contact at return (R0108), while benchmark vegetable_in_bowl becomes true (R0109). The transfer is established even though the exact release instant is not. Chicken remains on its plate.\n\nRETREAT, PARTIAL RETURN AND STALLED APPROACH — E03-E05\nNext the empty gripper withdraws from the bowl toward the counter edge, followed by farther base retreat during two more skill calls (R0012, R0018-R0019, R0025; step records R0107, R0114, R0121). After step 2 the Planner explicitly notices backing away and elects another continuation; after step 3 it acknowledges two calls without further progress (R0272-R0273). Both endpoint skill results report no detected grasp. Alternate views retain the chicken on its plate and potato in the counter-supported bowl (R0120, R0127). This is deterioration of the useful approach, not evidence that previously loaded food was lost.\n\nFor E04, the Planner re-localizes the chicken and requests navigation toward [2.35,-3.351] with tolerance 0.65 (R0229, R0230). The robot changes position/orientation and returns toward the chicken side, exposing the already-open fridge. The navigation result is a partial recovery: final distance 0.857 exceeds the requested tolerance and ok=false, although the robot moved (R0129). The alternate view still shows the chicken on the plate and potato in the bowl (R0134). The Planner refreshes chicken, bowl and fridge-shelf localization from this new view (R0233, R0235, R0237). Viewpoint changes are not evidence of counter objects sliding, and visible stools alone do not establish collision.\n\nTwo resumed full-task calls from that base pose again fail to load the chicken (E05). Neighbor images and step-5/6 multi-view endpoints show only small arm changes near/below the counter edge and unchanged food support relations (R0037, R0045-R0047, R0139-R0141, R0146-R0148). Both calls return no detected grasp, with no new benchmark achievement (R0136-R0137, R0143-R0144). The Planner first continues once, then chooses a different arm staging action after the second unsuccessful result (R0277-R0278). Endpoint feedback does not prove continuous absence of all contact between samples.\n\nRAISED RECOVERY, SECOND TRANSFER AND BOWL PICKUP — E06-E09\nAfter refreshing the chicken location (R0243), the Planner executes two distinct successful manual positioning commands. E06 moves the open, empty gripper forward/upward to [2.386,-3.62,1.2], ending about 0.0073 from the goal (R0150). The new wrist view shows the chicken still on its plate and a raised approach (R0153-R0155). E07 then moves above the chicken at [2.364,-3.358,1.177], ending about 0.0024 from the goal (R0157, R0160-R0162). Neither waypoint is itself a food transfer. The independent 94.8-99.2-second video observations show renewed raised approach, without identifying exact waypoint boundaries.\n\nThe Planner resumes the full-task skill after this staging (R0281). E08 then descends at the chicken plate, lifts the drumstick clear and moves it toward the bowl; the emptied chicken plate is visible after pickup (R0049-R0053). At step 9, the close wrist view shows chicken in the bowl and a portion of the potato, and benchmark feedback credits both foods (R0168, R0165). The transfer endpoint is established despite occlusion during release. Recovery follows the manual staging in the recorded order; that temporal association alone does not prove a causal improvement.\n\nE09 distinguishes chicken placement from the next operation on the container. Step-9 feedback reports a bowl grasp/contact (R0164). Subsequently, the bowl departs its counter location and accompanies the gripper away from the work surface (R0056-R0058). Thus bowl pickup and later transport are supported, while step-9 grasp feedback alone does not fix the instant when the bowl clears its prior support. Exact finger forces, rim contact geometry and release timing for the chicken remain unavailable.\n\nTRANSPORT AND DISTINCT FRIDGE-SIDE SUBEPISODES — E10-E13\nE10 carries the loaded bowl from the preparation counter to the open fridge. Across video neighbors the bowl remains associated with the gripper while the counter recedes and fridge becomes nearer (R0058-R0063). Step-10 images, especially the nav view, show the bowl held outside the opening rather than resting on an interior shelf (R0174-R0176). The skill reports a bowl grasp and substantial base displacement; benchmark feedback retains both foods but denies fridge placement (R0171-R0172). No door-opening operation is established: the fridge was already open when first seen.\n\nThe remaining phase has observable internal changes, not just repeated identical attempts. E11 covers the first two continuations after arrival. The step-10, step-11 and step-12 end-effector heights descend approximately 1.124, 1.056 and 1.030, with modest base approach (R0170, R0177, R0184). The bowl remains at the gripper outside in multi-view endpoints (R0176, R0183, R0190). Independent video observations at 130.1-154.35 seconds show gradual lowering then little displacement. No sampled shelf-supported placement or release occurs; both foods remain credited.\n\nE12 retains the subsequent near-static exterior holding interval, small wrist reorientation and slight height recovery at step 13 (R0184, R0191, R0195-R0197). The independent 154.35-185.2-second video neighbors show very little bowl movement (R0074, R0078, R0086, R0088). The Planner acknowledges that the bowl has not entered and that placement is stalled, yet issues another full-task continuation (R0285-R0286). The delivered feedback still reports the bowl grasp and unchanged task relations (R0192-R0193).\n\nE13 records the later upward adjustment rather than merging it into the plateau: end-effector height rises from about 1.047 at step 13 to 1.102 at step 14 while the bowl remains with the gripper outside the fridge (R0191, R0198, R0202-R0204). Video neighbors at 185.2-198.45 seconds independently show that rise (R0088-R0094). The Planner notices renewed lifting and continues once more (R0287). This is an observed motion reversal from the earlier lowering, but not evidence of a new grasp, obstacle clearance or insertion success. Video intervals and command endpoints are not precisely synchronized.\n\nFINAL STATE AND LIMITS — E14\nThe last continuation yields only a small further pose change, with the bowl still held outside the open fridge (R0198, R0205, R0209-R0211; final video R0099). The final images show chicken in the bowl; final potato containment is supported chiefly by the benchmark because the close views obscure part of the contents. Final feedback is chicken_in_bowl=true, vegetable_in_bowl=true, bowl_in_fridge=false, gripper_far=false and success=false (R0207-R0208). The Planner saves an audit and finishes stuck (R0262, R0264-R0265). Tool ok=true and status=cap never establish task completion. The actual sequence has five further skill calls at steps 11-15 after the step-10 arrival endpoint; the audit's 'six subsequent' wording is not an extra observed command.\n\nOverall, the run achieved both food transfers, recovered a stalled chicken approach, picked up the loaded bowl and transported it to the fridge. It did not complete fridge storage. No sampled food spill, bowl loss or transient successful shelf placement followed by regression is established. This does not rule out unsampled short motions. All original phases and query-ledger gaps have been reviewed; no supplementary evidence was requested because fixed access cannot supply the missing temporal detail. Q001 leaves exact food contact/release transitions unresolved without demoting the transfers. Q002 leaves the cause of fridge non-placement unresolved without demoting its observed endpoint. Q003 leaves intervening short excursions and precise timing unresolved. No collision, slip, mechanical jam, reach-limit failure or internal policy mechanism is asserted in this integrated process account.",
+    "coverage_gaps": [
+      "Q001 (unknown): sparse frames and arm occlusion leave the exact potato/chicken contact and release instants unresolved; both in-bowl endpoints remain supported.",
+      "Q002 (unknown): why the held bowl fails to enter the fridge is unresolved. Images and feedback do not establish collision, shelf/door interference, reach limitation, or policy stall as the cause.",
+      "Q003 (unknown): shorter excursions, transient contacts and support changes between supplied samples cannot be audited. Existing observations establish the listed consequential phases, not continuous trajectory detail.",
+      "R0002-R0003 provide no genuine video-to-tool synchronization. Video frame zero is not certified as reset. Tool-step, video and stream-line ranges are deliberately not converted.",
+      "Only fixed 256x256 sampled images and delivered records are available. No new temporal windows, crops, views, force data, dense wrist/nav video, full simulation states or original complete subgoal plan can be obtained.",
+      "Final food containment is benchmark-supported; the potato is partly occluded in final views. Continuous absence of spills or transient placements is not proven by sparse endpoint feedback.",
+      "The navigation tool's reported start position differs from the preceding stored base position; no explanation is available in the fixed record, and no missing action is invented.",
+      "The recorded audit says 'six subsequent' continuous calls, but action records show five calls at steps 11-15 after the step-10 arrival endpoint. The actual call sequence governs the L2 timeline; no extra attempt is inferred."
+    ],
+    "revisions": [
+      {
+        "event_id": "E03",
+        "action": "revise",
+        "reason": "Make withdrawal followed by further backing away and the intervening Planner continuation explicit; preserve the food relations and avoid conflating the entire interval with a single failed pickup.",
+        "evidence_refs": [
+          "R0012",
+          "R0018",
+          "R0019",
+          "R0025",
+          "R0107",
+          "R0114",
+          "R0121",
+          "R0115",
+          "R0122",
+          "R0272",
+          "R0273"
+        ]
+      },
+      {
+        "event_id": "E11",
+        "action": "revise",
+        "reason": "Separate independent video and tool-step observations explicitly, and scope continuous-sounding contact/support claims to delivered observations without weakening the known unsuccessful placement endpoints.",
+        "evidence_refs": [
+          "R0063",
+          "R0069",
+          "R0074",
+          "R0170",
+          "R0177",
+          "R0184",
+          "R0178",
+          "R0185",
+          "R0179",
+          "R0186",
+          "R0176",
+          "R0183",
+          "R0190"
+        ]
+      },
+      {
+        "event_id": "E12",
+        "action": "revise",
+        "reason": "Retain the distinct near-static/pose-adjustment subepisode while limiting the absence-of-regression statement to sampled evidence and making the recorded continuation decision explicit.",
+        "evidence_refs": [
+          "R0074",
+          "R0078",
+          "R0086",
+          "R0088",
+          "R0184",
+          "R0191",
+          "R0192",
+          "R0193",
+          "R0195",
+          "R0196",
+          "R0197",
+          "R0285",
+          "R0286"
+        ]
+      },
+      {
+        "event_id": "E14",
+        "action": "revise",
+        "reason": "Include the preceding step-14 comparison explicitly in the final small-pose-change event; the final exterior-held endpoint and unsuccessful finish are unchanged.",
+        "evidence_refs": [
+          "R0198",
+          "R0205",
+          "R0204",
+          "R0211",
+          "R0207",
+          "R0208",
+          "R0265"
+        ]
+      }
+    ]
+  },
+  "L3": {
+    "case_key": "e0e40a3f60968350bf6c0a5caf05857fc955fa5772ee0d320629c072627ecd3a",
+    "stage": "L3",
+    "mode": "codex_subscription_pilot",
+    "premise_checks": [
+      {
+        "premise_id": "P01",
+        "statement": "The consequential failure is non-placement of a bowl still held outside the open fridge, after successful food loading and transport; it is not an established bowl drop or food spill.",
+        "event_ids": [
+          "E08",
+          "E09",
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14"
+        ],
+        "question_ids": [
+          "Q002",
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0168",
+          "R0165",
+          "R0057",
+          "R0058",
+          "R0059",
+          "R0060",
+          "R0171",
+          "R0172",
+          "R0175",
+          "R0176",
+          "R0183",
+          "R0190",
+          "R0197",
+          "R0204",
+          "R0206",
+          "R0207",
+          "R0208",
+          "R0210",
+          "R0211"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "The chicken-in-bowl wrist endpoint and both food predicates establish loading. Video shows the bowl leave the counter with the gripper; subsequent multi-view endpoints show the bowl held at the fridge exterior. Each step-10 through step-15 benchmark endpoint denies fridge placement, and final success is false. Final potato containment is feedback-supported because the images partly obscure it.",
+        "implication": "Investigate the transition from exterior holding to interior placement. Do not explain a drop, release, spill or loss of bowl possession that is not established. Continuous grip at every intervening instant is not proved, but that limitation does not negate observed transport or the final held exterior endpoint."
+      },
+      {
+        "premise_id": "P02",
+        "statement": "The exterior placement stall demonstrates physical collision or mechanical blocking of the bowl/gripper by the fridge.",
+        "event_ids": [
+          "E11",
+          "E12",
+          "E13",
+          "E14"
+        ],
+        "question_ids": [
+          "Q002",
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0066",
+          "R0074",
+          "R0078",
+          "R0086",
+          "R0176",
+          "R0183",
+          "R0190",
+          "R0197",
+          "R0211"
+        ],
+        "counterevidence_refs": [
+          "R0170",
+          "R0177",
+          "R0184",
+          "R0191",
+          "R0198",
+          "R0205",
+          "R0090",
+          "R0092",
+          "R0094",
+          "R0204"
+        ],
+        "judgment": "not_established",
+        "retained_observation": "The bowl stays near the opening without completing placement, but the arm/bowl do move. End-effector height decreases from about 1.124 at step 10 to 1.030 at step 12, then increases to about 1.102 at step 14 and 1.107 at step 15; wrist orientation also changes. Independent video neighbors show lowering, little intervening movement and later raising. The fridge is open, and multi-view images show its interior, but do not resolve a contact surface or a full feasible insertion corridor.",
+        "implication": "No collision event or rigid jam can be promoted to Observed. The observed motion counters complete immobility, not every possible intermittent obstruction or direction-specific constraint. A pose/clearance problem remains conditional; a free-space policy stall remains viable. Grasp_contact reports bowl contact, not bowl-fridge collision."
+      },
+      {
+        "premise_id": "P03",
+        "statement": "After observing arrival and then repeated non-placement, the Planner continued the unchanged full-task skill rather than issuing a recorded new localization, base waypoint or arm waypoint at the fridge.",
+        "event_ids": [
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14"
+        ],
+        "question_ids": [
+          "Q002"
+        ],
+        "evidence_refs": [
+          "R0251",
+          "R0283",
+          "R0252",
+          "R0253",
+          "R0284",
+          "R0254",
+          "R0255",
+          "R0285",
+          "R0256",
+          "R0257",
+          "R0286",
+          "R0258",
+          "R0259",
+          "R0287",
+          "R0260",
+          "R0261",
+          "R0288"
+        ],
+        "counterevidence_refs": [
+          "R0259",
+          "R0287"
+        ],
+        "judgment": "supported",
+        "retained_observation": "Step-10 returned images and feedback precede the decision to continue for shelf placement. After steps 11-13 the Planner explicitly describes continuing exterior holding, lack of entry and a placement stall. After step 14 it notices renewed lifting and continues again. The five post-arrival calls at steps 11-15 all use the same full-task prompt; each runs to its chunk cap and still returns without fridge placement. The observed late rise gives a concrete reason the Planner might perceive ongoing motion rather than complete stasis.",
+        "implication": "The unchanged continuation strategy is located at the Planner boundary; the detailed lowering/reorientation/raising occurs within the skill calls. Identical prompts do not establish identical low-level actions. It is not established that the Planner knew a collision existed, that the VLA ignored a known obstacle, or that a different Planner action would have succeeded. The late rise limits a claim that continuation occurred despite absolutely no motion. Offline video analysis must not be treated as information available at the historical decision boundary."
+      }
+    ],
+    "hypotheses": [
+      {
+        "premise_ids": [
+          "P01",
+          "P02",
+          "P03"
+        ],
+        "claim": {
+          "claim_id": "H01",
+          "statement": "A mismatch between the held bowl/gripper approach pose and a collision-free, reachable insertion path may have prevented shelf placement. Under that hypothesis, the observed lowering, reorientation and later raising were insufficient to reach a suitable insertion pose, while unchanged full-task continuations left the approach unresolved. This is a candidate explanation, not an observed collision or a demonstrated effect of the Planner's continuation choice.",
+          "status": "Unknown",
+          "evidence_refs": [
+            "R0176",
+            "R0183",
+            "R0190",
+            "R0197",
+            "R0204",
+            "R0211",
+            "R0170",
+            "R0184",
+            "R0191",
+            "R0198",
+            "R0172",
+            "R0186",
+            "R0193",
+            "R0207",
+            "R0252",
+            "R0254",
+            "R0256",
+            "R0258",
+            "R0260"
+          ],
+          "counterevidence_refs": [
+            "R0176",
+            "R0190",
+            "R0198",
+            "R0204",
+            "R0205",
+            "R0171",
+            "R0206"
+          ],
+          "alternatives": [
+            "The approach was physically feasible, but the skill generated small exterior motions rather than an insertion trajectory; no environmental contact is required for this explanation.",
+            "A joint/reach limitation or commanded-versus-achieved motion problem constrained insertion without a bowl-fridge collision. The available end-effector poses alone cannot establish either condition.",
+            "The bowl/gripper intermittently contacted a door edge, shelf lip or another fixture surface, rather than suffering a persistent pose mismatch. Neither the relevant contact nor its location is resolved.",
+            "Unsampled short approach/withdrawal episodes occurred, so the visible near-static interval is an incomplete picture of the skill's behavior. Endpoint non-placement remains supported even under this alternative.",
+            "The same skill might have completed placement with a different execution duration or internal state; termination at the recorded endpoint does not prove that manual restaging was necessary or sufficient."
+          ],
+          "uncertainty": "The geometric premise is not established: no metric bowl/fixture geometry, collision measurements or reachable-pose analysis is available. Visible open space and preserved bowl grasp do not prove a collision-free insertion route, but also provide no positive proof of blockage. Actual height/orientation changes rule out total immobility, not a constrained insertion direction. Control attribution stops at documented Planner continuations and skill-level returned trajectories; the VLA's intended subgoal, internal state and commanded actions are unavailable. Repeated ok=true/status=cap results signify execution to a limit, not either task completion or a diagnosed controller fault.",
+          "source_basis": "mixed"
+        },
+        "falsifier": "The pose/clearance hypothesis would be undermined by synchronized evidence showing a reachable collision-free insertion path from the actual held-bowl pose with ample margins, combined with commands that simply never attempt that path. It would also need revision if dense observations showed that the bowl had already been shelf-supported inside and the only remaining failure was release/separation or benchmark recognition. The present endpoint images argue against that latter account at the delivered states but cannot audit every intervening instant.",
+        "required_validation": "Validation would require the actual bowl/gripper and fridge geometry, calibrated relative pose, joint/reach constraints, synchronized commanded and achieved motion, and contact data during the exterior approach. These would distinguish blocked insertion from unattempted insertion and identify whether any proposed restaging addresses a real constraint. A controlled comparison from the same pre-placement state would be needed to attribute an improvement to a different approach or Planner decision. None of these measurements or tests is available or performed in this fixed historical run.",
+        "intervention_candidate": "Unvalidated conditional intervention only: after repeated non-placement, inspect current views for a feasible shelf approach and, only if reachability and collision clearance are established, use a deliberate base/arm restaging or different insertion pose while preserving the loaded bowl. Do not release merely because a skill reports ok=true; placement support must be established first. If geometry proves adequate and the issue is action generation, geometric restaging may not address the cause. No intervention or robot action is executed or claimed to improve success here.",
+        "online_input_requirements": "At the actual boundary, the Planner already received returned images, grasp/contact results and task-progress feedback and explicitly noticed the lack of entry. An intervention could therefore be triggered by repeated non-placement without hindsight video. However, selecting a safe new insertion pose would require current calibrated bowl/fixture localization and reach/clearance information not demonstrated by those images alone. Earlier shelf back-projection R0237 is not a current held-bowl collision model. Offline video timings, hidden state or a presumed collision cannot be substituted for missing online inputs."
+      }
+    ],
+    "causal_status": "Inconclusive",
+    "missing_evidence": [
+      "Q002 remains unknown: neither environmental collision, pose/reach limitation nor skill-internal action-generation stagnation can be selected from the fixed records. H01 is conditional, not a root-cause finding.",
+      "Q003 remains unknown: dense synchronized commanded/achieved trajectories and event-scale multi-view contact observations are unavailable; short approaches, reversals or transient support changes between samples cannot be resolved.",
+      "Q001 remains unknown: exact food contact/release instants are missing, but both food-loading endpoints are established. This is not pursued as another causal failure because the available record shows successful food loading.",
+      "Metric bowl/gripper-to-fridge clearance, fixture contact forces, joint-limit diagnostics and detailed VLA action/state records are absent. Tool grasp_contact is not a fridge-contact sensor.",
+      "R0002-R0003 do not synchronize video seconds to tool steps. No precise timing attribution to a particular skill call is made.",
+      "No controlled replay or alternative-action comparison is available. Earlier staging preceded successful chicken loading, but it does not validate restaging as a remedy for the distinct fridge-side failure.",
+      "All reasoning uses the already delivered fixed package. No new evidence request, external source, robot execution or validation test was performed."
+    ]
+  }
+}
+
+## Original stage L1 response
+L1 submitted successfully. No later stages were submitted.
+
+## Original stage L2 response
+L2 submitted successfully. No later stages were submitted.
+
+## Original stage L3 response
+L3 submitted successfully. No later stage was submitted.

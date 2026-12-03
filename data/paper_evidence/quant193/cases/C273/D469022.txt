@@ -1,0 +1,113 @@
+# C273 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move **middle plastic bottles to the plastics group and middle glass bottles to the glass group**—not simply to pick up bottles (R0001).
+
+The evidence contains tool-step states and images, historical Planner commentary, and sampled frames from a 129.2-second agent-view recording. **Video time and tool steps cannot be aligned exactly** (R0002–R0003). The diagnosis therefore cites them separately. Missing continuous wrist views, contact forces, and object trajectories limit conclusions about grasp mechanics and exact release times. Historical summaries are claims to evaluate, not independent verification.
+
+**Overall finding:** the robot approached bottles, lifted two objects identified by tool feedback as plastic bottles, and briefly sustained the second grasp. Neither became a verified placement. Bottles ended up on the floor, a manual arm restage produced only temporary recovery, and the final skill invocation moved the empty-handed robot away from the island. Neither sorting predicate ever became true.
+
+## Chronological process and important findings
+
+### 1. Inspection and localization: a plausible layout interpretation, not verified object assignments
+
+The initial images show a left-side blue/white bottle area, a middle cluster containing an amber narrow bottle, a dark-blue bottle, and a squat dark-green bottle, and tall green/amber bottles toward the right. Some objects overlap or are obscured (R0104–R0106; video R0004–R0007, 0–4.1 s).
+
+The Planner interpreted these as a left plastics group, right glass group, and mixed middle bottles (R0210). It sampled five sets of image pixels through `back_project_batch`; all returned valid coordinates (R0172–R0181). These establish successful geometric queries, **not independently verified material classes or source/destination identities**.
+
+The Planner also read a summary of an earlier, different-seed attempt reporting success after numerous manual commands and reset-based exploration (R0182–R0183). That record supplied no executable subgoal sequence and does not establish that the present strategy should succeed.
+
+At step 0, grading reported `on_table=true`, both sorting checks false, and overall success false (R0102–R0103). The Planner chose the full-task skill rather than explicit bottle-by-bottle commands (R0211, R0184).
+
+### 2. First skill invocation: approach and bottle disturbance, without a confirmed grasp
+
+At video approximately **5.45–14.95 s**, the arm lowers toward the left-side blue/white bottles. By **16.3 s**, a white bottle with blue markings is tipped sideways beside a darker blue bottle near the gripper (R0008–R0016).
+
+The step-1 images likewise show this disturbed arrangement (R0111–R0113). The skill returned:
+
+- no detected grasp or contact;
+- `peak_lift=0.002`;
+- `base_drift=0.305`;
+- `status="cap"` after 320 applied action steps (R0108).
+
+Thus there was useful approach motion, but no confirmed completed transfer. `all_far` changed to false while both sorting checks remained false (R0109–R0110). The Planner interpreted this as reaching the plastics group and continued the same skill (R0213). That interpretation does not establish sorting progress.
+
+### 3. Second invocation: plastic-bottle lift followed by loss
+
+In the video, a dark-blue bottle appears beneath the rising gripper around **17.65–19.05 s**, while the white/blue bottle remains lying on the countertop (R0017–R0018). A dark-blue bottle is subsequently visible below the counter among the stools, clearly by **27.2 s** and again around **34–35.35 s** (R0024, R0029–R0030). Occlusion prevents assigning an exact release instant.
+
+Step 2 records a detected grasp of **`bottle_plastic1`** and a reported **0.35 m peak lift**, but no contact or retained grasp at the endpoint; the gripper is nearly closed (R0115). At the same endpoint, `on_table` first changes to false, and both sorting checks remain false (R0116–R0117).
+
+Together, the images and telemetry support **a lift followed by loss rather than successful placement**. Linking the dark-blue visual object to `bottle_plastic1` is consistent with the sequence, but no supplied object-pose record proves that mapping directly.
+
+The Planner recognized the grasp/lift and `on_table=false`, then chose another full-task invocation for recovery (R0214).
+
+### 4. Two more skill invocations: movement without recovered manipulation
+
+Steps 3 and 4 returned no detected grasp or endpoint contact, with peak lifts only 0.003 and 0.009 m. Both again exhausted their action caps (R0122, R0129). The sorting and table predicates did not recover (R0123–R0131).
+
+The video shows an extended interval of small arm/base adjustments near the island, with the white/blue bottle still horizontal and the middle amber/dark-green cluster still present. No completed placement is visible in the sampled frames around **28.55–59.8 s** (R0025–R0048).
+
+After the first unproductive call, the Planner allowed another uninterrupted attempt; after the second, it changed tactics (R0215–R0216). This is a documented recovery decision, but the preceding repetition had not restored task progress.
+
+### 5. Manual restage: successful arm positioning, not task recovery
+
+The Planner re-localized a purported middle bottle using the navigation view. The tool returned a median point near **(1.878, −4.240, 1.042)** (R0192–R0193). It then commanded an open-gripper move to **(1.73, −4.34, 1.23)** (R0217, R0194).
+
+Step 5 confirms that the end effector reached within approximately **0.009 m** of that commanded point, with essentially unchanged base position (R0128, R0135–R0136). This was a genuine low-level positioning success. However:
+
+- no bottle transfer was established;
+- the command was offset from, rather than directly over, the sampled point;
+- the Planner’s description of a “clear approach” was not a collision-clearance measurement;
+- all task predicates remained unsuccessful (R0137–R0138, R0218).
+
+The video shows a corresponding broad phase of arm withdrawal, elevation, and renewed approach around **61.2–70.7 s**, without requiring an exact step/time match (R0049–R0056).
+
+### 6. Second plastic grasp: real local recovery, followed by transport without placement
+
+At approximately **72.05–77.5 s**, the gripper approaches and lifts the previously horizontal white/blue bottle (R0057–R0061).
+
+Step 6 gives the strongest grasp evidence in the run: **`bottle_plastic2`**, contact true, grasped true, held-apart true, and reported peak lift **0.302 m**. Its wrist image shows the white/blue bottle close to the gripper (R0143, R0147). This supports a successful pickup, though it does not prove that the manual restage caused that success.
+
+At step 7, the same object remains reported grasped with contact, and another wrist image supports continued retention (R0150, R0154). The base moves substantially between these endpoints (R0142, R0149). The video similarly shows travel along the island with the arm raised around **80.2–96.5 s** (R0063–R0075).
+
+The Planner continued the skill to obtain placement, describing the bottle as “securely held” (R0219–R0220). **Held at the sampled endpoints is supported; mechanically secure throughout the motion is not established.** Neither sorting check became true (R0144, R0151).
+
+### 7. Second loss and unsuccessful final recovery
+
+A white/blue bottle is visible on the floor near the stools by approximately **100.6 s**. Later frames show both white/blue and dark-blue bottles below the island (R0078, R0083–R0085, 107.4–110.1 s).
+
+At step 8, `bottle_plastic2` remains the detected object in the call summary, but current contact and grasp are false and the fingers are nearly closed. `all_far` returns to true; `on_table`, `plastic_ok`, and `glass_ok` remain false (R0157–R0159). The step-8 images also show a white/blue bottle on the floor (R0161). This establishes another failed retention/placement sequence. It does not establish frictional slipping as the specific mechanism.
+
+The Planner explicitly recognized the floor loss and authorized one further recovery invocation (R0221). Step 9 then reports **no detected grasp**, negligible lift, and **2.137 m base drift**, much larger than earlier calls (R0164). The video shows the island receding and mostly open floor occupying the view by **125.05–129.15 s** (R0096–R0099); the final step images agree (R0167–R0169).
+
+The Planner saved a failure summary and finished with `status="stuck"` (R0204–R0207, R0222). Final grading remained unsuccessful (R0165–R0166). No subsequent recovery or verification is supplied.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Object selection may have been wrong as well as manipulation unsuccessful
+
+The initial approach targets the **left plastics-group area**, which the Planner itself recognized, rather than visibly removing the middle cluster. The later pickup retrieves the white/blue bottle previously disturbed there. Meanwhile, the middle amber, dark-blue, and squat green objects remain visible across later images (R0213; R0113, R0120, R0140, R0155).
+
+This raises a **possible source/destination selection error or disturbance of an existing destination group**. However, the evidence lacks a complete object-to-task-role map. It cannot establish exactly which named plastic bottle was originally a middle target versus a group reference. A pure material-classification error is also not demonstrated: both named grasps were identified as plastic.
+
+### Loss during handling is supported; its mechanics are not
+
+Two lift-and-loss sequences, floor-visible bottles, and absent endpoint contact support failed retention or release outside a supported placement area. Possible mechanisms include poor grasp geometry, motion-induced slipping, unintended release, or collision. None can be singled out without continuous close-up views, force information, or object trajectories.
+
+The sustained contact at steps 6–7 is important counterevidence to “the robot never grasped anything.” Conversely, a detected grasp earlier within a call does not mean the object remained held at its end (R0115, R0157).
+
+### Repetition did not resolve the changed scene
+
+The Planner repeatedly chose the identical full-task prompt, including after off-table feedback and after grasp loss. All **eight** VLA invocations returned `ok=true` but also `status="cap"`, each applying 320 action steps. These are completed bounded executions, **not eight successful skills or placements** (R0108–R0164).
+
+The single manual restage interrupted this pattern and preceded a successful pickup, but not successful sorting. The final large base displacement is consistent with failed recovery; whether it arose from search behavior, erroneous navigation, or another policy behavior is unresolved.
+
+Raw records show `vla_desync=true` initially and after the manual move, but false at subsequent skill endpoints (R0171, R0195, R0197). Without its operational definition, this flag does not establish a causal synchronization fault.
+
+## Final synthesis
+
+The run failed through a sequence of **bottle disturbance, lift-and-loss, ineffective repeated recovery, temporary reacquisition, second loss, and eventual departure from the work area**. No glass transfer or successful plastic placement is demonstrated. The final grading agrees with the physical evidence, but is not the sole basis for the diagnosis.
+
+Narrowly supported avoidance lessons are to distinguish source bottles from destination-group bottles before manipulating them, and to verify retained grasp and supported placement rather than treating capped execution or transient contact as progress. The record does **not** justify a specific grip-force adjustment, collision fix, or guaranteed recovery maneuver.

@@ -1,0 +1,98 @@
+# C245 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to place **one lime and one steak in each of two tupperware containers**, producing two identical lunches (R0001).
+
+The evidence supports a sequence of unsuccessful approaches, a partial manual repositioning, successful acquisition and transport of one steak, and a persistent stall before placement. It includes tool-step states, returned camera images, Planner commentary, and sampled frames from a 138.45-second video. **Video seconds cannot be mapped exactly to tool steps**, and the first video frame is not guaranteed to be the reset state (R0002–R0003).
+
+Continuous depth, contact forces, continuous wrist/navigation video, and a precise scene graph are unavailable. Historical strategy notes and the Planner’s final audit are evidence of its reasoning—not independent confirmation. Offline-only fields are not assumed to have been known to the Planner.
+
+## Chronological process and findings
+
+### 1. Initial inspection established the food supply, but not the destinations
+
+At step 0, the images show an open refrigerator with two green lime-like objects on an upper shelf and two visually different meat objects below: a pale-edged red steak and a darker, irregular meat piece (R0104–R0106). The opening video view shows the same shelf arrangement, partly obscured by the robot (R0004, 0.0 s). Neither destination container is confidently identifiable in these views.
+
+The Planner inspected the scene, read task-specific notes, and sampled six groups of image pixels using back-projection (R0170–R0185). Although the tool returned valid coordinates, that establishes depth samples—not correct semantic identification of food or containers. The Planner explicitly acknowledged that some samples landed on shelving or the robot and chose to let the full-task skill retrieve food and reveal the destination counter (R0212–R0213).
+
+Thus, food identification was substantially better supported than container localization. The initial grading showed both containers invalid and overall success false, while `no_duplicates` and `gripper_far` were true (R0102–R0103).
+
+### 2. Two full-task skill executions approached the food without establishing a grasp
+
+At steps 1 and 2, the Planner issued the identical full-task prompt to `rldx_skill` (R0186, R0188). Each execution applied 320 action steps across 40 chunks and ended with `status: "cap"`. Both returned `ok: true`, but also:
+
+- `grasp_contact: false`;
+- `grasp_detected: false`;
+- `grasp_obj: null`;
+- an approximately 0.04 gripper position.
+
+Neither container became valid (R0108–R0110, R0115–R0117). These were completed, capped executions—not successful grasps or successful task completion.
+
+The returned close views emphasize the pale-edged red steak near the fingers, with the darker piece still nearby (R0112, R0119–R0120). In the video, the arm advances toward the lower shelf during approximately 0–4.35 s, followed by prolonged near-static positioning and small adjustments through about 27.7 s (R0004–R0023). This visually supports an approach stall, without establishing the exact correspondence to either call.
+
+After the first call, the Planner interpreted the motion as an unfinished approach and continued. After the second, it acknowledged the absence of contact or placement progress and changed tactics (R0215–R0216).
+
+### 3. Manual repositioning changed the approach but did not reach its commanded target
+
+The Planner sampled four wrist-image points at step 2. Their median position was approximately `[0.1759, -1.7361, 1.0896]` (R0190–R0191). It then requested a move to `[0.176, -1.736, 1.19]`, about 10 cm above that sampled surface (R0192).
+
+The move ended after 200 steps with `ok: false`, approximately **4.57 cm short** of the target. Nevertheless, the end effector did move: its height increased from about 1.087 m to 1.152 m, and its horizontal position changed (R0114, R0121–R0122). The Planner correctly described this as an improved overhead approach that stopped short, then returned control to the skill (R0217–R0218).
+
+Video frames around 29.15–45.15 s show further arm repositioning and pauses near the shelf (R0024–R0035). They do not establish exactly which frames belong to the manual move or prove a grasp during that interval.
+
+This was therefore **partial recovery of approach geometry**, not successful completion of the manual command.
+
+### 4. The next skill acquired `meat1` and began transport
+
+At step 4, the next full-task execution reported contact, detected grasp, and `grasped: true` for **`meat1`**, with a reported peak lift of 0.255 m. The base also moved substantially: reported displacement was 1.159 m (R0128–R0129).
+
+The returned wrist image shows the darker, irregular meat piece at the gripper (R0133). In the video, the pale red steak remains on the refrigerator shelf as the robot withdraws; a brown object is visible near the hand by approximately 53.9 s (R0036–R0041, 46.6–53.9 s). Together, these observations support acquisition of the darker piece, rather than removal of the pale steak emphasized in the earlier close views.
+
+This distinction matters: the Planner’s phrase “first steak” describes the first acquired steak, but does not reliably track which visible piece was originally targeted. The evidence does **not** establish a wrong-category grasp; the feedback identifies the held object as `meat1`.
+
+At step 5, another identical skill execution transported that same object farther along the counter. Reported base displacement was 2.845 m, and the base reached approximately `[4.751, -0.931, 0.701]` (R0135–R0136). Video views around 55.35–74.3 s show movement past countertop appliances and the stove, toward the knife-block area, with several changes of viewing direction (R0042–R0055).
+
+The grasp and transport were genuine intermediate progress. **Arrival at a tupperware was not demonstrated**: neither container became valid, and the destination containers were not confidently visible in the returned counter views (R0137–R0141).
+
+### 5. Four further skill calls preserved the grasp but did not produce placement
+
+Steps 6–9 comprise four more executions of the same full-task prompt. All again reached the 40-chunk/320-action-step cap. Each reported `meat1` still grasped, while reported base displacement was only 0.008, 0.038, 0.010, and 0.007 m, respectively (R0143, R0150, R0157, R0164).
+
+The wrist images continue to show the darker meat at the gripper, without demonstrated seating or release into a container (R0147, R0154, R0161, R0168). The video likewise shows prolonged near-stationary behavior beside the counter from approximately 75.75 s to the last supplied frame at 138.4 s, with modest arm and viewpoint changes rather than productive placement (R0056–R0099).
+
+The Planner recognized the pause but repeatedly treated maintained contact as a reason to continue. It later acknowledged three unsuccessful continuations and allowed one final attempt before declaring a stall (R0221–R0224). Its stated intention to “preserve the skill’s history” is not proof of the skill’s internal memory behavior.
+
+No lime acquisition is shown or reported. Both limes remain visible in the refrigerator during withdrawal and early transport views (R0041, R0043, R0046).
+
+### 6. The run ended as “stuck,” with the steak still held
+
+At step 9, both `tupper0_valid` and `tupper1_valid` remained false, and overall success remained false. `no_duplicates` and `gripper_far` remained true (R0165–R0166). These predicates do not prove that the containers were empty, nor does `gripper_far` mean the hand was empty.
+
+The Planner wrote an audit and called `finish` with status `stuck` (R0206–R0209). This was an explicit termination decision after persistent non-progress—not an independent later verification. The final grasp feedback and wrist image support the narrower physical conclusion that `meat1` remained held at the recorded endpoint (R0164, R0168).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Early approach failure
+
+**A local alignment problem is plausible.** Two capped calls failed to establish contact; the wrist-grounded repositioning changed the hand pose; the following call grasped meat (R0108, R0115, R0191–R0195).
+
+However, the manual move missed its target, and the subsequently carried object appears different from the pale steak emphasized earlier. Continued skill exploration or selection of the neighboring meat piece could also explain recovery. The record supports “grasp followed repositioning,” not the stronger claim that repositioning alone caused it.
+
+### Persistent post-grasp stall
+
+**Unresolved destination localization is a plausible contributor.** The Planner acknowledged unreliable initial surface sampling, and no later call explicitly localized either tupperware (R0213; R0194–R0204). Returned views show countertop appliances and open counter space, but no confidently identified destination pair.
+
+Competing explanations include a skill-level navigation or action-selection stall, uncertain placement geometry, or a physical reach/contact constraint. The evidence does not distinguish these mechanisms: there are no force traces or sufficiently complete geometry. Movement along the counter shows transport capability, but does not prove movement toward the correct destination.
+
+### Repetition prolonged the failure without resolving it
+
+The Planner did intervene after the early no-contact stall, but later repeated the same prompt despite four calls with little base movement and no validated lunch (R0216–R0218, R0221–R0224). Maintained grasp was useful for preserving the object; it was not evidence that placement was approaching completion.
+
+The tool layer continued to execute actions and return capped results. Nothing here establishes a tool crash. Likewise, `vla_desync` appears in offline records after initial inspection and the manual move, but is false in subsequent skill results; it does not establish persistent desynchronization as the cause (R0171, R0193, R0195–R0205).
+
+## Final synthesis
+
+This run **partially recovered from an initial grasping stall**, acquired the darker steak identified as `meat1`, and transported it along the kitchen counter. It then **failed to transition from carrying to container placement**, remaining near the same counter area through four additional capped skill executions. Neither lunch became valid, and no lime manipulation or completed release was demonstrated.
+
+The narrowly supported avoidance lesson is to distinguish **continued grasp stability from task progress**. After repeated capped calls without destination approach or placement, renewed destination identification and an explicit progress check would be more justified than treating contact alone as a reason for indefinite continuation. The evidence does not support prescribing a particular navigation route, release pose, or controller repair.

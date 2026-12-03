@@ -1,0 +1,97 @@
+# C083 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to retrieve the **carrot and cream cheese from the fridge, place both in the blender, and turn it on** (R0001).
+
+The evidence contains seven action-result steps: **six full-task VLA skill calls and one manual repositioning call**, plus initial inspection, depth queries, sampled video frames, and the Planner’s commentary. Video seconds and tool steps have **no established exact correspondence**; they are described separately below (R0002–R0003).
+
+Important limitations:
+- The agent-view camera is heavily occluded by the fridge frame and robot.
+- Continuous wrist/depth/contact-force evidence and object-state trajectories are unavailable.
+- Planner statements and its saved report are interpretations, not independent verification.
+- Negative grasp flags at call endpoints do not establish that no transient object interaction occurred.
+
+## Chronological process and findings
+
+### 1. Initial inspection: ingredients accessible visually, destination unlocalized
+
+At step 0, the fridge is already open. The overhead view shows an orange, elongated carrot and a pale rectangular item identified in the task context as cream cheese on the same shelf. A **separate round orange object is already present on the shelf below**; it must not be confused with a subsequently displaced carrot (R0104–R0106).
+
+The Planner queried two sets of navigation-view pixels. Both returned valid depth-derived coordinates, with median positions approximately `(0.585, −3.113, 1.448)` and `(0.435, −3.001, 1.445)` (R0158–R0161). These establish valid sampled surface locations, not independently verified object identities or grasp feasibility.
+
+The Planner judged both ingredients within reach, acknowledged that the blender was outside the current view, and delegated grasping and subsequent repositioning to the full-task skill (R0186–R0187). Initially, both task predicates and overall success were false (R0102–R0103). No fridge-opening operation is demonstrated in this record.
+
+### 2. First two skill calls: approach succeeds, acquisition stalls
+
+At steps 1 and 2, the Planner issued the identical complete task prompt (R0164, R0166). Each skill invocation applied 320 action steps across 40 chunks and ended at its cap with `ok: true`, but with no reported grasp contact, detected grasp, or held object (R0108, R0115).
+
+There was real approach progress during the first call: the end effector moved from approximately `(0.859, −3.098, 1.284)` to `(0.539, −3.077, 1.438)` (R0100, R0107). The wrist and overhead images show the carrot close to the open fingers, with the cream-cheese block still on the shelf (R0112–R0113). This supports the Planner’s decision to allow one continuation, but not successful acquisition (R0189).
+
+The second call ended in almost the same end-effector position and again showed the carrot beside the fingers rather than clearly secured (R0114, R0119–R0120). Both task predicates remained false (R0116).
+
+Separately, video samples show initial arm movement during roughly **0–4.5 s**, followed by a prolonged nearly stationary configuration inside the fridge, especially around **5.6–31.35 s** (R0004–R0032). This supports a sustained stall, although it cannot define individual call boundaries.
+
+### 3. Manual recovery: localized upward repositioning fails to reach its target
+
+After recognizing two no-contact endpoints, the Planner re-sampled the carrot region from the wrist view and requested an upward move with the gripper open (R0190–R0191). The depth query returned a median surface position near `(0.520, −3.078, 1.454)` (R0168–R0169).
+
+At step 3, `move_to` targeted `(0.550, −3.075, 1.554)`. It stopped after 200 steps with **`ok: false` and a remaining distance of 0.089 m**. The end effector reached approximately `(0.529, −3.037, 1.476)`, only about 3.8 cm higher than its previous endpoint (R0114, R0121–R0122).
+
+Thus, the attempted recovery produced a modest pose change, not the intended clearance. The carrot and cream cheese remained visible on the shelf afterward (R0126–R0127). The Planner correctly acknowledged that the requested height had not been reached, then restarted the full-task skill (R0192).
+
+The raw result marks `vla_desync: true` after this manual move, but the next skill result marks it false. That flag does not, by itself, establish a malfunction or explain the physical stall (R0171, R0173).
+
+### 4. Further attempts: persistent stall, then carrot-associated withdrawal without retained acquisition
+
+Step 4 again exhausted the skill budget without a reported grasp or predicate progress. Images still show the carrot close to the gripper and the cream cheese on the shelf (R0129–R0134). The Planner allowed another continuation (R0193).
+
+Step 5 differs substantially:
+- The end effector withdrew from the shelf region to approximately `(1.136, −2.981, 1.335)`.
+- Reported base drift rose to 0.099 m.
+- The gripper ended nearly closed, but grasp/contact indicators remained false.
+- The formerly occupied carrot location appeared empty; the cream cheese and the separate round orange object remained visible (R0135–R0141).
+
+**The video adds an important qualification to the endpoint-only “no grasp” account.** Around **68.3–70.55 s**, an elongated orange object consistent with the carrot is visible immediately beneath/alongside the fingers while the arm withdraws and lowers (R0065–R0067). Its changing position with the gripper supports temporary carriage or mechanical engagement. It does **not** prove a stable, sensor-recognized grasp.
+
+By **71.7 s**, that elongated object is no longer clearly visible at the gripper (R0068). Later frames expose the separate round orange object lower in the fridge (R0069–R0073), which was present from the beginning. They do not establish where the carrot went.
+
+The Planner’s step-5 observation—carrot no longer visible on its shelf, no detected held object—matches the endpoint evidence (R0194). However, the stronger retrospective claim that no grasp-like interaction ever occurred would overlook the video. There is no evidence that the carrot reached the blender.
+
+### 5. Final continuations: return to the shelf, no demonstrated recovery
+
+The Planner continued once to see whether the skill would transfer an ingredient or return to the fridge, then once more hoping for a cream-cheese grasp (R0194–R0195). These remained **identical full-task prompts**, not explicit cream-cheese-only commands (R0176, R0178).
+
+At steps 6 and 7, the arm returned to the shelf region with an open gripper. Both calls again reached the cap without reported grasp contact or a held object (R0142–R0150). The final views show the pale block still at the upper shelf edge, no clearly held ingredient, and the separate round orange object below (R0147–R0148, R0154–R0155).
+
+Video samples independently show re-approach around **76.15–81.75 s**, followed by another prolonged near-static configuration through **106.4 s** (R0072–R0099). No blender interaction is visible.
+
+At the final recorded step, `objs_inside_blender`, `turned_on`, and overall success were all false (R0151–R0152). The Planner saved its account and finished as `stuck`; the finish response merely acknowledged that status, rather than performing another physical verification (R0180–R0183, R0196).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Constrained approach is plausible, but the obstruction is unidentified
+
+Repeated similar endpoint poses, extended visual stalls, and the failed upward move support a **local access or control limitation** near the shelf. Possible explanations include fixture interference, unfavorable grasp geometry, kinematic limits, or a policy that repeatedly produces ineffective actions.
+
+The evidence cannot select among them: no force history, collision record, or detailed geometry is supplied. Moreover, the later withdrawal and re-approach show that the robot was not completely immobilized. The limitation may have been configuration-specific rather than a permanently blocked arm.
+
+### Endpoint telemetry understates the intermediate carrot interaction
+
+The carrot-like object moving with the withdrawing gripper is compatible with a brief grasp, pinching, dragging, or incidental support (R0065–R0067). A subsequent slip or release is plausible, but neither its mechanism nor its destination is observed.
+
+Conversely, all endpoint grasp flags are negative, the carrot is not clearly held in subsequent images, and task placement never registers true. These oppose any claim of sustained successful transport. The sound conclusion is **temporary engagement followed by unresolved loss of visible association**, not proven delivery, proven floor drop, or proven absence of all contact.
+
+### Repetition did not produce verified recovery
+
+The first continuation followed visible approach progress. The Planner then recognized stagnation and attempted a localized adjustment, rather than simply repeating from the outset (R0189–R0192).
+
+Later continuations nevertheless failed to restore measurable task progress. In particular, withdrawal and disappearance of the carrot were treated as grounds to continue despite uncertain possession (R0194). That decision prolonged an unresolved state, but the evidence does not establish that it caused the carrot’s disappearance or that a different action would have succeeded.
+
+## Final synthesis
+
+This episode failed primarily during **ingredient acquisition and retention**, before any demonstrated blender placement or activation. It contains useful initial localization and approach, a sustained shelf-side stall, an unsuccessful manual clearance attempt, temporary carrot-associated withdrawal, and a return to another stall.
+
+The six VLA calls completed their allotted execution budgets; they did **not** complete the task. Benchmark failure, Planner termination, and physical observations agree on the absence of demonstrated completion, while the video reveals more intermediate object interaction than the endpoint grasp flags alone suggest.
+
+Narrowly supported avoidance lessons are to avoid treating capped calls, gripper closure, or object disappearance as acquisition success; reassess possession after ambiguous withdrawal; and verify that a recovery move actually achieved its intended clearance before relying on it. The evidence does not justify a specific collision remedy or carrot-recovery trajectory.

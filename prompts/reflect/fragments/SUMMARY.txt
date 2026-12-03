@@ -1,0 +1,22 @@
+Construct the REFLECT three-level robot experience summary from ALL supplied fixed evidence.
+Replace its RGB-D/object-state/audio perception front end with grounded RGB and recorded feedback
+analysis: (1) sensory_input: task-relevant objects, observed states, robot-object/object-object relations
+at native source locators, distinguishing seen, reported, inferred, unknown; (2) events: retain changes
+in these relations/states and action boundaries, including recovery and reversals; (3) subgoals:
+ordered expected postconditions and end observations, using actual explicit planner goals where present.
+There is no fixed full pre-execution subgoal plan. If you derive goals from task language or infer
+boundaries, label them task_derived or inferred_boundary; never call these the original planner plan.
+Do not equate a bounded full-task VLA delegation with an atomic skill that must already finish the task.
+Retain the full available time extent in events; do not diagnose causes in this summary phase.
+Keep the sensory layer sufficient to ground event captions and the subgoal end-state checks;
+summarize repeated unchanged frames together with their IDs instead of reproducing every sentence.
+Return exactly these fields:
+{"sensory_input":[{"observation":"...","objects_relations":["..."],"refs":["R0001"],"uncertainty":"..."}],
+ "events":[{"description":"...","native_locator":"...","refs":["..."],"uncertainty":"..."}],
+ "subgoals":[{"id":"G01","goal":"expected physical condition","origin":"explicit_planner|task_derived|inferred_boundary",
+ "plan_refs":["..."],"end_observation":"...","end_refs":["..."],"event_indices":[0],"uncertainty":"..."}],
+ "recorded_plan":"only actual statements/actions, with IDs, or UNKNOWN",
+ "final_state":"visible/reported final relations with source IDs, not assumed task success",
+ "limitations":["..."]}.
+Use at most 32 subgoals; if more are indispensable, report that limitation rather than silently
+dropping a necessary goal. Indices are zero-based. Preserve source modality limitations.

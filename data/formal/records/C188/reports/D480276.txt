@@ -1,0 +1,102 @@
+# C188 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to remove the blender lid, put the tomato, chili pepper, and onion inside, replace the lid, and press the power button (R0001).
+
+The evidence comprises supplied video frames spanning **0–63.95 seconds**, tool-step states **0–4**, four calls to the same `rldx_arm` skill, and historical Planner commentary. Video time and tool-step/wall-clock time have **no established exact correspondence**; similar images do not establish call boundaries (R0002–R0003). Frame zero is not guaranteed to be the reset state.
+
+The low-resolution images support object movement and broad spatial relationships, but not exact contact forces or collision geometry. There is no continuous wrist view, continuous depth, or complete physical state. Planner explanations are evidence of its interpretation, not independent confirmation of physical mechanisms.
+
+## Chronological process and important findings
+
+### 1. Inspection and localization
+
+At tool step 0, the blender stands on the counter with its round gray lid apparently seated. A plate to its right holds a red tomato, a slender chili pepper, and a purple onion piece (R0104–R0106; also R0004, **0.0 s**). All three ingredient-in-blender flags and `blender_on` are false, as is overall success (R0102–R0103).
+
+The Planner inspected the environment and made four three-point back-projection queries. All queried points returned valid coordinates (R0135, R0137–R0144). It described these operations as localizing the lid and ingredients and concluded that all targets were reachable (R0159–R0160). However:
+
+- The numerical results do not themselves label which object each point belongs to.
+- The subsequent arm call contains only the complete task instruction, not those coordinates (R0145).
+
+Thus, successful coordinate lookup is established; accurate semantic localization and its use by the arm skill are not independently established.
+
+### 2. Successful ingredient acquisition, without first opening the lid
+
+In the video, the arm lowers toward the plate during approximately **0.65–5.4 s**. The gripper approaches the purple onion, with the grasp partly occluded (R0005–R0012). By approximately **6.05–7.4 s**, the onion is no longer visibly resting on the plate and the arm rises; the tomato and chili remain behind (R0013–R0015).
+
+This is supported by the first skill return at **tool step 1**, which reports:
+
+- `grasp_obj: "onion"`
+- `grasp_contact`, `grasp_detected`, and `grasped`: true
+- `peak_lift: 0.483`
+
+The step-1 images show the onion at the gripper near the blender lid, while the other ingredients remain on the plate (R0108, R0111–R0113).
+
+This was meaningful physical progress: the robot acquired and transported a required ingredient. Nevertheless, **no lid-removal operation is visible before that transport**. Selecting the onion before the other ingredients is not the central problem; approaching the blender with its opening still covered is the consequential departure from the requested sequence.
+
+### 3. Transport ends at the covered blender top
+
+Around **8.1–10.1 s**, the arm moves over the blender. By approximately **10.1 s**, the purple onion is visible immediately above or against the gray lid, which still appears seated on the jar (R0016–R0019). The exact first-contact instant cannot be determined from the supplied views.
+
+From roughly **10.75 s onward**, the robot maintains essentially this configuration, with small adjustments rather than a successful placement (R0020–R0029, **10.75–16.85 s**). The step-1 close views likewise show the onion adjacent to the lid rather than inside an exposed opening (R0112–R0113).
+
+The strongest supported finding is therefore **onion transport to a still-covered destination, followed by little effective movement**. “Pressed against the lid” is plausible and matches the Planner’s later description, but the images and grasp flags do not measure onion–lid force.
+
+### 4. Repeated continuation does not resolve the blockage
+
+After the first call, the Planner said it would continue the same skill to preserve motion history (R0162). After the second call, it explicitly recognized an onion held above a closed lid with no registered ingredient placement, yet continued again. After the third, it again recognized no advancement and requested another uninterrupted attempt (R0163–R0164).
+
+These were **four invocations of one arm skill with the identical full-task prompt**, not four distinct subgoal skills (R0145, R0147, R0149, R0151). The record contains no intervening manual manipulation, separate lid-opening command, or revised recovery prompt.
+
+Each call returned `ok: true`, but also:
+
+- `status: "cap"`
+- 40 chunks and 320 applied action steps
+- Onion grasp/contact reported true
+
+The later reported peak lifts were only **0.019, 0.018, and 0.010**, compared with 0.483 on the first call (R0108, R0115, R0122, R0129). Step-end end-effector positions also remain close to one another (R0107, R0114, R0121, R0128). These observations support persistent local motion rather than renewed transport.
+
+`held_apart` alternates between true and false, but the other grasp indicators remain true. Without a definition of that diagnostic, it cannot establish repeated dropping or regrasping.
+
+The video independently shows the onion/gripper remaining at the covered blender top through **63.95 s**, with no visible lid removal, ingredient release into the jar, or approach to the front power control (R0030–R0099, **17.5–63.95 s**). The later step images show the same broad relationship, including the tomato and chili still on the plate (R0118–R0120, R0125–R0127, R0132–R0134).
+
+### 5. Termination and grading
+
+At every recorded post-call step, all four task-progress flags remain false and overall success remains false (R0109–R0110, R0116–R0117, R0123–R0124, R0130–R0131).
+
+The Planner saved an audit and finished with status `stuck` (R0153–R0156). The file-write result confirms reporting completed, not manipulation success. Likewise, arm-tool `ok: true` indicates successful execution of the call, not completion of the requested task.
+
+There is no separate lid-state predicate in the supplied grading fields. The conclusion that the lid remained seated rests on images, supported—but not independently proved—by Planner commentary. No later recovery or independent verification is supplied.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Likely immediate obstacle: the unopened destination
+
+**If the onion was being driven toward the jar interior, the still-seated lid would obstruct that placement.** The observed onion–lid relationship, lack of visible lid removal, and persistent false placement flag all support this explanation (R0019–R0029; R0112–R0113; R0109).
+
+However, this does not establish why the skill failed to remove the lid. Possible explanations include failure to execute the prerequisite sequence, misperception of the covered opening, or a local control state that kept targeting the same region. No internal policy state or detailed action trace distinguishes these possibilities.
+
+### Persistence may reflect local control stagnation, not simply insufficient runtime
+
+Repeated small movements, similar endpoint poses, and three additional capped calls without predicate changes are consistent with a stalled control pattern (R0114–R0129). The cap limits each invocation, but continuation supplied substantial additional execution without observable recovery. This weakens—but does not logically eliminate—the explanation that the task only needed more time.
+
+A physical collision constraint could also produce the same pattern. Force and collision data are absent, so a specific jam, excessive force, or controller defect cannot be diagnosed.
+
+### Planner continuation prolonged the unresolved state
+
+The Planner recognized the closed-lid problem yet selected unchanged continuation (R0163–R0164). Its stated reasons were preserving history and following a contact-preserving continuation requirement. Those are historical claims; the supplied evidence does not verify that such a requirement was binding or beneficial.
+
+The record supports **failure of this recovery choice to produce progress**, not a claim that the Planner caused the initial manipulation error. Initial ingredient selection and movement occurred within the arm skill.
+
+### Other explanations have limited support
+
+The initial raw result includes `vla_desync: true`, whereas all four arm results report false (R0136, R0146, R0148, R0150, R0152). With no definition or demonstrated consequence, this flag cannot be assigned causal responsibility.
+
+Gross ingredient misidentification is less persuasive: the purple object’s movement, close-up appearance, and repeated onion-grasp reports agree. Incorrect lid/opening interpretation remains possible.
+
+## Final synthesis
+
+The robot **successfully picked up the onion and carried it to the blender, but did not first expose the jar opening**. It then remained near the seated lid with the onion still associated with the gripper. Three unchanged continuations failed to recover; the tomato and chili remained outside, and no ingredient placement or power-on was registered.
+
+The narrowly supported avoidance lesson is to **check the lid-opening prerequisite and observable task progress before treating persistent grasp contact as a reason for further unchanged continuation**. The evidence does not support prescribing a specific release, retreat, force adjustment, or alternative grasp trajectory.

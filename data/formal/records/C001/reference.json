@@ -1,0 +1,145 @@
+{
+  "case_id": "C001",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The initial lever-press attempts lowered the hand beside the electric kettle and continued making local adjustments without reported task success.",
+      "necessary_components": [
+        "The target was the electric kettle on the counter, with the instructed goal of pressing its lever downward.",
+        "The hand moved from a higher position to the kettle's lower, handle-side vicinity.",
+        "Continued attempts remained around that low-side position and did not achieve task success before restaging."
+      ],
+      "auxiliary_evidence": [
+        "Two rldx_arm calls used the unchanged task instruction and each returned status cap.",
+        "Initial depth queries were used to estimate the target location.",
+        "Returned end-effector heights were approximately 0.94–0.95 m."
+      ],
+      "importance": "Establishes the actual approach and initial stagnation, rather than treating issued press commands as completed lever presses.",
+      "evidence": [
+        "R0001: task instruction.",
+        "R0004–R0020: original video pixels show the hand lowering toward the kettle's handle side and making repeated adjustments.",
+        "R0025, R0030, R0035, R0040, R0045, R0050–R0051: sampled pixels show continued low-side positioning.",
+        "R0111–R0113 and R0118–R0120: step 1–2 camera views support the low-side endpoint relationship.",
+        "R0149 and R0151: original action results report capped execution and success false."
+      ],
+      "time_scope": "Tool steps 1–2, before the manual restage. Video shows the initial approach and low-side phase approximately 0–32.5 s; exact video-to-tool mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The requested downward lever press was necessarily executed merely because it appeared in the command."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "A manual upward restage interrupted the unsuccessful initial attempts, raising the hand beside the kettle before another approach.",
+      "necessary_components": [
+        "The restage occurred after the initial unsuccessful attempts and before the later retries.",
+        "The hand rose substantially from its low-side position to a higher clearance position.",
+        "The motion was essentially vertical: the hand remained beside the same kettle rather than being horizontally repositioned onto its control."
+      ],
+      "auxiliary_evidence": [
+        "A renewed localization query preceded the move.",
+        "The move_to result reports end-effector height increasing from approximately 0.955 to 1.220 m with nearly unchanged horizontal coordinates.",
+        "The returned motion result was successful; this was motion success, not task completion."
+      ],
+      "importance": "Distinguishes an intentional recovery intervention from uninterrupted repetition and identifies what the intervention actually changed.",
+      "evidence": [
+        "R0151 and R0155: before-and-after robot positions establish the predominantly vertical rise.",
+        "R0153: renewed localization return before restaging.",
+        "R0118–R0120 versus R0125–R0127: original camera views show the raised hand remaining beside the kettle.",
+        "Original video frames 650, 660 and 670: low position followed by upward withdrawal.",
+        "R0172–R0174: contemporaneous statements establish the intended clearance and fresh approach, not their eventual effectiveness."
+      ],
+      "time_scope": "Tool step 2 to step 3; localization at stream line 301 and move result at line 341. Visible rise approximately 32.5–33.5 s in video; exact clock alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The restage itself pressed the lever or completed the task.",
+        "The vertical lift established accurate alignment over the lever."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "MAIN",
+      "core_event": "After restaging, the robot changed action interface and retried, but returned to low-side adjustments; the execution ultimately ended as stuck without reported successful activation.",
+      "necessary_components": [
+        "The later retries followed the upward restage and changed from the arm-labelled interface to the skill-labelled interface, intended as a full-body retry.",
+        "The hand descended again beside the same kettle and continued local adjustments rather than achieving a visibly resolved lever operation.",
+        "The later calls again reached their execution caps without task success.",
+        "The final task feedback remained unsuccessful, and an explicit finish recorded the run as stuck."
+      ],
+      "auxiliary_evidence": [
+        "The later interface was rldx_skill, used for two calls with the unchanged task instruction.",
+        "Each later call returned 40 chunks and 320 applied steps.",
+        "Final task_progress was empty, which does not establish zero intermediate progress.",
+        "The kettle remained upright on the counter in the inspected late views.",
+        "The final environment return had robocasa_terminated false before the explicit finish."
+      ],
+      "importance": "Shows that the recovery did not resolve the stagnation and separates the actual terminal outcome from successful tool execution.",
+      "evidence": [
+        "R0157 and R0159: changed command interface, capped results and unsuccessful task feedback.",
+        "R0174: the robot described the intended retry as full-body.",
+        "Original video frames 680–700 and R0055–R0060: the hand descends again after the rise.",
+        "R0062, R0067, R0072–R0078, R0082, R0087, R0092 and R0098–R0099: sampled late pixels show continued positioning beside the kettle.",
+        "R0132–R0134 and R0139–R0141: later endpoint camera views.",
+        "R0162–R0163: explicit finish call and returned stuck status."
+      ],
+      "time_scope": "Tool steps 4–5, followed by finish at stream line 466. Video shows renewed descent and subsequent low-side behavior approximately 34–65.4 s; exact mapping to calls and finish is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Tool ok true means the kettle was successfully activated.",
+        "The explicit stuck finish was an environment-reported successful termination."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "BOUNDARY",
+      "core_event": "Whether the hand ever contacted or partially depressed the lever, and the precise physical reason activation failed, remain unresolved.",
+      "necessary_components": [
+        "The small control and relevant contact region are not sufficiently resolved throughout the inspected views.",
+        "Reported absence of grasp contact or grasp detection does not independently establish absence of all lever contact.",
+        "Unsuccessful task feedback establishes non-completion at the reported endpoints, not an exact mechanical failure mechanism."
+      ],
+      "auxiliary_evidence": [
+        "The action returns consistently report negative grasp-related fields.",
+        "No continuous contact-force or lever-joint trace is supplied."
+      ],
+      "importance": "Prevents the observed low-side behavior and unsuccessful outcome from being converted into an unsupported certainty about contact or causation.",
+      "evidence": [
+        "R0010–R0020, R0053–R0060 and the step 1–5 camera images: limited resolution and arm occlusion constrain lever inspection.",
+        "R0149, R0151, R0157 and R0159: grasp-related feedback and task outcomes, without a resolved lever-contact history.",
+        "TASK.json: missing contact force, continuous depth and precise 3D scene graph."
+      ],
+      "time_scope": "All attempted interactions, tool steps 1–5 and video 0–65.4 s; no exact contact-time mapping is available.",
+      "assessability": "UNRESOLVED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The robot certainly never touched the lever.",
+        "Insufficient force, incorrect localization or a synchronization fault is the established cause.",
+        "An empty task_progress field proves no physical progress occurred."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json read completely; supplied original record index inspected.",
+    "Raw records read through the evidence tool: R0143, R0147, R0149, R0151, R0153, R0155, R0157, R0159, R0162–R0163 and R0171–R0175.",
+    "Original state-image pixels: R0104–R0106, R0111–R0113, R0118–R0120, R0125–R0127, R0132–R0134 and R0139–R0141.",
+    "Original indexed video pixels: R0004–R0020, R0025, R0030, R0035, R0040, R0045, R0050–R0060, R0062, R0067, R0072–R0078, R0082, R0087, R0092 and R0098–R0099.",
+    "Additional original video frames: 640, 650, 660, 670, 680, 690, 700, 1240, 1260, 1280, 1300 and 1308."
+  ],
+  "limitations": [
+    "Video was inspected through sampled original frames, not every frame; frame zero is not designated as the reset state.",
+    "Video presentation time, tool steps and stream lines are separate clocks with unknown exact alignment.",
+    "Continuous wrist/navview video, force measurements and complete simulation states are unavailable.",
+    "Historical robot statements were used for intention, not accepted as independent physical verification.",
+    "Recorded vla_desync changes do not establish implementation semantics or a causal mechanism."
+  ],
+  "protocol_issues": [
+    "The supplied index embeds prior-execution memory content in R0145 despite the no-memory restriction. That content was excluded from factual support; no external memory file or other case was opened."
+  ]
+}

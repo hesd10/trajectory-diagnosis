@@ -1,0 +1,1218 @@
+{
+  "L1": {
+    "case_key": "8bb4bbb0f87a381b22773cdd4ac0de7de9c271da4ffa6fcbbe140960355f9196",
+    "stage": "L1",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "The requested task is to remove the blender lid, put the tomato, chili pepper, and onion inside, replace the lid, and press the power button to make salsa (R0001). The initial supplied images show a covered upright blender and the three ingredients on a plate to its right. The actual execution instead transfers the onion toward the covered blender top and stalls there. Ingredient containment, power state, and success are assessed separately using benchmark feedback, not inferred from pixels or tool ok flags. Video presentation seconds, tool steps, and stream lines remain distinct: R0002-R0003 provide no precise video-to-tool synchronization, and the first video frame is not designated a reset state.",
+    "objects": [
+      "Blender: upright dark jar on a gray rectangular motor base, left of the ingredient plate; front controls visible.",
+      "Lid: gray circular cover with a darker central knob, initially seated across the blender opening and still visibly covering it at the supplied endpoints.",
+      "Onion: purple-and-white layered piece initially on the right side of the pale plate; subsequently tracked at the gripper and blender lid.",
+      "Tomato: round red ingredient with a dark/green star-shaped top, initially toward the left/front of the plate; remains visible on the plate in later views.",
+      "Chili pepper: slender reddish-brown ingredient with a stem, initially toward the back/right of the plate; later still visible there.",
+      "Ingredient plate: pale blue/white shallow round plate on the countertop to the blender's right.",
+      "Robot gripper/arm: white articulated arm with dark joint and finger components, moving between the plate and blender top."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initial inspection finds the lid covering the upright blender and the onion, tomato, and chili pepper supported by the adjacent plate. Step 0 benchmark feedback reports all three containment predicates and blender_on false, with success false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0102",
+          "R0103",
+          "R0135"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Initial images establish the visible layout, not unseen jar contents or lid locking mechanics. Benchmark predicates are feedback rather than visual measurements.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          },
+          {
+            "domain": "stream_line",
+            "start": 54,
+            "end": 54
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "Before manipulation, the Planner requests four batches of pixel back-projections and receives valid world-coordinate results. Its text identifies these as localization of the lid and three ingredients, judges the targets reachable, and dispatches rldx_arm with the complete task instruction rather than a separate lid-opening command.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0159",
+          "R0160",
+          "R0145"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The returned coordinates are recorded localization results, not independent validation of object labels or reachability. No original complete subgoal plan or low-level action sequence is supplied.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 86,
+            "end": 159
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "In the early video sequence the arm lowers and reorients toward the purple onion on the plate. The gripper reaches the onion's vicinity and partly occludes it by 4.7-5.4 s. The blender lid stays in its seated position; the tomato and pepper remain on the plate.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0012"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Occlusion prevents timing the exact finger closure or first secure grasp. These video seconds are not assigned to a precise tool-call boundary.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 5.4
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "The arm reverses from its low plate approach into an upward movement, then moves left toward the blender. The onion leaves its plate location and is transported with the gripper to the blender-top region, where purple material becomes visible above the still-seated lid. Independently, the first returned action endpoint shows the onion at the lid and the other two ingredients on the plate; tool feedback identifies an onion grasp with grasp_contact/grasp_detected/grasped true and peak_lift 0.483. The first call returns ok true but status cap after 40 chunks/320 applied steps; all task-progress flags and success remain false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0011",
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0017",
+          "R0018",
+          "R0019",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0108",
+          "R0109",
+          "R0110"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The transfer off the plate and arrival at lid height are supported, although the onion is hidden during part of the lift. Exact grasp onset, trajectory, object rotation, and later sharing of support with the lid are unresolved. The reported peak_lift is a tool metric, not a visually measured distance. The video interval and step endpoint are independent observations, not an exact temporal join.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 4.7,
+            "end": 10.1
+          },
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 1
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "After the transfer, the supplied video samples show the arm remaining around the blender top with the onion visible near the lid and fingers. Small arm/onion pose changes occur, but the sequence does not show a return to the plate, a distinct renewed large approach, removal of the lid, or onion entry into the jar. The tomato and pepper remain at the plate where visible; the final video sample still shows the onion outside at the covered top.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0019",
+          "R0020",
+          "R0021",
+          "R0027",
+          "R0028",
+          "R0029",
+          "R0030",
+          "R0031",
+          "R0032",
+          "R0037",
+          "R0047",
+          "R0048",
+          "R0049",
+          "R0050",
+          "R0051",
+          "R0052",
+          "R0053",
+          "R0054",
+          "R0055",
+          "R0063",
+          "R0073",
+          "R0083",
+          "R0093",
+          "R0097",
+          "R0098",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This describes the supplied sampled sequence, not unobserved instants between frames. Arm occlusion and resolution limit contact/support judgments. Small changes in object appearance in a moving camera cannot alone establish object rotation. No exact assignment of this plateau to the individual continuation calls is available.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 10.1,
+            "end": 63.95
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "At the first continuation decision, the Planner says it will preserve motion history and repeats the identical full-task arm prompt. At step 2 the onion remains at the covered blender top, with the tomato and pepper still on the plate in the alternate view. The tool again reports an onion grasp/contact, ok true and status cap after 40 chunks/320 steps; peak_lift is 0.019 and held_apart is false. All benchmark progress flags and success remain false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0162",
+          "R0147",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0114"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The endpoint is supported, but held_apart false does not independently establish release or loss of the onion. The call's complete internal motion and contact history cannot be reconstructed from its summary. Planner rationale is historical text, not a governing instruction for this diagnosis.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 189,
+            "end": 194
+          },
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 2
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "The Planner next explicitly notes an onion/gripper contact above a closed lid and lack of registered ingredient placement, then issues the same full-task prompt again. Step 3 images retain the onion at the lid/gripper region and both other ingredients on the plate. Feedback again reports onion grasp/contact and a capped 40-chunk/320-step call, with peak_lift 0.018 and held_apart true. No benchmark progress or success is registered.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0163",
+          "R0149",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0122",
+          "R0123",
+          "R0124",
+          "R0121"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The change of held_apart from false to true is a feedback change, not proof of a new pickup or recovered physical placement. Images show a similar endpoint with modest pose variation, not a validated recovery.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 234,
+            "end": 239
+          },
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 3
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "Despite recognizing no task advancement, the Planner gives the full-task skill a fourth uninterrupted call. Step 4 still shows the onion outside the jar at the seated lid and gripper, while the tomato and pepper remain on the plate. The tool returns ok true, status cap, 40 chunks/320 steps, onion grasp/contact true, peak_lift 0.01, and held_apart false. All three containment predicates, blender_on, and success are false. The provided action record contains no intervening manual lid-opening, ingredient recovery, or separate button-press command.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0164",
+          "R0151",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0128",
+          "R0145",
+          "R0147",
+          "R0149"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Persistent endpoint gripper association is supported, but exclusive gripper support versus support shared with the lid remains Q001. There is no validated recovery or containment regression: containment was false at every returned checkpoint. Tool ok is not task completion.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 272,
+            "end": 278
+          },
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 4
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "After four calls the Planner records the run as stalled, writes an audit reporting no achieved task predicates, and invokes finish with status stuck. The write and finish tools acknowledge completion. This terminates reporting of an unsuccessful execution; it does not accomplish the physical salsa task.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0165",
+          "R0166",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0156",
+          "R0130",
+          "R0131"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The historical summary's phrase 'held against the closed lid' is an interpretation consistent with endpoint proximity/contact feedback, not an independent force or exclusive-support measurement. No physical state after step 4 is supplied.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 324,
+            "end": 360
+          },
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 4
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "Initial layout and localization: E01-E02",
+        "finding": "Compared the initial wide and close views: all three ingredients are on the plate and the lid covers the jar. Back-projections and Planner text establish localization activity, not physical movement. No lid-opening command precedes the first full-task skill.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0160",
+          "R0145"
+        ],
+        "remaining_gap": "Object naming for each back-projection batch is provided by context/Planner text rather than explicit labels in the coordinate results."
+      },
+      {
+        "scope": "Plate approach and acquisition: E03",
+        "finding": "Inspected the neighboring 0-5.4 s images. The gripper descends and changes orientation over the onion; late approach frames hide the local contact. No displacement of the lid is visible, and no separate failed pickup followed by a distinct retry is established.",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0012"
+        ],
+        "remaining_gap": "Exact closure and clearance from plate support fall in partial occlusion; no new temporal window or crop is available."
+      },
+      {
+        "scope": "Upward reversal, transport, and blender-top arrival: E04",
+        "finding": "Compared neighbors from the low approach through the upward/right-side withdrawal and leftward move toward the blender. The onion leaves the plate and later appears at the lid. Tool-step close views and onion-grasp feedback corroborate transport; this is genuine relocation relative to the stationary plate and blender, not just a moving-camera appearance change.",
+        "evidence_refs": [
+          "R0011",
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0017",
+          "R0018",
+          "R0019",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0108"
+        ],
+        "remaining_gap": "Part of the carried trajectory is hidden by the arm; exact contact with the lid and division of support are unresolved under Q001."
+      },
+      {
+        "scope": "Consequential turns within the video plateau: E05",
+        "finding": "Reviewed the delivered sequence through 63.95 s, including neighbors around 16-19 s, 29-34 s, and the final frames. These show modest changes in arm/onion presentation while retaining the blender-top relationship, not a distinguishable withdrawal to the plate and renewed transfer. No observed transient insertion, lid removal, or later loss of such an achievement needs a separate regression event.",
+        "evidence_refs": [
+          "R0027",
+          "R0028",
+          "R0029",
+          "R0030",
+          "R0031",
+          "R0032",
+          "R0047",
+          "R0048",
+          "R0049",
+          "R0050",
+          "R0051",
+          "R0052",
+          "R0053",
+          "R0054",
+          "R0055",
+          "R0097",
+          "R0098",
+          "R0099"
+        ],
+        "remaining_gap": "Roughly 0.65-0.70 s sample spacing cannot exclude brief intervening contact changes. Rereading these frames would not be temporal densification; no fixed-evidence supplement can resolve that gap."
+      },
+      {
+        "scope": "First continuation: E06",
+        "finding": "Compared step 1 and step 2 in all supplied views. Onion/lid proximity persists and the plate retains the other ingredients. Small changes in the close-view projection are not sufficient to assert an onion slip, release, or new pickup. Tool feedback and benchmark outcome are separated.",
+        "evidence_refs": [
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0108",
+          "R0115",
+          "R0116",
+          "R0162"
+        ],
+        "remaining_gap": "No exact mapping connects internal call motions to particular video frames; held_apart semantics do not provide a contact trajectory."
+      },
+      {
+        "scope": "Second continuation: E07",
+        "finding": "Compared step 2 and step 3 neighboring views. The hand/onion pose varies slightly but the onion remains outside at the covered top. The Planner had already described a closed lid and no containment before this call. Repetition is recorded; successful recovery is not.",
+        "evidence_refs": [
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0122",
+          "R0123",
+          "R0163"
+        ],
+        "remaining_gap": "Endpoint images cannot distinguish maintained support from momentary changes during the call."
+      },
+      {
+        "scope": "Fourth call and final physical checkpoint: E08",
+        "finding": "Compared step 3 and step 4 views. The onion remains at the lid, with the other ingredients on the plate and no removed lid visible. Final grasp feedback remains positive despite held_apart changing again. Final containment, power, and success feedback all remain false.",
+        "evidence_refs": [
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0164"
+        ],
+        "remaining_gap": "Support/contact detail is Q001; no evidence establishes a drop, slip, forceful collision, or button activation."
+      },
+      {
+        "scope": "Recovery, downstream task phases, and termination: E08-E09",
+        "finding": "The recorded response to nonprogress is three unchanged-prompt continuations, followed by stuck termination. No separate manual recovery or renewed localization is recorded after the initial localization. Lid replacement and blending are not reached as successful phases; the lid remains covering the jar rather than being demonstrably removed and replaced. Audit completion is distinct from task completion.",
+        "evidence_refs": [
+          "R0145",
+          "R0147",
+          "R0149",
+          "R0151",
+          "R0162",
+          "R0163",
+          "R0164",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0156",
+          "R0130",
+          "R0131"
+        ],
+        "remaining_gap": "The original full subgoal plan and VLA-internal decisions are unavailable. Historical references to a continuation rule do not establish the complete rule or its causal necessity."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "E01 establishes the task's starting relationships: a seated gray lid covers the upright blender, and the onion, tomato, and chili pepper sit on the adjacent plate. Benchmark feedback initially reports no ingredient inside, the blender off, and success false. In E02 the Planner localizes targets using four batches of back-projections and sends the entire task instruction to the arm skill; this is not a separate successful lid-opening operation.\n\nThe video provides the physical progression. E03 shows the gripper descending and reorienting over the onion, partly hiding the acquisition. E04 preserves the consequential reversal: the arm rises away from the plate and moves toward the blender top. The onion is removed from its plate location and transported with the gripper to the still-covered jar. The first returned tool-step views independently show the onion at the lid, while the tomato and pepper remain on the plate. Onion-grasp feedback and the large first-call peak_lift support this transfer, but do not settle the exact grasp onset or later load sharing with the lid. This is manipulation progress, not an achieved ingredient-containment predicate.\n\nE05 describes the remaining video evidence on its own time axis. The onion and hand stay around the blender top through the last supplied frame, with small pose variations but no visible lid removal, ingredient insertion, large withdrawal/return, or successful recovery. The stable plate and blender in the wide view distinguish the main relocation from camera motion; changing close-view projections alone are not treated as slips or rotations. Partial occlusion leaves the detailed contact/support sequence unresolved, without weakening the known off-plate and blender-top endpoints.\n\nE06-E08 describe three successive continuation decisions and their returned states, not invented video/call alignments. First the Planner repeats the full-task skill to preserve motion history. Before the next call it explicitly notes the closed lid and absent ingredient registration; before the fourth it recognizes continuing nonprogress. Each call still returns the onion at the covered top and the other ingredients on the plate. Each reports onion grasp/contact, ok true, and status cap after 40 chunks/320 steps. The later peak_lift values are small, and held_apart alternates, but these summaries do not establish releases, fresh pickups, or recovery. No intervening manual lid opening, renewed localization, or separately commanded button press is present in the supplied action record. Every returned benchmark checkpoint remains false for all ingredient predicates, blender_on, and success. There is no recorded successful containment followed by a regression.\n\nAt E09 the Planner writes the audit and finishes with status stuck. The final physical checkpoint remains an onion outside at the still-seated lid/gripper region, tomato and chili pepper on the plate, and no registered power activation. The historical phrase 'held against the closed lid' is retained as the Planner's account; exact lid contact force and exclusive gripper support are not asserted. The execution clearly fails to complete the requested salsa sequence, although the precise mechanism of the sustained top-of-lid stall is not determined at L1. No supplementary evidence was requested: all initial neighbors and multiple views were already available, and fixed access permits only rereads that would not fill the remaining gaps.",
+    "coverage_gaps": [
+      "Q001 remains unknown: at the blender-top plateau, the evidence cannot distinguish exclusive gripper support from support shared with the lid or brief changes in contact. This does not negate the observed onion transfer and final outside-the-jar location.",
+      "Exact onion acquisition, plate-clearance instant, contact onset at the lid, and any momentary release between samples are unresolved because of occlusion and fixed temporal sampling. No drop or slip is established.",
+      "R0002-R0003 explicitly lack precise video-to-tool synchronization. Video seconds, tool-step endpoints, and stream lines are reported independently, without dividing the 64-second video into assumed call durations.",
+      "Only discrete alternate-camera views are available; there are no continuous wrist/navview videos, contact forces, continuous depth, full simulator states, or high-resolution history.",
+      "Benchmark feedback is available only at returned checkpoints. Those flags establish no recorded containment/power achievement, not exhaustive proof about every unsampled instant.",
+      "The original complete subgoal plan, VLA-internal actions/reasoning, and full source of the historical continuation rule are unavailable. Planner text establishes its stated knowledge and choices, not a validated causal explanation.",
+      "No evidence extends the physical state beyond tool step 4. The later audit write and finish acknowledgement establish reporting termination only."
+    ]
+  },
+  "L2": {
+    "case_key": "8bb4bbb0f87a381b22773cdd4ac0de7de9c271da4ffa6fcbbe140960355f9196",
+    "stage": "L2",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "The task requires opening the blender, transferring the tomato, chili pepper, and onion inside, replacing the lid, and pressing the power button (R0001). The supplied observations show an onion transfer from the plate to the covered blender top, not completion of that sequence. Benchmark containment, power, and success feedback are distinguished from visual relationships and tool execution status. Video seconds, tool steps, and stream lines are separate time domains; R0002-R0003 provide no precise video-to-tool synchronization.",
+    "objects": [
+      "Blender: upright dark jar on a gray rectangular motor base, left of the ingredient plate; front controls visible.",
+      "Lid: gray circular cover with a darker central knob, initially seated across the blender opening and still visibly covering it at the supplied endpoints.",
+      "Onion: purple-and-white layered piece initially on the right side of the pale plate; subsequently tracked at the gripper and blender lid.",
+      "Tomato: round red ingredient with a dark/green star-shaped top, initially toward the left/front of the plate; remains visible on the plate in later views.",
+      "Chili pepper: slender reddish-brown ingredient with a stem, initially toward the back/right of the plate; later still visible there.",
+      "Ingredient plate: pale blue/white shallow round plate on the countertop to the blender's right.",
+      "Robot gripper/arm: white articulated arm with dark joint and finger components, moving between the plate and blender top."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initial inspection finds the lid covering the upright blender and the onion, tomato, and chili pepper supported by the adjacent plate. Step 0 benchmark feedback reports all three containment predicates and blender_on false, with success false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0102",
+          "R0103",
+          "R0135"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Initial images establish the visible layout, not unseen jar contents or lid locking mechanics. Benchmark predicates are feedback rather than visual measurements.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          },
+          {
+            "domain": "stream_line",
+            "start": 54,
+            "end": 54
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "Before manipulation, the Planner requests four batches of pixel back-projections and receives valid world-coordinate results. Its text identifies these as localization of the lid and three ingredients, judges the targets reachable, and dispatches rldx_arm with the complete task instruction rather than a separate lid-opening command.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0159",
+          "R0160",
+          "R0145"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The returned coordinates are recorded localization results, not independent validation of object labels or reachability. No original complete subgoal plan or low-level action sequence is supplied.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 86,
+            "end": 159
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "In the early video sequence the arm lowers and reorients toward the purple onion on the plate. The gripper reaches the onion's vicinity and partly occludes it by 4.7-5.4 s. The blender lid stays in its seated position; the tomato and pepper remain on the plate.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0012"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Occlusion prevents timing the exact finger closure or first secure grasp. These video seconds are not assigned to a precise tool-call boundary.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 5.4
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "The arm reverses from its low plate approach into an upward movement, then moves left toward the blender. The onion leaves its plate location and is transported with the gripper to the blender-top region, where purple material becomes visible above the still-seated lid. Independently, the first returned action endpoint shows the onion at the lid and the other two ingredients on the plate; tool feedback identifies an onion grasp with grasp_contact/grasp_detected/grasped true and peak_lift 0.483. The first call returns ok true but status cap after 40 chunks/320 applied steps; all task-progress flags and success remain false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0011",
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0017",
+          "R0018",
+          "R0019",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0108",
+          "R0109",
+          "R0110"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The transfer off the plate and arrival at lid height are supported, although the onion is hidden during part of the lift. Exact grasp onset, trajectory, object rotation, and later sharing of support with the lid are unresolved. The reported peak_lift is a tool metric, not a visually measured distance. The video interval and step endpoint are independent observations, not an exact temporal join.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 4.7,
+            "end": 10.1
+          },
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 1
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "After the transfer, the supplied video samples show the arm remaining around the blender top with the onion visible near the lid and fingers. Small arm/onion pose changes occur, but the sequence does not show a return to the plate, a distinct renewed large approach, removal of the lid, or onion entry into the jar. The tomato and pepper remain at the plate where visible; the final video sample still shows the onion outside at the covered top.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0019",
+          "R0020",
+          "R0021",
+          "R0027",
+          "R0028",
+          "R0029",
+          "R0030",
+          "R0031",
+          "R0032",
+          "R0037",
+          "R0047",
+          "R0048",
+          "R0049",
+          "R0050",
+          "R0051",
+          "R0052",
+          "R0053",
+          "R0054",
+          "R0055",
+          "R0063",
+          "R0073",
+          "R0083",
+          "R0093",
+          "R0097",
+          "R0098",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This describes the supplied sampled sequence, not unobserved instants between frames. Arm occlusion and resolution limit contact/support judgments. Small changes in object appearance in a moving camera cannot alone establish object rotation. No exact assignment of this plateau to the individual continuation calls is available.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 10.1,
+            "end": 63.95
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "At the first continuation decision, the Planner says it will preserve motion history and repeats the identical full-task arm prompt. At step 2 the onion remains at the covered blender top, with the tomato and pepper still on the plate in the alternate view. The tool again reports an onion grasp/contact, ok true and status cap after 40 chunks/320 steps; peak_lift is 0.019 and held_apart is false. All benchmark progress flags and success remain false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0162",
+          "R0147",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0114"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The endpoint is supported, but held_apart false does not independently establish release or loss of the onion. The call's complete internal motion and contact history cannot be reconstructed from its summary. Planner rationale is historical text, not a governing instruction for this diagnosis.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 189,
+            "end": 194
+          },
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 2
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "The Planner next explicitly notes an onion/gripper contact above a closed lid and lack of registered ingredient placement, then issues the same full-task prompt again. Step 3 images retain the onion at the lid/gripper region and both other ingredients on the plate. Feedback again reports onion grasp/contact and a capped 40-chunk/320-step call, with peak_lift 0.018 and held_apart true. No benchmark progress or success is registered.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0163",
+          "R0149",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0122",
+          "R0123",
+          "R0124",
+          "R0121"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The change of held_apart from false to true is a feedback change, not proof of a new pickup or recovered physical placement. Images show a similar endpoint with modest pose variation, not a validated recovery.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 234,
+            "end": 239
+          },
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 3
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "Despite recognizing no task advancement, the Planner gives the full-task skill a fourth uninterrupted call. Step 4 still shows the onion outside the jar at the seated lid and gripper, while the tomato and pepper remain on the plate. The tool returns ok true, status cap, 40 chunks/320 steps, onion grasp/contact true, peak_lift 0.01, and held_apart false. All three containment predicates, blender_on, and success are false. The provided action record contains no intervening manual lid-opening, ingredient recovery, or separate button-press command.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0164",
+          "R0151",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0128",
+          "R0145",
+          "R0147",
+          "R0149"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Persistent endpoint gripper association is supported, but exclusive gripper support versus support shared with the lid remains Q001. There is no validated recovery or containment regression: containment was false at every returned checkpoint. Tool ok is not task completion.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 272,
+            "end": 278
+          },
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 4
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "After four calls the Planner records the run as stalled, writes an audit reporting no achieved task predicates, and invokes finish with status stuck. The write and finish tools acknowledge completion. This terminates reporting of an unsuccessful execution; it does not accomplish the physical salsa task.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0165",
+          "R0166",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0156",
+          "R0130",
+          "R0131"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The historical summary's phrase 'held against the closed lid' is an interpretation consistent with endpoint proximity/contact feedback, not an independent force or exclusive-support measurement. No physical state after step 4 is supplied.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 324,
+            "end": 360
+          },
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 4
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "E01-E02: task grounding, initial support, and localization",
+        "finding": "Initial wide and alternate views agree on a covered blender and three plate-supported ingredients. The localization requests precede the full-task arm call. Coordinates do not establish a physical lid-opening action or validate the Planner's reachability judgment.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0159",
+          "R0160",
+          "R0145"
+        ],
+        "remaining_gap": "Individual back-projection results lack explicit object labels; the complete original plan is unavailable."
+      },
+      {
+        "scope": "E03: approach and acquisition region",
+        "finding": "Neighboring video images show downward approach and wrist/gripper reorientation over the onion, followed by occlusion. The lid stays seated and the other ingredients stay on the plate. No distinct failed pickup and renewed approach is established in this phase.",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0012"
+        ],
+        "remaining_gap": "Exact closure and first secure contact cannot be resolved from the available views."
+      },
+      {
+        "scope": "E04: upward reversal, departure from the plate, and arrival at the blender",
+        "finding": "The low plate approach is followed by upward departure and a move toward the blender. The onion's relocation is supported by its disappearance from the plate, appearance at the gripper/lid region, the step-1 alternate views, and onion-grasp feedback. The transition is retained as a successful transfer off the plate, not a successful insertion.",
+        "evidence_refs": [
+          "R0011",
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0017",
+          "R0018",
+          "R0019",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0108",
+          "R0109"
+        ],
+        "remaining_gap": "The arm hides part of the trajectory. Exact clearance timing and support at the lid remain unresolved; Q001 concerns the latter, not whether relocation occurred."
+      },
+      {
+        "scope": "E05: local motion within the extended blender-top phase",
+        "finding": "Review of the supplied neighbors, including 16-19 s, 29-34 s, and the ending sequence, finds small changes while preserving the onion/gripper/blender-top relationship. No supported major withdrawal, renewed plate approach, intermediate insertion, or lid-removal episode is lost by describing this as a sustained top-of-blender phase. Wide-view counter and appliance landmarks distinguish gross arm motion from camera-relative appearance changes.",
+        "evidence_refs": [
+          "R0027",
+          "R0028",
+          "R0029",
+          "R0030",
+          "R0031",
+          "R0032",
+          "R0047",
+          "R0048",
+          "R0049",
+          "R0050",
+          "R0051",
+          "R0052",
+          "R0053",
+          "R0054",
+          "R0055",
+          "R0097",
+          "R0098",
+          "R0099"
+        ],
+        "remaining_gap": "The supplied sample spacing and occlusion do not establish uninterrupted contact or rule out brief unsampled micro-motions. No additional frames or views are available."
+      },
+      {
+        "scope": "E06: first continuation, step 1 to step 2",
+        "finding": "Before continuation, step 1 shows the onion at the lid and no containment; afterward, step 2 preserves these relationships. The Planner's stated reason is preserving motion history. Small endpoint shifts and held_apart changing to false do not demonstrate a release or recovered placement.",
+        "evidence_refs": [
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0109",
+          "R0162",
+          "R0147",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0115",
+          "R0116"
+        ],
+        "remaining_gap": "There is no synchronized internal action/contact sequence for this call."
+      },
+      {
+        "scope": "E07: second continuation, step 2 to step 3",
+        "finding": "The Planner explicitly recognizes the closed lid and absent containment before this call. Step 3 still shows the onion outside near the lid and the other ingredients on the plate. Positive grasp feedback and held_apart true do not establish a fresh acquisition or successful recovery.",
+        "evidence_refs": [
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0116",
+          "R0163",
+          "R0149",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0122",
+          "R0123"
+        ],
+        "remaining_gap": "Support between endpoints remains unresolved; no validated transient task achievement is available."
+      },
+      {
+        "scope": "E08: third continuation, step 3 to step 4",
+        "finding": "The Planner again recognizes nonprogress, repeats the instruction, and returns to a materially unchanged task relationship: onion outside at the covered top, tomato and pepper on the plate. All final benchmark flags remain false. No intervening recovery command or renewed localization appears in the recorded command sequence.",
+        "evidence_refs": [
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0123",
+          "R0164",
+          "R0151",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0129",
+          "R0130",
+          "R0131"
+        ],
+        "remaining_gap": "Q001 remains unresolved. The evidence does not establish an onion drop, forceful collision, or exclusive gripper support throughout the call."
+      },
+      {
+        "scope": "E09 and downstream omissions: task ending, recovery, lid replacement, and power",
+        "finding": "The audit and finish acknowledgement record stuck termination after four calls. No observed lid removal/replacement cycle or completed power-on phase is omitted from the timeline. Repeated continuation is the recorded response to the stall; no successful recovery or achieved-containment regression is supported. Tool and audit completion are not physical task completion.",
+        "evidence_refs": [
+          "R0145",
+          "R0147",
+          "R0149",
+          "R0151",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0156",
+          "R0130",
+          "R0131"
+        ],
+        "remaining_gap": "No post-step-4 physical observation or complete VLA-internal action history is available."
+      },
+      {
+        "scope": "L1-to-L2 integration and fixed-evidence review",
+        "finding": "All nine L1 event IDs and their qualifications are retained unchanged. The supported onion transfer, persistent covered-top endpoints, three separate continuation decisions, lack of registered progress, and stuck termination survive integration. No supplemental evidence request was made, and no new returned evidence IDs or query observations are claimed.",
+        "evidence_refs": [
+          "R0002",
+          "R0003",
+          "R0108",
+          "R0115",
+          "R0122",
+          "R0129",
+          "R0156"
+        ],
+        "remaining_gap": "Q001 remains unknown. Rereading the same delivered images would not supply missing contact measurements or temporal density."
+      }
+    ],
+    "query_updates": [],
+    "revisions": [],
+    "process_report": "Integrated process account\n\nE01 — Starting relationships. The initial step-0 views show the gray lid seated across the blender opening. The purple onion, round red tomato, and slender pepper are supported by the plate to the blender's right (R0104-R0106). All ingredient-containment predicates, blender_on, and success are false in the benchmark feedback (R0102-R0103). These are distinct observations: the pixels establish visible support and location, while the benchmark establishes recorded task state.\n\nE02 — Localization and control handoff. The Planner obtains four batches of valid back-projected coordinates, describing them as localization of the lid and ingredients. It judges the targets reachable and sends the whole task instruction to rldx_arm (R0137-R0145, R0159-R0160). The record does not contain a separate prior lid-opening command. This establishes the control handoff and stated intent, not the VLA's internal subgoal selection or independent correctness of the localization.\n\nE03-E04 — Plate approach, direction reversal, and onion transfer. On the video axis, the arm lowers and changes gripper orientation over the plate during 0-5.4 s. The onion becomes partly hidden near the fingers. The next consequential movement is upward departure from that low approach, followed by movement left toward the blender during approximately 4.7-10.1 s (R0011-R0019). The onion leaves its plate location and appears at the covered blender top with the gripper. At tool step 1, independently of a precise video alignment, the wide and alternate views show that same changed relationship: onion at the lid/gripper region, tomato and pepper still on the plate (R0111-R0113). The tool reports an onion grasp/contact and peak_lift 0.483 (R0108). This supports real transfer off the plate rather than mere approach or camera-induced displacement. It does not establish the exact closure instant, onion orientation throughout transport, or exclusive gripper support after arrival. The lid has not been visibly removed, and benchmark containment remains false (R0109-R0110). Thus the transfer achieves a local manipulation result but not the required insertion.\n\nE05 — Physical plateau on the independent video axis. From 10.1 to 63.95 s, the supplied samples retain the onion around the fingers at the covered top. Neighboring images show modest pose adjustments, not a distinct large withdrawal, return to the plate, renewed acquisition, or removal of the lid. The final video frame still shows the onion outside the jar (R0099). Where the plate is visible, the tomato and pepper remain there. This is a sampled persistence observation, not a claim of measured uninterrupted contact. The sequence contains no supported transient insertion followed by loss that would require a separate regression event. Its exact subdivisions across the calls below cannot be determined from R0002-R0003.\n\nE06 — First continuation. After the first returned endpoint, the Planner states that it will continue to preserve motion history (R0162) and repeats the identical full-task prompt (R0147). The before/after relationship stays materially the same: onion outside at the covered top, other ingredients on the plate. Step-2 feedback again reports onion grasp/contact and no benchmark progress (R0115-R0120). The reported peak_lift is now 0.019 and held_apart false. Neither value establishes a drop, release, or recovered placement.\n\nE07 — Second continuation. Before the third call, the Planner explicitly describes contact above the closed lid and no registered ingredient inside (R0163). It nevertheless repeats the same instruction (R0149). Step 3 again ends with the onion in the lid/gripper region and tomato and pepper on the plate; all progress and success feedback remain false (R0122-R0127). The held_apart change back to true and peak_lift 0.018 are tool-summary changes, not evidence of a fresh pickup or a successful recovery. This continuation is retained separately because it follows an explicit recognition of the closed-lid/no-containment condition.\n\nE08 — Third continuation and final physical checkpoint. Before the fourth call, the Planner acknowledges that the skill is holding the onion against the lid without advancing the task and chooses another uninterrupted attempt (R0164-R0151). The endpoint remains onion outside at the seated lid and fingers, with tomato and pepper on the plate (R0132-R0134). Tool feedback still reports an onion grasp/contact, now peak_lift 0.01 and held_apart false (R0129). The final benchmark records all ingredient predicates false, blender_on false, and success false (R0130-R0131). Across all four calls, ok true coexists with status cap after 40 chunks/320 applied steps: execution of the bounded tool call is not completion of the requested task. The supplied command record contains no intervening manual recovery, renewed localization, separate lid-opening action, or separate button-press command. This does not reveal every VLA-internal movement.\n\nE09 — Termination. The Planner writes an audit and invokes finish with status stuck; both reporting operations are acknowledged (R0153-R0156). Its description of the onion as held against the closed lid agrees with visible proximity and grasp/contact feedback but is not an independent measurement of forces or load-bearing support. No physical state after step 4 is available. The run ends without registered ingredient insertion or power activation, and without a demonstrated remove-and-replace lid cycle.\n\nIntegration outcome. E01-E09 are retained unchanged from L1; no event is added, revised, or retracted. The known transfer and endpoints are not demoted because the exact support mechanism is uncertain. Q001 remains unknown specifically about support/contact at the lid. No causal explanation for the persistent stall is established at L2, and the Planner's historical continuation rationale is evidence of its stated choice rather than an instruction for this diagnosis. All supplied meaningful phases and neighboring views have been reviewed within the fixed evidence capability; no extra records, images, or synchronization are assumed.",
+    "coverage_gaps": [
+      "Q001: the endpoint onion/gripper/lid configuration and positive contact feedback do not determine exclusive gripper support, shared lid support, or brief contact changes. The observed transfer off the plate and final outside-the-jar position remain supported.",
+      "Acquisition and arrival are partly occluded. Exact finger closure, clearance from the plate, first lid contact, object rotation, and any brief release cannot be timed from the delivered samples.",
+      "No precise conversion connects video seconds to tool calls or stream lines. Call elapsed times and superficial frame similarity are not used as synchronization.",
+      "The approximately 0.65-0.70-second delivered video sampling and discrete alternate views cannot exclude short unsampled motions. Fixed access supplies no additional temporal windows, crops, views, or states.",
+      "All returned benchmark checkpoints report no containment/power success. They are not continuous measurements of every intermediate state, and there is no supplied lid-state benchmark predicate.",
+      "Contact forces, continuous depth, complete simulator states, high-resolution history, and continuous alternate-camera videos are unavailable.",
+      "The original complete subgoal plan and VLA-internal decisions are unavailable. Historical statements invoking motion-history preservation or a continuation rule establish the Planner's stated rationale, not its necessity or a proven cause of failure.",
+      "No physical evidence follows tool step 4; later records establish audit and stuck termination only."
+    ]
+  },
+  "L3": {
+    "case_key": "8bb4bbb0f87a381b22773cdd4ac0de7de9c271da4ffa6fcbbe140960355f9196",
+    "stage": "L3",
+    "mode": "codex_subscription_pilot",
+    "premise_checks": [
+      {
+        "premise_id": "P01",
+        "statement": "The onion was transported off the plate with the gripper to the blender top. Continuous exclusive gripper support and sustained forceful pushing against the lid are separate propositions, not established by that transfer.",
+        "event_ids": [
+          "E03",
+          "E04",
+          "E05",
+          "E06",
+          "E07",
+          "E08"
+        ],
+        "question_ids": [
+          "Q001",
+          "Q002"
+        ],
+        "evidence_refs": [
+          "R0105",
+          "R0011",
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0017",
+          "R0018",
+          "R0019",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0108",
+          "R0119",
+          "R0126",
+          "R0133",
+          "R0129"
+        ],
+        "counterevidence_refs": [
+          "R0115",
+          "R0122",
+          "R0129"
+        ],
+        "judgment": "limited",
+        "retained_observation": "The purple onion starts on the plate, leaves that location during the arm's upward departure and movement toward the blender, and appears outside at the lid/gripper region. Step-1 feedback reports an onion grasp and peak_lift 0.483. Steps 1-4 report onion grasp/contact. These observations support transport and endpoint gripper association; they do not measure exclusive support or onion-lid force.",
+        "implication": "Investigate a placement stall at a covered opening without assuming a drop, a slip, a load-bearing collision, or uninterrupted exclusive gripper possession. The later held_apart values alternate false/true/false while grasp/contact stays true; these are limits on a simplistic continuous-hold interpretation, not evidence that the onion returned to the plate or fell. Q001 remains unknown."
+      },
+      {
+        "premise_id": "P02",
+        "statement": "The blender opening remains covered in the supplied relevant images, the transferred onion remains outside at the top, and no ingredient-containment or power achievement is registered at any returned action checkpoint.",
+        "event_ids": [
+          "E01",
+          "E04",
+          "E05",
+          "E06",
+          "E07",
+          "E08",
+          "E09"
+        ],
+        "question_ids": [
+          "Q002"
+        ],
+        "evidence_refs": [
+          "R0106",
+          "R0016",
+          "R0019",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0099",
+          "R0109",
+          "R0116",
+          "R0123",
+          "R0130",
+          "R0131"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "The task prerequisite of a visibly open blender is not achieved in the supplied observations. All returned ingredient and power flags remain false, including the final checkpoint. The tomato and pepper remain on the plate in the alternate views. The arm nevertheless makes the initial onion transfer and later small pose adjustments, so the entire execution is not physically motionless.",
+        "implication": "A lid-opening/placement mismatch is a supported process condition, but lid obstruction as the physical cause still requires proof of contact and attempted insertion. Sampled persistence and false checkpoint flags do not rule out every brief unobserved intermediate state. There is no supported successful insertion followed by regression."
+      },
+      {
+        "premise_id": "P03",
+        "statement": "The Planner repeats the full-task arm instruction three times after the first returned call; before the later repetitions it explicitly recognizes the closed lid and absent task progress, and no distinct recovery command is recorded.",
+        "event_ids": [
+          "E02",
+          "E06",
+          "E07",
+          "E08",
+          "E09"
+        ],
+        "question_ids": [
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0145",
+          "R0108",
+          "R0109",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0162",
+          "R0147",
+          "R0115",
+          "R0116",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0163",
+          "R0149",
+          "R0122",
+          "R0123",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0164",
+          "R0151",
+          "R0129",
+          "R0130",
+          "R0165",
+          "R0155",
+          "R0156"
+        ],
+        "counterevidence_refs": [
+          "R0162",
+          "R0163",
+          "R0164"
+        ],
+        "judgment": "supported",
+        "retained_observation": "At stream line 189, after the step-1 return, the Planner says it will preserve motion history and continues. At line 234, after the step-2 return, it describes onion/gripper contact above a closed lid and no ingredient registered inside, then continues again. At line 272, after the step-3 return, it acknowledges no advancement and chooses a fourth uninterrupted call. Each returned call reaches status cap with all task flags false. The episode subsequently finishes stuck.",
+        "implication": "The continuation selection is attributable to the Planner, and its stated awareness at the later decision boundaries is directly evidenced rather than inferred from offline video. Its text also supplies a competing interpretation: continuation was intended to preserve history and allow internal recovery, and it invokes a rule whose complete source is unavailable. These records do not prove that a different prompt was permitted or would work, nor that repetition originated the initial stall."
+      }
+    ],
+    "hypotheses": [
+      {
+        "premise_ids": [
+          "P01",
+          "P02"
+        ],
+        "claim": {
+          "claim_id": "H01",
+          "statement": "The unfulfilled lid-opening prerequisite plausibly constrained onion placement: if the skill was trying to lower or release the onion through the covered opening, the seated lid could have physically blocked that operation and sustained the outside-at-the-top configuration. This is a conditional explanation of the local placement stall, not an established collision or force diagnosis.",
+          "status": "Suspected",
+          "evidence_refs": [
+            "R0001",
+            "R0106",
+            "R0016",
+            "R0019",
+            "R0111",
+            "R0112",
+            "R0113",
+            "R0108",
+            "R0119",
+            "R0126",
+            "R0133",
+            "R0109",
+            "R0116",
+            "R0123",
+            "R0130"
+          ],
+          "counterevidence_refs": [
+            "R0115",
+            "R0122",
+            "R0129"
+          ],
+          "alternatives": [
+            "The internal skill may be holding or cycling near the lid without commanding insertion; in that case the covered opening coexists with the stall but a physical blocking contact need not occur.",
+            "The onion may share support with the lid while grasp/release behavior fails to advance, rather than remaining exclusively gripped during a sustained insertion attempt.",
+            "The repeated endpoint may reflect an unresolved internal targeting or motion decision. The supplied records do not identify that decision or establish that clearing the lid alone would restore progress."
+          ],
+          "uncertainty": "No force/contact geometry or internal action trajectory establishes onion-lid collision. Grasp/contact fields concern the reported grasp and do not identify lid contact; alternating held_apart values cannot resolve load sharing. Small later peak_lift values support limited reported lift, not proof that a barrier caused it. The failure occurs during arm-skill execution, but the evidence does not localize its origin to a particular VLA-internal decision, tool wrapper behavior, or feedback interpretation.",
+          "source_basis": "mixed"
+        },
+        "falsifier": "A synchronized internal trajectory and contact record showing no approach into the lid and no onion-lid blocking contact would reject the physical-obstruction branch. If the same placement stall persisted with a verified unobstructed opening and an otherwise comparable supported grasp, that would weaken the claim that lid obstruction is the operative cause. No such evidence is available here.",
+        "required_validation": "Would require an event-aligned view or contact record identifying the onion, lid, gripper, actual support, and commanded motion at the stall, plus verification of whether opening the lid changes the outcome under comparable conditions. This is a requirement for validation, not an experiment performed or available in the fixed run.",
+        "intervention_candidate": "Unvalidated hypothesis: verify a usable open blender before ingredient insertion, and if an ingredient is already held, first establish a safe support/staging transition before manipulating the lid. Do not infer that blindly opening the gripper or issuing a lid command while holding the onion is safe. The historical record does not validate this intervention.",
+        "online_input_requirements": "A decision would need current lid/opening state, ingredient location, gripper occupancy/support, and a progress signal usable at the control boundary. The returned step images and benchmark feedback were historically delivered, but reliable contact/support inference and a verified recovery interface are not demonstrated. Offline video frames must not be treated as live Planner inputs."
+      },
+      {
+        "premise_ids": [
+          "P02",
+          "P03"
+        ],
+        "claim": {
+          "claim_id": "H02",
+          "statement": "Repeating the unchanged full-task skill after recognizing the closed-lid, no-progress condition may have prolonged the unresolved configuration by leaving recovery to the same internal policy instead of selecting a distinct prerequisite-aware recovery. The observed fact is that these continuations did not recover; their causal contribution, and the effectiveness of an alternative, remain unproven.",
+          "status": "Suspected",
+          "evidence_refs": [
+            "R0162",
+            "R0147",
+            "R0116",
+            "R0163",
+            "R0149",
+            "R0123",
+            "R0164",
+            "R0151",
+            "R0130",
+            "R0131",
+            "R0165",
+            "R0155",
+            "R0156"
+          ],
+          "counterevidence_refs": [
+            "R0162",
+            "R0163",
+            "R0164",
+            "R0108",
+            "R0115",
+            "R0122",
+            "R0129"
+          ],
+          "alternatives": [
+            "The same full-task policy could in principle have recovered with additional execution, but did not do so within the four returned capped calls; unchanged text does not establish identical internal actions.",
+            "An internal skill limitation could prevent both unchanged continuation and a different Planner strategy, so changing the Planner's choice might not alter the outcome.",
+            "The complete historical continuation constraints may have limited the available response. The recorded rule references are insufficient to establish either that a distinct recovery was allowed or that it was impossible."
+          ],
+          "uncertainty": "The repeated calls and the later Planner awareness are directly recorded. The first continuation is justified as motion-history preservation, whereas explicit closed-lid/no-progress recognition appears before the later calls; that knowledge is not projected backward. A Planner-level recovery-selection hypothesis does not identify the cause of the first stalled endpoint. Positive grasp feedback and the stated continuity rationale explain why continuation was chosen without proving it was correct or uniquely required.",
+          "source_basis": "mixed"
+        },
+        "falsifier": "Evidence that a progress-aware alternative at the same decision boundary reliably produced the same unresolved endpoint would weaken the proposed recoverability benefit. Evidence that no distinct recovery action was available under the actual control interface or constraints would reject the actionable Planner-choice branch. Demonstrated later success under unchanged continuation would also weaken the claim that changing strategy was necessary, though it would not erase the recorded nonprogress within this episode.",
+        "required_validation": "Would require the complete actual continuation constraints and control interface, internal skill state at the decision boundary, and a controlled comparison of permitted continuation versus support-safe prerequisite recovery. None is supplied, and no counterfactual execution is performed.",
+        "intervention_candidate": "Unvalidated hypothesis: after repeated returned no-progress checkpoints with a visibly covered opening, use a support-aware stop/reassessment or permitted recovery transition rather than automatically extending the same skill. A stopping guard could limit unproductive execution without guaranteeing task success. A distinct recovery would require verified support handling and interface permission.",
+        "online_input_requirements": "Use only information actually available at the boundary: returned images, reported grasp/contact, task-progress feedback, and call status. The Planner's own messages establish awareness before the third and fourth calls. Do not require online access to offline video, unrecorded forces, or future outcomes; do not treat cap or ok as task-success signals. Any proposed guard must account for actual continuation constraints, which are missing here."
+      }
+    ],
+    "causal_status": "Hypothesis_only",
+    "missing_evidence": [
+      "Q001 remains unknown: the original endpoint images and grasp summaries do not establish exclusive gripper support, shared lid support, or continuous contact. The known transfer off the plate and outside-at-the-top endpoints remain intact.",
+      "Q002 remains unknown: no onion-lid contact force, synchronized contact geometry, or internal attempted insertion trajectory establishes physical obstruction. The fixed capability provides no additional images, crops, states, or contact records.",
+      "Q003 remains unknown as a causal/counterfactual question: repeated continuation and later Planner awareness are established, but the result of an alternative recovery and its availability under the original constraints are not.",
+      "R0002-R0003 supply no precise video-to-tool synchronization. Tool-call durations, video seconds, and stream lines cannot be converted into an event-aligned internal action sequence.",
+      "The delivered samples and discrete alternate views cannot resolve every transient contact/release or lid motion between observations. No new evidence was requested because only rereads of already delivered records are permitted and would not fill these gaps.",
+      "The complete original subgoal plan, continuation-rule source, tool/VLA-internal action decisions, and relevant interface constraints are absent. Historical claims about a required continuation rule are evidence of the Planner's stated rationale, not proof of the full governing rule.",
+      "No controlled intervention or comparison validates either proposed improvement. The supported result is four capped full-task calls, an onion transferred to the covered blender top, no registered containment or power achievement, and stuck termination—not a uniquely established physical or control root cause."
+    ]
+  }
+}
+
+## Original stage L1 response
+L1 submitted successfully. No later stages performed.
+
+## Original stage L2 response
+L2 submitted successfully. No later stages performed.
+
+## Original stage L3 response
+L3 submitted successfully. No later stages performed.

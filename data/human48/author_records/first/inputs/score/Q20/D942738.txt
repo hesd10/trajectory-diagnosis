@@ -1,0 +1,123 @@
+# Q20 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to open the microwave, place the **bowl containing the waffle** inside, close the door, and turn the microwave on (R0001).
+
+The evidence supports a persistent failure at the **door-opening stage**, not a failed bowl transfer or heating operation. The robot repeatedly approached the microwave’s right-front area, but no supplied image shows an opened door or a transported bowl.
+
+This diagnosis uses only the supplied records and images. Video presentation time and tool steps have **no established exact alignment**; frame zero is not guaranteed to be the reset state (R0002–R0003). The 256×256 views, intermittent wrist images, and missing force/depth history limit conclusions about actual contact, grasp geometry, and mechanical obstruction. Planner statements and its final audit are interpretations, not independent verification.
+
+## Chronological process and important findings
+
+### 1. Initial scene and localization
+
+At tool step 0, the microwave is closed above the stove. The bowl is on the counter to the stove’s right, with a waffle visible inside; the arm partly obscures that area in the main view (R0104–R0106). Initial benchmark feedback reports:
+
+- `waffle_in_bowl: true`
+- `bowl_in_microwave: false`
+- `microwave_on: false`
+- overall success false (R0102–R0103).
+
+The Planner requested back-projections for points it associated with the microwave and bowl, then read a historical policy-memory file (R0179–R0184; interpretation in R0219–R0220). These were preparation operations, not manipulation progress.
+
+The back-projection results were numerically valid, but validity alone did not establish object identity. In particular, the three initial “bowl” samples included two points near height 0.97 m and one near 1.57 m, indicating that the sampled pixels did not all lie on one compact surface (R0182). This raises localization uncertainty, although no later analytic bowl-grasp command used those coordinates.
+
+### 2. First four skill executions: approach followed by stagnation
+
+The Planner issued four consecutive `rldx_skill` calls with the identical full-task prompt at steps 1–4 (R0185, R0187, R0189, R0191).
+
+**Physical observations.** In video samples from approximately 0–11 seconds, the arm changes pose and brings its gripper toward the microwave’s right-front/control-panel region. The door remains closed, and the loaded bowl becomes clearly visible on the counter (R0004–R0012). From roughly 15–64 seconds, the sampled views show a prolonged near-stationary interaction in that region, with small posture changes but no visible door opening or bowl displacement (R0015–R0051). These intervals cannot be assigned exactly to individual calls.
+
+The tool-step images independently show the same pattern: at steps 1–4, the gripper is beside the keypad/front edge, while the door remains closed and the bowl remains outside (R0111–R0113, R0118–R0120, R0125–R0127, R0132–R0134).
+
+**Individual skill outcomes.** Each call applied 320 action steps in 40 chunks and ended with `status: cap`, despite returning `ok: true`. That establishes execution to the configured limit, not successful opening (R0108, R0115, R0122, R0129).
+
+Step 2 contains an important ambiguity:
+
+- `grasp_detected: true`, `grasped: true`, and `held_apart: true`;
+- but `grasp_contact: false` and `grasp_obj: null` (R0115).
+
+The Planner described this as “contact at the microwave” and continued to preserve motion history (R0222). That wording was stronger than the feedback warranted: the result identified neither a grasped object nor positive contact. The images also show no resulting door movement. By steps 3 and 4, grasp detection was false again (R0122, R0129).
+
+There was genuine initial arm-approach progress, but no demonstrated task-state progress. The sampled end-effector positions at steps 2–4 remain within approximately one centimetre of one another, reinforcing the visual evidence of a local stall (R0114, R0121, R0128). Placement and activation predicates remain false throughout (R0109, R0116, R0123, R0130).
+
+### 3. Arm restaging succeeded as motion, not as recovery
+
+After recognizing repeated no-progress attempts, the Planner re-localized what it called the door edge and commanded an open-gripper move leftward and away from the microwave (R0224–R0226).
+
+The command targeted `[3.334, -0.597, 1.553]`. The arm reached within approximately **3.1 mm** of that target, and the gripper opened to the reported 0.04 position (step 5, R0136; R0193–R0196). Compared with step 4, the end-effector displacement was about 20 cm. This was a real pose change, not merely a successful return code.
+
+Video samples around **65.5–70.95 seconds** show a substantial withdrawal/reorientation, exposing the bowl still resting on the counter (R0052–R0056). This is qualitatively consistent with restaging, without proving an exact step-to-video match.
+
+The Planner then issued two more identical full-task skill calls at steps 6–7. Both again reached the 40-chunk cap with no terminal grasp/contact detection and no placement or activation progress (R0143–R0152). Step images show the arm returning toward or beyond the microwave’s right side, rather than opening the door (R0146–R0155). The Planner explicitly recognized the return to the control-panel area without opening (R0227–R0228).
+
+Thus, the arm adjustment was executed successfully, but it did not produce a successful door-opening recovery.
+
+### 4. Base adjustment: changed observed stance, ambiguous tool accounting
+
+Next, the Planner proposed moving approximately 9 cm closer to improve reach and called:
+
+`navigate_to(xy=[3.321, -0.446], tol=0.4)`  
+(R0229; R0203).
+
+The navigation result reported `ok: true`, but also:
+
+- `steps: 0`
+- `moved: 0.0`
+- identical reported start and final positions
+- final distance approximately 0.373 m, already within the 0.4 m tolerance (R0157).
+
+Nevertheless, the recorded base position changed by approximately **12 cm** between steps 7 and 8, principally in the positive-y direction (R0149, R0156). The images also show a changed viewpoint (R0153, R0160). In the video, a comparable framing change is visible between approximately 96.85 and 98.2 seconds (R0075–R0076).
+
+These observations support a changed stance, but **not a cleanly documented 9 cm navigation movement**. The navigation result’s own accounting does not explain the inter-step displacement. A change before its reported start position, wrapper behavior, or another unrecorded internal transition could explain the discrepancy; the evidence does not distinguish them.
+
+The Planner accepted the closer stance and refreshed microwave/bowl coordinates (R0230–R0231; R0205–R0208). Those queries did not themselves establish improved grasp access.
+
+### 5. Final retries and termination
+
+Two final full-task skill calls at steps 9–10 again reached the cap, with no detected grasp/contact and no benchmark progress (R0164–R0173).
+
+The late video samples, approximately **99.6–129.6 seconds**, show another prolonged near-static arm pose at the microwave’s right side. The door remains visibly closed, and the loaded bowl remains on the counter when visible (R0077–R0099). Late wrist views predominantly show surrounding cabinet/brick surfaces rather than a clearly framed opening target (R0168, R0175). This indicates poor target visibility in those endpoint wrist images, not proof of what the policy attended to throughout each call.
+
+The Planner saved an audit and finished with status `stuck` (R0213–R0216, R0233). The last benchmark feedback independently reports the waffle still in the bowl, the bowl outside the microwave, microwave off, and success false (R0172–R0173). Saving the audit and completing `finish` did not constitute physical task success.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most supported explanation: an ineffective local opening interaction
+
+The repeated right-front approaches, long periods of little movement, unchanged door appearance, and recurrence after arm restaging support an **ineffective local interaction around the microwave front**.
+
+If the gripper was engaging the keypad, fixed trim, or an unsuitable part of the door edge rather than an opening affordance, that could explain the repeated closed-gripper posture without door motion. However, the images do not establish the precise contact point or required opening mechanism. It would be unjustified to conclude that a particular button, handle, or latch was definitively misidentified.
+
+### Transient grasp detection did not establish a useful grasp
+
+The step-2 signal could reflect brief fixture engagement or a detection condition associated with the fingers being held apart. It could also have been an unreliable grasp indication. The record does not expose the detector’s logic.
+
+Counterevidence to a productive grasp is substantial: no named object, negative contact flag, no visible door movement, and loss of the indication on subsequent calls (R0115, R0122, R0129). Consequently, the Planner’s contact-based continuation was understandable but rested on ambiguous feedback.
+
+### Reach or orientation may have contributed, but was not isolated
+
+The arm’s posture and the decision to move closer make reach or approach geometry plausible contributors. Yet neither the successful arm restaging nor the changed base stance produced opening progress. That weakens a simple explanation that distance alone caused the failure, while leaving orientation, clearance, and local alignment unresolved.
+
+No force measurements, joint-limit diagnostics, or door-joint trajectory establish collision, jamming, insufficient force, or a mechanically defective door.
+
+### Repetition prolonged the stall; execution caps were not the task result
+
+Eight invocations of the same full-task skill all exhausted the configured horizon. Early continuation had some justification from initial approach motion and the transient grasp indication. Later continuations repeatedly produced the same missing prerequisites.
+
+The Planner did not repeat indefinitely: it made two recovery interventions and eventually stopped. Nevertheless, neither intervention established a productive opening interaction before further full-task execution. This distinguishes the Planner’s retry strategy from the lower-level skill’s inability to achieve opening within each invocation.
+
+The offline `vla_desync` flags occur initially and after analytic interventions, but return false after subsequent skill calls (R0178, R0196, R0198, R0204, R0210). Without their implementation semantics, they do not establish desynchronization as the cause or what the Planner knew.
+
+## Final synthesis and narrowly supported follow-up
+
+This run preserved the loaded bowl but **never demonstrated completion of the first manipulation prerequisite: opening the microwave**. Initial approach motion was followed by persistent local stagnation, an ambiguous grasp indication, a successful arm repositioning, an ambiguously accounted base adjustment, and further unsuccessful retries. Bowl transfer, post-placement door closure, and activation were not demonstrated.
+
+The evidence supports three limited avoidance measures:
+
+- Do not treat `ok: true`, a capped skill execution, or an unnamed grasp indication as proof of door opening.
+- Require observable fixture-state change before treating repeated local interaction as productive progress.
+- Reconcile actual before/after pose changes with navigation’s zero-motion result before claiming a specific approach correction.
+
+The supplied evidence does **not** support a particular replacement grasp, button press, force adjustment, or mechanical repair.

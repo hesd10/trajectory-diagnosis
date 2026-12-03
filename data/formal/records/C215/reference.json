@@ -1,0 +1,147 @@
+{
+  "case_id": "C215",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The initial opening attempts produced arm motion but left the oven closed, ending at their execution limits without a detected grasp.",
+      "necessary_components": [
+        "The task oven door was initially closed.",
+        "The robot attempted opening and continued the attempt before changing its approach.",
+        "The arm repeatedly reached and lowered around the oven front without a visible opening.",
+        "The initial calls reached their execution limits and returned no detected grasp or task success."
+      ],
+      "auxiliary_evidence": [
+        "There were two initial calls, each reporting 40 chunks and 320 applied steps.",
+        "The oven is below the microwave and left of the tall blue cabinet."
+      ],
+      "importance": "Establishes the initial unsuccessful manipulation phase that motivated recovery, rather than portraying the execution as inactivity.",
+      "evidence": [
+        "R0104, R0111 and R0118: initial and subsequent tool-step images show the closed oven and changing arm poses.",
+        "R0168 and R0170, stream lines 169 and 212: opening commands return status cap, no detected grasp and success false.",
+        "R0004–R0008, R0012, R0016, R0020, R0024, R0028, R0032 and R0035: early video samples show repeated reaching/lowering with no visible door opening."
+      ],
+      "time_scope": "Tool steps 0–2. Independently observed early video interval approximately 0–31.85 seconds; exact video-to-tool mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The returned grasp indicators prove that no transient physical contact occurred anywhere during the calls."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "An explicit arm repositioning reached the intended approach in front of the oven handle, but the ensuing retries lowered the gripper away without opening the door.",
+      "necessary_components": [
+        "This recovery followed the initial unsuccessful calls and preceded the base adjustment.",
+        "After refreshing the intended handle location, the robot explicitly moved the arm toward a handle-height approach pose.",
+        "The commanded approach pose was reached.",
+        "During the subsequent opening attempts, the gripper moved substantially below handle height and the door remained closed."
+      ],
+      "auxiliary_evidence": [
+        "The approach target was approximately 0.20 m in front of the queried location; final position error was approximately 0.003 m.",
+        "End-effector height changed from approximately 1.18 m at step 3 to 0.57 m at step 4 and 0.79 m at step 5.",
+        "The subsequent calls again returned cap and no detected grasp.",
+        "The recorded vla_desync flag was true at step 3 and false at step 4; this does not establish a mechanism."
+      ],
+      "importance": "Preserves the attempted recovery and its failure to maintain a useful handle approach, rather than reducing the run to identical retries.",
+      "evidence": [
+        "R0172, R0173–R0174 and R0200: refreshed target, declared approach intent, movement command and successful positioning result.",
+        "R0118 versus R0125: the arm advances toward the oven handle region.",
+        "R0132 and R0139: subsequent lower arm configurations with the door still closed.",
+        "R0176 and R0178: lower endpoint heights and unsuccessful retry feedback.",
+        "R0035–R0042, R0044, R0048, R0052, R0056 and R0060: video shows the higher approach followed by downward motion."
+      ],
+      "time_scope": "Tool steps 2–5, especially the repositioning at step 3. Similar visual progression occurs around video 31.85–57.55 seconds; exact correspondence is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Reaching the commanded approach pose established a handle grasp.",
+        "The flag transition proves a particular controller reset or failure mechanism."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "The later navigation recovery coincided with a changed base pose and camera view, although its result reported zero movement and zero navigation steps.",
+      "necessary_components": [
+        "After the arm-position recovery failed, navigation was requested toward the intended oven-handle target before further opening attempts.",
+        "The recorded base position changed toward the target between the preceding and returned states, and the camera view visibly shifted.",
+        "Navigation reported acceptable target proximity while reporting no movement and no steps.",
+        "The zero-motion result must not erase the observed between-state repositioning; its cause is not established."
+      ],
+      "auxiliary_evidence": [
+        "Base x changed from approximately 4.883 to 5.054 m, while base y remained approximately -3.511 m.",
+        "Reported target distance was approximately 0.536 m within a 0.55 m tolerance.",
+        "The returned navigation start position already matched its final position.",
+        "A further localization query followed the changed view.",
+        "The recorded vla_desync flag changed from false at step 5 to true at step 6."
+      ],
+      "importance": "Captures a distinct recovery attempt and consequential feedback discrepancy. Ignoring either source would misdescribe whether repositioning occurred.",
+      "evidence": [
+        "R0178 versus R0182: changed base coordinates despite the navigation result reporting moved 0.0 and steps 0.",
+        "R0181–R0182: target-directed navigation command and accepted proximity result.",
+        "R0139 versus R0146, and R0141 versus R0148: visible camera changes across the recovery.",
+        "Original video frames 1305, 1310 and 1315: the scene shifts over video 65.25–65.75 seconds.",
+        "R0203–R0205: contemporaneous recovery intent and reported recognition of the changed base position, used only as execution text."
+      ],
+      "time_scope": "Tool-step transition 5–6, stream lines 365–442; subsequent localization at line 483. Video shift approximately 65.25–65.75 seconds is independently observed, not exactly joined to the call.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The navigation result proves that the base did not change position overall.",
+        "A teleport, reset or specific implementation behavior caused the discrepancy.",
+        "The intended turn toward the handle was demonstrably completed."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "Further opening attempts after the base change still failed, and the execution explicitly finished as stuck with the oven closed.",
+      "necessary_components": [
+        "Opening was retried and continued after the base-position recovery.",
+        "The final observed oven door remained closed.",
+        "The final opening results reported no detected grasp and no task success.",
+        "The controller ended the execution with status stuck rather than claiming completion."
+      ],
+      "auxiliary_evidence": [
+        "The last two calls again reached the execution cap.",
+        "Six opening calls were made overall.",
+        "The final state was tool step 8.",
+        "The last state reported robocasa_terminated false; the later finish call explicitly ended the execution."
+      ],
+      "importance": "Distinguishes unsuccessful recovery and deliberate termination from an unfinished observation or successful opening.",
+      "evidence": [
+        "R0185–R0188: final opening commands and unsuccessful capped results.",
+        "R0153 and R0160: closed oven at the final two tool-step endpoints.",
+        "R0072, R0076, R0080, R0084, R0088, R0092, R0096, R0098 and R0099: late arm motion followed by a closed final door.",
+        "R0191–R0192, stream line 607: finish request and acknowledgment with status stuck."
+      ],
+      "time_scope": "Tool steps 7–8 and terminal stream line 607. Late video samples approximately 69.9–97.65 seconds independently support the visual outcome; exact tool/video mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Tool-level ok results mean the oven-opening task succeeded.",
+        "The finish summary alone constitutes pixel evidence of the final door state."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json; supplied original task, metadata, state, command/result and historical execution-text records R0001–R0209, with image semantics checked separately.",
+    "Directly retrieved records R0164, R0166, R0168, R0170, R0172, R0174, R0176, R0178, R0182, R0184, R0186, R0188, R0191, R0192, R0200 and R0203–R0205.",
+    "Original state pixels R0104–R0106, R0111, R0118, R0125–R0126, R0132, R0139, R0141, R0146, R0148, R0153–R0155 and R0160–R0162.",
+    "Original video-image pixels R0004–R0008, R0012, R0016, R0020, R0024, R0028, R0032, R0034–R0042, R0044, R0048, R0052, R0056, R0060, R0064–R0070, R0072, R0076, R0080, R0084, R0088, R0092, R0096, R0098 and R0099.",
+    "Original video metadata and additionally decoded frames 1295, 1300, 1305, 1310 and 1315."
+  ],
+  "limitations": [
+    "Video presentation time, tool steps and stream/wall time have no exact recorded alignment.",
+    "Video inspection was sampled with selected adjacent frames, not an inspection of every frame. Brief or occluded contact cannot be excluded.",
+    "Contact force, continuous depth, continuous wrist/navigation video and precise hinge or scene state are unavailable. The physical cause of failure remains unresolved.",
+    "No reliable implementation definition explains vla_desync or the navigation accounting discrepancy; flag values do not establish mechanisms.",
+    "Historical robot text establishes declared intent and termination reporting, not independent physical truth. Offline records are not automatically evidence of Planner knowledge.",
+    "Empty task-progress fields do not establish zero progress; visual door state and task-success feedback were assessed separately."
+  ],
+  "protocol_issues": []
+}

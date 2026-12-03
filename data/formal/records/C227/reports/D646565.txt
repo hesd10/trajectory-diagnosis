@@ -1,0 +1,118 @@
+# C227 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to open the cabinet, place the **bowl and condiment on the counter**, then place the **lime and garlic on the cutting board** (R0001).
+
+The evidence contains sampled video frames, tool-step images and robot states, tool results, and historical Planner commentary. Video seconds and tool steps have **no established exact correspondence**, so their timelines are described separately (R0002–R0003). The first video frame is not certified as the reset state. Missing continuous wrist imagery, contact forces, and object poses limit conclusions about contact, grasp geometry, and hidden objects.
+
+**Main finding:** the robot visibly opened the left cabinet door and exposed the bowl, then repeatedly approached the remaining closed door’s handle without achieving further visible cabinet or placement progress. Two commanded repositionings changed the arm pose, but subsequent skill execution returned to similar unsuccessful approaches.
+
+## Chronological process and important findings
+
+### 1. Inspection and localization
+
+At step 0, the upper cabinet doors appear closed. A green lime and a small pale object consistent with the task’s garlic sit on the counter immediately left of the cutting board; neither is on it. The bowl and condiment are not visible in these initial views (R0104–R0106; video R0004, 0.0 s).
+
+The Planner inspected the scene and requested five batches of image-point back-projections before starting motion (R0177–R0188). All sampled points returned valid coordinates, but this establishes geometric returns—not correct object identification. One batch included a point at height approximately 1.37 m while the other two were near 0.94 m, showing that nearby selected pixels did not necessarily sample one surface (R0186).
+
+The Planner concluded that the targets were within reach and delegated the complete task to `rldx_arm` (R0223–R0224, R0189). That reachability statement was an interpretation, not a demonstrated collision-free manipulation plan.
+
+### 2. Initial cabinet opening: real partial progress
+
+In the video, the arm rises toward the cabinet handles during approximately 0–8 s. The left door begins changing orientation around 9.55–12.25 s, opens substantially by 16.35 s, and is swung outward by 17.7 s, exposing a brown bowl inside the cabinet (R0004–R0017). The exact finger–handle interaction is not resolved, but the door’s motion is clear.
+
+The tool-step evidence independently supports this progression:
+
+- **Step 1:** the left door is partly open, and another supplied view reveals the bowl (R0111–R0113).
+- **Step 2:** the left door is widely open; the bowl remains inside, while the right door remains closed (R0118–R0120).
+
+These were the first two full-task `rldx_arm` calls. Each returned `ok: true`, but also `status: "cap"` after 40 chunks and 320 applied action steps. Their returned grasp flags were false (R0108, R0115).
+
+Thus, those flags do **not** establish that the robot never contacted a handle during execution: visible door movement demonstrates successful interaction of some kind. Conversely, `ok: true` does not establish completion of the requested task. Both placement conditions and overall success remained false at steps 1–2 (R0109–R0110, R0116–R0117).
+
+### 3. Transition to the remaining handle, followed by stagnation
+
+After opening the left door, the arm moves toward the right door’s gold handle. The video shows approaches and pose changes around 19–30 s, a withdrawal around 31 s, then another approach around 33–42 s (R0018–R0035). From approximately **42–64 s**, successive sampled frames show little change in the hand’s position near the handle, with no visible opening of the right door (R0035–R0051).
+
+In the trace, the Planner localized what it identified as the bowl after step 2, but continued issuing the unchanged full-task prompt rather than an explicit bowl-transfer action (R0193–R0195, R0226–R0227).
+
+At **steps 3 and 4**, the hand is near the remaining handle, but the scene does not advance (R0125–R0134). The end-effector endpoints are nearly identical in horizontal position—approximately `(0.415, −1.641)` m—with only about 2 cm difference in height (R0121, R0128). Both skill calls again exhaust their caps and report no detected grasp (R0122, R0129).
+
+The Planner initially described this as alignment and continued approach, then explicitly recognized two calls without further cabinet progress or reported contact (R0228–R0229). This establishes recognized stagnation by step 4; it does not identify the exact instant or physical cause of the stall.
+
+### 4. First recovery: retreat and change of skill wrapper
+
+After another localization request, the Planner commanded a **+0.12 m x-axis movement**, describing it as a retreat toward the base (R0199–R0201, R0230).
+
+The step-5 motion actually changed the end-effector x position from approximately 0.415 to 0.529 m, with little change in height. The tool reported about 6 mm remaining target error (R0128, R0135–R0136). This was a successful positional adjustment, not a successful handle grasp or object placement.
+
+The Planner then switched from `rldx_arm` to `rldx_skill`, intending to allow base motion (R0231, R0203). The reported `base_clip` changed from `0.1` to `null`, but that alone does not demonstrate an effective stance improvement.
+
+At **step 6**, the end effector returned close to its earlier unsuccessful position: approximately `(0.416, −1.643, 1.623)` m. Step 7 remained nearby (R0142, R0149). Both calls reached the same execution cap, with no detected grasp or placement progress (R0143–R0145, R0150–R0152).
+
+Separately, the video shows a brief pose adjustment around 65.4 s followed by another extended near-stationary period around the handle through approximately 96.7 s (R0052–R0075). The exact association with particular calls is unknown.
+
+### 5. Second recovery: localization correction and lower staging pose
+
+After step 7, the Planner described repeated hovering and sought a lower approach (R0233). An agent-view back-projection returned points around `(0.672, −1.778, 1.563)` m. The Planner then stated that these samples had hit the robot’s arm rather than the handle and switched to the wrist view (R0207–R0210, R0234).
+
+That object attribution is the Planner’s interpretation. However, the supplied images do show arm occlusion, and the wrist-based coordinates differed substantially from the agent-view selection. This supports concern about selecting the wrong visible surface, without proving which exact surface every pixel represented.
+
+At **step 8**, the Planner commanded `[+0.15, 0, −0.12]` m. The measured end-effector change was approximately +0.141 m in x and −0.123 m in height, with about 9.5 mm final target error (R0149, R0156–R0157). The images confirm a changed, lower staging pose and a broader view of the handle (R0160–R0162). The Planner’s assertion that this was a clear, free-space approach is not independently established by force or clearance data.
+
+Two more full-task `rldx_skill` calls followed:
+
+- **Step 9:** the hand moved back toward the handle, ending around `(0.463, −1.612, 1.578)` m.
+- **Step 10:** it remained near that position, slightly higher, again without a detected grasp (R0163–R0171).
+
+The video likewise shows renewed movement around 98–109 s, followed by little visible change through 129.4 s (R0076–R0099). Neither recovery produced a visible opening of the remaining door or an object transfer.
+
+### 6. Final state and termination
+
+The final supplied images show:
+
+- the **left door still open**;
+- the **right door still closed**;
+- the **bowl still inside the exposed cabinet compartment**;
+- the **lime and garlic still beside the cutting board**, rather than on it (R0099, 129.4 s; R0174–R0176, step 10).
+
+The condiment is not positively identified in the supplied views. The Planner repeatedly placed it behind the other door, but its exact location and state remain unverified (R0226, R0217).
+
+At step 10, the grader reports `objs_on_counter: false`, `objs_on_board: false`, and `success: false` (R0172–R0173). Those aggregate conditions do not provide separate per-object judgments, but they agree with the visible lack of placement.
+
+The Planner saved a report and ended with `status: "stuck"` (R0217–R0220). Those operations completed reporting and termination; they were **not an independent physical verification stage**.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Repeated unsuccessful approach is well supported; its mechanism is not
+
+The repeated return to similar hand positions, extended visual hovering, and unchanged door state support a **persistent approach/grasp failure near the remaining handle** (steps 3–4, 6–7, 9–10; R0121–R0171).
+
+Conditional explanations include:
+
+- **A recurring ineffective skill trajectory:** if the policy repeatedly selected essentially the same approach, this would explain why restaging changed the starting pose but not the eventual outcome.
+- **Unfavorable alignment or clearance:** the hand may have been offset from a useful grasp region or constrained by nearby geometry.
+- **A control or kinematic limitation:** apparently stationary motion could reflect ineffective commanded actions rather than a perceptual error.
+
+No action-level commands, force measurements, or joint-limit diagnostics establish which mechanism occurred. A collision, jam, or actuator fault should therefore not be asserted.
+
+### Perception ambiguity mattered locally, but is not a proven root cause
+
+The Planner explicitly corrected an arm-occluded localization attempt, and different camera samples produced different locations (R0208–R0210, R0234). This could have compromised that recovery’s target estimate.
+
+Counterevidence is that wrist views clearly showed the handle, the robot had already opened one door, and the later wrist-based restage still failed. The records also do not show that back-projected coordinates were supplied directly to the VLA: its prompt remained the complete original task. Thus, inaccurate localization cannot explain the entire failure by itself.
+
+### Planner continuation and skill execution are distinct
+
+The Planner made eight full-task skill calls: four `rldx_arm` calls and four `rldx_skill` calls, interrupted by two explicit repositionings. It recognized stagnation and attempted recovery rather than merely claiming success.
+
+Nevertheless, each individual VLA call ran to the same cap without completing the task. Repetition prolonged execution without producing the missing transition. The record does not establish that the Planner’s references to preserved history or “independent retries” corresponded to particular internal memory-reset semantics (R0225, R0232, R0217).
+
+The raw `vla_desync` flag was true initially and after the two manual movements, then false following skill calls (R0178, R0202–R0204, R0212–R0214). Without a definition, this is not evidence that desynchronization caused the failure.
+
+## Final synthesis
+
+This was **partial cabinet-opening success followed by persistent failure to progress at the remaining handle**, leaving the placement stages unperformed. The successful left-door opening and successful commanded repositionings rule out a wholly immobile robot or universally failed tool execution. They do not explain why the subsequent grasp attempts stalled.
+
+The narrowly supported avoidance lesson is to distinguish **call completion, robot movement, and task progress**: repeated capped calls returning to the same pose are not evidence of progress. Further diagnosis would need to resolve hand–handle alignment and contact during the stalled approach; the supplied record does not justify a specific grasp correction or guarantee that another retry would work.

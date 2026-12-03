@@ -1,0 +1,103 @@
+# C276 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to retrieve **broccoli and cream cheese from the fridge, put both in the blender, and turn it on** (R0001).
+
+The evidence supports a clear process diagnosis: **both ingredients were retrieved, broccoli was brought to the blender but its containment remains unverified, and cream cheese was lost near the blender during transport. Subsequent execution handled the lid and control instead of recovering the missing ingredient. Neither task predicate became true.**
+
+The supplied video frames span approximately 176 seconds at low resolution. Video timestamps and tool steps have **no established exact correspondence**, so the chronology below cites them separately (R0002–R0003). Occlusion and missing continuous wrist imagery, force data, and object-state trajectories limit conclusions about contact mechanics. Historical Planner statements are treated as interpretations, not independent verification.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and delegation
+
+The fridge was already open in the first supplied view; this recording does not establish who opened it. A pale rectangular ingredient rested on an upper shelf, with green broccoli partly visible to the right and a white plate below (R0004, 0.0 s; R0104–R0106, step 0). The pale object’s identification as cream cheese is supported by the task context and subsequent named grasp feedback, rather than its appearance alone.
+
+The Planner inspected the state, requested two batches of image-to-world projections, read historical policy memory, and delegated the complete task to `rldx_skill` (R0184–R0192; R0222–R0223). Both projection batches returned valid points, but the records do not establish that those coordinates directly controlled the subsequent motions (R0187, R0189).
+
+Across the run, the Planner issued **11 calls to the same full-task VLA skill**, without changing the prompt. Every call reported `ok: true`, `status: "cap"`, 40 chunks, and 320 applied action steps (R0108–R0178, skill-feedback records). These are completed execution windows—not confirmations that an ingredient was placed or the overall task succeeded.
+
+### 2. Broccoli acquisition and transport: genuine progress
+
+During approximately **0–20 s**, the arm made repeated adjustments around the broccoli side of the fridge (R0004–R0015). At step 1, the tool reported a detected vegetable grasp during the call but no current grasp or contact at its endpoint. The close-up still showed broccoli near the fingers (R0108; R0112). This supports an incomplete acquisition attempt, not a continuously secure hold.
+
+By approximately **22–30 s**, green broccoli was visible at the gripper as the robot moved from the fridge toward the blender beside the sink (R0016–R0020). At step 2, vegetable contact and grasp were both positive, and the wrist view showed broccoli immediately in front of the blender opening (R0115; R0119). These observations corroborate successful acquisition and transport.
+
+The Planner recognized the held broccoli and newly visible blender, requested another projection, and continued the same skill for placement and subsequent cream-cheese retrieval (R0196–R0198; R0225–R0226).
+
+### 3. Broccoli placement attempt: release supported, containment unresolved
+
+At approximately **31.5–38.9 s**, the gripper moved over the blender mouth; green material was visible around the opening before the arm withdrew (R0021–R0025). By **40.75 s**, the gripper had moved away and the broccoli was no longer visibly carried (R0026).
+
+This is consistent with a placement attempt, but the dark vessel and arm occlusion prevent confirmation that the broccoli ended fully inside. At step 3, the tool reported no current vegetable grasp, while the combined `objs_inside_blender` predicate remained false (R0122–R0123).
+
+Importantly, that combined predicate **cannot establish that broccoli placement failed**: cream cheese had not yet been retrieved. Conversely, releasing the broccoli over the opening does not establish successful containment. The Planner’s later audit appropriately retained this uncertainty (R0216).
+
+The robot then moved away toward the left end of the counter before returning to the fridge, approximately **42.6–61.1 s** (R0027–R0037). Step 3 imagery places it near the wall and coffee machine; step 4 imagery shows it back at the cream-cheese shelf (R0125–R0127; R0132–R0133). This was an indirect route, but it did eventually resume the required retrieval. There is insufficient evidence to label the detour a localization fault or collision response.
+
+### 4. Cream-cheese acquisition: prolonged attempts followed by success
+
+From approximately **63–91 s**, the arm repeatedly approached and adjusted around the pale rectangular ingredient, which remained visible on the shelf through much of that interval (R0038–R0053). Step 5 similarly showed the object still on the shelf, with `grasp_detected: true` but `grasp_contact: false` and `grasped: false` (R0136; R0139–R0141).
+
+The Planner described this as registered contact and chose to preserve the attempt by continuing without manual motion (R0229). The narrower supported statement is that the tool detected a grasp event or condition during the call; its endpoint did **not** report contact.
+
+By approximately **94.45–98.15 s**, the ingredient had left the shelf and was visible at the gripper as the robot withdrew and travelled toward the blender (R0055–R0057). Step 6 supplies stronger corroboration: the named `cream_cheese` grasp and contact flags were true, and the close-up showed the elongated object projecting from the fingers (R0143; R0146–R0148).
+
+Thus the prolonged shelf manipulation ultimately recovered into a successful pickup. However, the Planner’s description of the grasp as “secure” exceeded what one positive endpoint could demonstrate about later transport stability (R0230).
+
+### 5. Critical loss near the destination
+
+At **100.0 s**, the pale ingredient was still visible near the gripper beside the blender. At **101.85 s**, it appeared lower and angled downward, below the fingers near the counter’s front edge. By **103.7 s**, it was no longer visibly carried (R0058–R0060). These frames support a loss during the destination approach, but do not reveal the exact instant or contact mechanism.
+
+Separately, tool feedback changed from a positive cream-cheese grasp at step 6 to no current grasp or contact at step 7, while the base moved substantially toward the sink/blender area (R0143; R0149–R0150). At step 8, a pale rectangular object matching the transported ingredient was visibly lying on the floor in front of the cabinet/dishwasher (R0161). Together, these sources strongly support **cream-cheese loss to the floor**, rather than successful blender placement.
+
+The Planner first noted the missing grasp and unconfirmed placement after step 7, then explicitly identified the ingredient on the floor after step 8 (R0231–R0232). This recognition was grounded in a historically delivered image, not merely in privileged offline evidence.
+
+After the loss, the video shows movement away from the blender toward a wall and then back, approximately **103.7–113 s** (R0060–R0065). The subsequent supplied views show no floor-directed retrieval.
+
+### 6. Lid and control operations replaced ingredient recovery
+
+Despite recognizing the floor object, the Planner issued another unchanged full-task call as a recovery opportunity (R0232; R0210). The next observed manipulation concerned the **black circular blender lid**, not cream cheese.
+
+At approximately **129.65–144.45 s**, the arm repeatedly approached and eventually lifted the lid from the counter to the blender’s right (R0074–R0082). Step 9 images corroborate lid manipulation (R0167–R0169). Its feedback is also a useful warning about interpretation: `grasped` and `held_apart` were true, but `grasp_obj` was null and `grasp_contact` false (R0164). Those fields cannot be read as evidence of ingredient recovery.
+
+At approximately **146.3–150 s**, the robot moved the lid over the vessel and left it resting on top (R0083–R0085). Step 10 images show the same broad relation (R0174–R0176). The lid appears offset or overhanging; the images support placement on top, but not a verified seal or interlock. The Planner’s statement that it was “seated” is therefore stronger than the independently visible evidence (R0234).
+
+From approximately **150–176 s**, the gripper moved to the blender’s front control area and remained there with small adjustments (R0085–R0099). Step 10–11 close-ups show the ON/OFF-labelled area and speed dial, but not an established successful actuation (R0175; R0182).
+
+At both final steps, `turned_on`, `objs_inside_blender`, and task success remained false (R0172–R0173; R0179–R0180). The Planner then saved an unsuccessful-run audit and finished with status `stuck` (R0216–R0219). That finish status records the reporting decision; it is not an additional physical verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Transport loss is established; its mechanical cause is not
+
+An unstable or poorly positioned grasp is plausible because the elongated cream cheese projected substantially from the gripper and was subsequently lost near the counter (R0147; R0058–R0059). Other possibilities include premature release or contact with the counter or robot during approach.
+
+None is proven. The step 6 contact-positive grasp is counterevidence to a pickup that never occurred, but does not guarantee retention. The final nearly closed gripper at step 7 also cannot reconstruct the finger commands at the moment of loss (R0143; R0149–R0150). There are no continuous force or precise contact records to distinguish these mechanisms.
+
+### The later execution advanced without restoring a missing prerequisite
+
+The clearest decision-level issue is the continuation into lid and control handling **after ingredient loss was recognized**. The Planner explicitly acknowledged the floor object, then allowed lid manipulation and control interaction to proceed (R0232–R0234).
+
+The VLA may have followed a familiar task sequence despite the missing ingredient; alternatively, it may have misperceived ingredient placement. Its internal representation is unavailable. What is observable is narrower: unchanged full-task calls produced downstream operations rather than retrieval.
+
+Early continuations were productive—broccoli and cream cheese were eventually grasped—so repeated calls were not uniformly ineffective. The divergence became consequential after the cream-cheese loss, when additional execution did not restore the prerequisite.
+
+### Activation failure is a separate unresolved result
+
+Missing cream cheese explains why both ingredients were not inside the blender. It does **not**, by itself, explain why `turned_on` stayed false. Inadequate control contact, an incorrect interaction, or a lid-related condition are possible, but unverified. No supplied control-state trajectory, force evidence, or audio establishes the cause.
+
+Likewise, the initial offline `vla_desync: true` flag is not evidence of a sustained synchronization failure: subsequent raw skill results report it false (R0185; R0193–R0215).
+
+## Final synthesis and supported avoidance lessons
+
+This was **partial physical progress followed by unrecovered transport loss and inappropriate downstream continuation**, not simply eleven failed tool calls. The robot retrieved both ingredients, brought broccoli to the blender, lost cream cheese near the destination, and then handled the lid and control while the ingredient requirement remained unmet.
+
+The narrowly supported lessons are:
+
+- Verify ingredient containment separately from release or disappearance from the gripper.
+- Treat recognized payload loss as requiring reassessment before continuing to lid or control operations.
+- Do not equate grasp-detection flags, capped-call completion, or visible control approach with physical task completion.
+
+The evidence does not justify a specific grip adjustment, floor-recovery manoeuvre, or control repair. Broccoli’s final containment, the precise cream-cheese loss mechanism, and the reason activation failed remain unresolved.

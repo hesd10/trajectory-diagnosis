@@ -1,0 +1,166 @@
+{
+  "case_id": "C004",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The initially extended bottom oven rack moves substantially inward during the first manipulation attempt, but remains only partly inserted.",
+      "necessary_components": [
+        "The target is the bottom oven rack, initially extended above the open oven door.",
+        "The robot approaches the rack and produces inward rack movement.",
+        "This first attempt achieves partial progress, not full insertion."
+      ],
+      "auxiliary_evidence": [
+        "Recorded rack position decreases from 1.0 to 0.4817.",
+        "The first manipulation call reaches its execution cap."
+      ],
+      "importance": "Establishes genuine initial progress and distinguishes partial insertion from either no movement or task completion.",
+      "evidence": [
+        "R0001 and TASK.json specify the bottom-rack insertion task.",
+        "R0104-R0106 show the initially extended rack and open door.",
+        "R0008-R0016 and original video frames 120, 130, 140, 150 and 160 show the approach and inward displacement.",
+        "R0171 and R0175 record the position change and continued unsuccessful task state; R0111-R0113 show the first returned pose."
+      ],
+      "time_scope": "Tool steps 0-1. Video approach and inward motion occur approximately within 0-16.25 seconds, with clear displacement around 6-8 seconds. Exact video-to-tool mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The rack was fully inserted on the first attempt.",
+        "The movement proves a secure grasp; returned grasp feedback does not establish one."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "Continuing the same task loses some initial inward progress and then stalls while the arm moves away from the rack.",
+      "necessary_components": [
+        "After the first gain, the bottom rack becomes somewhat more extended again.",
+        "Further continuation produces essentially no additional inward progress.",
+        "The gripper subsequently moves away from the rack rather than completing insertion."
+      ],
+      "auxiliary_evidence": [
+        "Recorded position changes from 0.4817 at step 1 to 0.5493 at step 2 and 0.5489 at step 3.",
+        "Both continuation calls reach their execution caps."
+      ],
+      "importance": "Explains the transition from productive manipulation to a nonmonotonic, stalled attempt that motivates recovery.",
+      "evidence": [
+        "R0175, R0177 and R0179 establish regression followed by negligible position change.",
+        "R0118 and R0125 show the arm changing from near the oven opening to extended away from it.",
+        "R0028-R0040 and video frames 940 and 960 show arm reorientation and withdrawal while the rack remains partly extended."
+      ],
+      "time_scope": "Tool steps 1-3, before arm restaging. Video samples around 32.5-48 seconds independently show the later arm withdrawal; exact cross-clock mapping and regression onset are unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The robot deliberately switched to pulling the rack out.",
+        "The precise mechanical cause of the outward regression is established."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "An arm-restaging recovery reaches its commanded pose without moving the rack, but resumed manipulation withdraws the arm again and fails to restore useful progress.",
+      "necessary_components": [
+        "After the initial stall, a separate arm-positioning move is performed before manipulation resumes.",
+        "The positioning move succeeds as an arm movement, not as a rack insertion.",
+        "Subsequent attempts leave the arm away from the rack and the rack position essentially unchanged."
+      ],
+      "auxiliary_evidence": [
+        "The positioning result reports approximately 0.009 m final error.",
+        "Rack position remains approximately 0.549 through restaging and the following retries.",
+        "The returned arm pose remains outside the rack rather than establishing a demonstrated rack grasp."
+      ],
+      "importance": "Preserves a distinct attempted recovery and prevents successful arm positioning from being mistaken for successful task recovery.",
+      "evidence": [
+        "R0183 records the successful move_to command and unchanged rack position.",
+        "R0125 and R0132 show the arm-restaging change.",
+        "R0185 and R0187 record the resumed calls with negligible rack progress.",
+        "R0139 and R0146 show the arm lowered away from the rack.",
+        "Video frames 960-1010 and sampled images R0042-R0064 show the brief restaging motion followed by prolonged unproductive positioning."
+      ],
+      "time_scope": "Tool steps 3-6, with restaging at step 4. Video shows a brief arm return around 49-49.5 seconds followed by withdrawal and largely stationary positioning through approximately 81 seconds. Exact mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Reaching the staging pose demonstrates renewed productive rack contact.",
+        "A particular controller reset or synchronization mechanism caused the failed recovery."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "A subsequent base-approach recovery changes the robot's position and viewpoint but stops short of the requested approach and reports being stuck.",
+      "necessary_components": [
+        "Base navigation is attempted after the arm-restaging retries fail.",
+        "The robot moves and reorients closer to the oven but does not reach the requested approach tolerance.",
+        "Navigation reports failure/stuck, without meaningful rack movement."
+      ],
+      "auxiliary_evidence": [
+        "Rack localization and a floor-map query precede navigation.",
+        "Reported final distance is approximately 0.888 m against a 0.700 m tolerance.",
+        "Rack position remains approximately 0.548."
+      ],
+      "importance": "Identifies the second, different recovery strategy and its explicit failure rather than treating the later viewpoint change as successful repositioning.",
+      "evidence": [
+        "R0189 and R0191 contain the preceding localization and floor-map returns.",
+        "R0193 records navigate_to, the unmet tolerance, failure/stuck feedback and essentially unchanged rack position.",
+        "R0146-R0148 versus R0153-R0155 show the changed robot/oven viewpoint.",
+        "R0064-R0068 show the corresponding visible viewpoint transition."
+      ],
+      "time_scope": "Tool steps 6-7; navigation result at stream line 514. Video viewpoint change is visible around 81.25-86.65 seconds. Exact cross-clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A specific obstacle or collision is proven to have stopped navigation.",
+        "The navigation target was successfully reached."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "The final manipulation retries after base repositioning do not complete insertion; the rack remains partly extended and the execution finishes as stuck.",
+      "necessary_components": [
+        "Manipulation is retried after the unsuccessful base approach.",
+        "These final retries produce no meaningful additional inward rack progress.",
+        "The bottom rack remains partly extended at the end.",
+        "Final task feedback is unsuccessful and the finish status is stuck."
+      ],
+      "auxiliary_evidence": [
+        "Final recorded rack position is 0.5471, worse than the first returned position of 0.4817.",
+        "The oven door remains open and the arm is away from the rack in final images.",
+        "The final manipulation calls reach their execution caps despite tool-level ok results."
+      ],
+      "importance": "States the actual outcome and separates successful command execution from task acceptance.",
+      "evidence": [
+        "R0197 and R0199 record the final retries, nearly unchanged rack position and success=false.",
+        "R0160 and R0167-R0169 show the final robot/rack configuration.",
+        "R0080, R0084, R0088, R0092, R0096, R0098 and R0099 show no visible completion during the late video sequence.",
+        "R0202-R0203 record the finish call and returned stuck status."
+      ],
+      "time_scope": "Tool steps 8-9, followed by finish at stream line 675. Late video observations span approximately 102.9-128.65 seconds; their exact alignment to calls and finish is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Tool-level ok means the rack-insertion task succeeded.",
+        "The robot successfully recovered and fully inserted the rack before termination."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json read in full; supplied original task, metadata, state, action, feedback and historical robot-text index inspected.",
+    "Raw records read through case_evidence: R0171, R0173, R0175, R0177, R0179, R0181, R0183, R0185, R0187, R0189, R0191, R0193, R0195, R0197, R0199, R0202 and R0203.",
+    "Original state pixels viewed: R0104-R0106, R0111-R0113, R0118, R0125, R0132, R0139, R0146-R0148, R0153-R0155, R0160 and R0167-R0169.",
+    "Original video-image pixels viewed: every even-numbered record from R0004 through R0052; additionally R0056, R0060, R0064-R0066, R0068, R0072, R0076, R0080, R0084, R0088, R0092, R0096, R0098 and R0099.",
+    "Additional original video frames decoded and viewed: 120, 130, 140, 150, 160, 940, 960, 980, 990, 1000 and 1010."
+  ],
+  "limitations": [
+    "Video seconds, tool steps and stream/wall-clock times have no exact recorded mapping. Frame zero is not guaranteed to be the reset state.",
+    "Video review used distributed samples and selected adjacent frames, not inspection of every frame. Images are 256 by 256; continuous wrist/nav views, depth, contact force and complete simulator states are unavailable.",
+    "Exact contact transitions, the cause of regression, and the physical reason for navigation or manipulation failure remain unresolved. Endpoint grasp flags do not prove absence of every pushing contact.",
+    "The recorded vla_desync transitions do not establish their implementation meaning or a causal mechanism; none is required here.",
+    "Task acceptance is supported by feedback, not pixels alone. Historical robot narration and finish summaries are not treated as independent proof of their physical explanations."
+  ],
+  "protocol_issues": []
+}

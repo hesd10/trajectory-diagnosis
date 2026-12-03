@@ -1,0 +1,107 @@
+# C274 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move the **middle plastic bottles to the existing plastics group** and the **middle glass bottles to the existing glass group** (R0001), not simply to grasp bottles or rearrange the established groups.
+
+The evidence includes sampled frames from a 112-second agent-view recording, eight tool-step snapshots, tool feedback, and historical Planner statements. Video seconds and tool steps **cannot be aligned exactly** (R0002–R0003). The video does not necessarily begin at reset. Low resolution, occlusion, missing continuous wrist views, and absent contact-force/object-pose histories limit conclusions about grasp mechanics and landing locations.
+
+Planner statements and the saved audit are interpretations, not independent verification. Below, physical appearance, tool-reported state, and grading are distinguished.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and delegation
+
+The initial images show two dark/amber bottles together on the left, a clear ribbed bottle and a green long-necked bottle near the middle, and a gray, yellow-capped container nearby. The right-hand bottles are initially substantially obscured by the robot (R0104–R0106, step 0; R0004, 0 seconds). The gray container’s task role is not established by the supplied records.
+
+The Planner identified the left cluster as glass and requested three batches of pixel back-projections. Those calls returned valid coordinates, but coordinates alone do not establish material identity or destination membership (R0188; R0160–R0165). Initial grading reported `on_table=true`, but both `plastic_ok` and `glass_ok` were false (R0102–R0103).
+
+The Planner also read a prior seed-0 success summary and a recipe containing many manual actions (R0158–R0159, R0166–R0167). That is historical material, not evidence of success in this attempt. There is no recorded replay of its manual sequence.
+
+Instead, the Planner delegated the entire task to `rldx_skill`, intending to reach the middle bottles and expose the obscured right side (R0189, R0168). Ultimately, it issued **seven separate calls to the same full-task skill**, all with the unchanged instruction; the recorded physical actions were not separate Planner-directed pick-and-place commands (R0168–R0180).
+
+### 2. Middle plastic: grasp/lift activity without a verified placement
+
+In the early video, the gripper approaches the clear ribbed middle bottle, and the bottle appears raised with the hand around 9.45–12.95 seconds. By approximately 14.15–15.3 seconds, it is no longer clearly visible beneath the gripper or in its original tabletop position. Occlusion and sampling prevent identifying its landing location or the precise separation event (R0012–R0017).
+
+The first skill result reports:
+
+- `grasp_obj="bottle_plastic_middle"`
+- `grasp_detected=true`
+- `peak_lift=0.182`
+- but, at the endpoint, `grasped=false` and `grasp_contact=false`, with an open gripper.
+
+Thus, there was reported manipulation of the intended middle plastic bottle, but **no confirmed correct delivery** (R0108, step 1). At that checkpoint, `on_table` had changed to false, while both sorting predicates remained false (R0109–R0110). This is the first recorded adverse grading change; it does not by itself prove a floor drop or identify which object caused it.
+
+The Planner treated contact and lifting as progress and continued the same full-task instruction to preserve motion history (R0191). That rationale was supported as manipulation progress, but not as sorting progress.
+
+### 3. Middle glass: successful acquisition followed by a visible fall
+
+The video next shows the green bottle lifted from the middle around 21.2–23.55 seconds and carried as the robot moves rightward and away from the island’s front edge (R0022–R0034, 21.2–35.35 seconds).
+
+Separately, step 2 reports a confirmed grasp of `bottle_glass_middle`, with contact, `held_apart=true`, and `peak_lift=0.223`; the wrist image shows the green bottle directly in front of the gripper (R0115, R0119). This is credible local grasp success, not completed sorting.
+
+A decisive physical failure is visible between approximately **35.35 and 37.7 seconds**: the green bottle changes from hanging beneath the hand to being below the tabletop near the stools and floor (R0034–R0036). It was not placed with the left-hand glass group. The images support a fall, but cannot establish whether it followed commanded opening, slipping, or another contact event.
+
+At step 3, the tool reports the same glass identity but no current grasp/contact and an open gripper; grading still reports neither group correct and `on_table=false` (R0122–R0124). The Planner described the bottle as “released,” acknowledged that sorting remained unsatisfied, and continued because the skill had recent object contact (R0193). The endpoint supports separation, but not the implied intentionality of “released.”
+
+### 4. Right-hand group: prolonged manipulation and disturbance of an existing cluster
+
+After the green bottle falls, the robot approaches the right-hand pair: a clear ribbed bottle beside a blue/teal bottle (R0036–R0043, approximately 37.7–45.95 seconds). The arm remains around this pair for an extended period, repeatedly lowering and raising rather than completing an observable middle-to-group transfer.
+
+A second visible disturbance occurs around **51.85–53.05 seconds**: the clear bottle changes from upright to lying on its side beside the blue/teal bottle (R0048–R0049). It remains sideways in subsequent frames (for example, R0051 and R0073). Nearby robot manipulation makes incidental contact plausible, but the exact contact causing the toppling is not resolved.
+
+The step-4 and step-5 results identify the grasped object as **`bottle_plastic1`**, distinct from `bottle_plastic_middle`. Both report current grasp/contact and `held_apart=true`, with peak lifts of 0.193 and 0.238 respectively. Wrist images place the blue-capped bottle close to the gripper and show the neighboring clear bottle sideways (R0129, R0133; R0136, R0140).
+
+Together, the identity change, images, and Planner’s contemporaneous recognition of a right-group plastic grasp support a **shift from moving a middle target to manipulating an existing destination-group bottle** (R0194). Whether this was an intended intermediate rearrangement or mistaken target selection is unknown. No subsequent improvement supports it as a successful intermediate strategy.
+
+The video shows further approach–withdrawal cycles through roughly 79 seconds, followed by a clearer lift of the blue/teal bottle around 80.15 seconds (R0053–R0072). The endpoint grasp reports do not establish uninterrupted holding throughout that interval. Both sorting predicates remained false at steps 4 and 5 (R0130–R0131, R0137–R0138).
+
+### 5. Carrying the group bottle away, then losing the grasp
+
+The blue/teal bottle remains beneath the hand as the robot leaves the island area. Departure becomes especially clear around **90.75–96.65 seconds**, as the island moves out of view and the robot crosses toward the opposite kitchen counter (R0081–R0086).
+
+The state trace independently records substantial base displacement:
+
+- Step 6: `base_drift=1.987`, still grasping `bottle_plastic1`.
+- Step 7: `base_drift=2.075`, no longer grasping it.
+
+The robot base changes from approximately `(2.77, −4.94)` at step 5 to `(3.74, −3.20)` at step 6 and `(4.77, −1.41)` at step 7 (R0135, R0142–R0143, R0149–R0150). The displacement is real in the recorded state, although the field name “drift” does not establish whether the motion was unintended.
+
+Importantly, the Planner explicitly recognized that the robot had carried the bottle away from the sorting table and that task flags were unchanged. It nevertheless issued another full-task call because the grasp remained confirmed (R0196, R0180).
+
+The final images show the robot near the opposite counter, without the bottle visible in the wrist view (R0153–R0155, step 7; R0098–R0099, 110.75–111.95 seconds). Tool feedback confirms no current grasp/contact and a nearly closed gripper (R0150). **The exact loss moment, mechanism, and final bottle location are not established.**
+
+There was no demonstrated recovery: no recorded return, retrieval of fallen objects, or successful sorting placement. The Planner saved an unsuccessful audit and finished as `stuck` (R0182–R0185, R0197).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Local grasp success did not translate into task progress
+
+The robot could approach and acquire bottles: the glass grasp and later blue-capped plastic grasp are supported by both telemetry and images. A diagnosis of universal grasp failure would therefore be incorrect.
+
+The stronger pattern is failure to maintain the required **object-to-destination relation**: the middle plastic had no verified placement, the green middle glass fell outside the tabletop, and a right-group plastic bottle was subsequently removed from its group and carried away. This could reflect target/destination confusion or failure to transition from grasping to appropriate placement. The evidence does not reveal the skill’s internal representation, so neither mechanism is proven.
+
+### Repeated continuation sustained the unproductive trajectory
+
+The Planner repeatedly used recent contact or current holding as a reason to continue, including after acknowledging unsatisfied sorting and later departure from the table (R0191–R0196). This is a supported supervisory pattern: **manipulation activity was treated as sufficient justification for further execution despite unchanged task predicates**.
+
+Continuing initially had a plausible basis—the skill had acquired intended targets and had stopped at a call limit. However, subsequent continuation did not demonstrate corrective adaptation. Claims that continuation preserved useful internal history are Planner assertions; hidden skill history is unavailable.
+
+### Tool completion was not physical or task success
+
+Every skill call returned `ok=true`, but also `status="cap"` after 40 chunks and 320 applied action steps (R0108, R0115, R0122, R0129, R0136, R0143, R0150). These were bounded executions, not reports that sorting had finished.
+
+Likewise, `grasp_detected=true` coexists with `grasped=false` at several endpoints. A detected grasp event cannot be substituted for current possession or correct placement. All recorded task-success values were false.
+
+The initial raw state contains `vla_desync=true`, whereas subsequent skill results contain `vla_desync=false` (R0157, R0169–R0181). Without a definition or demonstrated linkage, this does not establish desynchronization as the cause.
+
+### Grading supports failure, but not every physical interpretation
+
+Neither `plastic_ok` nor `glass_ok` became true at any recorded checkpoint. `on_table` changed to false at step 1 and stayed false; final `all_far=true` did not produce success (R0102, R0109, R0151–R0152). The predicate implementations are absent, so their names should not be expanded into exact object-level geometry. In particular, the early `on_table=false` should not automatically be attributed to the later visible green-bottle fall.
+
+## Final synthesis
+
+This attempt achieved several local grasps but **no verified sorting transfer**. Its principal trajectory was: middle-plastic manipulation without confirmed placement; middle-glass acquisition followed by a visible fall; prolonged disturbance of the right-hand plastics group; then transport of a group bottle away from the sorting area and eventual loss of possession.
+
+The narrowly supported avoidance lesson is to distinguish **contact/holding from correct placement**, and to reconsider unchanged full-task continuation when the selected object is already in a destination group or the robot is visibly leaving the sorting area. The evidence does not support prescribing a particular grasp adjustment, release timing, or navigation fix.

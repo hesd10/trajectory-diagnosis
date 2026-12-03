@@ -1,0 +1,109 @@
+# C156 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move **both the syrup bottle and honey bottle from the cabinet to beside the mug** (R0001). The evidence supports **successful honey placement followed by persistent failure to acquire and transfer the syrup**.
+
+This diagnosis uses only the supplied images, tool records, state feedback and historical Planner statements. Video seconds and tool steps have **no established exact correspondence**; the chronology below treats them separately. The first video frame is not guaranteed to be the reset state (R0002–R0003). Low-resolution images, intermittent wrist views and missing force/continuous depth data limit conclusions about finger contact, clearance and collision mechanisms. Planner interpretations are distinguished from observed outcomes.
+
+## Chronological process and important findings
+
+### 1. Scene inspection and initial honey approaches
+
+At the first supplied observation, the cabinet was already open. A short amber, ribbed bottle stood on the shelf beside a taller brown bottle with a green cap; a blue mug sat on the counter below. Red scissors lay on the shelf, with a utensil holder to the left and a black countertop appliance to the right (R0004, **0 s**; R0104–R0106, **step 0**). Later close views explicitly show the tall bottle’s “Syrup” label (R0133). The short bottle is consistently identified as honey by the Planner and its subsequent transfer.
+
+The Planner localized three image regions and chose an arm-focused skill because it judged both bottles sufficiently close to the base (R0223–R0228; R0279–R0280). Valid back-projections establish measured surface points, not independently verified object centers or reachable grasp poses.
+
+At **steps 1–2**, two `rldx_arm` calls used the unchanged full-task instruction. Each applied 320 action steps and reached its 40-chunk cap, reporting `ok:true` but no detected grasp. Neither bottle’s placement predicates changed (R0108–R0117). The end-effector positions at the two endpoints were nearly identical, while the gripper changed from nearly closed to open (R0107, R0114). Images likewise show repeated approaches around the honey without removal over approximately **2–32 s** (R0005–R0019).
+
+This was an early local stall, not evidence that the entire task was impossible. The Planner first continued to preserve the approach, then explicitly recognized two calls without contact or placement progress (R0281–R0282).
+
+### 2. A partial reposition followed by successful honey transfer
+
+After wrist-based localization, the Planner commanded a **0.12 m positive-x arm displacement** at **step 3** (R0233–R0235; R0283). The tool moved the end effector substantially but returned `ok:false` after 80 steps, with a **0.0212 m final position error** (R0121–R0122). That is a positioning-tolerance failure, not absence of movement. The scalar error alone also does not establish that the arm stopped exactly 0.021 m “short” along the commanded direction.
+
+The next call switched to `rldx_skill`, retaining the complete task instruction. At **step 4**, it reported a detected grasp of `obj2`, while its endpoint flags showed no currently held object. Crucially, `obj2_close` and `obj2_on_counter` both became true (R0129–R0131).
+
+The images independently support a genuine transfer:
+
+- At **40.35 s**, the honey is visibly associated with the descending gripper outside the shelf.
+- At **42.45–44.6 s**, it is lowered beside the mug.
+- By **46.7 s**, it stands independently on the counter and the gripper has separated (R0023–R0026).
+- The **step-4** image also shows honey beside the mug and syrup still in the cabinet (R0132–R0134).
+
+Thus, `obj2` is strongly supported as the honey, with `obj1` corresponding to the remaining syrup. The grasp-detected/empty-at-end combination is consistent with pick-and-release, not contradictory feedback. Overall success remained false because the second bottle was still unplaced.
+
+The reposition and skill switch preceded this recovery, but the record cannot isolate which change enabled it.
+
+### 3. Syrup acquisition stalls despite two arm re-stages
+
+After honey placement, the arm approached the syrup. The Planner continued the same full-task skill at **steps 5–6**, but neither call detected a grasp or changed the syrup’s placement predicates (R0136–R0145; R0285–R0287). The syrup remained upright on the shelf (R0147).
+
+The Planner then made two localized recovery attempts:
+
+| Recovery | Tool outcome | Subsequent skill outcome |
+|---|---|---|
+| **Step 7:** move toward the re-localized syrup | `move_to` reached within **5.4 mm** of its commanded endpoint (R0243–R0246; R0150). | **Steps 8–9** produced no detected grasp. Step 8 ended withdrawn; step 9 ended with nearly closed fingers and syrup still on the shelf (R0157–R0168). |
+| **Step 10:** open the fingers and approach higher/forward | `move_to` reached within **10.6 mm** of its endpoint; the gripper opened relative to step 9 (R0251–R0254; R0171, R0175). | **Steps 11–13** again produced no detected grasp or syrup placement (R0178–R0194). |
+
+The step-7 recovery therefore succeeded as **arm positioning**, not as object acquisition. The same distinction applies to step 10.
+
+Across approximately **51–166 s**, the video repeatedly shows the arm advancing toward and withdrawing from the tall bottle while honey remains beside the mug (R0028–R0082). There is no visible completed syrup transport.
+
+There was nevertheless a meaningful object-state change: before the higher approach, the syrup’s label faced the close camera; at **steps 11–12**, a broad unlabelled face was visible (R0175, R0182, R0189). The Planner interpreted this as rotation and allowed further continuation (R0294–R0295). The image sequence supports an orientation change, although camera-pose changes complicate its exact magnitude. It does **not** establish a secure grasp or the mechanism that turned the bottle.
+
+### 4. Base adjustment fails to establish a productive stance
+
+After further missed approaches, the Planner queried visible floor-height geometry. The query returned **zero matched pixels/clusters**, and the Planner acknowledged that no floor was visible before attempting a bounded navigation adjustment (R0263–R0264; R0296–R0297). An empty query does not establish a clear route.
+
+At **step 14**, navigation toward the bottle’s horizontal location, with a 0.55 m tolerance, returned:
+
+- `ok:false`
+- `stuck:true`
+- approximately **0.063 m** movement
+- **0.635 m** final distance after 80 steps (R0199).
+
+The base orientation and view changed substantially (R0198, R0202–R0204). Similarly, around **167.75–169.9 s**, the video viewpoint shifts and the open cabinet door obscures more of the mug (R0083–R0084). This should not be interpreted as proven door closure: base rotation provides an alternative explanation for its changed appearance.
+
+The Planner re-localized after navigation and issued two more full-task skill calls at **steps 15–16**. Both capped without detected grasp or new placement progress (R0267–R0272). Final images still show the syrup standing on the shelf; the final video frames show continued local approaches without removal (R0216–R0218; R0093–R0099, **189–201.75 s**).
+
+### 5. Termination and grading
+
+At **step 16**, the benchmark reported:
+
+- Honey/`obj2`: close and on counter.
+- Syrup/`obj1`: neither close nor on counter.
+- Gripper sufficiently far: true.
+- Overall success: false (R0214–R0215).
+
+The Planner then saved an incomplete-task summary and called `finish(status="stuck")` (R0273–R0276; R0301). These are reporting and termination actions, **not an independent later verification**. No reset appears in the supplied action sequence.
+
+## Explanations, competing evidence and unresolved issues
+
+### Likely immediate difficulty: establishing a syrup grasp
+
+Repeated proximity, finger closure without detected grasp, withdrawal and unchanged shelf occupancy support a **persistent acquisition/alignment problem**, rather than failure during transport or release (R0163–R0168, R0196, R0213–R0218).
+
+If the gripper repeatedly closed ahead of the bottle, insufficient approach depth or unsuitable orientation could explain the misses. However, the specific geometric error is unresolved: surface-point localization does not establish finger-pad alignment, and the record lacks continuous contact geometry.
+
+### Reach or clearance limitations remain possible, not proven
+
+The imperfect initial servo move and later failed navigation are compatible with restricted geometry or reach. The cabinet, shelf and adjacent appliance provide potential constraints.
+
+Counterevidence is important: two subsequent arm moves reached their requested endpoints, and honey was successfully retrieved from the same cabinet (R0150, R0171, R0130). Therefore, neither a general arm malfunction nor universal cabinet inaccessibility is supported. The navigation `stuck` flag does not identify a particular collision or obstacle.
+
+### “No grasp” is not equivalent to “no interaction”
+
+The syrup’s changed orientation suggests some interaction or relative-view change despite negative grasp reports. A brief push, grazing contact or unsuccessful transient grip is possible, but none is established. Conversely, a purely undetected successful pickup is contradicted by repeated shelf occupancy and persistently false placement predicates.
+
+### Planner continuation and tool execution are separate issues
+
+The Planner did adapt: it re-localized, made three arm re-stages in total, changed skill mode and attempted navigation. It did not simply repeat one unchanged command from an unchanged state.
+
+Nevertheless, **nine further full-task skill calls after step 4** failed to advance syrup placement. Their recurrent approach/withdrawal pattern is consistent with an unproductive local behavior loop, but internal VLA state is unavailable. Each call’s `ok:true` and `status:"cap"` establish execution to its configured cap—not successful manipulation. Likewise, reported `peak_lift` values alone are not proof of object lifting.
+
+## Final synthesis
+
+This was **partial completion with one successful recovery, followed by persistent second-object acquisition failure**. Honey was visibly picked, lowered and released beside the mug. Syrup remained upright in the cabinet despite repeated skill executions, two syrup-specific arm re-stages and an unsuccessful base adjustment. The final failure was not merely insufficient gripper retreat: the syrup’s required placement relations were still false.
+
+The narrowly supported avoidance lesson is to distinguish **endpoint motion, detected grasp, actual object transfer and task completion**. Repeated capped calls without transfer should not be treated as progress, while an apparent orientation change should not be promoted to grasp success. The supplied evidence does not justify a particular corrective grasp pose, collision diagnosis or guaranteed recovery maneuver.

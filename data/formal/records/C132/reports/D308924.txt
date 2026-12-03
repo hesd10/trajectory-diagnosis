@@ -1,0 +1,118 @@
+# C132 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to open the cabinet, put the **bowl and condiment on the counter**, then put the **lime and garlic on the cutting board** (R0001).
+
+The evidence supports substantial progress followed by a persistent placement error: **the bowl reached the counter and the lime and garlic reached the board, but the condiment was placed on the board and was not successfully relocated.**
+
+This diagnosis uses the supplied video frames, step images, tool feedback and historical Planner statements. The video spans about 210 seconds, but its exact correspondence to tool steps is unknown; the time ranges below are therefore not exact step alignments (R0002–R0003). Sampled images cannot establish every intervening contact or release. Continuous depth, contact forces and a precise object-state history are unavailable. Planner explanations are evidence of its interpretation, not independent physical verification.
+
+## Chronological process and important findings
+
+### 1. Initial scene and cabinet opening
+
+At the initial recorded state, the cabinet doors are closed. An empty wooden cutting board sits on the counter, with the green lime and pale garlic beside it; a toaster is to the left (R0004, **0.0 s**; R0104–R0106, **step 0**). The bowl and condiment become clearly identifiable after opening: a brown wooden bowl and a light-colored shaker with a perforated gray cap (R0112–R0113, **step 1**).
+
+The Planner inspected the scene, sampled image pixels through `back_project_batch`, and chose the complete-task `rldx_arm` prompt rather than separate object-specific commands (R0240–R0250; R0310–R0311).
+
+The video shows one cabinet door opening around **6.65–11.05 s**, exposing the shaker and part of the shelf. The arm then spends a prolonged interval near the other handle, with little visible change across **15.45–30.95 s**. Further door opening occurs around **35.35–39.75 s** (R0007–R0009, R0011–R0018, R0020–R0022).
+
+Correspondingly, the first two arm calls report no object grasp, and both placement predicates remain false (R0108–R0117, **steps 1–2**). This is not evidence that opening failed: the images show cabinet access, while the no-grasp fields concern detected object grasping. The early interval is better described as **opening progress interrupted by a visible pause or ineffective handle interaction**, not a proven mechanical jam.
+
+### 2. Condiment extraction succeeds, but placement goes to the wrong surface
+
+At **step 3**, feedback identifies the held object as `condiment`, with grasp contact and `grasped: true`; the close-up shows the shaker cap at the gripper (R0122, R0126). This supports successful extraction, consistent with the Planner’s statement that the condiment was outside the cabinet (R0315).
+
+The arm subsequently lowers toward the cutting board. The shaker is visible there around **55.25 s** and stands independently on the board by **59.65 s** (R0026–R0031, **48.6–59.65 s**). The **step-4 image** also clearly shows the shaker on the board while the bowl is being handled (R0134).
+
+This is the **first clearly evidenced placement error**. Its release instant is not resolved, but the incorrect support surface is established by those images. It is not an identity swap: the same distinctive shaker was initially on the cabinet shelf and later stands on the board.
+
+The Planner initially said only that the condiment “has been placed” and continued because the bowl was now held (R0316). It explicitly identified the board-versus-counter problem later, after step 6 (R0318). Thus, visible transfer progress was recognized before the destination error was explicitly diagnosed.
+
+### 3. Bowl, lime and garlic transfers make genuine progress
+
+At **step 4**, tool feedback identifies a held bowl (R0129); images show it outside the cabinet (R0132–R0133). In the video, the bowl is carried down around **64.05 s** and rests on the counter beside the toaster and left of the board by approximately **68.5–70.7 s** (R0033–R0036).
+
+At **step 5**, the gripper is open and no longer holding the bowl. Images show the bowl on the counter, the lime on the board, and the garlic still on the counter (R0136, R0139–R0141). The video likewise shows the lime on the board by **81.75 s**, followed by both lime and garlic clearly on it at **90.6 s** (R0041, R0045).
+
+At **step 6**, feedback records garlic grasp detection but no remaining grasp at the endpoint; `objs_on_board` changes from false to true (R0143–R0144). Images independently show the lime, garlic and shaker on the board, with the bowl beside it on the counter (R0146–R0148).
+
+This distinguishes **successful produce placement** from overall success. The counter predicate remains false. The requested counter-placement stage was therefore not fully satisfied before the produce stage, although the robot had attempted both cabinet-object transfers first.
+
+### 4. Repeated full-task calls fail to correct the misplaced condiment
+
+After recognizing the likely condiment error, the Planner issued two more unchanged full-task arm calls (R0318–R0320; R0262–R0265, **steps 7–8**). Neither records a detected grasp, and the placement predicates remain unchanged (R0150–R0159).
+
+The video shows renewed cabinet-door manipulation around **110.45–119.3 s**, while the bowl and board objects remain in their established locations (R0054–R0058). Step-7 imagery likewise shows the gripper at a cabinet door; step 8 again shows the unchanged object arrangement (R0153–R0162).
+
+These actions are **not useful correction of the remaining placement error**. However, the images cannot establish whether the skill deliberately revisited the opening subgoal, misread the scene, or moved the door incidentally.
+
+### 5. Restaging reaches its waypoints, but the VLA withdraws again
+
+The Planner next re-localized the presumed condiment and clear counter areas, then issued two `move_to` calls before restarting the complete task (R0266–R0275; R0320–R0323).
+
+Those positioning calls achieved their requested end-effector positions within approximately **6.3 mm and 4.0 mm**, respectively (R0164, R0171, **steps 9–10**). The step-10 close-up shows the shaker below the gripper (R0175). Thus, the restaging tools did execute their local positioning objective.
+
+The next two arm calls nevertheless detect no grasp and leave the placement predicates unchanged (R0178–R0187, **steps 11–12**). The arm withdraws, while the viewpoint shifts substantially during the broad **132.55–163.5 s** video interval; the objects remain visibly in place (R0064–R0078).
+
+Robot feedback independently records base drift of **0.059 m and 0.053 m** in these two calls, together with changed base orientation (R0177–R0185). The base movement is real, but its role in the failed recovery is unproven.
+
+### 6. Localized scripted grasps and wrist adjustments do not secure the shaker
+
+The Planner switched to a scripted grasp at **step 13**, using a newly sampled position and a negative height offset. It then re-localized from another camera and tried a higher grasp at **step 14** (R0280–R0289; R0325–R0328).
+
+Both calls returned `ok: true`. However:
+
+- Their feedback supplies end-effector position and gripper opening, not verified object attachment (R0192, R0199).
+- Post-call images still show the shaker on the board (R0197, R0204).
+- The task predicates do not improve (R0193–R0201).
+
+The Planner reported a slight bottle shift after the first miss (R0328). The changed sampled positions are compatible with displacement, but differing camera views and sampled surface points prevent treating that as a precise measured object translation (R0281, R0287).
+
+Two `rotate_pitch` calls followed, first targeting 0 and then −0.8, with the gripper opened (R0206, R0213, **steps 15–16**). Images and orientation states show pose changes, but `ok: true` does not establish that the intended grasp alignment was achieved. The shaker remains on the board (R0211, R0218). The video shows approaches and wrist changes around **165.7–176.75 s**, without a sustained visible transfer away from the board (R0079–R0084).
+
+### 7. Full-body retries and a final offset grasp also fail
+
+The Planner then chose `rldx_skill`, described in its commentary as a full-body attempt, followed by one continuation (R0331–R0332). Both calls still use the complete original instruction. Neither detects a grasp; the second reports only **0.003 m peak lift**, and neither changes task progress (R0220–R0229, **steps 17–18**). The shaker remains visible on the board in the returned images (R0224–R0232).
+
+Finally, the Planner re-localized using the wrist camera and deliberately shifted the grasp target toward the robot to compensate for its perceived wrist tilt (R0298–R0302; R0334). The commanded x-coordinate, 5.996, is about **6 cm below** the sampled median x-coordinate, 6.0556 (R0299, R0234).
+
+The final scripted grasp again returns `ok: true`, but the gripper closes nearly completely and the shaker remains on the board in the post-call view (R0233–R0239, **step 19**). The final video frames show another approach, not a completed relocation (R0098–R0099, **207.7–209.9 s**).
+
+The Planner then records and reports `stuck` (R0304–R0307, R0335). Those records are its terminal assessment, not a separate verification stage.
+
+## Explanations, competing evidence and unresolved issues
+
+### Wrong support surface is the best-supported primary error
+
+The shaker was physically moved out of the cabinet but deposited on the cutting board. Its persistent board location, the bowl’s visible counter placement, and the continuously false `objs_on_counter` predicate strongly support that destination error as the remaining placement blocker (R0134, R0144–R0148, R0235–R0239).
+
+A possible explanation is that the VLA selected the board as a general placement area or treated an object on a board resting on the counter as satisfying “on the counter.” **Neither internal interpretation is observable.** The predicate implementation is also not supplied, so its exact support/contact rules cannot be reconstructed.
+
+### Recovery failed at grasp acquisition, not a demonstrated later drop
+
+The localized attempts never establish a sustained hold followed by transport. Post-call images retain the shaker on the board, and the later VLA calls report no detected grasp. This supports **failure to acquire a usable grasp**, rather than a proven successful pickup followed by dropping during relocation.
+
+If approach geometry was wrong, wrist tilt, surface-point targeting or gripper-to-object offsets could explain the misses. Low-resolution localization and possible object movement are competing explanations. Counterevidence against a broad motion-control failure is that the waypoint calls reached their commanded positions accurately. The evidence does not identify a unique geometric, contact or controller fault.
+
+### Unchanged prompts may have contributed to ineffective repetition
+
+All twelve VLA calls received the full original task prompt without override; each ended at the **40-chunk/320-action-step cap**, not a task-success termination (for example R0108, R0157, R0185, R0220, R0227). Repeated door interaction and withdrawal are compatible with difficulty selecting the remaining subgoal.
+
+However, the same prompt produced genuine earlier transfers. Repetition alone does not prove the cause, nor does this run show that a narrower prompt would have succeeded.
+
+### Tool status, execution and grading remain distinct
+
+- **Planner:** selected retries, restaging, fallback grasps and termination.
+- **Individual VLA calls:** executed capped action sequences, sometimes making real progress and later making none.
+- **Local tools:** reported successful call execution or positioning, without necessarily securing an object.
+- **Task grading:** remained false throughout; the board predicate became true at step 6 and stayed true, while the counter predicate never became true (R0144–R0145, R0235–R0236).
+
+The offline `vla_desync` flag appears after scripted interventions and is false after subsequent VLA calls. Without its defined semantics, it is not evidence of a causal synchronization failure or necessarily something the Planner knew (R0273–R0279, R0285–R0297).
+
+## Final synthesis
+
+This run achieved cabinet access, bowl placement on the counter, and both produce placements on the board. Its decisive error was **placing the condiment on the board rather than directly on the counter**. Recovery then alternated between ineffective full-task execution and localized grasps that did not establish a usable hold. The completed produce placement was preserved, but the condiment error persisted through the final state.
+
+Narrowly supported avoidance measures are to check the **destination support surface immediately after release**, and to require evidence of **object attachment and lift before treating a grasp call as successful**. Repeated capped calls with unchanged predicates should not be counted as progress. The record does not justify prescribing a particular grasp offset, wrist angle or controller repair.

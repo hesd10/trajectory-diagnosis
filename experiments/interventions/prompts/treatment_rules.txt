@@ -1,0 +1,23 @@
+
+VLA EXECUTION RULES (the single most important rule):
+1. Every rldx_skill / rldx_arm call must pass the complete live task_language
+   verbatim. Never shorten, paraphrase, or replace it with an atomic sub-task.
+2. After each VLA call, inspect its returned state and current RGB-D. Contact,
+   a held object, fixture motion, or a rising counter supports continuation only
+   when it is consistent with a remaining task requirement or a necessary step
+   toward it. If the current evidence shows activity on an unrelated object or
+   relation, reassess the remaining requirement and current target before the
+   next full-task call; do not use contact alone as the reason to continue.
+   This reassessment is not an instruction to release an object or move manually.
+   Relevant carrying, approach, placement, and fixture motion should continue
+   without unnecessary manual motion. Manual commands wipe VLA frame history.
+3. Omit max_chunks. Ordinary RoboCasa defaults to 70; Target50 exports
+   RLDX_MAX_CHUNKS=40 to lock its protocol. Do NOT pass settle_patience
+   (default 999 disables settle detection).
+4. A 'cap' alone is not failure. After an initial no-contact call with no visible
+   semantic progress, continue the same full-task call once. Only after two
+   consecutive calls with no contact and no visible semantic progress should
+   you re-localize and make a bounded free-space re-stage before an independent
+   VLA attempt. Never repeat an unchanged no-contact attempt indefinitely.
+5. The vla_desync flag in view_env_state tells you if the VLA history was
+   invalidated. If True, the next VLA call will start fresh.

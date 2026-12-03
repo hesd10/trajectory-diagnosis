@@ -1,0 +1,112 @@
+# C116 — Dishwasher-opening trajectory diagnosis
+
+## Task and evidence limits
+
+The task was **“Open the dishwasher door.”** (R0001). The target is the dark-gray under-counter appliance beside the sink, with a long black horizontal handle—not the sink cabinet’s vertical handles or the pale, loose item on the countertop. Later views clearly expose this appliance front (R0195, step 13; R0069–R0070, 91.85–93.25 s).
+
+The evidence includes tool calls, returned robot states and images, Planner commentary, benchmark feedback, and sampled frames from a 134.3-second agent-view recording. **Video seconds cannot be mapped exactly to tool steps**, and the first video frame is not guaranteed to be the reset state (R0002–R0003). Continuous wrist imagery, contact forces, door-joint measurements, and detailed controller internals are unavailable. Consequently, brief contact cannot be excluded, and a specific mechanical or control fault cannot be established.
+
+**Overall finding:** The robot improved its view and stance, but never demonstrated a secure handle engagement followed by door opening. Seven task-policy executions ended at their action caps; the final analytic arm recovery moved substantially away from its target. The door remained visibly upright and closed at the recorded endpoint, with benchmark success false.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and a small retreat
+
+The initial view is dominated by the sink, countertop, and robot arm; the dishwasher is poorly exposed at the right edge (R0104–R0106, step 0; R0004, 0.0 s). The Planner explicitly recognized this visibility limitation and chose to inspect geometry and retreat slightly (R0285–R0287).
+
+The backward command produced approximately **4.7 cm of base translation**, returning `ok: true` (R0108, step 1). This is actual motion, but it did not provide a clear, frontal manipulation view (R0111–R0113). The command’s `forward: -0.3` should not be interpreted as a requested displacement of exactly 0.3 m.
+
+Initial back-projection samples identified nearby surface points around `(2.58, −1.98, 0.84)`; they did not independently identify a dishwasher handle (R0227–R0228). The Planner nevertheless delegated locating and opening the appliance to the full-task policy (R0287–R0288).
+
+### 2. First policy attempt: substantial arm movement, ambiguous grasp indication
+
+The first `rldx_skill` execution used the exact task prompt and applied **320 actions in 40 chunks**, ending with `status: "cap"` and `ok: true` (R0115, step 2). The end effector moved from approximately 1.295 m to 0.438 m in height, while the base moved only slightly (R0107, R0114).
+
+Its grasp feedback was ambiguous:
+
+- `grasp_detected: true`, `grasped: true`, and `held_apart: true`;
+- but `grasp_contact: false` and `grasp_obj: null`;
+- gripper position approximately 0.004 (R0115).
+
+These fields do **not** establish that the dishwasher handle was grasped. The returned images show the arm low beside the appliance, without a clearly visible handle capture or door opening (R0118–R0120). Benchmark success remained false (R0117).
+
+The Planner treated the grasp indication as sufficient reason to preserve continuity and repeat the task call (R0290). That decision was understandable as an attempt to continue a potentially productive interaction, but the positive grasp interpretation was not physically verified.
+
+### 3. Two continuations: loss of the grasp indication and a plateau
+
+The next two executions again reached 320 actions and the 40-chunk cap. Both ended with no detected grasp, no reported grasp contact, and an open gripper near 0.041 (R0122, step 3; R0129, step 4).
+
+The first continuation changed the arm pose substantially. The following call produced little net endpoint change and reported only `peak_lift: 0.017` (R0121, R0128–R0129). Neither result proves that the entire execution was motionless, but together they indicate limited productive change.
+
+The video independently shows repeated arm repositioning during approximately **2.85–31.1 s**, followed by a nearly unchanged visible configuration around **32.5–48.05 s**. No downward door opening is apparent in those samples (R0006–R0026; R0027–R0038). These intervals cannot be assigned exact skill boundaries.
+
+The Planner recognized two contact-negative continuations without door movement and changed strategy rather than repeating indefinitely (R0291–R0292).
+
+### 4. First repositioning: better visibility, but still an oblique approach
+
+The Planner sampled the appliance-front region and navigated toward `(1.961, −1.985)` with a 0.5 m tolerance (R0235–R0237). Navigation returned `ok: true` at a final distance of **0.4998 m** (R0136, step 5). The resulting image exposed more of the appliance and handle, although from a strongly oblique angle (R0139–R0141).
+
+Fresh samples near the apparent handle region were obtained before another policy attempt (R0239–R0240). Two further full-task executions—steps 6 and 7—both exhausted their caps and ended without detected grasp or grasp contact (R0143, R0150). Their large reported `peak_lift` values describe execution diagnostics, not verified lifting of the handle or door.
+
+The video shows a viewpoint shift around **49.45–50.85 s**, followed by repeated arm sweeps, lowering, and reorientation through approximately **86.2 s**. The visible appliance front stays upright (R0039–R0065). Thus, repositioning improved access to visual information but did not establish a successful manipulation.
+
+A minor telemetry inconsistency remains: step 5’s navigation-reported start position differs from the preceding recorded base position, especially in the y coordinate (R0128, R0136). The records do not explain that difference; it is not sufficient evidence of an unrecorded Planner action.
+
+### 5. More frontal staging: positional success did not ensure useful orientation
+
+After the angled attempts, the Planner estimated a handle-region midpoint near `(1.840, −1.986, 0.775)` and selected a staging point 0.65 m in front of it (R0246; R0297–R0298).
+
+The step-8 navigation reached that staging point within **0.0595 m**, satisfying its 0.08 m tolerance (R0157). However, returned images faced the refrigerator/oven area rather than the dishwasher (R0160–R0162). This is an important separation: **navigation reached its positional goal while failing the Planner’s intended facing condition**.
+
+The Planner noticed this and tried navigation toward the appliance with successively tighter distance tolerances:
+
+- Step 9 stopped at 0.5995 m after only two internal steps; the view still faced away (R0164, R0167–R0169).
+- Step 10 stopped at 0.4499 m, improving position but leaving an oblique view (R0171, R0174–R0176).
+
+The Planner attributed the incomplete turn to reaching the distance threshold (R0301). The distances and images support that interpretation, although the navigation controller’s internal stopping logic is not supplied.
+
+Three explicit turn commands then progressively brought the appliance into view (R0178, R0185, R0192; images R0181, R0188, R0195). These commands also translated the base by roughly 6 cm each; they were not physically pure rotations. By step 13, the handle was substantially better exposed. Video samples show a comparable away-facing view at **87.6 s**, followed by return toward the appliance by **91.85 s**, without establishing an exact step correspondence (R0066–R0069).
+
+### 6. Improved view, but the final two policy calls still failed to engage
+
+The sixth and seventh policy executions occurred at steps 14 and 15. Both again reached their action caps with no detected grasp or reported grasp contact (R0199, R0206).
+
+At step 14, the wrist image genuinely shows the black handle across the foreground (R0203), supporting the Planner’s statement that the handle had become visible ahead of the gripper (R0308). **Visibility was progress; capture was not demonstrated.** The next endpoint had moved away from the front, and its wrist image was dominated by robot structure (R0205, R0210).
+
+Video samples around **93.25–125.75 s** show further arm motion near the appliance followed by limited visible change, while the door remains closed (R0070–R0093). Better centering therefore did not resolve the manipulation failure.
+
+### 7. Final analytic recovery: measurable divergence, then termination
+
+The Planner’s final recovery was to place the open gripper in presumed free space ahead of a freshly sampled handle region, then return control to the policy (R0309; R0275–R0277). “Free space” was the Planner’s interpretation, not a verified collision-free condition.
+
+The commanded endpoint was `(1.9, −1.72, 0.79)`. The `move_to` call instead ended near `(2.766, −1.200, 0.888)`, reporting:
+
+- `ok: false`;
+- 200 internal steps;
+- final target error **1.0147 m** (R0213, step 16).
+
+Using the preceding endpoint, the initial target error was approximately **0.275 m**. Thus the recorded endpoint became substantially farther from the target, while the base remained nearly stationary (R0205, R0212). This is a distinct arm-control recovery failure, not merely another capped VLA attempt.
+
+No subsequent policy call occurred. The Planner saved a “stuck” report and finished (R0279–R0282). Final images and the last video sample show the door still closed (R0216–R0218; R0099, 134.25 s); final benchmark success was false (R0215).
+
+## Explanations, competing evidence, and unresolved issues
+
+- **Unfavorable initial visibility and stance plausibly contributed.** The target was peripheral initially, later oblique, and temporarily out of view after navigation. However, failure persisted after a much clearer view and wrist-level handle visibility. Poor initial staging is therefore not a sufficient explanation for the entire run.
+
+- **Reliable handle acquisition was never established.** The first positive grasp indication lacked identified-object or contact corroboration; subsequent endpoints were grasp-negative. A heuristic false positive is possible. Brief contact followed by release is also possible because endpoint flags and sampled frames cannot exclude transient interaction. There is no basis to assert a confirmed handle grasp followed by a slip.
+
+- **Local policy behavior may have failed to converge.** Repeated arm sweeps and caps are consistent with ineffective approach behavior. Possible contributors include perception, pose, reachability, or local control limitations, but the records do not distinguish them. Every skill retained the requested prompt, so an observed prompt substitution does not explain the failure (R0115–R0206).
+
+- **Navigation and manipulation readiness were different conditions.** Distance-tolerance success repeatedly failed to ensure a useful heading. Explicit turns partially recovered this problem, showing that navigation was not wholly nonfunctional.
+
+- **The final servo failure has no established mechanism.** Coordinate-frame handling, inverse-kinematics limitations, constraints, or controller behavior are possible explanations, not findings. The observed fact is increased endpoint error. Likewise, offline `vla_desync` flags change around analytic actions and skill calls, but their undocumented meaning does not establish causation or Planner awareness (for example R0268, R0272, R0278).
+
+A jammed latch, damaged hinge, or insufficient pulling force is not supported: the evidence never establishes sustained pulling through a secure handle engagement.
+
+## Final synthesis and narrowly supported follow-up
+
+This was **partial perception-and-staging recovery without successful manipulation**, followed by a separate failed arm-servo recovery. The Planner recognized setbacks, re-localized, and changed stance; those improvements did not produce verified handle capture or door motion.
+
+The seven `ok: true` skill returns signify completed capped executions—not successful opening. The benchmark remained unsuccessful, and the visible endpoint agrees with that grading.
+
+Supported avoidance lessons are limited: do not treat an unidentified grasp flag as verified handle engagement, do not equate navigation tolerance with manipulation-ready orientation, and do not assume a bounded Cartesian target produces bounded physical motion. Any further diagnosis would need evidence separating handle contact, door motion, and arm-controller tracking; none is available here.

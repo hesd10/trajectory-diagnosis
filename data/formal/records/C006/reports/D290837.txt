@@ -1,0 +1,105 @@
+# C006 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **turn off the stove’s front-center burner** (R0001). The scene contains a black cooktop, front control knobs, and a light-colored kettle initially overlapping the red front-center heating region (R0104–R0106, step 0).
+
+The supplied evidence includes sampled video frames, tool-step images, robot states, tool results, and historical Planner commentary. Video seconds and tool steps have **no established exact correspondence**; the chronology below keeps them separate (R0002–R0003). Contact forces, knob angles, continuous wrist views, and precise object poses are unavailable. Thus, proximity, wrist rotation, and completed calls cannot establish successful knob engagement.
+
+**Outcome:** Every recorded task checkpoint reports `burner_on: true` and `success: false`, including step 8 (R0102, R0109, R0116, R0123, R0130, R0137, R0144, R0151, R0158). This establishes persistent failure at the checkpoints, not necessarily every unobserved instant.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and candidate-control localization
+
+The Planner inspected the scene and decided that the control was reachable without moving the base (R0163, R0193–R0196). It selected three neighboring image pixels for back-projection. All returned valid coordinates, with median approximately **[2.129, −0.537, 0.934] m** (R0165–R0166).
+
+This was successful geometric lookup, but **not independent confirmation that the selected surface was the correct burner’s knob**. The supplied records contain no verified knob-to-burner association. Moreover, the subsequent arm-skill call received only the task sentence, not these coordinates (R0167).
+
+### 2. First skill execution: approach without shutoff — step 1
+
+The first `rldx_arm` invocation applied 320 action steps and reached its 40-chunk cap. It returned `ok: true`, but `status: cap`, with the burner still on (R0108–R0109).
+
+There was genuine approach progress: the end effector descended from **z ≈ 1.292 m to 0.939 m**, and the gripper changed from partially open to nearly closed (R0100, R0107). The step-1 images place the hand near the control area; a close view includes a knob, but does not establish secure engagement or rotation (R0111–R0113).
+
+In video time, the arm descends toward the cooktop/front controls over approximately **0–4 s**, then remains in a similar low posture with modest adjustments through approximately **13 s** (R0004–R0017). This supports approach followed by limited visible progress, without locating the exact onset of failure.
+
+### 3. Continuation: broad motion and withdrawal — step 2
+
+The Planner continued the same instruction, explicitly intending to preserve motion history (R0198). The second invocation again exhausted 40 chunks/320 actions without switching the burner off (R0115–R0116).
+
+Its endpoint was substantially displaced from the first: the end effector rose to **z ≈ 1.406 m**, and the images show the arm withdrawn toward the scene’s right side, with the wrist view directed toward the wall/hood rather than the controls (R0114, R0118–R0120). This corroborates the Planner’s observation that the arm had withdrawn (R0199).
+
+The video independently shows extensive wrist and arm reorientation over approximately **14–32 s**, rather than a stable, localized knob-turning motion (R0018–R0035).
+
+**Additional physical change:** The kettle appears to shift rightward relative to the fixed burner pattern between the initial view and the clearer views around **22–32 s**, exposing more of the red heating region to its left (R0004, R0025–R0035). Occlusion prevents identifying the precise displacement onset or contact event. An incidental robot contact is plausible, but not proven; neither a deliberate kettle-moving action nor a kettle grasp is established.
+
+### 4. First manual repositioning and two further skill calls — steps 3–5
+
+After two unsuccessful calls, the Planner repeated localization and read a historical task note (R0171–R0174). That note claimed a successful two-call sequence in another run, at a different initial base position. It is evidence of information consulted—not evidence that the same strategy should succeed here.
+
+The Planner then commanded a partial return toward the candidate control:
+
+- **Step 3:** `move_to [2.255, −0.624, 1.25]` ended approximately **7 mm** from its commanded position (R0122).
+- The burner remained on (R0123).
+- **Steps 4 and 5:** Two more full-task skill invocations each reached the same 40-chunk cap without shutoff (R0129–R0130, R0136–R0137).
+
+The repositioning therefore succeeded as a Cartesian movement, but not as task recovery. Subsequent end-effector positions remained laterally displaced from the candidate-control coordinates, and the images again show the hand on the right with an oblique, largely off-control wrist view (R0128, R0132–R0141).
+
+In the video, approximately **34–65 s** consists largely of right-side hovering, small excursions, and periods partly outside the frame, while the exposed red burner region remains visible (R0037–R0066). This is prolonged nonproductive motion, not evidence of a verified knob turn.
+
+### 5. Second repositioning: open-hand approach, followed by another miss — steps 6–8
+
+The Planner observed that the arm was remaining right of the knob and repeated the same pixel localization. The resulting median remained close to earlier estimates: **[2.131, −0.533, 0.934] m** (R0181–R0182, R0203–R0204).
+
+At step 6, it commanded **[2.161, −0.563, 1.104] m** with the gripper open. The movement ended about **11 mm** from that goal, approximately **17 cm vertically above** the candidate point (R0142–R0143). This supports the intended above-control staging, but not precise orientation or contact alignment.
+
+The last two skill calls again capped without shutoff:
+
+- At **step 7**, the end effector reached control-like height, **z ≈ 0.931 m**, but was approximately **15 cm away horizontally** from the latest candidate point (R0149, R0182).
+- At **step 8**, it remained about **18 cm away horizontally**, at **z ≈ 0.975 m** (R0156).
+- The gripper remained open at both endpoints; neither call reported a detected grasp (R0150, R0157).
+
+Thus, the Planner’s statement that the hand had descended to control height was supported, but **height alone did not imply alignment with the control** (R0206).
+
+The video shows a renewed inward approach around **66–69 s**, followed by movement toward the front-left counter edge by approximately **71 s**. The hand then remains below/in front of the cooktop with little visible progress through **99.05 s** (R0067–R0099). Step-7 and step-8 wrist images show counter/cabinet surfaces rather than a usable knob-centered view (R0154, R0161).
+
+### 6. Termination and grading
+
+The Planner recorded six skill calls and two manual adjustments, then finished with status `stuck` (R0189–R0192, R0207). These counts agree with the action trace. No reset or navigation command appears in the supplied sequence.
+
+The distinctions are important:
+
+- **Planner:** chose repeated identical-prompt calls, grouped around two manual repositionings.
+- **Each VLA execution:** applied 320 actions and exhausted its cap; none reported task success.
+- **Movement tools:** reached their requested positions closely.
+- **Task grading:** remained unsuccessful, with the burner on.
+- **Finish/file-writing tools:** recorded the unsuccessful outcome; they did not independently verify a new physical state.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most supported: approach did not become sustained, effective control manipulation
+
+The robot reached control height initially, but subsequently withdrew, spent substantial time off-target, and finally descended at a lateral offset. These observations support a failure to establish or maintain useful manipulation alignment (R0107, R0114, R0135, R0149, R0156; video R0018–R0099).
+
+They do **not** distinguish among missed contact, slipping contact, inadequate rotation, or an incorrect control. No knob-angle or force measurements resolve those alternatives. The Planner’s final assertion that no knob turn was achieved is therefore stronger than the directly established result: **no successful shutoff was achieved**.
+
+### Target grounding remains uncertain
+
+Repeated back-projections were spatially consistent, arguing against a large change in the sampled surface location (R0166, R0172, R0182). However, consistent coordinates do not prove correct semantic identification. A wrong-control or wrong-surface hypothesis remains possible, but unsupported as a definitive diagnosis.
+
+### Wrist orientation and visibility may have contributed
+
+Several endpoint wrist images face the wall, hood, or counter rather than the controls (R0119, R0126, R0133, R0140, R0154, R0161). **If** the skill depended strongly on that view for local alignment, these orientations could have impaired recovery. Other camera views remained available, and the policy’s internal use of them is unknown.
+
+### Neither absent grasp signals nor history disruption alone explains the failure
+
+All skill calls reported no detected grasp. Knob operation need not produce an object-holding signal, so this cannot prove absence of all contact. The reported `peak_lift` values likewise do not establish that an object was lifted (R0108, R0115).
+
+Offline raw results show `vla_desync: true` after manual movements and `false` after skill calls (R0176, R0178, R0184, R0186). This may be relevant to history handling, but its mechanism and Planner visibility are unverified. Crucially, failure already occurred during the initial consecutive calls before either manual adjustment, so manual history disruption cannot explain the entire trajectory.
+
+## Final synthesis
+
+This was **repeated unsuccessful manipulation after partial approach progress**, not a failure to execute tools. Six capped skill executions produced initial control-area approach, substantial withdrawal/reorientation, prolonged off-target motion, and a final low-position stall. Two accurately executed repositionings changed the starting posture but did not restore effective control interaction. The burner remained on at every recorded checkpoint and visibly red in the final views (R0158–R0162, R0099).
+
+The evidence supports avoiding **control-height arrival, valid back-projection, or `ok: true`** as substitutes for verified engagement and shutoff. A narrowly supported follow-up would be to establish the correct knob association and observe actual knob motion before repeating another unchanged invocation. These records do not justify prescribing a particular turning direction, force, or controller repair.

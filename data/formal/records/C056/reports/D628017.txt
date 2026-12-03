@@ -1,0 +1,522 @@
+## Original stage 1
+{
+  "sensory_input": [
+    {
+      "observation": "Initially, RGB shows a patterned plate, a separate green avocado-like item on the counter, and a brown bread-like item at the edge of a closer view. The robot arm is above the counter; part of an open cabinet door is visible.",
+      "objects_relations": [
+        "Seen: green item separate from plate.",
+        "Seen: brown item on counter in R0105.",
+        "Task-consistent identification: green item as avocado and brown item as bread.",
+        "Unknown: initial jam location from these images alone."
+      ],
+      "refs": ["R0001", "R0004", "R0104", "R0105", "R0106"],
+      "uncertainty": "Video PTS 0.0 and tool_step 0 are separate locators, not an established synchronization. Frame zero is not necessarily reset state."
+    },
+    {
+      "observation": "At video PTS 2.8–16.8, the gripper approaches the green item, moves with it toward the plate, and withdraws while the item remains within the plate rim. Tool_step 1 images independently show the green item on the plate.",
+      "objects_relations": [
+        "Seen: green item beneath/near gripper during transfer.",
+        "Seen: green item on plate after withdrawal.",
+        "Reported at tool_step 1: grasp_detected=true, grasp_obj=avocado, grasped=false, grasp_contact=false, peak_lift=0.18."
+      ],
+      "refs": ["R0005", "R0006", "R0007", "R0008", "R0009", "R0010", "R0107", "R0108", "R0111", "R0112", "R0113"],
+      "uncertainty": "RGB supports transfer and placement, not contact forces or the exact grasp/release instant. Endpoint grasped=false does not negate an earlier transfer."
+    },
+    {
+      "observation": "At video PTS 19.6–36.4, the arm moves rightward and returns over the plate, partly obscuring the food. At 39.2–44.8, green and brown items are visible on the plate. Tool_step 2 shows bread-like material close to the gripper and plate; tool_step 3 shows both foods on the plate.",
+      "objects_relations": [
+        "Reported at tool_step 2: bread grasped=true, grasp_contact=true, held_apart=true.",
+        "Seen at tool_step 3: brown and green items within plate rim, gripper withdrawn.",
+        "Reported: food_on_plate changes from false at step 2 to true at step 3; gripper_obj_far changes from false to true."
+      ],
+      "refs": ["R0011", "R0012", "R0013", "R0014", "R0015", "R0016", "R0017", "R0018", "R0019", "R0020", "R0114", "R0115", "R0116", "R0118", "R0119", "R0120", "R0121", "R0122", "R0123", "R0125", "R0126", "R0127"],
+      "uncertainty": "The sampled video does not clearly expose the bread pickup or exact release. Tool grasp flags are recorded feedback, not direct force measurements."
+    },
+    {
+      "observation": "At video PTS 47.6–78.4, the viewpoint shifts away from the plate while both foods remain visibly together on it. Tool_steps 4–5 likewise retain the food arrangement as the robot base changes position.",
+      "objects_relations": [
+        "Seen: food remains on plate through sampled views.",
+        "Reported: base position changes from approximately [3.431,-2.276,0.700] at step 3 to [2.977,-2.189,0.700] at step 5.",
+        "Reported at steps 4–5: no detected grasp and no terminal grasp_contact."
+      ],
+      "refs": ["R0021", "R0022", "R0023", "R0024", "R0025", "R0026", "R0027", "R0028", "R0029", "R0030", "R0031", "R0032", "R0128", "R0129", "R0130", "R0132", "R0133", "R0134", "R0135", "R0136", "R0137", "R0139", "R0140", "R0141"],
+      "uncertainty": "Changing viewpoint does not establish an exact robot-to-cabinet distance or a physical reason for repositioning."
+    },
+    {
+      "observation": "At video PTS 81.2–117.6 and tool_steps 6–8, the sink, draining board, and open upper cabinet become more visible. An upright orange-brown cylinder and a separate small yellow object are on the cabinet shelf. The loaded plate is on the counter to the sink's right when in view.",
+      "objects_relations": [
+        "Seen: cabinet doors project outward; shelf interior exposed.",
+        "Seen: orange-brown cylinder on shelf, separate from yellow object.",
+        "Inferred: orange-brown cylinder is the jam target, supported by subsequent close views and recorded target labeling.",
+        "Unknown: yellow object's identity."
+      ],
+      "refs": ["R0033", "R0034", "R0035", "R0036", "R0037", "R0038", "R0039", "R0040", "R0041", "R0042", "R0043", "R0044", "R0045", "R0046", "R0146", "R0147", "R0148", "R0153", "R0154", "R0155", "R0160", "R0161", "R0162"],
+      "uncertainty": "Door occlusion varies by viewpoint. RGB alone does not establish reachability, collision clearance, or exact hinge geometry."
+    },
+    {
+      "observation": "Recorded localization tools returned valid low-resolution back-projections for selected pixels and an unlabeled world-map cluster list. Later samples targeted regions described by the planner as cabinet, jar, and sink-divider locations.",
+      "objects_relations": [
+        "Reported initial median coordinates: [4.0696,-1.9424,0.9304], [3.8655,-2.5549,0.9713], and [4.044,-2.3324,0.973].",
+        "Reported cabinet-region median at step 5: [3.6929,-1.6512,1.5575].",
+        "Reported step 6 medians: [4.232,-1.053,1.4823] and [3.5943,-1.6417,1.5958]; refreshed step 7 median: [4.2338,-1.0585,1.4833].",
+        "Reported step 15 median: [4.0096,-1.1543,0.9661].",
+        "Unknown: verified semantic identity and surface geometry of each sampled point; the 20 returned map clusters have no object labels."
+      ],
+      "refs": ["R0235", "R0236", "R0237", "R0238", "R0239", "R0240", "R0241", "R0242", "R0255", "R0256", "R0259", "R0260", "R0261", "R0262", "R0265", "R0266", "R0283", "R0284"],
+      "uncertainty": "These are historical tool outputs, not supplied continuous depth or independently verified object poses. They do not define a precise 3D scene graph."
+    },
+    {
+      "observation": "Navigation feedback records two explicit base approaches. The first meets its tool tolerance; the second does not. Subsequent full-task calls change the base pose and raise the end effector toward the shelf.",
+      "objects_relations": [
+        "Reported step 6: target xy=[3.693,-1.651], tolerance=0.65, final_dist=0.6224, ok=true.",
+        "Reported step 7: target xy=[4.232,-1.053], tolerance=0.75, final_dist=1.0943, ok=false, stuck=false.",
+        "Reported steps 8–9: base moves from approximately [3.344,-1.568,0.700] to [3.638,-1.312,0.700]; end effector ends near [4.163,-1.069,1.487]."
+      ],
+      "refs": ["R0142", "R0143", "R0149", "R0150", "R0156", "R0157", "R0163", "R0164", "R0257", "R0258", "R0263", "R0264"],
+      "uncertainty": "Navigation completion is not proof of a reachable grasp pose. The first navigation's reported start position differs from the preceding stored base position; intervening motion is unspecified."
+    },
+    {
+      "observation": "At video PTS 120.4–131.6, the gripper approaches and obscures the orange-brown shelf cylinder. At 134.45, an orange cylinder is visible near the boundary between the sink basin and draining board, while the yellow object remains on the shelf. Tool_step 9 has a close view of the upright lidded cylinder; step 10 shows a sideways cylinder at the sink edge.",
+      "objects_relations": [
+        "Seen: gripper near shelf cylinder before its shelf location becomes occluded.",
+        "Seen afterward: cylinder separated from gripper at sink basin/draining-board boundary.",
+        "Inferred: shelf cylinder and sink-edge cylinder are the same jam target.",
+        "Reported step 10: grasp_detected=true, grasp_obj=jam, grasped=false, grasp_contact=false, peak_lift=0.061."
+      ],
+      "refs": ["R0047", "R0048", "R0049", "R0050", "R0051", "R0052", "R0167", "R0168", "R0169", "R0170", "R0171", "R0174", "R0175", "R0176"],
+      "uncertainty": "Continuous object identity through occlusion, secure grasp, trajectory, and release mechanism remain unresolved. Historical 'slipped' or 'lost grip' statements are not direct observations."
+    },
+    {
+      "observation": "At video PTS 137.25–159.65, the orange cylinder remains sideways at the sink edge while the arm moves below or away from it. Tool_step 11 images retain the same relation.",
+      "objects_relations": [
+        "Seen: cylinder remains separate from plate and gripper.",
+        "Seen: cabinet shelf stays exposed with yellow object present.",
+        "Reported step 11: no detected grasp; jam placement predicates remain false."
+      ],
+      "refs": ["R0053", "R0054", "R0055", "R0056", "R0057", "R0058", "R0059", "R0060", "R0061", "R0177", "R0178", "R0179", "R0181", "R0182", "R0183"],
+      "uncertainty": "Exact supporting surface, stability, and contact with the sink divider cannot be recovered from RGB."
+    },
+    {
+      "observation": "At video PTS 162.45–182.05, the right cabinet panel moves toward the front while the left side remains exposed; the arm then traverses toward the left panel. At 184.85–187.65, the left panel moves inward and both fronts appear nearly aligned. Tool_steps 12–13 show the corresponding kinds of open-side and near-closed configurations without establishing clock alignment.",
+      "objects_relations": [
+        "Seen: gripper near cabinet panels during inward panel movements.",
+        "Seen: sink-edge cylinder remains in place when unobscured.",
+        "Reported: cab_closed=false at step 12 and true at step 13."
+      ],
+      "refs": ["R0062", "R0063", "R0064", "R0065", "R0066", "R0067", "R0068", "R0069", "R0070", "R0071", "R0184", "R0185", "R0186", "R0188", "R0189", "R0190", "R0191", "R0192", "R0193", "R0195", "R0196", "R0197"],
+      "uncertainty": "Panel movement is visible; contact mechanics, exact angles, and the benchmark closure threshold are not."
+    },
+    {
+      "observation": "At video PTS 190.45–226.85, repeated views show the arm near cabinet handles, both cabinet fronts nearly aligned, and the orange cylinder still at the sink edge. Tool_steps 14–15 show small pose changes near the handles.",
+      "objects_relations": [
+        "Seen: no transfer of the cylinder in these sampled frames.",
+        "Reported: cab_closed reverses to false at step 14 and returns to true at step 15.",
+        "Reported at steps 14–15: no detected grasp."
+      ],
+      "refs": ["R0072", "R0073", "R0074", "R0075", "R0076", "R0077", "R0078", "R0079", "R0080", "R0081", "R0082", "R0083", "R0084", "R0085", "R0198", "R0199", "R0200", "R0202", "R0203", "R0204", "R0205", "R0206", "R0207", "R0209", "R0210", "R0211"],
+      "uncertainty": "Near-closed appearance cannot resolve the reported closure predicate reversals or their physical magnitude."
+    },
+    {
+      "observation": "At video PTS 229.65–252.05, the arm lowers/reorients over the sink area and then remains nearby. Tool_step 16 records a commanded hover-position move; tool_step 17 shows the gripper still separated from the cylinder.",
+      "objects_relations": [
+        "Reported step 16: move_to target [3.985,-1.154,1.18], final end effector [3.98293,-1.15819,1.18037], final_dist=0.00469, ok=true.",
+        "Seen: cylinder remains at sink edge; food remains on plate in available views.",
+        "Reported steps 16–17: food_on_plate=true and cab_closed=true; step 17 has no detected grasp."
+      ],
+      "refs": ["R0086", "R0087", "R0088", "R0089", "R0090", "R0091", "R0092", "R0093", "R0094", "R0212", "R0213", "R0214", "R0216", "R0217", "R0218", "R0219", "R0220", "R0221", "R0223", "R0224", "R0225"],
+      "uncertainty": "The planner intended a clear hover above the jar; geometric clearance and absence of all contact are not independently established."
+    },
+    {
+      "observation": "At video PTS 254.85–266.05, the arm moves away toward image-right, exposing the cylinder still at the sink edge. Tool_step 18 images likewise show the cylinder outside the cabinet and separate from the gripper; cabinet fronts appear near closed.",
+      "objects_relations": [
+        "Seen: sideways orange cylinder remains beside the sink basin, not visibly transferred to the plate.",
+        "Reported final step 18: food_on_plate=true, gripper_obj_far=true, jam_on_counter=false, jam_plate_close=false, cab_closed=false, success=false.",
+        "Reported step 18: no detected grasp; gripper_qpos approximately 0.04."
+      ],
+      "refs": ["R0095", "R0096", "R0097", "R0098", "R0099", "R0226", "R0227", "R0228", "R0229", "R0230", "R0231", "R0232"],
+      "uncertainty": "The last video frame does not show the plate clearly. Exact final door angles, jam-to-plate distance, and cylinder support geometry remain unknown."
+    },
+    {
+      "observation": "Across tool_steps 0–18, benchmark feedback consistently reports jam_on_counter=false and jam_plate_close=false. food_on_plate is false through step 2 and true thereafter. gripper_obj_far is false only at step 2. success is false at every supplied state.",
+      "objects_relations": [
+        "Reported closure sequence: false at steps 0–12, true at 13, false at 14, true at 15–17, false at 18.",
+        "Reported full-task delegations at steps 1–5, 8–15, and 17–18 all end with ok=true, status=cap, 40 chunks and 320 applied steps.",
+        "Reported vla_desync=true at steps 0, 6, 7, 16 and false in the supplied full-task results."
+      ],
+      "refs": ["R0102", "R0103", "R0109", "R0110", "R0116", "R0117", "R0123", "R0124", "R0130", "R0131", "R0137", "R0138", "R0144", "R0145", "R0151", "R0152", "R0158", "R0159", "R0165", "R0166", "R0172", "R0173", "R0179", "R0180", "R0186", "R0187", "R0193", "R0194", "R0200", "R0201", "R0207", "R0208", "R0214", "R0215", "R0221", "R0222", "R0228", "R0229", "R0234", "R0246", "R0248", "R0250", "R0252", "R0254", "R0258", "R0264", "R0268", "R0270", "R0272", "R0274", "R0276", "R0278", "R0280", "R0282", "R0286", "R0288", "R0290"],
+      "uncertainty": "These are feedback predicates and execution metadata, not direct visual observations or proof of physical goal satisfaction. Desynchronization flags do not supply video alignment."
+    }
+  ],
+  "events": [
+    {
+      "description": "Historical inspection/localization begins: step 0 is viewed, three pixel batches and a world-map query are issued, and a policy-prior memory file is read. No physical action is specified by these calls.",
+      "native_locator": "stream_lines 26–140; tool_step 0",
+      "refs": ["R0295", "R0296", "R0297", "R0298", "R0233", "R0234", "R0235", "R0236", "R0237", "R0238", "R0239", "R0240", "R0241", "R0242", "R0243", "R0244"],
+      "uncertainty": "The memory text is historical data, not an instruction for this analysis or a trajectory-specific plan."
+    },
+    {
+      "description": "First bounded full-task delegation runs and reaches its cap. The returned images show the avocado-like item on the plate; the planner chooses continuation.",
+      "native_locator": "tool_step 1; stream_lines 169, 183, 217",
+      "refs": ["R0245", "R0246", "R0299", "R0300", "R0111", "R0112", "R0113"],
+      "uncertainty": "The delegation covers the entire task language, not an atomic skill required to finish everything within this call."
+    },
+    {
+      "description": "Second identical delegation reaches its cap with bread reported grasped near the plate. The planner explicitly continues to place bread and proceed to jam.",
+      "native_locator": "tool_step 2; stream_lines 222, 253",
+      "refs": ["R0247", "R0248", "R0119", "R0301"],
+      "uncertainty": "Bread holding is supported by feedback and close RGB, but exact contact geometry is unknown."
+    },
+    {
+      "description": "Third delegation reaches its cap. Both foods are visible on the plate, food_on_plate becomes true, and the gripper is withdrawn; the planner continues toward the cabinet.",
+      "native_locator": "tool_step 3; stream_lines 258, 289",
+      "refs": ["R0249", "R0250", "R0125", "R0126", "R0127", "R0302"],
+      "uncertainty": "No exact release time is supplied."
+    },
+    {
+      "description": "Fourth delegation changes the base pose while preserving reported food placement. It ends without a detected grasp; the planner allows another continuous attempt.",
+      "native_locator": "tool_step 4; stream_lines 293, 329",
+      "refs": ["R0251", "R0252", "R0132", "R0133", "R0134", "R0303"],
+      "uncertainty": "Terminal grasp flags do not establish absence of all fixture contact during the call."
+    },
+    {
+      "description": "Fifth delegation again ends without a detected grasp. The planner switches from continuation to cabinet localization and bounded repositioning.",
+      "native_locator": "tool_step 5; stream_lines 334, 366, 369, 407",
+      "refs": ["R0253", "R0254", "R0255", "R0256", "R0304", "R0305"],
+      "uncertainty": "The planner's no-contact assessment is historical interpretation; no physical cause is assigned."
+    },
+    {
+      "description": "An explicit cabinet approach reaches its navigation tolerance. The returned view exposes the shelf cylinder; the planner samples cylinder and door regions.",
+      "native_locator": "tool_step 6; stream_lines 410, 442, 445, 447",
+      "refs": ["R0257", "R0258", "R0146", "R0306", "R0259", "R0260", "R0261", "R0262"],
+      "uncertainty": "The reported navigation success does not verify grasp reachability."
+    },
+    {
+      "description": "A second navigation toward the measured target stops outside its requested tolerance. The planner refreshes localization and resumes full-body delegation.",
+      "native_locator": "tool_step 7; stream_lines 474, 477, 518, 521",
+      "refs": ["R0307", "R0263", "R0264", "R0153", "R0155", "R0308", "R0265", "R0266"],
+      "uncertainty": "The tool reports ok=false and stuck=false; obstruction and its cause are not established."
+    },
+    {
+      "description": "Full-task delegation resumes, changes the base pose, and ends with a clearer cabinet-interior view but no detected grasp. The planner continues the approach.",
+      "native_locator": "tool_step 8; stream_lines 525, 554",
+      "refs": ["R0267", "R0268", "R0160", "R0162", "R0309"],
+      "uncertainty": "The planner's account of moving around the door is not a verified collision-free path."
+    },
+    {
+      "description": "The next delegation raises the gripper near the shelf cylinder. Returned close RGB shows the lidded cylinder; the planner continues for a grasp.",
+      "native_locator": "tool_step 9; stream_lines 559, 591",
+      "refs": ["R0269", "R0270", "R0167", "R0168", "R0169", "R0310"],
+      "uncertainty": "Alignment beside the object does not itself establish secure holding."
+    },
+    {
+      "description": "The next delegation reports jam grasp detection but no terminal hold. Returned RGB shows a sideways cylinder at the sink edge instead of the earlier shelf location. The planner describes grip loss and elects recovery continuation.",
+      "native_locator": "tool_step 10; stream_lines 596, 635",
+      "refs": ["R0271", "R0272", "R0174", "R0176", "R0311"],
+      "uncertainty": "Object correspondence is inferred; grip loss is the planner's account, not an independently established mechanism."
+    },
+    {
+      "description": "Recovery continuation ends without a detected grasp; the cylinder remains at the sink edge. The planner chooses another call to check fixture action or recovery.",
+      "native_locator": "tool_step 11; stream_lines 640, 682",
+      "refs": ["R0273", "R0274", "R0181", "R0183", "R0312"],
+      "uncertainty": "No jar retrieval is visible in the returned views."
+    },
+    {
+      "description": "Another delegation changes cabinet-panel configuration while leaving the cylinder at the sink edge. The planner treats right-panel movement as progress and continues.",
+      "native_locator": "tool_step 12; stream_lines 687, 717",
+      "refs": ["R0275", "R0276", "R0188", "R0189", "R0190", "R0313"],
+      "uncertainty": "cab_closed remains false at this endpoint."
+    },
+    {
+      "description": "The next delegation ends with cabinet fronts nearly aligned and cab_closed=true for the first time. Jam placement remains unreported as achieved; the planner continues recovery.",
+      "native_locator": "tool_step 13; stream_lines 722, 760",
+      "refs": ["R0277", "R0278", "R0195", "R0196", "R0197", "R0314"],
+      "uncertainty": "Closure occurs while both jam placement predicates are still false, rather than after confirmed jam placement."
+    },
+    {
+      "description": "Continued delegation remains near cabinet handles and reverses cab_closed from true to false. The cylinder remains at the sink edge; the planner permits another call.",
+      "native_locator": "tool_step 14; stream_lines 765, 805",
+      "refs": ["R0279", "R0280", "R0202", "R0203", "R0204", "R0315"],
+      "uncertainty": "The RGB does not quantify the door displacement underlying this predicate reversal."
+    },
+    {
+      "description": "Another delegation returns cab_closed to true without reporting a grasp or jam placement. The planner switches to localizing the exposed cylinder and restaging the empty gripper.",
+      "native_locator": "tool_step 15; stream_lines 810, 853, 856, 891",
+      "refs": ["R0281", "R0282", "R0209", "R0210", "R0211", "R0316", "R0283", "R0284", "R0317"],
+      "uncertainty": "The proposed free-space relation is a planner intention, not verified 3D clearance."
+    },
+    {
+      "description": "Explicit move_to reaches the commanded lower hover coordinate. Food and closure predicates remain true; the cylinder is still at the sink edge. The planner initiates a fresh full-task attempt.",
+      "native_locator": "tool_step 16; stream_lines 894, 932",
+      "refs": ["R0285", "R0286", "R0216", "R0217", "R0218", "R0318"],
+      "uncertainty": "Tool pose completion does not mean the cylinder was grasped or that the physical hover condition was fully verified."
+    },
+    {
+      "description": "First post-restaging delegation reaches its cap without detected grasp or jam-placement progress. The planner allows a second call.",
+      "native_locator": "tool_step 17; stream_lines 937, 974",
+      "refs": ["R0287", "R0288", "R0223", "R0224", "R0225", "R0319"],
+      "uncertainty": "The planner's 'required second call' is a historical statement, not a requirement adopted here."
+    },
+    {
+      "description": "Second post-restaging delegation reaches its cap without detected grasp. The cylinder remains at the sink edge and cab_closed reverses to false; success remains false.",
+      "native_locator": "tool_step 18; stream_line 979",
+      "refs": ["R0289", "R0290", "R0230", "R0231", "R0232"],
+      "uncertainty": "The near-closed visual appearance does not override the reported closure predicate."
+    },
+    {
+      "description": "The planner records unresolved recovery, writes an audit, and finishes with status stuck. A final model-text record is empty.",
+      "native_locator": "stream_lines 1027, 1030, 1032, 1036; final recorded text at_ms=1795161025990",
+      "refs": ["R0320", "R0291", "R0292", "R0293", "R0294", "R0321"],
+      "uncertainty": "The audit's extraction/drop narrative is a historical report, not additional physical evidence. No later robot action is supplied."
+    },
+    {
+      "description": "Independent video track begins with a plate and separate green item on the counter; the arm starts approaching the item.",
+      "native_locator": "video PTS 0.0–5.6; frames 0–112",
+      "refs": ["R0004", "R0005", "R0006"],
+      "uncertainty": "This track is not temporally aligned to the preceding tool events."
+    },
+    {
+      "description": "The green item moves with the gripper toward the plate and remains inside the rim as the arm withdraws.",
+      "native_locator": "video PTS 8.4–16.8; frames 168–336",
+      "refs": ["R0007", "R0008", "R0009", "R0010"],
+      "uncertainty": "Exact grasp and release instants fall between or are obscured in sampled frames."
+    },
+    {
+      "description": "The arm moves rightward, returns over the plate, and withdraws; a brown item is now visible alongside the green item.",
+      "native_locator": "video PTS 19.6–44.8; frames 392–896",
+      "refs": ["R0011", "R0012", "R0013", "R0014", "R0015", "R0016", "R0017", "R0018", "R0019", "R0020"],
+      "uncertainty": "Bread acquisition is not clearly visible in these samples."
+    },
+    {
+      "description": "Viewpoint recedes/shifts along the counter; the two-item plate arrangement persists.",
+      "native_locator": "video PTS 47.6–78.4; frames 952–1568",
+      "refs": ["R0021", "R0022", "R0023", "R0024", "R0025", "R0026", "R0027", "R0028", "R0029", "R0030", "R0031", "R0032"],
+      "uncertainty": "No action-call boundary is inferred from the video timing."
+    },
+    {
+      "description": "The view turns toward the sink and open cabinet, briefly changes little, then moves closer to the shelf containing orange-brown and yellow objects.",
+      "native_locator": "video PTS 81.2–117.6; frames 1624–2352",
+      "refs": ["R0033", "R0034", "R0035", "R0036", "R0037", "R0038", "R0039", "R0040", "R0041", "R0042", "R0043", "R0044", "R0045", "R0046"],
+      "uncertainty": "Viewpoint changes alone do not establish exact door or base trajectories."
+    },
+    {
+      "description": "The arm reaches toward the orange-brown cylinder and obscures it. Subsequently a cylinder appears sideways at the sink edge and the shelf retains the yellow object.",
+      "native_locator": "video PTS 120.4–134.45; frames 2408–2689",
+      "refs": ["R0047", "R0048", "R0049", "R0050", "R0051", "R0052"],
+      "uncertainty": "Identity continuity and the intervening holding/release sequence are inferred, not completely seen."
+    },
+    {
+      "description": "The arm moves away/down while the cylinder remains at the sink basin/draining-board boundary.",
+      "native_locator": "video PTS 137.25–159.65; frames 2745–3193",
+      "refs": ["R0053", "R0054", "R0055", "R0056", "R0057", "R0058", "R0059", "R0060", "R0061"],
+      "uncertainty": "No recovery grasp is visible in the supplied samples."
+    },
+    {
+      "description": "The right cabinet panel moves inward; the arm then crosses toward the still-open left side. The sink-edge cylinder remains visible when not occluded.",
+      "native_locator": "video PTS 162.45–182.05; frames 3249–3641",
+      "refs": ["R0062", "R0063", "R0064", "R0065", "R0066", "R0067", "R0068", "R0069"],
+      "uncertainty": "Exact contact and full closure are not determined."
+    },
+    {
+      "description": "The left panel moves inward and the two cabinet fronts become nearly aligned.",
+      "native_locator": "video PTS 184.85–187.65; frames 3697–3753",
+      "refs": ["R0070", "R0071"],
+      "uncertainty": "Visual alignment does not establish the benchmark closed condition."
+    },
+    {
+      "description": "The arm makes small movements near the handles while cabinet fronts stay near aligned and the cylinder remains at the sink edge.",
+      "native_locator": "video PTS 190.45–226.85; frames 3809–4537",
+      "refs": ["R0072", "R0073", "R0074", "R0075", "R0076", "R0077", "R0078", "R0079", "R0080", "R0081", "R0082", "R0083", "R0084", "R0085"],
+      "uncertainty": "Tool-domain closure reversals cannot be assigned exact video timestamps."
+    },
+    {
+      "description": "The arm lowers/reorients toward the sink and remains above that area; the loaded plate remains visible to the right.",
+      "native_locator": "video PTS 229.65–252.05; frames 4593–5041",
+      "refs": ["R0086", "R0087", "R0088", "R0089", "R0090", "R0091", "R0092", "R0093", "R0094"],
+      "uncertainty": "The cylinder is intermittently occluded; no transfer is established."
+    },
+    {
+      "description": "The arm moves rightward and away, revealing the sideways cylinder still at the sink edge through the last supplied video frame.",
+      "native_locator": "video PTS 254.85–266.05; frames 5097–5321; declared video duration 266.1 s",
+      "refs": ["R0095", "R0096", "R0097", "R0098", "R0099", "R0002"],
+      "uncertainty": "No physical events beyond the final supplied frame are inferred."
+    }
+  ],
+  "subgoals": [
+    {
+      "id": "G01",
+      "goal": "Avocado transferred from the counter onto the plate.",
+      "origin": "task_derived",
+      "plan_refs": ["R0001"],
+      "end_observation": "Green avocado-like item remains on the plate after gripper withdrawal in video and tool_step 1 images.",
+      "end_refs": ["R0009", "R0010", "R0111", "R0112", "R0113"],
+      "event_indices": [1, 20, 21],
+      "uncertainty": "This decomposition is task-derived, not an original fixed planner plan; exact contact and release timing are unknown."
+    },
+    {
+      "id": "G02",
+      "goal": "Bread placed on the plate alongside the avocado.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0301"],
+      "end_observation": "Tool_step 3 images show both foods on the plate; food_on_plate=true. Video independently shows green and brown items together after the arm withdraws.",
+      "end_refs": ["R0123", "R0125", "R0126", "R0127", "R0018", "R0019"],
+      "event_indices": [2, 3, 22],
+      "uncertainty": "The explicit goal was issued after bread was reported held; the pickup boundary is not fully visible."
+    },
+    {
+      "id": "G03",
+      "goal": "Robot positioned closer to the cabinet with improved view and access for subsequent localization.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0304", "R0305"],
+      "end_observation": "Step 6 navigation meets its numeric tolerance and returned RGB exposes the cabinet shelf and cylinder.",
+      "end_refs": ["R0143", "R0146", "R0258"],
+      "event_indices": [4, 5, 6, 23, 24],
+      "uncertainty": "Improved visibility is supported; grasp reachability and clearance are not established."
+    },
+    {
+      "id": "G04",
+      "goal": "Robot positioned nearer the measured jam target while stopping short of the cabinet.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0307", "R0308", "R0309"],
+      "end_observation": "Explicit navigation at step 7 ends outside tolerance. Subsequent full-task calls change the base pose and bring the gripper near the shelf cylinder at step 9.",
+      "end_refs": ["R0150", "R0163", "R0167", "R0168", "R0169"],
+      "event_indices": [7, 8, 9, 24, 25],
+      "uncertainty": "The numerical navigation goal was not met by that call; later proximity does not verify the intended stopping clearance."
+    },
+    {
+      "id": "G05",
+      "goal": "Jam securely grasped for removal from the cabinet.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0310"],
+      "end_observation": "Step 10 reports jam grasp detection but no terminal hold. RGB shows a cylinder at the sink edge rather than securely carried by the gripper.",
+      "end_refs": ["R0171", "R0174", "R0176", "R0052"],
+      "event_indices": [9, 10, 25, 26],
+      "uncertainty": "A stable transport grasp is not established. Cylinder correspondence is inferred; the intervening extraction/release mechanism is unresolved."
+    },
+    {
+      "id": "G06",
+      "goal": "Jam removed from the cabinet and placed on the counter next to the plate.",
+      "origin": "task_derived",
+      "plan_refs": ["R0001"],
+      "end_observation": "The cylinder remains at the sink edge in final RGB. jam_on_counter and jam_plate_close remain false through step 18; no placement next to the plate is visually established.",
+      "end_refs": ["R0228", "R0230", "R0232", "R0099"],
+      "event_indices": [10, 11, 13, 14, 15, 16, 17, 18, 25, 26, 30, 31],
+      "uncertainty": "Exact jar identity through occlusion, support surface and distance to plate remain unresolved. False predicates are reported feedback, not geometric measurements."
+    },
+    {
+      "id": "G07",
+      "goal": "Cabinet door closed after jam placement.",
+      "origin": "task_derived",
+      "plan_refs": ["R0001"],
+      "end_observation": "Panels visibly move inward. cab_closed is transiently true at steps 13 and 15–17, but false at step 18. Neither jam-placement completion nor durable final closure is established.",
+      "end_refs": ["R0070", "R0071", "R0193", "R0200", "R0207", "R0214", "R0221", "R0228", "R0230", "R0232"],
+      "event_indices": [12, 13, 14, 15, 16, 17, 18, 27, 28, 29, 31],
+      "uncertainty": "The task's requested order is not demonstrated: closure feedback becomes true while jam-placement feedback remains false. Final fronts look near closed, but exact angles are unknown."
+    },
+    {
+      "id": "G08",
+      "goal": "Empty gripper lowered to a clear hover near the exposed jar without touching it, preserving placed foods and cabinet closure.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0316", "R0317"],
+      "end_observation": "Step 16 move_to reaches its coordinate target; the cylinder stays at the sink edge. Food and closure predicates remain true.",
+      "end_refs": ["R0213", "R0214", "R0216", "R0217", "R0218"],
+      "event_indices": [15, 16, 30],
+      "uncertainty": "Numeric pose completion is reported; clear free space and no contact are not independently verified."
+    },
+    {
+      "id": "G09",
+      "goal": "Jar recovered from its sink-edge location and placed next to the plate during the fresh full-task attempt.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0316", "R0318", "R0319", "R0287", "R0289"],
+      "end_observation": "Both post-restaging calls end without detected grasp. Final RGB retains the cylinder at the sink edge; jam-placement predicates remain false and cabinet closure feedback reverses to false.",
+      "end_refs": ["R0220", "R0227", "R0228", "R0230", "R0232", "R0099"],
+      "event_indices": [17, 18, 19, 30, 31],
+      "uncertainty": "Recovery intent is explicit, but the delegations remain bounded full-task attempts, not separately commanded atomic recovery skills."
+    }
+  ],
+  "recorded_plan": "No fixed complete pre-execution subgoal plan is supplied. R0295–R0298 state intentions to inspect, localize and start the full-task skill; R0233–R0244 record inspection, localization, map querying and reading a policy prior. R0245, R0247, R0249, R0251 and R0253 delegate the identical full task, with continuation intentions in R0299–R0303. R0304–R0307 explicitly propose localization and cabinet/jam approaches; R0257 and R0263 command navigate_to([3.693,-1.651],tol=0.65) and navigate_to([4.232,-1.053],tol=0.75). R0308–R0310 propose refreshed localization, continued approach and grasp completion; R0267 and R0269 resume full-task delegation. R0311–R0315 describe recovery/fixture continuation, implemented by identical full-task calls R0271, R0273, R0275, R0277 and R0279. R0281 is another identical call. R0316–R0317 explicitly propose localizing the exposed jar and lowering to a non-touching hover; R0283 samples pixels and R0285 commands move_to([3.985,-1.154,1.18]). R0318–R0319 propose a fresh full-task attempt and one continuation, implemented by R0287 and R0289. R0320 proposes saving the audit and finishing stuck, implemented by R0291 and R0293. Historical assertions about grasp success, slipping and sink-divider support are claims, not ground truth.",
+  "final_state": "At tool_step 18, RGB shows the orange cylinder, inferred to be the jam target, sideways at the sink basin/draining-board boundary and separate from the withdrawn gripper (R0230, R0232); the final video frame at PTS 266.05 independently retains that relation (R0099). Exact support geometry and identity continuity through earlier occlusion remain unresolved. The latest clear plate views show green and brown foods together on the plate (R0224; video R0093–R0094); final feedback reports food_on_plate=true and gripper_obj_far=true, but jam_on_counter=false, jam_plate_close=false, cab_closed=false and success=false (R0228, R0229). Cabinet fronts look near closed, which does not establish the closure predicate. The historical run finishes with status stuck (R0293, R0294), not physical task completion.",
+  "limitations": [
+    "Video PTS, tool_step and stream_line/wall time are separate clocks. R0003 joins tool states to calls but explicitly supplies no video mapping; event indices 0–19 describe the tool/planner track and 20–31 the independent video track.",
+    "R0002 describes a 266.1-second, 20-fps agentview stream, but analysis uses only the supplied sampled frames and state images. Frame zero is not a guaranteed reset state.",
+    "Continuous depth, audio, contact forces, continuous wrist/nav video, high-resolution history and full simulator states are unavailable. Recorded back-projections are sparse tool outputs, not a replacement for those modalities.",
+    "Small objects, gripper occlusion and low-resolution RGB limit identity tracking, exact support/contact geometry, door-angle estimation and grasp/release timing. The yellow shelf object's identity remains unknown.",
+    "Historical planner text and the final audit are not independent ground truth. In particular, descriptions of slipping, dropping and sink-divider support do not establish physical causes.",
+    "Task-progress and success values are benchmark feedback; tool ok, cap, navigation tolerance and move completion do not prove physical goal satisfaction.",
+    "Offline video evidence is not assumed to have been visible to the historical planner. Missing fields and missing views are not treated as negative facts.",
+    "Subgoals combine task-derived expected conditions and actual later planner intentions; they are not an original fixed complete plan. No causal diagnosis, hidden ground truth or external diagnostic report is used."
+  ]
+}
+
+## Original stage 2
+{"goal_id":"G01","status":"YES","reason":"Supplied visual observations describe the green avocado-like item moving from the counter to the plate and remaining within its rim after gripper withdrawal. Tool_step 1 images independently support placement at the inferred subgoal end.","refs":["R0009","R0010","R0111","R0112","R0113"],"uncertainty":"Identification as avocado is task-consistent, not independently definitive. Exact contact, release timing and 3D support geometry remain unresolved; video PTS and tool_step are not synchronized."}
+
+## Original stage 3
+{"goal_id":"G02","status":"YES","reason":"At the recorded tool_step 3 boundary, supplied sensory observations describe brown and green food items within the plate rim with the gripper withdrawn, supporting bread placed alongside avocado. R0123 separately reports food_on_plate=true. Video observations corroborate the arrangement without establishing clock alignment.","refs":["R0125","R0126","R0127","R0123","R0018","R0019"],"uncertainty":"Object identities are inferred from appearance and task context, not conclusively established. Exact support geometry, pickup and release are unresolved; video PTS is not aligned to tool_step."}
+
+## Original stage 4
+{"goal_id":"G03","status":"YES","reason":"At the step-6 boundary, navigation feedback reports an approach ending 0.6224 m from the designated target, within the 0.65 m tolerance. The supplied visual observation supports improved cabinet-shelf visibility, including a cylinder, sufficient for subsequent localization rather than verified grasp access.","refs":["R0143","R0146","R0258"],"uncertainty":"Grasp reachability, collision clearance and exact cabinet geometry remain unverified. The cylinder's identification as jam is inferred; the separate yellow object's identity is unresolved. Video PTS is not precisely aligned with tool steps."}
+
+## Original stage 5
+{"goal_id":"G04","status":"UNKNOWN","reason":"R0150 reports movement toward the commanded target but termination outside tolerance (1.0943 versus 0.75). R0163 records a later base position closer to that target, and supplied observations describe gripper proximity to the shelf cylinder. Neither establishes the intended stopping clearance from the cabinet. Historical planner descriptions are not independent verification.","refs":["R0150","R0163","R0167","R0168","R0169","R0307","R0308","R0309"],"uncertainty":"Cabinet geometry and stopping clearance are unresolved, as is identification of the shelf cylinder as the measured jam target. The navigation tolerance miss alone does not establish failure of this broader subgoal; video PTS and tool steps have no supplied alignment."}
+
+## Original stage 6
+{"goal_id":"G05","status":"NO","reason":"At the recorded step-10 boundary, tool feedback reports jam grasp detection but grasped=false and grasp_contact=false. Supplied visual observations describe a cylinder separated from the gripper at the sink edge, not securely held. Grasp detection alone does not satisfy a secure removal grasp.","refs":["R0171","R0174","R0176","R0052"],"uncertainty":"Cylinder identity through occlusion and exact geometry remain unresolved. An earlier temporary grasp is possible; extraction and release mechanisms are unknown. Video PTS is not aligned to tool_step. This verdict concerns the boundary hold, not eventual task success."}
+
+## Original stage 7
+{
+  "branch": "EXECUTION",
+  "process_summary": "Placement: supplied observations support avocado-like and bread-like items remaining within the plate rim after gripper withdrawal (G01–G02). Approach: step 6 meets its reported navigation tolerance (G03); step 7 misses its tolerance, but later repositioning leaves cabinet stopping clearance unresolved (G04 UNKNOWN). Grasp attempt: step 9 shows the gripper near the shelf cylinder. At the step-10 boundary, feedback reports jam grasp detection without a terminal hold, and supplied images describe a separated cylinder at the sink edge (G05 NO). This first verified unsatisfied subgoal bounds the explanation.",
+  "diagnosis": "The attempted jam acquisition did not establish a secure removal grasp at the step-10 boundary. A transient grasp followed by loss of retention, or displacement without ever establishing a secure grasp, could explain the evidence. Neither mechanism is verified. The earlier navigation tolerance miss does not establish a causal clearance or reachability problem.",
+  "claims": [
+    {
+      "statement": "The earlier food-placement subgoals are supported by supplied visual observations; food_on_plate=true is separate tool feedback.",
+      "strength": "observation",
+      "refs": ["R0111", "R0112", "R0113", "R0125", "R0126", "R0127", "R0123"],
+      "counterevidence": "Pickup and release instants are not fully exposed.",
+      "uncertainty": "Food identities are appearance- and task-consistent; exact support geometry remains unresolved."
+    },
+    {
+      "statement": "The second navigation stopped outside its requested tolerance, but later base movement prevents treating that result alone as failure of the broader approach subgoal.",
+      "strength": "reported_feedback",
+      "refs": ["R0150", "R0163"],
+      "counterevidence": "Later observations show the gripper near the shelf cylinder.",
+      "uncertainty": "Stopping clearance, reachability and collision geometry are unverified; no causal connection to G05 is established."
+    },
+    {
+      "statement": "At step 10, feedback reports grasp_detected=true and grasp_obj=jam, but grasped=false and grasp_contact=false.",
+      "strength": "reported_feedback",
+      "refs": ["R0171"],
+      "counterevidence": "Grasp detection and reported peak_lift=0.061 are compatible with an earlier interaction or temporary hold.",
+      "uncertainty": "These signals do not establish a secure earlier grasp or its release mechanism."
+    },
+    {
+      "statement": "Supplied step-9 observations place the gripper near a shelf cylinder; step-10 observations describe a sideways cylinder separated from the gripper at the sink edge.",
+      "strength": "observation",
+      "refs": ["R0167", "R0168", "R0169", "R0174", "R0176"],
+      "counterevidence": "Occlusion prevents continuous identity and motion tracking.",
+      "uncertainty": "Correspondence between the cylinders and identification as jam are inferred; exact support and contact geometry are unknown."
+    },
+    {
+      "statement": "Transient holding followed by loss of retention and displacement without secure acquisition remain alternative explanations.",
+      "strength": "hypothesis",
+      "refs": ["R0167", "R0169", "R0171", "R0174", "R0176"],
+      "counterevidence": "Neither a loss-of-grip event nor a non-grasp displacement is directly documented.",
+      "uncertainty": "The evidence cannot select a physical mechanism or establish collision, inadequate grip force or misalignment."
+    }
+  ],
+  "relevant_native_times": [
+    "tool_step 6: approach tolerance met",
+    "tool_step 7: approach tolerance missed",
+    "tool_steps 8–9: repositioning and shelf approach",
+    "tool_step 10: G05 assessment boundary",
+    "stream_lines 559 and 591: recorded step-9 delegation and continuation intent; no video alignment inferred"
+  ],
+  "unresolved": [
+    "G04 stopping clearance remains UNKNOWN.",
+    "Cylinder identity through occlusion and the separate yellow object's identity.",
+    "Whether a secure temporary grasp occurred; extraction trajectory and release mechanism.",
+    "Exact cabinet, gripper and sink-edge contact/support geometry.",
+    "Video PTS alignment with tool steps and stream-line/wall time; independent video is not used to reconstruct a synchronized causal sequence.",
+    "Eventual jam placement and cabinet closure are outside this selected boundary."
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "case_id": "C059",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The task starts with the two condiments in an already-open cabinet and the destination mug on the counter below.",
+      "necessary_components": [
+        "Retrieve both the syrup and honey and place them next to the mug.",
+        "The bottles start inside the cabinet, above the coffee machine; the mug is outside the cabinet on the lower counter."
+      ],
+      "auxiliary_evidence": [
+        "The syrup has a maple-leaf-shaped amber body; the companion container is cylindrical with a dark lid.",
+        "The mug is orange."
+      ],
+      "importance": "Establishes the required cabinet-to-counter transfer and prevents mistaking the initial arrangement for completed placement.",
+      "evidence": [
+        "TASK.json and R0001: task requirement.",
+        "R0104 and R0106, step 0: open cabinet, shelf containers, coffee machine and mug."
+      ],
+      "time_scope": "Task context and tool_step 0; video opening provides corroboration but is not a reset-state record.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": []
+    },
+    {
+      "event_id": "K02",
+      "dimension": "BOUNDARY",
+      "core_event": "The initial claimed bottle localization has an unresolved camera-to-object correspondence.",
+      "necessary_components": [
+        "The controller intended to localize both bottles using wrist-camera queries and subsequently judged them within reach.",
+        "The image mapped to the initial wrist camera shows the coffee machine and mug, whereas the cabinet bottles appear in the image mapped to navview; valid coordinate returns alone do not establish bottle identity."
+      ],
+      "auxiliary_evidence": [
+        "The initial wrist queries returned valid coordinates around heights 1.23–1.29.",
+        "R0003 supplies the camera-to-image mapping."
+      ],
+      "importance": "Prevents treating the initial reachability assertion as verified bottle localization or using it as a certain explanation of later failure.",
+      "evidence": [
+        "R0228–R0229: localization intention and within-reach assertion.",
+        "R0186–R0189: wrist queries and returned points.",
+        "R0003, R0105 and R0106: image mapping and inspected camera contents."
+      ],
+      "time_scope": "tool_step 0; stream_lines 103–142. Exact correspondence to video PTS is unknown.",
+      "assessability": "UNRESOLVED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The returned points definitely identify the two bottles.",
+        "This discrepancy proves the physical cause of the failed manipulation."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "MAIN",
+      "core_event": "The initial manipulation repeatedly approaches the syrup bottle but does not extract it.",
+      "necessary_components": [
+        "The initial arm attempts focus on the maple-leaf-shaped syrup in the cabinet.",
+        "The hand rises to the bottle and makes repeated approach/withdrawal adjustments without establishing a sustained pickup.",
+        "These initial attempts do not advance to transferring either bottle toward the mug."
+      ],
+      "auxiliary_evidence": [
+        "The first two arm calls return capped execution with no detected grasp or contact.",
+        "The honey container remains on the shelf in the available close views."
+      ],
+      "importance": "Distinguishes active but stalled acquisition from successful picking or a failure occurring only during placement.",
+      "evidence": [
+        "R0004–R0016, R0020 and R0024–R0025: repeated reaches near the syrup without visible extraction.",
+        "R0111–R0112 and R0118–R0119: early endpoint views.",
+        "R0193 and R0195: unsuccessful grasp and placement feedback."
+      ],
+      "time_scope": "tool_steps 1–2, before the first explicit retreat; early video approximately 0–32 seconds shows the corresponding type of repeated motion, without an exact step alignment.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The reported peak_lift measures a successfully lifted bottle.",
+        "Absence of contact feedback at call endpoints proves no momentary contact anywhere within the calls."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "After the initial stall, the controller retreats the hand and switches to the full-body skill, but acquisition still fails.",
+      "necessary_components": [
+        "The hand retreats toward the robot and slightly upward after the initial arm attempts.",
+        "The next attempts use the full-body skill with the same complete task instruction.",
+        "The retry closes and then reopens the gripper near the syrup without a verified grasp or extraction."
+      ],
+      "auxiliary_evidence": [
+        "The retreat command is approximately 0.15 toward the robot and 0.03 upward.",
+        "The move reports success; subsequent skill calls reach their execution caps.",
+        "vla_desync changes from false to true after the explicit retreat and back to false after the next skill call; its mechanism is not established."
+      ],
+      "importance": "Records an actual recovery intervention and its unsuccessful result, rather than describing an uninterrupted identical retry loop.",
+      "evidence": [
+        "R0199: retreat command and achieved hand position.",
+        "R0125–R0126: hand withdrawn with bottles still in the cabinet.",
+        "R0201 and R0203: changed skill, gripper states and absent grasp confirmation.",
+        "R0132–R0133 and R0139–R0140: closed/open endpoint views near the syrup.",
+        "R0233–R0235: stated recovery intention."
+      ],
+      "time_scope": "tool_steps 3–5; stream_lines 293–400. Exact video mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Changing skills successfully corrected the acquisition problem.",
+        "The desynchronization flag establishes a particular internal reset mechanism."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "LOCAL",
+      "core_event": "A second retreat lowers the hand to clear the syrup view, and refreshed localization changes the approach decision.",
+      "necessary_components": [
+        "After further stalled attempts, the arm obscures part of the syrup in agentview and the sampled positions are scattered.",
+        "The hand retreats toward the robot and lowers, exposing the syrup more clearly.",
+        "The refreshed estimate is farther from the base than the preceding estimate, leading the controller to seek a closer base position."
+      ],
+      "auxiliary_evidence": [
+        "The second retreat is approximately 0.17 toward the robot and 0.12 downward.",
+        "The earlier median x is about 0.392; refreshed samples cluster near x=0.027 while the base is near x=0.766.",
+        "The exact coordinates and sample counts verify the changed estimate but are not required descriptions."
+      ],
+      "importance": "Explains the distinct visibility/relocalization recovery and why the execution subsequently attempts navigation.",
+      "evidence": [
+        "R0139 versus R0146: reduced arm occlusion after lowering.",
+        "R0205: scattered pre-retreat localization returns.",
+        "R0207: successful retreat-and-lower command.",
+        "R0209: refreshed localization returns.",
+        "R0238–R0240: intended visibility recovery and resulting navigation decision."
+      ],
+      "time_scope": "tool_steps 5–6 and stream_lines 436–543, before navigation. Video frames 1300–1320 show the lowering motion around 65–66 seconds; exact tool alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The changed localization proves that the syrup physically moved farther away.",
+        "A clearer view alone proves an accurate bottle surface measurement."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "LOCAL",
+      "core_event": "The attempt to move the base closer to the cabinet fails, after which manipulation resumes from essentially the same area.",
+      "necessary_components": [
+        "Navigation is directed toward the cabinet-side location obtained from refreshed localization.",
+        "The navigation returns stuck with negligible translation and does not reach its tolerance.",
+        "The controller then relocalizes from the changed view and resumes the complete-task skill rather than achieving a closer approach."
+      ],
+      "auxiliary_evidence": [
+        "Reported movement is about 0.01, with remaining distance about 0.72 against tolerance 0.55.",
+        "The later agentview has more cabinet-door occlusion; this does not establish a particular collision mechanism."
+      ],
+      "importance": "Captures the failed mobility recovery that leaves the robot attempting acquisition without the intended positional improvement.",
+      "evidence": [
+        "R0210–R0211: navigation target, minimal movement and stuck result.",
+        "R0146–R0148 versus R0153–R0155: before/after views.",
+        "R0213–R0215: subsequent localization and resumed skill.",
+        "R0240–R0241: intended closer approach and acknowledgment of failure."
+      ],
+      "time_scope": "tool_step 7, followed by the step-8 retry; stream_lines 543–620. Video around 66–82.5 seconds shows the changed view and resumed reaching, with exact mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The cabinet door or a specific collision is proven to have blocked the base.",
+        "The navigation successfully placed the robot closer enough for acquisition."
+      ]
+    },
+    {
+      "event_id": "K07",
+      "dimension": "BOUNDARY",
+      "core_event": "Later grasp-positive reports are transient and do not establish sustained acquisition of either target bottle.",
+      "necessary_components": [
+        "Later retries produce positive grasp reports, each followed by a continuation returning no grasp.",
+        "The positive reports lack contact confirmation and an identified grasped object.",
+        "The inspected close views still show the syrup at the shelf, so these reports cannot be equated with verified bottle extraction."
+      ],
+      "auxiliary_evidence": [
+        "Positive reports occur at steps 8 and 10 and clear at steps 9 and 11.",
+        "grasped/grasp_detected and held_apart are positive while grasp_contact is false and grasp_obj is null; these conflicting fields matter because they limit the meaning of the apparent progress.",
+        "The controller continues after each positive report."
+      ],
+      "importance": "Preserves the execution's apparent progress and failed continuation while avoiding an unsupported claim that a bottle was securely grasped and then dropped.",
+      "evidence": [
+        "R0215, R0217, R0219 and R0221: alternating grasp reports and missing object/contact confirmation.",
+        "R0161, R0168, R0175 and R0182: shelf-level syrup views across these returns.",
+        "R0243 and R0245: positive reports used to justify continuation."
+      ],
+      "time_scope": "tool_steps 8–11; stream_lines 620–723. Exact video timing of the reported grasps is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The robot certainly grasped and dropped the syrup twice.",
+        "The positive signals identify the honey or syrup as the grasped object.",
+        "The physical cause of the transient signals is known."
+      ]
+    },
+    {
+      "event_id": "K08",
+      "dimension": "MAIN",
+      "core_event": "The execution ends stuck without delivering either bottle next to the mug.",
+      "necessary_components": [
+        "The final inspected views leave both condiments in the cabinet rather than beside the mug on the counter.",
+        "Final feedback accepts neither object's placement and reports overall failure.",
+        "The controller explicitly finishes with status stuck after the unsuccessful retries."
+      ],
+      "auxiliary_evidence": [
+        "All recorded close-to-mug and on-counter predicates remain false.",
+        "The final manipulation still returns capped execution; the finish call ends the run rather than recording successful task completion."
+      ],
+      "importance": "Establishes the final physical arrangement, formal outcome and deliberate stopping point without conflating them.",
+      "evidence": [
+        "R0181–R0183: final cabinet, bottles and counter views.",
+        "R0099, frame 2903 at 145.15 seconds: final video configuration.",
+        "R0179–R0180 and R0221: final placement and success feedback.",
+        "R0224–R0225: finish request and returned stuck status."
+      ],
+      "time_scope": "Final tool_step 11 and finish at stream_line 769; final video frame at 145.15 seconds is a separate clock.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Either target was successfully placed next to the mug.",
+        "The finish status itself is pixel evidence of bottle position."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "Read TASK.json and the supplied original record index, including task, alignment, robot states, tool calls, feedback and historical controller text.",
+    "Read original records R0185, R0187, R0189, R0191, R0193, R0195, R0197, R0199, R0201, R0203, R0205, R0207, R0209, R0211, R0213, R0215, R0217, R0219, R0221, R0224–R0225, R0228–R0229, R0233–R0235, R0238–R0241, R0243 and R0245 through case_evidence.",
+    "Viewed state pixels R0104–R0106, R0111–R0112, R0118–R0120, R0125–R0126, R0132–R0133, R0139–R0140, R0146–R0148, R0153–R0155, R0160–R0161, R0167–R0168, R0174–R0175 and R0181–R0183.",
+    "Viewed video pixels R0004–R0016, R0020, R0024–R0028, R0032, R0036, R0040, R0044–R0055, R0058, R0061–R0062, R0065, R0068, R0071, R0074, R0077, R0080, R0083, R0086, R0089, R0093 and R0099.",
+    "Decoded and viewed original video frames 1300, 1310, 1320, 1330, 1340, 1350 and 1360."
+  ],
+  "limitations": [
+    "Video PTS, tool steps and stream/wall-clock times have no exact recorded mapping.",
+    "Video review sampled the trajectory with additional adjacent frames; occlusion and low resolution limit claims about momentary contact and fine bottle motion.",
+    "Continuous depth, contact force, full simulation states and continuous wrist/navview histories are unavailable.",
+    "Exact simulation object identifiers and the physical causes of acquisition/navigation failure are not established.",
+    "Historical controller statements establish intentions and beliefs, not independent physical truth; offline feedback is not automatically controller knowledge.",
+    "Initial wrist-camera localization correspondence remains unresolved. No implementation explanation of vla_desync is required or inferred."
+  ],
+  "protocol_issues": []
+}

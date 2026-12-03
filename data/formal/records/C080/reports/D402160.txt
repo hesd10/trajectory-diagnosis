@@ -1,0 +1,131 @@
+# C080 trajectory diagnosis
+
+## Task and evidence limits
+
+The requested separation was **meat/seafood onto the cutting board, vegetables into the bowl** (R0001). The scene contains a fish, a drumstick, and a yellow produce item in an already-open refrigerator, with a cutting board and wooden bowl on the adjacent counter (R0104–R0106). The yellow item looks citrus-like, but its exact identity is unnecessary: the task feedback identifies the manipulated item as `vegetable_ingredient`. Images and grasp feedback associate the fish with `random_ingredient` and the drumstick with `meat_ingredient` (R0108, R0122, R0126, R0150, R0154).
+
+The evidence comprises sampled video frames and tool-step observations/results. Video seconds and tool steps are **not exactly aligned** (R0002–R0003); their sequences are discussed alongside one another, not treated as synchronized. The initial video frame is not guaranteed to be the reset state. Missing continuous depth, force measurements, and complete internal controller state prevent a definitive mechanical explanation.
+
+**Main finding:** the robot transported all three ingredients to the counter, but placed the produce on the board and the fish in the bowl. It correctly placed the drumstick on the board, then failed to correct the other two placements despite navigation and arm-restaging attempts.
+
+## Chronological process and important findings
+
+### 1. Initial grounding and delegation
+
+The Planner inspected the scene, read historical strategy notes, and requested several pixel-to-world projections before choosing the full-body skill (R0226–R0239, R0286–R0289). Those projections supplied coordinates, not independent semantic identification of their targets.
+
+The Planner then repeatedly submitted the **unchanged full-task instruction**, rather than explicit object-specific transfer commands. Thus, selecting ingredients and destinations within these calls was VLA execution behavior; deciding to continue or change control mode was the Planner’s responsibility (R0240–R0258).
+
+### 2. Produce pickup succeeds, but its first placement is wrong
+
+In the video, the arm approaches the yellow item in the refrigerator around **2.4–7.15 s**, carries it toward the counter around **9.55–14.35 s**, and lowers over the cutting-board area around **16.75–21.5 s**. By **23.9 s**, the yellow item is visibly resting on the board, not in the adjacent bowl (R0005–R0014).
+
+The step evidence supports a successful pickup followed by an incorrect release:
+
+- **Step 1:** feedback reports contact and a grasp of `vegetable_ingredient`; the counter images show the carried yellow item (R0108, R0111–R0113).
+- **Step 2:** the gripper is open and no longer holding it; the returned scene shows the yellow item on the board while the robot has returned to the refrigerator. `vegetable_in_bowl` remains false (R0115–R0119).
+
+This is the first clearly established task-level error. The precise release instant is obscured between sampled views, but the wrong destination is unambiguous by 23.9 s and at step 2.
+
+The Planner explicitly recognized this error—“released on the cutting board”—yet continued the active full-task sequence instead of initiating a correction (R0292). That choice did not cause the already-completed wrong placement, but it deferred its repair.
+
+### 3. Fish transport succeeds, followed by placement into the wrong receptacle
+
+Around **31.05–43.0 s**, the arm works at the refrigerator’s upper shelf; by **45.4–50.2 s**, it has returned to the counter. The subsequent sequence includes a prolonged period near the bowl, followed by lowering around **64.5–69.3 s**. A fish is visible in the bowl after the arm withdraws, especially at **74.05 s** and **86–90.8 s** (R0017–R0035, R0040–R0042).
+
+At the tool-step level:
+
+- **Step 3:** `random_ingredient` is reported grasped, and the close-up clearly shows the fish being carried (R0122, R0126).
+- **Step 4:** grasp/contact flags remain true; the fish is aligned over the bowl, not the board (R0129, R0133–R0134).
+- **Step 5:** it is no longer grasped, and both `random_on_cutting_board` and `random_placement_correct` remain false (R0136–R0137).
+- **Step 6:** returned imagery shows the fish in the bowl and only the drumstick remaining in the refrigerator (R0146–R0148).
+
+The Planner initially described the intended continuation as placing the fish on the board, then acknowledged that it was aligned over the bowl but still chose to preserve the contact sequence (R0293–R0294). The resulting error therefore was not merely discovered after all manipulation ended: the wrong alignment was recognized before the next continuation.
+
+### 4. Large base excursion, then genuine route recovery
+
+Following the fish release, the video viewpoint moves away along the counter around **74.05–78.85 s**, then returns toward the refrigerator around **81.25–93.2 s** (R0035–R0043).
+
+Separately, the step records show a substantial excursion:
+
+- Base position changes from approximately **[0.834, −1.184] at step 4** to **[0.827, −5.226] at step 5**, with reported `base_drift: 4.043` (R0128, R0135–R0136).
+- At **step 6**, it returns near **[1.042, −0.632]**, with reported drift 4.599, and the refrigerator/drumstick is visible again (R0142–R0148).
+
+The Planner noticed the departure and allowed a continuation to recover the route (R0295–R0296). That continuation did recover a useful working location. It did **not** repair the fish or produce placements.
+
+### 5. Drumstick transfer achieves the one correct placement
+
+The video shows the arm approaching the remaining drumstick around **95.6–102.75 s**, carrying it out around **105.15–109.9 s**, and lowering toward the board around **114.7–119.45 s**. By approximately **121.85 s**, it has withdrawn and the drumstick is on the board beside the yellow produce (R0044–R0055).
+
+At **step 7**, feedback and close-up imagery establish a held drumstick (`meat_ingredient`). At **step 8**, it is released and `meat_on_cutting_board` becomes true for the first time (R0150, R0154, R0157–R0158). Later images clearly confirm the drumstick and produce together on the board, with the fish still in the bowl (R0182–R0183).
+
+This is real partial success, not merely a successful tool return. The meat-placement predicate remains true through the final step (R0221).
+
+### 6. Further full-body calls produce movement, but no sorting correction
+
+After placing the drumstick, the robot again moves away from the work area. Video frames show travel along the counter after **124.25 s**, a wall-dominated view around **129.05–131.4 s**, and movement around other kitchen areas before returning near the target counter around **157.7–160.1 s** (R0056–R0071). These views establish loss of useful target visibility, not a proven collision.
+
+The corresponding trace phase includes another large departure at **step 8** (`base_drift: 3.227`) and continued movement at **step 9** (`3.559`). Steps **9–10** report no detected grasp or contact, and no improvement in placement predicates (R0156–R0173).
+
+The Planner allowed one additional continuation after the first no-contact result, then changed strategy after the second (R0298–R0300). This was a bounded response to stagnation rather than unlimited repetition.
+
+### 7. Navigation recovery and constrained-base attempts do not restore manipulation
+
+The Planner re-localized the counter and issued `navigate_to` with a 0.55 tolerance. At **step 11**, the tool returned a final distance of approximately **0.530**, satisfying that navigation request (R0260–R0263). Images show a closer view of the unresolved arrangement (R0181–R0183).
+
+It then refreshed target coordinates and switched to `rldx_arm`, still using the complete task instruction (R0264–R0270). At **steps 12–13**:
+
+- Reported base drift fell to **0.090 and 0.063**, with `base_clip: 0.1`.
+- Neither call detected a grasp or contact.
+- All placement predicates remained unchanged (R0185–R0194).
+
+The video’s long near-stationary counter phase around **162.5–191.15 s** is consistent with this general lack of manipulation progress, without establishing exact call boundaries (R0072–R0084).
+
+Constraining base motion addressed excessive travel, but did not resolve the remaining sorting failure.
+
+### 8. Explicit arm approach succeeds geometrically; VLA then withdraws without grasping
+
+After wrist-view localization, the Planner issued two open-gripper moves at **steps 14–15** (R0272–R0277):
+
+1. To **[0.78, −1.325, 1.2]**, ending about **7.4 mm** from the requested point.
+2. To **[0.504, −1.298, 1.13]**, ending about **5.5 mm** away.
+
+These are successful pose-reaching results, not successful grasps. The second target is approximately 15 cm above the sampled produce-surface height; the exact grasp geometry is not established. At step 15, proximity flags change for both produce and meat, while the meat remains correctly placed (R0206–R0211).
+
+The resumed skill at **step 16** makes no detected grasp and moves the end effector back from approximately **[0.509, −1.296, 1.131]** to **[1.048, −1.348, 1.315]** (R0205, R0212–R0214). This supports the Planner’s description that the skill retracted without grasping (R0309). Video frames likewise show an approach around **193.55–195.95 s**, followed by withdrawal by **198.35 s** (R0085–R0087).
+
+The final continuation, **step 17**, again reports no contact or grasp. The final images retain the same arrangement: produce and drumstick on the board, fish in the bowl (R0220–R0225). The late video samples show no visible corrective transfer through **227.0 s** (R0088–R0099).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Incorrect destination selection is better supported than accidental dropping
+
+Both misplaced ingredients were successfully transported, lowered near the wrong destination, and left there. The fish was visibly aligned over the bowl while still reported grasped; the produce was placed over the board before withdrawal.
+
+**If destination semantics were misinterpreted or a learned transfer sequence dominated the task instruction, this pattern would be expected.** However, internal VLA classifications and goals are unavailable. Perceptual confusion, destination localization error, or release dynamics remain possible contributors. The evidence does not isolate one mechanism.
+
+### Planner continuity preserved grasps but also prolonged known errors
+
+The Planner correctly recognized the task’s intended destinations and explicitly noticed the produce error and fish/bowl alignment (R0292–R0294). This weighs against a simple Planner-level misunderstanding of the instruction.
+
+Its decision to continue unchanged calls preserved ongoing manipulation and eventually obtained the correct drumstick placement. Conversely, it allowed recognized destination errors to remain unresolved. There is no evidence that interruption at those moments would necessarily have succeeded.
+
+### Base excursions were disruptive, but not a sufficient explanation
+
+Large movements removed the work area from view and consumed calls without correction. Yet the robot recovered from the first excursion and completed the drumstick transfer. Later, reducing base drift still produced no contact. Therefore, navigation behavior plausibly contributed to inefficiency and poor recovery, but cannot alone explain the persistent failure.
+
+The final no-contact behavior could reflect an unproductive learned terminal behavior, poor recovery from misplaced objects, unsuitable approach geometry, or constraints on useful repositioning. The supplied evidence cannot distinguish these possibilities. The manually reached approach pose was not proof of grasp feasibility.
+
+### Tool completion, skill execution, and grading differ
+
+Every recorded VLA invocation returned `ok: true` but also **`status: "cap"`**, with 40 chunks and 320 applied action steps. This means the invocation ran to its configured limit; it does not establish task completion. Early capped calls contained productive grasping and transport, whereas later capped calls produced no detected contact or placement progress.
+
+Likewise, `peak_lift` is not independently proof of object lifting: step 16 reports a positive value despite no detected grasp (R0213). The offline `vla_desync` flags also do not establish a causal fault; failures occurred during calls reporting that flag false.
+
+Benchmark success remained false. The Planner’s final `stuck` report and the `finish` response accurately record that outcome, but are not an independent later verification stage (R0222, R0282–R0285).
+
+## Final synthesis
+
+This was **successful ingredient transport followed by incorrect sorting and unsuccessful correction**, not a general inability to grasp or move objects. The first two transfers reversed the required destinations; the third correctly placed the drumstick. Subsequent route recovery, constrained-base control, and explicit arm approaches preserved that partial success but never reacquired either misplaced item.
+
+The narrow supported lesson is to distinguish **contact continuity from progress toward the correct destination**, and **pose/tool success from placement success**. Recognized destination mismatches and repeated no-contact results warrant reassessment rather than assuming another identical call will repair them. This record does not establish a particular recovery motion or controller change that would have succeeded.

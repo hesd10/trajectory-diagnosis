@@ -1,0 +1,105 @@
+# C050 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move the **chicken drumstick and potato from their separate plates into the black bowl, then put that bowl in the fridge** (R0001).
+
+The evidence includes tool-step states and images, Planner commentary, tool results, and sampled video frames spanning 0–145.6 seconds. **Video seconds cannot be mapped exactly to tool steps**; the two timelines are cited separately below. The video’s first frame is not guaranteed to be the reset state. Low-resolution images, arm occlusion, and missing continuous wrist/depth/contact data limit conclusions about individual contacts and release mechanics (R0002–R0003).
+
+The central finding is **a successful chicken pickup followed by transfer to the wrong receptacle, then persistent unsuccessful regrasp attempts**. This is more specific than the final “stuck” label.
+
+## Chronological process and important findings
+
+### 1. Initial localization and approach
+
+At the initial observation, the drumstick lies on a tan plate at the left, the empty black bowl is between the plates, and the potato is on a gray plate at the right. The robot starts on the right side of this arrangement; the fridge is not visible in the supplied scene views (R0104–R0106; video R0004, 0.0 s).
+
+The Planner inspected the scene, read historical task notes, and requested three sets of back-projected surface points. The notes concerned a different chicken-and-**cucumber** example, not this potato scene; they are historical guidance, not evidence that the present task should succeed (R0186–R0193). The Planner identified the current objects and chose a full-body skill because it judged the chicken to require base repositioning (R0226–R0227).
+
+All actual VLA prompts retained the correct complete chicken-and-potato task. There is no recorded substitution of cucumber into execution (R0108, R0115, R0129 and subsequent skill feedback).
+
+### 2. Two full-body calls repositioned the robot but did not acquire food
+
+At **steps 1–2**, the Planner issued and then repeated `rldx_skill`. Each call executed 320 action steps and ended at its 40-chunk cap. Reported base drift was 0.293 m and 0.247 m, respectively, but neither call detected a grasp. Both ended with an open gripper, and all three placement predicates remained false (R0108–R0117).
+
+The images support approach rather than manipulation: both foods remain on their original plates at step 2 (R0118–R0120). In the video, the viewpoint shifts along the counter while the arm remains in broadly similar low approach poses through approximately **3–32 s**, without visible food transfer (R0006–R0025).
+
+This was partial progress in positioning, but not completion of any requested object relation. The Planner recognized the lack of contact or transfer and decided to intervene (R0229–R0231).
+
+### 3. First restaging enabled pickup—but the chicken reached the potato plate
+
+At **step 3**, after re-localizing the chicken, the Planner commanded a free-space `move_to`. The tool reached within approximately **7.6 mm** of the commanded end-effector position. The resulting close-up shows the drumstick still on its tan plate, now accessible in the wrist view (R0198–R0201; R0125–R0127). This establishes successful waypoint execution, not a grasp.
+
+The Planner then switched to `rldx_arm`, still using the full task instruction (R0232; R0202).
+
+During this **single step-4 VLA execution**, feedback recorded:
+
+- `grasp_detected: true`
+- `grasp_obj: chicken_drumstick`
+- `peak_lift: 0.19`
+- But `grasped: false` and `grasp_contact: false` at return  
+  (R0129).
+
+The video independently shows the important physical sequence: the gripper approaches the chicken around **33.7–38.3 s**, the drumstick is visibly lifted clear of its now-empty plate at **39.85 s**, and the arm carries it rightward through the bowl region toward the other plate over roughly **41–47.5 s**. Occlusion prevents identifying the exact release instant (R0026–R0035).
+
+The step-4 wrist image already shows a brown food portion beside the potato; the **step-5 wrist image clearly resolves the drumstick lying on the potato’s gray plate**, while the black bowl remains empty (R0133–R0134, R0140–R0141). Thus, the chicken was removed from its source successfully but **did not acquire the required “in bowl” relation**. All placement predicates remained false (R0130, R0137).
+
+The Planner initially described the lift and rightward motion as progress and continued the skill. After step 5, it explicitly recognized the wrong-plate placement (R0233–R0234). That recognition is supported by the images, rather than merely by its later written summary.
+
+### 4. Arm-focused continuation did not recover the misplaced chicken
+
+At **steps 5–6**, two further `rldx_arm` calls operated around the gray plate. Neither detected a grasp, neither ended holding an object, and both again reached the execution cap (R0136, R0143).
+
+The corresponding wrist images show the drumstick and potato together on that plate, not in the bowl (R0140, R0147). The video after approximately **50 s** shows repeated small changes in arm height and orientation near the right-hand plate rather than a new sustained transfer (R0037–R0055, 50.6–78.15 s).
+
+The reported `peak_lift` values in these calls do not establish food lifting: their tracked quantity is not defined here, and the same feedback reports no detected grasp. Likewise, the Planner’s phrase “no contact” should not be expanded into proof that no incidental contact occurred anywhere during either call.
+
+### 5. Second restaging changed the approach but not the outcome
+
+After step 6, the Planner requested wrist-view back-projection and chose a waypoint about **15 cm above the measured chicken surface** (R0208–R0210; R0235–R0236). At **step 7**, `move_to` reached within approximately **9.5 mm** of that target. The wrist image clearly shows both foods still on the gray plate (R0150, R0154).
+
+The Planner then returned to full-body `rldx_skill` so the base could adjust if needed (R0237). Across **steps 8–11**:
+
+- Step 8 detected no grasp.
+- Step 9 detected a chicken grasp during the call but ended without holding it.
+- Step 10 ended with a nearly closed gripper, about 0.002 in the reported joint measure, but no detected or retained grasp.
+- Step 11 again ended without a detected grasp or transfer.  
+  (R0157, R0164, R0171, R0178.)
+
+These calls produced only 0.002–0.003 m of reported base drift each. Switching back to full-body control therefore did **not** yield substantial repositioning in the recorded outcomes.
+
+The later video remains concentrated around the gray plate, with repeated local arm motions through **145.6 s**, rather than movement toward the fridge (R0056–R0099). At step 11, the close-up still shows the drumstick beside the potato on the gray plate; the overview shows the empty tan plate and the black bowl remaining on the counter (R0182–R0183).
+
+### 6. Recorded termination and grading
+
+The run comprised **nine VLA calls and two manual positioning commands**. Every VLA call returned `ok: true` but also `status: cap`; none ended with a retained grasp. These are execution results, **not task-success reports** (R0108–R0178).
+
+At every recorded checkpoint, `chicken_in_bowl`, `vegetable_in_bowl`, and `bowl_in_fridge` were false. Final benchmark success was false, even though `gripper_far` had returned to true (R0179–R0180). The Planner saved an audit and explicitly finished as `stuck` (R0220–R0223). Those terminal statements summarize this same run; they are not independent later verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Wrong destination versus loss of grasp
+
+**A destination-selection or placement-control error is plausible:** the chicken was carried away from its original plate and ultimately appeared on the potato plate, beyond the intervening empty bowl.
+
+However, the evidence cannot distinguish intentional release over the wrong plate from premature release, slippage, or a trajectory error followed by landing there. The release is occluded, and no continuous contact or object-pose history is supplied. The supported conclusion is **wrong final receptacle**, not a proven internal confusion between bowl and plate (R0030–R0035; R0140).
+
+### Persistent grasp difficulty after misplacement
+
+**An unfavorable approach or local control loop is plausible:** repeated calls revisit essentially the same plate region, mostly without grasp detection, despite two successful restaging motions. The potato’s proximity could conditionally complicate access to the drumstick, but obstruction or collision is not directly established.
+
+Counterevidence to complete grasp incapacity is important: the earlier chicken pickup visibly succeeded, and step 9 registered another transient detection. The robot was therefore not simply unable to close its gripper or manipulate the chicken under all conditions (R0030; R0129, R0164, R0171).
+
+### Planner continuation versus skill behavior
+
+The Planner did adapt: it re-localized twice, inserted two positioning moves, and changed between full-body and arm-focused modes. Nevertheless, after recognizing the wrong-plate state, it repeatedly delegated the unchanged full task to the VLA. Those continuations did not restore progress (R0234–R0241).
+
+Within-call grasping, transport, and release belong to the **VLA execution**, not to separately recorded Planner commands. Conversely, the decision to keep retrying belongs to the Planner. Claims about “preserving history” express its intent; the supplied records do not establish how internal policy history actually behaved.
+
+Offline raw results show `vla_desync: true` initially and after manual moves, but false after the following skill calls. Without a definition or persistent accompanying fault, this does not establish desynchronization as the cause, nor prove that the Planner saw those raw flags (R0185, R0201, R0203, R0211, R0213).
+
+## Final synthesis
+
+The trajectory progressed from localization and base approach to **one clear chicken pickup**, then diverged when the chicken ended on the potato plate instead of in the bowl. Repeated local attempts, including another transient grasp detection, never produced a sustained recovery. Neither food reached the bowl, and bowl-to-fridge transport was not reached.
+
+The narrowly supported avoidance lesson is to **verify the destination relation after a transfer and reassess repeated capped calls against unchanged object state**. Here, the wrong-plate state was observable, and successful waypoint execution or transient grasp detection did not imply placement success. The evidence does not justify prescribing a particular grip, force, or trajectory correction.

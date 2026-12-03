@@ -1,0 +1,118 @@
+# C038 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to put the potato and broccoli into the pot, retrieve the spatula, and lightly stir the vegetables (R0001).
+
+The evidence supports **successful vegetable pickup and transport toward the pot, followed by spatula retrieval and prolonged, unproductive adjustment near the pot**. It does **not** establish that both vegetables remained inside the pot or that the spatula effectively stirred them.
+
+The supplied video frames cover approximately 0–144 seconds. They are low-resolution, and the arm frequently obscures the pot opening. Tool steps and video seconds have **no established exact correspondence**; their sequences are discussed separately rather than forcibly synchronized (R0002–R0003). Continuous depth, contact forces, and complete object states are unavailable. Historical Planner statements and its final audit are interpretations, not independent verification.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and choice of execution strategy
+
+The initial scene shows an upright black pot on the rear-left stove ring, with the robot beside the stove. Subsequent views expose the potato and spatula on the right-hand counter (R0004–R0012, 0–12.1 s).
+
+At tool step 0, the Planner inspected three camera images, read historical task notes, and requested depth back-projection and a counter-height geometry query (R0170–R0177). Three selected pixels returned valid points with a median of approximately **(5.146, −1.336, 1.019)**. The Planner interpreted this as the pot location; the point samples do not independently establish the pot’s center or an insertion target (R0175, R0203). The world-map output contained geometric clusters, not identified ingredient locations (R0177).
+
+The Planner then chose the full-task skill rather than individually commanding each manipulation. The historical notes favored uninterrupted continuation after productive contact, which is consistent with the Planner’s subsequent explanations, but their claimed previous validation results do not validate this run (R0173, R0205–R0212).
+
+### 2. Broccoli pickup and transport: clear progress, incomplete placement evidence
+
+In the video, the arm reaches toward the right counter, lifts a green object consistent with broccoli, and brings it to the pot. The gripper then remains at or over the opening before withdrawing (R0007–R0019, approximately 4.55–22.75 s).
+
+At tool step 1:
+
+- Feedback identifies `veg2`, with `grasp_contact:true` and `grasped:true` (R0108).
+- The close-up image visibly shows broccoli immediately in front of and overlapping the pot opening (R0112).
+- The Planner describes broccoli having been brought to the pot and elects to continue unchanged (R0205).
+
+Together, the image and feedback strongly associate `veg2` with broccoli and support pickup and transport. They do **not** prove completed release and stable containment: the step-1 feedback still reports a grasp, and the close-up is not an unobstructed post-release inspection.
+
+### 3. Potato pickup and apparent release near the pot
+
+The arm returns to the right-hand counter, picks up the tan potato, and carries it toward the pot. It again pauses with the gripper around the opening, then withdraws toward the utensil area (R0020–R0036, approximately 24.25–48.5 s).
+
+Tool-step evidence corroborates the transition:
+
+- At step 2, feedback reports `veg1` grasped with contact, and the close-up clearly shows a potato held in front of the robot (R0115, R0118–R0120).
+- At step 3, feedback reports `grasped:false`, no grasp contact, and an approximately 0.04 gripper position; another image shows the spatula handle between the open fingers (R0121–R0122, R0126).
+- The Planner interprets this as potato release followed by a spatula approach (R0207).
+
+Thus, `veg1` is strongly associated with the potato, and the robot stopped holding it before attempting the utensil. **Where it settled remains unresolved.** The placement interval is substantially occluded, and neither vegetable is clearly inspected resting inside the pot afterward. Conversely, there is no clear visible spill or displaced vegetable that establishes a failed placement.
+
+### 4. Spatula retrieval and a questionable approach to the pot
+
+The spatula’s broad gray blade and long handle are visible as the robot lifts it from the right counter and moves it left toward the pot (R0037–R0040, approximately 50–54.55 s). Retrieval is therefore supported by visible object movement, not merely a detector label.
+
+The subsequent approach is the first conspicuous concern in the stirring phase. Around **56–58 seconds**, the blade appears alongside the pot’s near/right exterior wall rather than clearly descending through the opening. The wrist rotates and lowers while the arm increasingly obscures the tool–pot relationship (R0041–R0046, 56.05–63.65 s). This is evidence of questionable alignment, **not proof of a collision or an exact failure onset**.
+
+At tool step 4, feedback reports:
+
+- `grasp_obj:"spatula"` and `grasp_detected:true`;
+- reported `peak_lift:0.383`;
+- but `grasped:false` and `grasp_contact:false` at return (R0129).
+
+The images nevertheless show the spatula handle close to the gripper after transport (R0132–R0134). These fields do not establish a uniformly secure grasp throughout the call. Detection history, endpoint contact, and the tool’s grasp criteria may differ; their implementations are not supplied.
+
+The Planner recognized that stirring had not registered but chose another identical full-task call (R0208).
+
+### 5. Prolonged local adjustments without demonstrated stirring
+
+After the approach, the robot remains clustered around the same pot-side region. The sampled frames show gradual wrist-angle changes and small positional adjustments rather than a clearly visible sweep through the pot contents. This pattern persists from roughly **65 seconds to the final frame at 143.95 seconds** (R0047–R0099). Occlusion prevents ruling out every small internal movement, but effective stirring is not visually established.
+
+The later tool results distinguish possession from task progress:
+
+| Tool steps | Spatula feedback | Interpretation |
+|---|---|---|
+| 5–6 | `grasped:true`, `held_apart:true`, `grasp_contact:false` | Supports retained-tool classification, but not continuous confirmed contact. |
+| 7–9 | `grasped:true`, `grasp_contact:true`, `held_apart:false` | Stronger endpoint grasp/contact evidence, still not evidence of vegetable contact or effective stirring. |
+
+Sources: R0136, R0143, R0150, R0157, R0164. The accompanying close-ups repeatedly show the handle near the gripper but do not reveal a clear blade trajectory through the vegetables (R0140, R0147, R0154, R0161, R0168).
+
+The Planner explicitly noticed the zero success counter and continued in hopes of refining the angle or resolving alignment (R0209–R0212). Its decisions preserved the same execution strategy rather than introducing a newly grounded recovery. No manual motion, reset, or later localization call is recorded; its audit also reports zero manual commands and resets (R0178–R0196).
+
+### 6. Termination and grading
+
+There were **nine invocations of the same full-task VLA skill**, not nine independently specified subgoal skills. Every invocation used the unchanged task prompt and returned:
+
+- `ok:true`;
+- `status:"cap"`;
+- 40 chunks and 320 applied action steps.
+
+These results indicate execution reaching its configured cap, **not successful placement or stirring** (R0108–R0164).
+
+All recorded task-success checks remained false, and `success_time` remained zero, including the final step (R0102–R0103, R0109–R0110, R0165–R0166). The Planner then saved its audit and ended with `status:"stuck"` (R0196–R0199, R0213). Those reporting actions are not a later physical verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most supported: ineffective spatula positioning persisted
+
+If the blade remained outside the opening, at the rim, or inadequately inserted, the visible exterior-side approach and prolonged local adjustments would explain the absence of demonstrated stirring (R0041–R0046; R0047–R0099).
+
+However, the evidence does not distinguish among poor orientation, insufficient insertion, rim interference, or another control limitation. There is no force record or reliable continuous blade pose. A mechanically jammed spatula therefore remains a hypothesis, not an observation.
+
+### Alternative: an earlier placement condition remained unmet
+
+If either vegetable failed to settle inside the pot, later utensil movement could occur without satisfying the full task. Pickup and transport do not resolve containment, and the Planner’s audit itself acknowledges that containment could not be independently verified (R0196).
+
+Counterevidence is that both transfer sequences reached the opening and no definite spill is visible. Consequently, an earlier placement failure is plausible but cannot be assigned an onset, object, or mechanism.
+
+### Grasp feedback ambiguity is not proof of a dropped spatula
+
+The step-4 negative grasp/contact fields and step-5–6 `grasped:true`/`grasp_contact:false` combinations weaken claims of continuously confirmed grasp. Nevertheless, visible retrieval, persistent handle proximity, and positive later contact reports argue against a simple enduring failure to acquire the spatula (R0038–R0040; R0129–R0164).
+
+Also, `grasp_contact` does not establish **spatula-to-vegetable** contact. The Planner’s descriptions of maintained contact should not be expanded into that stronger claim.
+
+### Planner continuation prolonged the plateau, but did not establish its cause
+
+Early unchanged continuation was accompanied by meaningful progress from broccoli to potato to spatula. Later, the same choice repeatedly produced no recorded success-counter progress and no clear visual completion. This supports a **persistent ineffective continuation pattern**, not proof that preserving continuity caused the initial difficulty (R0205–R0213).
+
+An initial raw `vla_desync:true` changes to false in subsequent results, so the record does not support persistent desynchronization as the explanation (R0171, R0179–R0195). Likewise, capped calls with applied actions are not evidence of a tool crash.
+
+## Final synthesis
+
+This run progressed through both vegetable pickups and spatula retrieval, then remained in a prolonged pot-side adjustment phase without demonstrated stirring or benchmark success. **The strongest observed problem is persistent ineffective utensil positioning; incomplete vegetable containment remains an unresolved competing explanation.**
+
+The narrowly supported avoidance lesson is to distinguish **holding the spatula** from **making task progress**. After repeated zero-progress continuations, an unobstructed check of vegetable containment and blade position would address the specific uncertainties here. The evidence does not justify prescribing a particular corrective motion or claiming that one would have succeeded.

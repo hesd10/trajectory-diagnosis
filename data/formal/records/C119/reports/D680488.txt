@@ -1,0 +1,1441 @@
+{
+  "L1": {
+    "case_key": "04dba04b0c6432865df7bbc52fecee07646e9e1c3b26572699f6b947a2b9ce9e",
+    "stage": "L1",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "Open the oven door (R0001). The target is the lower black-glass oven beneath the microwave, with a horizontal silver handle. The required physical change is from closed to open, not just an arm movement or successful tool return. All supplied step-level success values are false. Empty task_progress explicitly means Unknown, not zero. Fixed access supplies only the delivered evidence; R0002–R0003 explicitly lack video/tool-step synchronization. Offline video is not assumed Planner-visible.",
+    "objects": [
+      "Oven-door: lower black-glass panel with silver border beneath the microwave on image left; visibly closed initially and finally.",
+      "Oven-handle: horizontal silver bar above the lower glass, distinct from the points the Planner labels as handle samples.",
+      "Oven-frame/appliance stack: surrounding fixed visual reference; no demonstrated independent displacement.",
+      "Robot arm/gripper: white articulated arm with black panels/joints and two-finger end effector, tracked through descent, staging and renewed descent.",
+      "Counter and props: wood counter at right supporting green bottle, small red container, wooden knife block and metal utensil; no task-relevant transfer is shown."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "The task is to open the oven door. Initially the lower black-glass, silver-framed oven door beneath the microwave is closed, its horizontal handle attached above the glass. The robot arm is raised on the right. Countertop props remain supported on the adjacent counter. Initial benchmark success is false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0100",
+          "R0103",
+          "R0104",
+          "R0105",
+          "R0106"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Closed is the visible relation; no exact door joint angle is supplied.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "The Planner identifies the oven to its left, samples five presumed-handle pixels, receives five valid back-projections with median [0.9394,-0.7793,1.1218], judges the handle within nominal reach and chooses the full-body skill. This is localization and a decision, not contact.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0165",
+          "R0166",
+          "R0191",
+          "R0192"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Valid back-projection does not independently establish semantic handle identity; nominal reach is the Planner's assessment.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 89,
+            "end": 133
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "The first rldx_skill call receives the complete task instruction. From the raised initial pose, the end effector ends low at [0.8485,-1.4079,0.5276], with nearly closed gripper joints. The door is still closed in agentview and the wrist view faces the floor. The call returns ok=true but status=cap after 40 chunks/320 action steps, grasp_contact=false and grasp_detected=false. Benchmark success remains false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0100",
+          "R0107",
+          "R0108",
+          "R0110",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0167"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Negative returned grasp flags are not a continuous contact history; exact video correspondence is unknown.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 176,
+            "end": 176
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "After the first capped failure, the Planner requests one continuation intending to preserve frame history. The second rldx_skill ends lower at [1.2040,-1.5906,0.3499], gripper joints near zero. The door remains closed and the wrist view is partly occupied by robot structure. The call again caps at 40 chunks/320 steps with ok=true and no reported grasp contact; benchmark success is false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0107",
+          "R0194",
+          "R0169",
+          "R0114",
+          "R0115",
+          "R0117",
+          "R0118",
+          "R0119",
+          "R0120"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Frame-history preservation is recorded intent, not verified internal behavior. Intermediate motion is incompletely visible.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "domain": "stream_line",
+            "start": 211,
+            "end": 216
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "The Planner switches to re-localization and manual staging. Repeating the five-pixel sampling yields median [0.9324,-0.7853,1.1217], close to the first estimate. With the hand recorded low, the Planner plans to raise it and then approach in bounded steps.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0171",
+          "R0172",
+          "R0195",
+          "R0196",
+          "R0114"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Similar localization medians neither measure door articulation nor certify sampled-handle identity.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 2
+          },
+          {
+            "domain": "stream_line",
+            "start": 251,
+            "end": 288
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "The first recovery move commands gripper opening and raises the end effector almost vertically from z=0.3499 to 0.6151, with x/y approximately [1.204,-1.591]. Gripper qpos increases to about 0.039. The move reports ok=true and 0.0049 m endpoint error. The oven door stays closed: this restores arm height and opens the fingers, not the oven.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0114",
+          "R0121",
+          "R0122",
+          "R0124",
+          "R0125",
+          "R0126",
+          "R0127"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The obscured wrist view cannot certify a continuously collision-free path.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "The next two recovery moves raise and approach in order: step 4 ends at [1.1417,-1.4803,0.8631], then step 5 at [1.0607,-1.2985,1.0602]. The gripper remains open, qpos about 0.0386 then 0.0381. Both calls report ok=true and small endpoint errors. By step 5 the arm is back in the oven-front image region; the door remains closed and benchmark success false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0131",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0135",
+          "R0136",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0197",
+          "R0198"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "These ordered staging subepisodes do not establish handle engagement or continuous clearance.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 5
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "The fourth staging move ends at [0.9491,-1.0423,1.1420], with the gripper still open, qpos about 0.0377. The endpoint is approximately 0.258 m from the latest presumed-handle median, mainly along y, at similar height. The arm crosses the oven-front region but the door remains closed. The Planner calls this staging in front of the handle and initiates a fresh arm skill.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0172",
+          "R0142",
+          "R0143",
+          "R0145",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0199",
+          "R0200",
+          "R0181"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Distance to a sampled median is not finger clearance; image overlap is not a grasp. 'Fresh' describes the Planner's intended handoff.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 389,
+            "end": 424
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "The first rldx_arm call loses the recovered high position: the end effector goes from the step-6 staging endpoint to [1.3224,-1.3025,0.4613] at step 7, with nearly closed fingers. The returned door view is closed. The call caps at 40 chunks/320 steps with ok=true and no reported grasp contact; benchmark success is false. The Planner explicitly recognizes movement away from the handle.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0142",
+          "R0149",
+          "R0150",
+          "R0152",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0201",
+          "R0181"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This is regression in arm positioning, not loss of an established grasp or of an achieved door opening. Its mechanism is unknown.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 424,
+            "end": 455
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "The Planner allows one uninterrupted arm-skill continuation to test recovery. It ends still low at [1.3048,-1.2592,0.3950], not back at staged height. Again the tool returns cap after 40 chunks/320 steps, ok=true and no grasp contact/detection. The final door view is closed, success false, and missing/empty task_progress explicitly Unknown. The base pose also changes between steps 7 and 8, including z from about 0.7040 to 0.7454.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0201",
+          "R0183",
+          "R0149",
+          "R0156",
+          "R0157",
+          "R0158",
+          "R0159",
+          "R0160",
+          "R0161",
+          "R0162"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "No recovery to handle height is established at the endpoint. Hidden transient motion and the cause of the base change are unresolved.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 455,
+            "end": 460
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "The Planner records an unsuccessful audit describing two full-body calls, four staging moves and two arm calls, then invokes finish(status='stuck'). The finish return confirms administrative termination as stuck. The physical endpoint is a closed oven door and low gripper, with benchmark success false, not a completed opening.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0202",
+          "R0185",
+          "R0186",
+          "R0187",
+          "R0188",
+          "R0159",
+          "R0160",
+          "R0156"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The historical audit is the Planner's account, not independent proof of continuous absence of contact; administrative completion is not physical success.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 8,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 501,
+            "end": 506
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "Independent early video episode: at 0.0–2.15 s the raised arm turns and descends toward the lower oven-front region. At 2.9–5.05 s the gripper stays in front of the lower glass area, below the horizontal handle, with small orientation/position changes. By 5.8 s it has descended nearly entirely below view. The door does not visibly rotate or separate from its closed frame in these samples.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0012"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "No precise tool-call boundary is assigned. Proximity does not establish contact with the glass.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 5.8
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "Independent low-visibility video interval: at 6.5–32.5 s the hand is mostly below the image, with portions of the arm visible. The door remains closed relative to its frame in the supplied samples. No opening or object transport is visible; this does not establish that the hidden hand was motionless.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0013",
+          "R0017",
+          "R0021",
+          "R0027",
+          "R0033",
+          "R0039",
+          "R0045",
+          "R0049"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Detailed movement below view cannot be reconstructed from these frames.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 6.5,
+            "end": 32.5
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "Independent renewed-rise video episode: at 33.25–36.85 s the arm changes configuration and the wrist/end-effector assembly rises from below view across the lower oven face toward the handle/control-panel height. The appliance remains stationary in the scene while the arm moves. The upper excursion partially obscures the handle/front region; no opening is visible.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0050",
+          "R0051",
+          "R0052",
+          "R0053",
+          "R0054",
+          "R0055"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Similarity to recorded staging does not establish precise synchronization. Occlusion prevents a definite contact judgment.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 33.25,
+            "end": 36.85
+          }
+        ]
+      },
+      {
+        "event_id": "E15",
+        "statement": "Independent reversal/withdrawal video episode: after the high pose at 36.85 s, the wrist/end-effector assembly moves down/left at 37.6 s, lower across the door at 38.3–39.75 s, nearly below view at 40.45 s and out of view at 41.2 s. The revealed door remains closed. The high excursion is followed by a return to low visibility, not a visible successful pull.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0055",
+          "R0056",
+          "R0057",
+          "R0058",
+          "R0059",
+          "R0060",
+          "R0061"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Exact reversal instant, clearance and physical cause are unknown. Withdrawal refers to trajectory, not separation from a proven grasp.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 36.85,
+            "end": 41.2
+          }
+        ]
+      },
+      {
+        "event_id": "E16",
+        "statement": "Independent final video interval: from 41.2 s the hand remains mostly below view and the sampled door remains closed through 68.65 s. Late appliance, countertop and cabinet features shift together in the image, consistent with viewpoint change rather than door-only rotation. No object is visibly transported.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0061",
+          "R0068",
+          "R0075",
+          "R0082",
+          "R0086",
+          "R0089",
+          "R0092",
+          "R0095",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Final finger contact is not adequately visible. Coherent scene shift is not a measured camera trajectory.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 41.2,
+            "end": 68.65
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "Initial grounding/localization (E01–E02)",
+        "finding": "Compared task, initial three views and sampled points. The target is the lower oven, not the microwave. Localization neither moves the door nor establishes contact.",
+        "evidence_refs": [
+          "R0001",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0166",
+          "R0191"
+        ],
+        "remaining_gap": "No exact door angle or independent semantic validation of sampled points."
+      },
+      {
+        "scope": "First skill/early descent (E03, E12)",
+        "finding": "The endpoint drops from raised to low. Existing neighboring video samples independently show descent, a lower-front interval and disappearance below view. The door remains closed; no gripper-supported transport is shown.",
+        "evidence_refs": [
+          "R0100",
+          "R0107",
+          "R0108",
+          "R0111",
+          "R0112",
+          "R0004",
+          "R0007",
+          "R0010",
+          "R0012"
+        ],
+        "remaining_gap": "Q001: possible brief contact. Q002: exact video/tool correspondence."
+      },
+      {
+        "scope": "Second skill/low interval (E04, E13)",
+        "finding": "Second endpoint is lower still, with door closed. Wrist is obstructed and navigation mainly shows the counter. Video neighbors do not show a high recovery during the low-visibility interval.",
+        "evidence_refs": [
+          "R0114",
+          "R0115",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0013",
+          "R0033",
+          "R0049"
+        ],
+        "remaining_gap": "Hidden movements and their timing are unresolved; fixed access cannot densify."
+      },
+      {
+        "scope": "Re-localization/open-gripper lift (E05–E06)",
+        "finding": "Renewed localization precedes an actual near-vertical lift and greater finger aperture. The door stays in its frame rather than moving with the gripper. Recovery succeeds as arm repositioning only.",
+        "evidence_refs": [
+          "R0172",
+          "R0114",
+          "R0121",
+          "R0122",
+          "R0125",
+          "R0126",
+          "R0127"
+        ],
+        "remaining_gap": "Continuous clearance cannot be certified from endpoint images."
+      },
+      {
+        "scope": "Two intermediate staging moves (E07)",
+        "finding": "Checked steps 4 and 5 with their neighbors and three views. They are ordered upward/approach moves; gripper stays open and door closed. No release, slip or object transfer is established.",
+        "evidence_refs": [
+          "R0128",
+          "R0129",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0135",
+          "R0136",
+          "R0139",
+          "R0140",
+          "R0141"
+        ],
+        "remaining_gap": "Wrist occlusion limits finger-clearance assessment; no anomaly inferred merely from occlusion."
+      },
+      {
+        "scope": "Final staging/high excursion (E08, E14)",
+        "finding": "Step 6 restores sampled-handle height but leaves a substantial distance to that sample. Video neighbors show a rise against stable appliance features. The step multi-views do not demonstrate a grasp.",
+        "evidence_refs": [
+          "R0172",
+          "R0142",
+          "R0143",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0050",
+          "R0053",
+          "R0054",
+          "R0055"
+        ],
+        "remaining_gap": "Q001: possible hidden brief contact. Q002: exact synchronization."
+      },
+      {
+        "scope": "Arm call/regression and reversal (E09, E15)",
+        "finding": "Recorded hand height regresses after staging. Video neighbors independently show high-to-low reversal and renewed disappearance. Door is closed before/after occlusion. This consequential episode is retained explicitly, not collapsed into generic repeated attempts.",
+        "evidence_refs": [
+          "R0142",
+          "R0149",
+          "R0150",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0055",
+          "R0056",
+          "R0057",
+          "R0060",
+          "R0061"
+        ],
+        "remaining_gap": "Mechanism and exact action boundary are unknown; no previous possession established."
+      },
+      {
+        "scope": "Continuation/termination (E10–E11, E16)",
+        "finding": "No return to high staging at the final endpoint. Final multi-views and feedback support closed door and unsuccessful outcome. Common scene displacement is distinguished from door articulation. Empty progress is Unknown; ok=true and finish are not task success.",
+        "evidence_refs": [
+          "R0156",
+          "R0157",
+          "R0158",
+          "R0159",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0187",
+          "R0188",
+          "R0086",
+          "R0099"
+        ],
+        "remaining_gap": "Final finger contact and small hidden transient door motions remain unresolved."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "The robot is tasked with opening the lower oven door beneath the microwave (E01). Its door is initially closed, and the arm begins raised to the right. The Planner back-projects five presumed handle pixels, receives a median near [0.9394,-0.7793,1.1218], judges the target reachable and chooses a full-body skill (E02). These are recorded perception results and decisions, not proof of handle contact or certified reachability.\n\nThe first full-body call ends with the hand low and nearly closed while the door stays closed (E03). It reaches the 40-chunk/320-step cap with no reported grasp contact; operational ok=true is not physical success. The Planner notices the failure and requests a continuation. The second call also caps, ends lower still, and leaves the door closed (E04). Independently, the early video shows descent from the raised pose to the lower door-glass region, small local position/orientation changes there, and disappearance below view (E12). The following sampled interval shows a closed door and a largely hidden hand, not proof of total immobility (E13).\n\nThe Planner then re-localizes and performs an actual recovery sequence rather than only repeating the same action (E05–E08). First, it opens the gripper and raises it almost vertically from z≈0.350 to 0.615 (E06). Two subsequent moves raise and approach to z≈0.863 and 1.060, keeping the fingers open (E07). The fourth move reaches [0.9491,-1.0423,1.1420], approximately at the sampled handle's height, but about 0.258 m from that sampled median (E08). Each move reports successful endpoint execution. These are successful arm-repositioning substeps; the oven stays closed, and no grasp, door lift or carried-object relation is established.\n\nA fresh arm skill then ends with the hand down at z≈0.461, losing the recovered high staging position (E09). It again caps with no reported grasp contact. The Planner explicitly recognizes the movement away and permits one continuation to test recovery. That last arm call ends lower at z≈0.395, still without restored staging or opening (E10). Independently, neighboring video samples show a consequential rise toward handle/control-panel height during 33.25–36.85 s (E14), followed by reversal and descent across the oven face during 36.85–41.2 s (E15). The arm partly obscures the front at the top of the excursion. When the front is clear again, the door is closed. The high excursion and withdrawal are preserved as distinct events; they are not reduced to a generic multiple-attempt label. There is no established grasp from which to infer release or slip. Their exact tool boundaries remain unknown rather than being inferred from matching-looking poses.\n\nThe remaining video samples show the hand mostly below view and the oven closed through 68.65 s (E16). Late common shifts of the appliance, counter and cabinetry are consistent with viewpoint change, not an independently rotating door. Step 8 also records a changed base pose and low end effector, without establishing the reason for the base change. The counter objects remain supported, and there is no demonstrated task-relevant transport or transient opening achievement. The final benchmark success is false; empty/missing task_progress remains Unknown, not numerical zero. The Planner writes an unsuccessful audit and finishes as stuck (E11). Those administrative operations complete, but the requested physical opening does not.\n\nThe supplied neighboring video images and all step multi-views were considered jointly with commands, state records and feedback. E01–E11 preserve the record chronology; E12–E16 describe the independently timed video sequence and are not additional commanded attempts. Historical text is attributed as the Planner's intent/account, not as ground truth for hidden physical relations. No supplementary evidence was requested: access is fixed, and rereading the same already inspected records would not provide new temporal density, contact history or synchronization. Consequently query_updates is empty. Q001 retains the specific transient-contact/motion gap, and Q002 retains the synchronization gap. Neither gap removes the observed closed endpoint or the recorded recovery followed by arm-position regression.",
+    "coverage_gaps": [
+      "Q001: Four negative grasp returns and sampled closed-door images do not continuously prove zero contact or exclude a brief small door displacement. No sustained opening or established grasp is shown.",
+      "Q002: R0002–R0003 provide no precise video/tool mapping. Independent video events cannot be assigned exact call boundaries.",
+      "Video samples are approximately 0.7–0.75 s apart; the hand is below view for long periods and partly obscures the oven front during the high excursion. Fixed access prohibits densification, crops or new views.",
+      "Step wrist images often show the floor or robot structure; navigation images mainly show the counter. They do not resolve finger-to-handle contact.",
+      "Back-projection validity does not semantically verify handle pixels. End-effector-to-median distance is not finger clearance.",
+      "No continuous depth, force, audio, exact door joint history, full scene state, continuous wrist/navigation video or VLA-internal trajectory is available. Descent/reversal and base-change mechanisms remain undetermined.",
+      "All delivered success values are false, but empty progress does not quantify intermediate progress. No original complete fixed subgoal plan is supplied; only recorded actions and decisions are described."
+    ]
+  },
+  "L2": {
+    "case_key": "04dba04b0c6432865df7bbc52fecee07646e9e1c3b26572699f6b947a2b9ce9e",
+    "stage": "L2",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "Open the oven door (R0001). The target is the lower black-glass oven beneath the microwave, with a horizontal silver handle. The required physical change is from closed to open, not just an arm movement or successful tool return. All supplied step-level success values are false. Empty task_progress explicitly means Unknown, not zero. Fixed access supplies only the delivered evidence; R0002–R0003 explicitly lack video/tool-step synchronization. Offline video is not assumed Planner-visible.",
+    "objects": [
+      "Oven-door: lower black-glass panel with silver border beneath the microwave on image left; visibly closed initially and finally.",
+      "Oven-handle: horizontal silver bar above the lower glass, distinct from the points the Planner labels as handle samples.",
+      "Oven-frame/appliance stack: surrounding fixed visual reference; no demonstrated independent displacement.",
+      "Robot arm/gripper: white articulated arm with black panels/joints and two-finger end effector, tracked through descent, staging and renewed descent.",
+      "Counter and props: wood counter at right supporting green bottle, small red container, wooden knife block and metal utensil; no task-relevant transfer is shown."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "The task is to open the oven door. Initially the lower black-glass, silver-framed oven door beneath the microwave is closed, its horizontal handle attached above the glass. The robot arm is raised on the right. Countertop props remain supported on the adjacent counter. Initial benchmark success is false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0100",
+          "R0103",
+          "R0104",
+          "R0105",
+          "R0106"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Closed is the visible relation; no exact door joint angle is supplied.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "The Planner identifies the oven to its left, samples five presumed-handle pixels, receives five valid back-projections with median [0.9394,-0.7793,1.1218], judges the handle within nominal reach and chooses the full-body skill. This is localization and a decision, not contact.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0165",
+          "R0166",
+          "R0191",
+          "R0192"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Valid back-projection does not independently establish semantic handle identity; nominal reach is the Planner's assessment.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 89,
+            "end": 133
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "The first rldx_skill call receives the complete task instruction. From the raised initial pose, the end effector ends low at [0.8485,-1.4079,0.5276], with nearly closed gripper joints. The door is still closed in agentview and the wrist view faces the floor. The call returns ok=true but status=cap after 40 chunks/320 action steps, grasp_contact=false and grasp_detected=false. Benchmark success remains false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0100",
+          "R0107",
+          "R0108",
+          "R0110",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0167"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Negative returned grasp flags are not a continuous contact history; exact video correspondence is unknown.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 176,
+            "end": 176
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "After the first capped failure, the Planner requests one continuation intending to preserve frame history. The second rldx_skill ends lower at [1.2040,-1.5906,0.3499], gripper joints near zero. The door remains closed and the wrist view is partly occupied by robot structure. The call again caps at 40 chunks/320 steps with ok=true and no reported grasp contact; benchmark success is false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0107",
+          "R0194",
+          "R0169",
+          "R0114",
+          "R0115",
+          "R0117",
+          "R0118",
+          "R0119",
+          "R0120"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Frame-history preservation is recorded intent, not verified internal behavior. Intermediate motion is incompletely visible.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "domain": "stream_line",
+            "start": 211,
+            "end": 216
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "The Planner switches to re-localization and manual staging. Repeating the five-pixel sampling yields median [0.9324,-0.7853,1.1217], close to the first estimate. With the hand recorded low, the Planner plans to raise it and then approach in bounded steps.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0171",
+          "R0172",
+          "R0195",
+          "R0196",
+          "R0114"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Similar localization medians neither measure door articulation nor certify sampled-handle identity.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 2
+          },
+          {
+            "domain": "stream_line",
+            "start": 251,
+            "end": 288
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "The first recovery move commands gripper opening and raises the end effector almost vertically from z=0.3499 to 0.6151, with x/y approximately [1.204,-1.591]. Gripper qpos increases to about 0.039. The move reports ok=true and 0.0049 m endpoint error. The oven door stays closed: this restores arm height and opens the fingers, not the oven.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0114",
+          "R0121",
+          "R0122",
+          "R0124",
+          "R0125",
+          "R0126",
+          "R0127"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The obscured wrist view cannot certify a continuously collision-free path.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "Two ordered intermediate recovery moves follow the open-gripper lift. First, step 3→4 moves the end effector from [1.2040,-1.5910,0.6151] to [1.1417,-1.4803,0.8631], with gripper qpos about 0.0386. Second, step 4→5 reaches [1.0607,-1.2985,1.0602], with qpos about 0.0381. Thus both moves increase height and approach the presumed-handle sample while retaining an open gripper. Both report ok=true and small endpoint errors. By step 5 the arm is back in the oven-front image region, but the oven door remains closed and benchmark success false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0131",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0135",
+          "R0136",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0197",
+          "R0198"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "These ordered staging subepisodes do not establish handle engagement or continuous clearance.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 5
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "The fourth staging move, step 5→6, moves the end effector from [1.0607,-1.2985,1.0602] to [0.9491,-1.0423,1.1420], keeping the gripper open, qpos about 0.0377. Relative to the latest presumed-handle median, the endpoint separation falls from approximately 0.53 m to 0.258 m, and the final z is about 0.020 m above that sample. This is a real closer, higher staging endpoint, not demonstrated finger contact. The arm crosses the oven-front region, the door remains closed, and the move reports ok=true. The Planner describes the result as staging in front of the handle and initiates a fresh arm skill.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0172",
+          "R0142",
+          "R0143",
+          "R0145",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0199",
+          "R0200",
+          "R0181",
+          "R0135"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Distance to a sampled median is not finger clearance; image overlap is not a grasp. 'Fresh' describes the Planner's intended handoff.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 389,
+            "end": 424
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "The first rldx_arm call loses the recovered high position: the end effector goes from the step-6 staging endpoint to [1.3224,-1.3025,0.4613] at step 7, with nearly closed fingers. The returned door view is closed. The call caps at 40 chunks/320 steps with ok=true and no reported grasp contact; benchmark success is false. The Planner explicitly recognizes movement away from the handle.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0142",
+          "R0149",
+          "R0150",
+          "R0152",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0201",
+          "R0181"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This is regression in arm positioning, not loss of an established grasp or of an achieved door opening. Its mechanism is unknown.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 424,
+            "end": 455
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "After recognizing the first arm call's departure, the Planner allows one uninterrupted arm-skill continuation to test recovery; no intervening re-localization or manual staging action is recorded. Step 7→8 changes the end effector from [1.3224,-1.3025,0.4613] to [1.3048,-1.2592,0.3950]. The endpoint is another approximately 0.066 m lower, not a return to staged height. The call again returns cap after 40 chunks/320 steps, ok=true and no grasp contact/detection. The final door view is closed, success false, and missing/empty task_progress explicitly Unknown. The recorded base pose also changes, including z from about 0.7040 to 0.7454.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0201",
+          "R0183",
+          "R0149",
+          "R0156",
+          "R0157",
+          "R0158",
+          "R0159",
+          "R0160",
+          "R0161",
+          "R0162"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "No recovery to handle height is established at the endpoint. Hidden transient motion and the cause of the base change are unresolved.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 455,
+            "end": 460
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "The Planner records an unsuccessful audit describing two full-body calls, four staging moves and two arm calls, then invokes finish(status='stuck'). The finish return confirms administrative termination as stuck. The physical endpoint is a closed oven door and low gripper, with benchmark success false, not a completed opening.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0202",
+          "R0185",
+          "R0186",
+          "R0187",
+          "R0188",
+          "R0159",
+          "R0160",
+          "R0156"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The historical audit is the Planner's account, not independent proof of continuous absence of contact; administrative completion is not physical success.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 8,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 501,
+            "end": 506
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "Independent early video episode: at 0.0–2.15 s the raised arm turns and descends toward the lower oven-front region. At 2.9–5.05 s the gripper stays in front of the lower glass area, below the horizontal handle, with small orientation/position changes. By 5.8 s it has descended nearly entirely below view. The door does not visibly rotate or separate from its closed frame in these samples.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0012"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "No precise tool-call boundary is assigned. Proximity does not establish contact with the glass.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 5.8
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "Independent low-visibility video interval: at 6.5–32.5 s the hand is mostly below the image, with portions of the arm visible. The door remains closed relative to its frame in the supplied samples. No opening or object transport is visible; this does not establish that the hidden hand was motionless.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0013",
+          "R0017",
+          "R0021",
+          "R0027",
+          "R0033",
+          "R0039",
+          "R0045",
+          "R0049"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Detailed movement below view cannot be reconstructed from these frames.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 6.5,
+            "end": 32.5
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "Independent renewed-rise video episode: at 33.25–36.85 s the arm changes configuration and the wrist/end-effector assembly rises from below view across the lower oven face toward the handle/control-panel height. The appliance remains stationary in the scene while the arm moves. The upper excursion partially obscures the handle/front region; no opening is visible.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0050",
+          "R0051",
+          "R0052",
+          "R0053",
+          "R0054",
+          "R0055"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Similarity to recorded staging does not establish precise synchronization. Occlusion prevents a definite contact judgment.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 33.25,
+            "end": 36.85
+          }
+        ]
+      },
+      {
+        "event_id": "E15",
+        "statement": "Independent reversal/withdrawal video episode: after the high pose at 36.85 s, the wrist/end-effector assembly moves down/left at 37.6 s, lower across the door at 38.3–39.75 s, nearly below view at 40.45 s and out of view at 41.2 s. The revealed door remains closed. The high excursion is followed by a return to low visibility, not a visible successful pull.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0055",
+          "R0056",
+          "R0057",
+          "R0058",
+          "R0059",
+          "R0060",
+          "R0061"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Exact reversal instant, clearance and physical cause are unknown. Withdrawal refers to trajectory, not separation from a proven grasp.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 36.85,
+            "end": 41.2
+          }
+        ]
+      },
+      {
+        "event_id": "E16",
+        "statement": "Independent final video interval: from 41.2 s the hand remains mostly below view and the sampled door remains closed through 68.65 s. Late appliance, countertop and cabinet features shift together in the image, consistent with viewpoint change rather than door-only rotation. No object is visibly transported.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0061",
+          "R0068",
+          "R0075",
+          "R0082",
+          "R0086",
+          "R0089",
+          "R0092",
+          "R0095",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Final finger contact is not adequately visible. Coherent scene shift is not a measured camera trajectory.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 41.2,
+            "end": 68.65
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "Initial grounding/localization (E01–E02)",
+        "finding": "Compared task, initial three views and sampled points. The target is the lower oven, not the microwave. Localization neither moves the door nor establishes contact.",
+        "evidence_refs": [
+          "R0001",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0166",
+          "R0191"
+        ],
+        "remaining_gap": "No exact door angle or independent semantic validation of sampled points."
+      },
+      {
+        "scope": "First skill/early descent (E03, E12)",
+        "finding": "The endpoint drops from raised to low. Existing neighboring video samples independently show descent, a lower-front interval and disappearance below view. The door remains closed; no gripper-supported transport is shown.",
+        "evidence_refs": [
+          "R0100",
+          "R0107",
+          "R0108",
+          "R0111",
+          "R0112",
+          "R0004",
+          "R0007",
+          "R0010",
+          "R0012"
+        ],
+        "remaining_gap": "Q001: possible brief contact. Q002: exact video/tool correspondence."
+      },
+      {
+        "scope": "Second skill/low interval (E04, E13)",
+        "finding": "Second endpoint is lower still, with door closed. Wrist is obstructed and navigation mainly shows the counter. Video neighbors do not show a high recovery during the low-visibility interval.",
+        "evidence_refs": [
+          "R0114",
+          "R0115",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0013",
+          "R0033",
+          "R0049"
+        ],
+        "remaining_gap": "Hidden movements and their timing are unresolved; fixed access cannot densify."
+      },
+      {
+        "scope": "Re-localization/open-gripper lift (E05–E06)",
+        "finding": "Renewed localization precedes an actual near-vertical lift and greater finger aperture. The door stays in its frame rather than moving with the gripper. Recovery succeeds as arm repositioning only.",
+        "evidence_refs": [
+          "R0172",
+          "R0114",
+          "R0121",
+          "R0122",
+          "R0125",
+          "R0126",
+          "R0127"
+        ],
+        "remaining_gap": "Continuous clearance cannot be certified from endpoint images."
+      },
+      {
+        "scope": "Two intermediate staging moves (E07)",
+        "finding": "Reviewed step 3→4 and step 4→5 separately against their three-view observations. Both move up and toward the sampled target, with fingers open and door closed. Each now has its own tool-step interval in E07. No supported release, slip or transfer is omitted.",
+        "evidence_refs": [
+          "R0128",
+          "R0129",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0135",
+          "R0136",
+          "R0139",
+          "R0140",
+          "R0141"
+        ],
+        "remaining_gap": "Wrist occlusion limits finger-clearance assessment; no anomaly inferred merely from occlusion."
+      },
+      {
+        "scope": "Final staging/high excursion (E08, E14)",
+        "finding": "Compared step 5 with step 6: recorded distance to the presumed-handle median decreases from about 0.53 m to 0.258 m and height approaches the sample. This is concrete recovery, though neither the distance nor overlapping imagery establishes a grasp. Video neighbors independently preserve the rise; no precise alignment is inferred.",
+        "evidence_refs": [
+          "R0172",
+          "R0142",
+          "R0143",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0050",
+          "R0053",
+          "R0054",
+          "R0055",
+          "R0135"
+        ],
+        "remaining_gap": "Q001: possible hidden brief contact. Q002: exact synchronization."
+      },
+      {
+        "scope": "Arm call/regression and reversal (E09, E15)",
+        "finding": "Recorded hand height regresses after staging. Video neighbors independently show high-to-low reversal and renewed disappearance. Door is closed before/after occlusion. This consequential episode is retained explicitly, not collapsed into generic repeated attempts.",
+        "evidence_refs": [
+          "R0142",
+          "R0149",
+          "R0150",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0055",
+          "R0056",
+          "R0057",
+          "R0060",
+          "R0061"
+        ],
+        "remaining_gap": "Mechanism and exact action boundary are unknown; no previous possession established."
+      },
+      {
+        "scope": "Continuation/termination (E10–E11, E16)",
+        "finding": "The final call follows the Planner's explicit decision to continue without a new recorded localization/staging action. Its endpoint is approximately 0.066 m lower than step 7, so the intended recovery is not achieved at the endpoint. Final multi-views show the closed door and feedback reports unsuccessful outcome. Common scene displacement is not door articulation; empty progress is Unknown and tool/finish completion is not task success.",
+        "evidence_refs": [
+          "R0156",
+          "R0157",
+          "R0158",
+          "R0159",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0187",
+          "R0188",
+          "R0086",
+          "R0099",
+          "R0149",
+          "R0201",
+          "R0183"
+        ],
+        "remaining_gap": "Final finger contact and small hidden transient door motions remain unresolved."
+      },
+      {
+        "scope": "Integration and omission review: E01–E16 and existing questions",
+        "finding": "All sixteen L1 event IDs are retained. The two full-body attempts, re-localization, four ordered manual moves, arm regression, continuation and stuck termination remain in the record sequence. The early video descent, low interval, renewed rise, reversal and final low interval remain separately identifiable. No supported transfer, opening achievement or recovery was dropped. No supplementary query was made, so there are no returned observations to integrate and query_updates remains empty.",
+        "evidence_refs": [
+          "R0167",
+          "R0169",
+          "R0171",
+          "R0173",
+          "R0175",
+          "R0177",
+          "R0179",
+          "R0181",
+          "R0183",
+          "R0187",
+          "R0007",
+          "R0012",
+          "R0049",
+          "R0055",
+          "R0056",
+          "R0061",
+          "R0099",
+          "R0003"
+        ],
+        "remaining_gap": "Q001 remains Unknown for hidden/transient contact or motion; Q002 remains Unknown for exact video/tool synchronization. Fixed access cannot close either gap by rereading the same samples."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "L2 integrated process report\n\nTask and object relations — E01–E02. The task is to open the lower oven door beneath the microwave (R0001). The initial three-view observations show a closed black-glass door with its silver horizontal handle, the raised arm to the right, and the neighboring props supported on the wooden counter (R0104–R0106). The Planner identifies the oven, samples five presumed-handle pixels and receives median [0.9394,-0.7793,1.1218]. It judges this within reach and chooses a full-body skill (R0165–R0166, R0191–R0192). That judgment and target estimate belong to the historical decision record; they are not independent proof of reachability or finger contact.\n\nInitial attempts — E03–E04. The first full-body call takes the complete task instruction, but its endpoint has the hand down at z≈0.528 with nearly closed fingers, instead of the initial raised configuration. Agentview still shows the closed door, and wrist looks toward the floor (R0100, R0107–R0113). The call is operationally ok yet stops at its 40-chunk/320-step cap with no reported grasp contact or detection; benchmark success is false. At that actual decision boundary the Planner recognizes the capped failure and chooses one continuation, intending to preserve frame history (R0194). The second call ends even lower, z≈0.350, still without opening and with the same capped/no-grasp outcome (R0114–R0120). No internal-history behavior is independently verified. The two returns establish separate unsuccessful attempts, not a successful manipulation hidden behind tool completion.\n\nEarly visual trajectory — E12–E13. Independently timed video samples show the arm turning and descending at 0.0–2.15 s, then occupying the lower door-glass region, below the handle, at 2.9–5.05 s. Small changes in pose there precede disappearance below the image by 5.8 s (R0004–R0012). During 6.5–32.5 s the hand is mostly hidden, but the door remains visibly closed against its frame in the supplied samples (for example R0013, R0033, R0049). This establishes a low-visibility phase, not continuous immobility or absence of every incidental contact. These observations complement the tool endpoints without assigning exact video times to either call.\n\nRecorded recovery — E05–E08. After two failures, the Planner re-localizes the presumed handle; the renewed median is [0.9324,-0.7853,1.1217] (R0171–R0172). It then makes four actual arm-repositioning moves, rather than only announcing a recovery. Step 2→3 opens the fingers and raises the hand almost vertically to z≈0.615. Step 3→4 raises and approaches to [1.1417,-1.4803,0.8631]. Step 4→5 continues to [1.0607,-1.2985,1.0602]. Step 5→6 reaches [0.9491,-1.0423,1.1420], with the fingers still open (R0121–R0143). That last move reduces end-effector distance to the presumed-handle median from approximately 0.53 m to 0.258 m and leaves its z about 0.020 m above the sample. Thus there is real, successful recovery in arm height and proximity. The returned images nevertheless keep the oven closed, and their wrist occlusions/agentview overlap do not demonstrate handle capture (R0125–R0148). Each move's ok=true reports endpoint execution, not task completion or certified continuous clearance. The Planner then hands the complete instruction to what it describes as a fresh arm skill (R0199–R0200, R0181).\n\nRegression and attempted continuation — E09–E10. The first arm call ends at z≈0.461, approximately 0.681 m below the staged endpoint, with nearly closed fingers (R0142, R0149). It has lost the useful high staging position, while the door stays closed and the call again caps without reported grasp contact (R0150–R0155). This is a regression in arm positioning, not a release from a proven grasp or reclosure of a previously opened door. The Planner sees the departure and elects one uninterrupted continuation to check recovery (R0201). No further localization or manual staging is recorded before that last call. Its endpoint is another approximately 0.066 m lower, z≈0.395, so it does not restore high staging at the endpoint. It too caps with no reported grasp contact/detection (R0156–R0157, R0183). The final record also contains a base-pose change, including increased base z; its cause is not established.\n\nConsequential visual turn — E14–E15. The video independently preserves the renewed rise at 33.25–36.85 s, from below view across the lower oven face toward the handle/control-panel region (R0050–R0055). The arm obscures part of the front at the upper excursion. After the high pose, it moves down/left at 37.6 s, descends across the lower door during 38.3–39.75 s and disappears below view by 41.2 s (R0056–R0061). This direction reversal and return are retained as a distinguishable episode, not collapsed into generic repeated attempts. The door remains closed when revealed. No prior grasp, subsequent release, collision or slip mechanism is established. Visual resemblance to staging and skill descent does not supply exact call boundaries: R0003 explicitly lacks synchronization.\n\nEndpoint and termination — E16, E10–E11. The remaining video samples leave the hand mostly below view and show the door closed through 68.65 s. Late shifts affect the appliance, cabinetry and countertop together, rather than showing independent door rotation (R0086–R0099). At step 8 the three supplied views and recorded hand pose likewise support a closed-door, low-hand endpoint (R0156, R0160–R0162). No task-relevant object transfer or transient successful opening is demonstrated. Benchmark success is false; missing/empty task_progress is explicitly Unknown and cannot be converted to zero progress (R0158–R0159). The Planner saves its unsuccessful audit and finishes as stuck (R0185–R0188). That administrative completion does not complete the physical task.\n\nIntegration, revisions and limits. E07 now gives each intermediate recovery subepisode its own step interval; E08 explicitly compares before/after staging proximity; E10 separates the final continuation's small further descent from the larger preceding regression. These are sourced refinements, not newly discovered actions. All other L1 events are retained unchanged; none are retracted or lost. E01–E11 form the record chronology, and E12–E16 form the independently timed video chronology, not five additional commanded attempts. All meaningful phases and existing multi-view/neighbor observations have been reviewed. No new evidence request was made because fixed access cannot add the missing temporal density, contact history or synchronization; query_updates is therefore empty. Q001 and Q002 remain Unknown. The uncertainty is local to hidden contact, small transient motion and alignment; it does not erase the visible closed endpoint, the actual staged recovery or its subsequent loss.",
+    "coverage_gaps": [
+      "Q001: Four negative grasp returns and sampled closed-door images do not continuously prove zero contact or exclude a brief small door displacement. No sustained opening or established grasp is shown.",
+      "Q002: R0002–R0003 provide no precise video/tool mapping. Independent video events cannot be assigned exact call boundaries.",
+      "Video samples are approximately 0.7–0.75 s apart; the hand is below view for long periods and partly obscures the oven front during the high excursion. Fixed access prohibits densification, crops or new views.",
+      "Step wrist images often show the floor or robot structure; navigation images mainly show the counter. They do not resolve finger-to-handle contact.",
+      "Back-projection validity does not semantically verify handle pixels. End-effector-to-median distance is not finger clearance.",
+      "No continuous depth, force, audio, exact door joint history, full scene state, continuous wrist/navigation video or VLA-internal trajectory is available. Descent/reversal and base-change mechanisms remain undetermined.",
+      "All delivered success values are false, but empty progress does not quantify intermediate progress. No original complete fixed subgoal plan is supplied; only recorded actions and decisions are described."
+    ],
+    "revisions": [
+      {
+        "event_id": "E07",
+        "action": "revise",
+        "reason": "Make the two successful intermediate recovery moves explicit before/after subepisodes with their own supported step intervals; retain their observed results and absence of demonstrated opening.",
+        "evidence_refs": [
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0135",
+          "R0136",
+          "R0132",
+          "R0139"
+        ]
+      },
+      {
+        "event_id": "E08",
+        "action": "revise",
+        "reason": "Integrate the preceding endpoint and quantify the actual gain in proximity to the sampled target. This strengthens the observed staging recovery without converting sample proximity into handle contact.",
+        "evidence_refs": [
+          "R0135",
+          "R0142",
+          "R0143",
+          "R0172",
+          "R0146",
+          "R0147"
+        ]
+      },
+      {
+        "event_id": "E10",
+        "action": "revise",
+        "reason": "Clarify that the final action was a continuation without another recorded staging recovery, and preserve its small further endpoint descent separately from the larger first-arm regression.",
+        "evidence_refs": [
+          "R0201",
+          "R0183",
+          "R0149",
+          "R0156",
+          "R0157",
+          "R0160"
+        ]
+      }
+    ]
+  },
+  "L3": {
+    "case_key": "04dba04b0c6432865df7bbc52fecee07646e9e1c3b26572699f6b947a2b9ce9e",
+    "stage": "L3",
+    "mode": "codex_subscription_pilot",
+    "premise_checks": [
+      {
+        "premise_id": "P01",
+        "statement": "The manually recovered high end-effector position was lost during the first rldx_arm call, and the subsequent continuation did not restore that height at its endpoint.",
+        "event_ids": [
+          "E06",
+          "E07",
+          "E08",
+          "E09",
+          "E10"
+        ],
+        "question_ids": [
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0121",
+          "R0128",
+          "R0135",
+          "R0142",
+          "R0143",
+          "R0149",
+          "R0150",
+          "R0156",
+          "R0157",
+          "R0181",
+          "R0183",
+          "R0146",
+          "R0153",
+          "R0160"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "The recorded end effector rises through the four manual moves to z=1.1420 at step 6, then ends at z=0.4613 after the first arm call and z=0.3950 after its continuation. The step-6 to step-7 drop is about 0.681 m. This is a real endpoint regression, not an inference from camera motion. The door remains closed in the corresponding returned images (R0146, R0153, R0160).",
+        "implication": "The investigation may ask why the arm-call execution lost the staging position. Endpoint records locate that change within the arm-call interval, not at an exact internal action or video instant; they do not identify the physical cause."
+      },
+      {
+        "premise_id": "P02",
+        "statement": "Before the first arm call, the gripper had already captured the physical oven handle, making the later descent a release or slip.",
+        "event_ids": [
+          "E05",
+          "E08",
+          "E09",
+          "E14",
+          "E15"
+        ],
+        "question_ids": [
+          "Q001",
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0146",
+          "R0147",
+          "R0054",
+          "R0055",
+          "R0056"
+        ],
+        "counterevidence_refs": [
+          "R0172",
+          "R0142",
+          "R0143",
+          "R0150"
+        ],
+        "judgment": "not_established",
+        "retained_observation": "The arm is visibly raised across the oven-front region and later descends. Step 6 has an open gripper and an end-effector position approximately 0.258 m from the latest presumed-handle median. This supports actual staging relative to a sampled target, not verified finger enclosure or force-bearing contact. The subsequent tool return reports no grasp contact/detection. Image overlap and partial occlusion cannot establish prior capture.",
+        "implication": "Do not diagnose a dropped handle, slip, release, failed retention or reclosure. Keep the observed rise/descent and closed endpoints. Even the semantic validity of the sampled handle points and the staged finger orientation remain unverified; staging gains must not be equated with a valid grasp configuration."
+      },
+      {
+        "premise_id": "P03",
+        "statement": "There was no effective opening at the observed endpoints, but the stronger claim of zero physical contact throughout all attempts is not established.",
+        "event_ids": [
+          "E03",
+          "E04",
+          "E09",
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14",
+          "E15",
+          "E16"
+        ],
+        "question_ids": [
+          "Q001"
+        ],
+        "evidence_refs": [
+          "R0108",
+          "R0115",
+          "R0150",
+          "R0157",
+          "R0111",
+          "R0118",
+          "R0153",
+          "R0160",
+          "R0159",
+          "R0099"
+        ],
+        "counterevidence_refs": [
+          "R0055",
+          "R0119",
+          "R0154",
+          "R0161"
+        ],
+        "judgment": "limited",
+        "retained_observation": "All four skill returns report no grasp contact/detection; sampled door views and the final view show the door closed, and final benchmark success is false. These support the unsuccessful endpoint and lack of demonstrated sustained opening. Occluded/hidden fingers and intervals between frames limit the stronger continuous-no-contact inference; the counterevidence references are visibility limitations, not positive evidence of contact.",
+        "implication": "The cause of unsuccessful acquisition/opening remains worth investigating, but zero contact cannot be assumed as its proven premise. Brief incidental contact or small transient motion remains an alternative without overturning the closed final relation."
+      }
+    ],
+    "hypotheses": [
+      {
+        "premise_ids": [
+          "P01",
+          "P02",
+          "P03"
+        ],
+        "claim": {
+          "claim_id": "H01",
+          "statement": "A mismatch between the arm skill's target-relative approach behavior and the manually staged configuration may have caused it to move away from a useful approach region rather than complete effective handle acquisition and pulling, thereby contributing to the unsuccessful opening. This is a conditional acquisition/approach hypothesis, not an established release, slip or specific VLA-internal defect.",
+          "status": "Suspected",
+          "evidence_refs": [
+            "R0172",
+            "R0142",
+            "R0143",
+            "R0146",
+            "R0181",
+            "R0150",
+            "R0149",
+            "R0200",
+            "R0201",
+            "R0183",
+            "R0156",
+            "R0157",
+            "R0160"
+          ],
+          "counterevidence_refs": [
+            "R0147",
+            "R0055",
+            "R0154",
+            "R0161"
+          ],
+          "alternatives": [
+            "The presumed-handle localization or staged finger orientation was unsuitable. The skill may not have started from a valid handle-relative approach pose, so loss of height need not represent departure from a physically useful configuration.",
+            "The skill could have attempted an intermediate reorientation or recovery; an endpoint drop does not prove its first action was an erroneous retreat or reveal its intended target.",
+            "Unobserved brief contact or a kinematic/control constraint could have influenced the descent without producing a retained grasp or opening. Contact and low-level trajectories are unavailable.",
+            "The behavior could arise from internal perception, action generation, controller realization or their interaction. The delivered records cannot isolate one of these levels, nor establish a history-reset or desynchronization cause."
+          ],
+          "uncertainty": "The sampled target's physical identity, exact finger pose relative to it, internal skill target/actions and continuous contact are unknown. Counterevidence references document occlusion and incomplete geometry, not a demonstrated successful pull. The roughly 0.258 m end-effector-to-sample distance cannot be treated as finger clearance. Video/tool synchronization is absent. The evidence establishes the regression interval and outcome more strongly than this proposed explanation.",
+          "source_basis": "mixed"
+        },
+        "falsifier": "This explanation would be undermined by synchronized evidence showing that the skill correctly localized and acquired the intended handle, followed its intended opening trajectory, and was prevented from opening by a separately demonstrated mechanical resistance or contact event. It would also be narrowed or rejected if verified geometry showed that the supposed useful staging region was not near a valid handle approach, or if internal target/actions were correct and the descent arose only from a documented downstream control failure.",
+        "required_validation": "Validation would require verified handle-relative finger geometry at the handoff, synchronized internal target estimates and intended/applied actions, and door-angle/contact observations over the local rise/reversal interval. To distinguish alternatives, those observations must identify whether capture occurred and whether downward motion was intended, constrained or reactive. These measurements and controlled same-case tests are unavailable under the fixed evidence capability; none were performed.",
+        "intervention_candidate": "An unvalidated candidate is a handoff check that verifies the physical handle and finger alignment using available online views, then monitors whether execution preserves a plausible handle approach before allowing an extended continuation. If it detects genuine departure, it could stop for re-localization/re-staging rather than merely repeat. This is not a validated improvement: the four actual manual moves already restored height without producing opening, and additional staging or a shorter call could also interrupt a legitimate maneuver.",
+        "online_input_requirements": "At the actual first arm-skill boundary, the Planner had the renewed back-projection, step-6 robot state and returned views, and supplied the full task instruction (R0172, R0142–R0148, R0200, R0181). The arm-call arguments contain the prompt, not an explicit coordinate target; localization affected the manual moves rather than a recorded target-coordinate input to that skill. Its returned effective_prompt matches the task and prompt_overridden=false (R0150), so a missing/changed task prompt is not supported. After that call, the Planner had the low endpoint and capped/no-grasp result and explicitly recognized the departure before continuing (R0149–R0155, R0201, R0183). The proposed monitor would need reliably observable handle-relative alignment/contact or appropriately timed online views; those capabilities cannot be assumed from offline video. The record localizes the observed change to arm-tool execution, but not specifically to Planner reasoning, VLA perception/action generation, lower-level control or feedback. Tool success flags and benchmark success remain distinct."
+      }
+    ],
+    "causal_status": "Hypothesis_only",
+    "missing_evidence": [
+      "Q001 remains Unknown: no continuous contact/force or door-angle history to distinguish no contact from brief incidental contact or small transient motion; no proven prior grasp from which a release mechanism could be inferred.",
+      "Q002 remains Unknown: R0002–R0003 provide no exact video/tool-step synchronization, preventing assignment of E14–E15's rise/reversal to an exact command/internal-action boundary.",
+      "Q003 remains Unknown: verified physical-handle identity and finger-relative pose at step 6, internal target estimates, intended/applied low-level actions and constraint/contact records are missing.",
+      "No causal significance is assigned to vla_desync flags: the raw returns show flag values, not a demonstrated malfunction or explanation of the descent (R0180, R0182).",
+      "No additional evidence was requested. Only the fixed delivered records and images were used; rereading them would not supply the missing measurements. No robot execution, intervention test or improvement validation was performed."
+    ]
+  }
+}
+
+## Original stage L1 response
+L1 submitted successfully.
+
+## Original stage L2 response
+L2 submitted successfully.
+
+## Original stage L3 response
+L3 submitted successfully.

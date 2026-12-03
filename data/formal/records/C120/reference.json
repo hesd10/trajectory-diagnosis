@@ -1,0 +1,148 @@
+{
+  "case_id": "C120",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The initial oven-opening attempts lower the arm below the handle without opening the initially closed door.",
+      "necessary_components": [
+        "The target is the oven door and its horizontal handle.",
+        "Repeated full-task attempts precede any corrective repositioning.",
+        "The arm lowers and finishes below handle height while the door remains visibly closed.",
+        "The skill returns report action-cap stops without a detected grasp."
+      ],
+      "auxiliary_evidence": [
+        "There are two initial skill calls.",
+        "Initial back-projection queries return coordinates for the sampled appliance-front region.",
+        "The oven is partly cropped at the right edge of agentview."
+      ],
+      "importance": "Establishes the initial failure pattern and why corrective positioning is subsequently attempted.",
+      "evidence": [
+        "R0104, R0111 and R0118: inspected initial and post-attempt agentview pixels show the closed oven and lowered arm.",
+        "R0004–R0009 and R0014, R0019, R0024, R0029, R0034–R0035: inspected video samples show early lowering followed by low arm configurations without visible door opening.",
+        "R0182 and R0184, stream lines 173 and 214: full-task commands return cap and no detected grasp."
+      ],
+      "time_scope": "Tool steps 0–2. Separately, video samples at 0–32.35 seconds show the initial lowering and low-arm phase; exact video-to-step alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The returned no-grasp indicators do not establish that no transient physical contact occurred anywhere during either call."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "Raising the open gripper toward handle height provides a temporary positional recovery, but subsequent skill attempts move it back down without opening the oven.",
+      "necessary_components": [
+        "After the initial failures, explicit arm-positioning moves raise and reposition the open gripper toward the oven handle's height.",
+        "This positioning is not an established handle grasp.",
+        "The resumed opening attempts move the gripper away from that elevated staging position to substantially below the handle.",
+        "The oven remains closed, so arm restaging does not recover task progress."
+      ],
+      "auxiliary_evidence": [
+        "The positioning uses two move_to commands.",
+        "Returned end-effector height rises from about 0.87 to 1.17 metres, then falls to about 0.45–0.49 metres after the retries.",
+        "The sampled handle-region height is about 1.17 metres; exact coordinates and query counts are not required.",
+        "Both resumed skill returns again report cap and no detected grasp."
+      ],
+      "importance": "Distinguishes a real corrective state change followed by regression from merely repeating the original attempt unchanged.",
+      "evidence": [
+        "R0186: sampled handle-region coordinates provide the height reference.",
+        "R0188 and R0190: successful positioning commands and elevated end-effector states.",
+        "R0118–R0119, R0125–R0126 and R0132–R0133: inspected before-and-after agentview and wrist pixels corroborate arm restaging.",
+        "R0139–R0140 and R0146–R0147: inspected post-retry pixels show the lowered configuration and unchanged oven.",
+        "R0192 and R0194: low returned end-effector heights and unsuccessful skill feedback.",
+        "R0035–R0044, R0049, R0054, R0059 and R0064–R0067: inspected video samples show raising followed by lowering and persistence of the closed door."
+      ],
+      "time_scope": "Tool steps 3–6, following step 2. Video observations span approximately 32.35–65.70 seconds; exact alignment with individual commands is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Reaching the staging coordinates does not prove handle contact or a collision-free trajectory.",
+        "The evidence does not establish why the resumed skill abandons the elevated position."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "The base-recovery sequence includes a positional shift not reflected in navigation's zero-motion summary, followed by an explicit clockwise turn that exposes more of the oven handle.",
+      "necessary_components": [
+        "After arm restaging fails, navigation is attempted toward the localized oven region.",
+        "Between the pre-navigation and returned states, the base shifts closer to that region with essentially unchanged heading.",
+        "Navigation nevertheless reports no movement and no executed steps; this does not describe the entire between-state change.",
+        "A subsequent explicit clockwise base turn changes the heading and brings more of the oven front and handle into view before further opening attempts."
+      ],
+      "auxiliary_evidence": [
+        "The between-state translation is approximately 0.17 metres.",
+        "Navigation's returned distance is already within its supplied tolerance.",
+        "The explicit turn command uses turn=-0.3 for 20 steps.",
+        "Localization is refreshed around these adjustments; exact coordinates and valid-return counts are verification details."
+      ],
+      "importance": "Preserves the second recovery strategy and prevents either the zero-motion summary or the changed images from being treated as a complete account of navigation.",
+      "evidence": [
+        "R0194 and R0200: base positions differ while orientations remain nearly unchanged; R0200 reports moved=0 and steps=0.",
+        "R0196 and R0200: the navigation target corresponds to the refreshed appliance-region location.",
+        "R0146 and R0153: inspected agentview pixels show the between-state viewpoint change.",
+        "R0204: explicit turn command and changed base orientation.",
+        "R0153, R0155, R0160 and R0162: inspected agentview and navview pixels corroborate the subsequent heading/view change.",
+        "R0067–R0070: inspected video samples show the late viewpoint change."
+      ],
+      "time_scope": "Tool-step transition 6→7, then step 8; stream lines 426–561. Video viewpoint changes are visible around 65.70–68.85 seconds, without an exact tool-step mapping.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The source of the navigation-summary/state discrepancy is unresolved; teleportation, hidden navigation stages or a logging defect are not established.",
+        "The changed viewpoint does not itself prove successful physical alignment with the handle."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "Further opening attempts from the adjusted base pose still fail, and the execution ends explicitly stuck with the oven closed.",
+      "necessary_components": [
+        "Opening attempts resume after the base adjustment.",
+        "These attempts again stop at their action caps without a detected grasp.",
+        "The final gripper position is below the handle, and the final inspected oven door remains closed.",
+        "Task-success feedback remains false, and the execution explicitly finishes with status stuck rather than claiming completion."
+      ],
+      "auxiliary_evidence": [
+        "Two final skill calls bring the total to six.",
+        "The final recorded state is tool step 10.",
+        "An execution summary is saved before finish.",
+        "The final environment result itself reports robocasa_terminated=false; the later finish record supplies the explicit stopping status."
+      ],
+      "importance": "Establishes that neither recovery produces completion and separates the visible final door state, formal success feedback and execution termination.",
+      "evidence": [
+        "R0208 and R0210, stream lines 597 and 635: final capped skill returns, no detected grasp, low end-effector states and unsuccessful task feedback.",
+        "R0167–R0168 and R0174–R0175: inspected final-attempt agentview and wrist pixels.",
+        "R0070–R0071, R0074–R0076, R0079, R0084–R0089, R0094 and R0099: inspected late video samples show arm motion but no visible opening, including the final frame at 99.10 seconds.",
+        "R0211–R0212: summary-save request and successful write acknowledgement.",
+        "R0214, stream line 684: explicit finish result with status stuck; its narrative is not used as independent pixel verification."
+      ],
+      "time_scope": "Tool steps 9–10, followed by stream lines 682–684. Separately, late video samples extend through frame 1982 at 99.10 seconds; exact clock alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Tool-level ok=true is not task completion.",
+        "The evidence does not establish a jammed oven, an unreachable handle or a particular controller defect as the physical cause."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json read completely; supplied task, video metadata, alignment metadata and original record index inspected.",
+    "Raw records retrieved and read: R0178, R0180, R0182, R0184, R0186, R0188, R0190, R0192, R0194, R0196, R0198, R0200, R0202, R0204, R0206, R0208, R0210–R0212 and R0214.",
+    "Original state-image pixels viewed: R0104–R0106, R0111–R0112, R0118–R0119, R0125–R0126, R0132–R0133, R0139–R0140, R0146–R0147, R0153, R0155, R0160, R0162, R0167–R0168 and R0174–R0175.",
+    "Original video-frame pixels viewed: R0004–R0009, R0014, R0019, R0024, R0029, R0034–R0044, R0049, R0054, R0059, R0064–R0071, R0074–R0076, R0079, R0084–R0089, R0094 and R0099."
+  ],
+  "limitations": [
+    "Video was inspected through selected original frames, not every frame. Cropping and arm occlusion limit continuous contact assessment; no visible opening is narrower than proof of zero microscopic door motion.",
+    "Video presentation time, tool steps and stream/wall-clock time have no exact recorded mapping. Frame zero is not certified as the reset state.",
+    "Continuous depth, audio, contact force, a precise 3D scene graph and continuous wrist/navview video are unavailable.",
+    "No-grasp feedback is reported as feedback, not proof of complete absence of contact throughout each skill call. Physical failure causes and the navigation discrepancy's mechanism remain unresolved.",
+    "Observed vla_desync flag changes do not establish an implementation definition or causal mechanism; neither is inferred.",
+    "Historical robot commentary and saved summaries are execution records, not independent ground truth. Offline evidence is not assumed to have been Planner-visible."
+  ],
+  "protocol_issues": []
+}

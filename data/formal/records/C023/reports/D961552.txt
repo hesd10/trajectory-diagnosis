@@ -1,0 +1,370 @@
+## Original stage 1
+{
+  "sensory_input": [
+    {
+      "observation": "Seen at video PTS 0.0 s and separately at tool_step 0: a dark oven-like appliance beneath a microwave-like appliance occupies the left side. Its horizontal handle and front panel appear in the closed configuration. The robot arm is raised to the right. A countertop, coffee-machine-like object, yellow stack, red container, sink edge, cabinetry and another under-counter appliance provide scene context.",
+      "objects_relations": [
+        "Seen: target oven candidate is left of the countertop and below the upper appliance.",
+        "Seen: robot hand is not visibly enclosing the oven handle.",
+        "Inferred: the lower appliance is the task's oven, consistent with its appearance and historical identification.",
+        "Unknown: exact handle geometry, hinge geometry and correspondence between subsequently sampled pixels and the physical handle."
+      ],
+      "refs": ["R0001", "R0004", "R0104", "R0105", "R0106", "R0182"],
+      "uncertainty": "RGB supports appearance and image-plane relations, not exact depth or physical contact. Similar initial images do not establish a video/tool clock alignment."
+    },
+    {
+      "observation": "Seen at PTS 0.7–5.65 s: the robot hand moves downward from the upper-right area toward the oven front and then toward the lower image boundary. Intermediate poses remain below the handle in image space. The oven front does not visibly open.",
+      "objects_relations": [
+        "Seen: hand descends relative to the oven handle and lower cabinetry.",
+        "Seen: hand briefly remains in front of the lower door region before descending farther.",
+        "Unknown: physical separation from the door during image overlap."
+      ],
+      "refs": ["R0005", "R0006", "R0007", "R0008", "R0009", "R0010", "R0011", "R0012"],
+      "uncertainty": "Sampled RGB frames do not establish contact or a continuous trajectory between samples."
+    },
+    {
+      "observation": "Seen at PTS 6.4–32.6 s: the hand is largely below the image boundary while part of the arm remains at the lower right. The oven retains its closed-looking configuration; only small view/arm changes are apparent.",
+      "objects_relations": [
+        "Seen: visible arm remains low relative to the handle.",
+        "Seen: no opening displacement of the oven panel is apparent across these samples."
+      ],
+      "refs": ["R0013", "R0014", "R0015", "R0016", "R0017", "R0018", "R0019", "R0020", "R0021", "R0022", "R0023", "R0024", "R0025", "R0026", "R0027", "R0028", "R0029", "R0030", "R0031", "R0032", "R0033", "R0034", "R0035", "R0036", "R0037", "R0038", "R0039", "R0040", "R0041", "R0042", "R0043", "R0044", "R0045", "R0046", "R0047", "R0048", "R0049", "R0050"],
+      "uncertainty": "The off-screen hand's interactions are unknown; repeated similar samples do not prove complete immobility between them."
+    },
+    {
+      "observation": "Seen at PTS 33.3–35.45 s: the arm unfolds upward and leftward, bringing the hand into the oven-front area near handle image height. At 36.15–39.7 s it reverses downward and again disappears largely below the frame. The oven still appears closed.",
+      "objects_relations": [
+        "Seen: hand-to-handle image-height difference decreases during the rise.",
+        "Seen: the hand subsequently moves below the oven front.",
+        "Unknown: whether the hand reaches the handle in depth; no enclosing grasp is resolved."
+      ],
+      "refs": ["R0051", "R0052", "R0053", "R0054", "R0055", "R0056", "R0057", "R0058", "R0059", "R0060"],
+      "uncertainty": "This visual reversal is not assigned to particular tools because the video/tool mapping is unknown."
+    },
+    {
+      "observation": "Seen at PTS 40.4–67.35 s: the visible arm stays low at the lower right, with small pose changes. The oven panel and handle retain their closed-looking relation through the final supplied frame.",
+      "objects_relations": [
+        "Seen: no visibly open oven cavity or outward door displacement.",
+        "Seen: hand is largely outside the frame, below the handle region."
+      ],
+      "refs": ["R0061", "R0062", "R0063", "R0064", "R0065", "R0066", "R0067", "R0068", "R0069", "R0070", "R0071", "R0072", "R0073", "R0074", "R0075", "R0076", "R0077", "R0078", "R0079", "R0080", "R0081", "R0082", "R0083", "R0084", "R0085", "R0086", "R0087", "R0088", "R0089", "R0090", "R0091", "R0092", "R0093", "R0094", "R0095", "R0096", "R0097", "R0098", "R0099"],
+      "uncertainty": "The last supplied image is at 67.35 s; metadata gives a 67.4 s video duration. No additional endpoint image is assumed."
+    },
+    {
+      "observation": "Reported robot states at tool_steps 0, 1 and 2 place the end effector at approximately [0.752,-3.497,1.300], [1.120,-3.695,0.397] and [1.176,-3.691,0.416]. Gripper joint values change from approximately ±0.0205 to near zero. Step-1 and step-2 agent views show the arm low and the oven closed-looking.",
+      "objects_relations": [
+        "Reported: end-effector z decreases substantially between steps 0 and 1 and remains low at step 2.",
+        "Seen: no visible oven opening at either returned endpoint.",
+        "Reported: base position and orientation change modestly; no object pose is provided."
+      ],
+      "refs": ["R0100", "R0107", "R0114", "R0111", "R0118"],
+      "uncertainty": "Robot coordinates are recorded state, not measured oven geometry. Joint positions alone do not identify a grasp."
+    },
+    {
+      "observation": "Reported back-projections return four valid points at step 0 with median [0.599,-4.0132,1.1853], and four at step 2 with median [0.599,-3.9949,1.1810]. The historical planner calls these handle samples.",
+      "objects_relations": [
+        "Reported: selected low-resolution agentview pixels have valid world-coordinate outputs.",
+        "Historical interpretation: sampled surface is the oven handle.",
+        "Unknown: actual object/surface identity of these samples and their relation to the visible horizontal handle."
+      ],
+      "refs": ["R0158", "R0159", "R0164", "R0165", "R0182", "R0183", "R0186"],
+      "uncertainty": "Sparse tool-returned coordinates are not continuous depth or a verified handle model. The planner's reach estimate and identification are not ground truth."
+    },
+    {
+      "observation": "Reported recovery endpoints at steps 3–5 progressively raise the end effector to approximately [1.182,-3.682,0.692], [1.106,-3.776,0.947] and [0.987,-3.885,1.176]. Gripper values remain approximately ±0.039. Agent views show the arm rising, with the hand near the oven handle's image height at step 5; the door remains closed-looking.",
+      "objects_relations": [
+        "Reported: all three move_to calls return ok=true with final target distances approximately 0.0117, 0.0084 and 0.0017.",
+        "Seen: raised hand overlaps the oven-front region in projection at step 5.",
+        "Historical interpretation: hand is staged in free space at handle height with clearance.",
+        "Unknown: actual clearance and physical hand-to-handle distance."
+      ],
+      "refs": ["R0121", "R0122", "R0125", "R0128", "R0129", "R0132", "R0135", "R0136", "R0139", "R0187", "R0188", "R0189", "R0190"],
+      "uncertainty": "Successful coordinate moves establish reported robot endpoints, not a verified grasp-ready pose or collision-free path."
+    },
+    {
+      "observation": "Reported at steps 6 and 7: end-effector positions are approximately [1.327,-3.725,0.398] and [1.392,-3.699,0.393], with gripper joints near zero. Both agent views show the arm low and the oven closed-looking.",
+      "objects_relations": [
+        "Reported: the raised step-5 endpoint is followed by substantially lower end-effector z at step 6.",
+        "Seen: no oven opening at steps 6 or 7.",
+        "Reported: final base position is approximately [1.002,-3.509,0.750]."
+      ],
+      "refs": ["R0142", "R0146", "R0149", "R0153"],
+      "uncertainty": "Endpoint changes do not specify all intermediate motions or physical interactions."
+    },
+    {
+      "observation": "Supplementary state images across steps 1–7 repeatedly show the countertop scene from one view and large white/dark foreground surfaces, robot parts or floor/cabinet regions from another. They do not provide a resolved handle grasp.",
+      "objects_relations": [
+        "Seen: coffee-machine-like object, yellow stack and red container retain broadly similar countertop relations.",
+        "Seen: several close views are dominated by foreground surfaces.",
+        "Unknown: exact identity of every close foreground surface and its separation from the gripper."
+      ],
+      "refs": ["R0112", "R0113", "R0119", "R0120", "R0126", "R0127", "R0133", "R0134", "R0140", "R0141", "R0147", "R0148", "R0154", "R0155"],
+      "uncertainty": "Occlusion and 256×256 resolution limit object and contact interpretation; camera provenance does not supply missing depth."
+    },
+    {
+      "observation": "Reported at steps 1, 2, 6 and 7: each full-task rldx_skill call returns ok=true, status=cap, 40 chunks and 320 applied steps. Each reports grasp_contact=false, grasp_detected=false, grasped=false, grasp_obj=null and held_apart=false.",
+      "objects_relations": [
+        "Reported: no detected grasp/contact in each returned skill result.",
+        "Reported: all four calls use the unchanged full-task prompt 'Open the oven door.'",
+        "Unknown: whether any unreported transient physical contact occurred."
+      ],
+      "refs": ["R0108", "R0115", "R0143", "R0150", "R0161", "R0163", "R0173", "R0175"],
+      "uncertainty": "Detection feedback is not force sensing. A capped, successfully executed delegation is neither an atomic opening skill nor proof of goal satisfaction."
+    },
+    {
+      "observation": "Task-progress fields are empty/unknown at every recorded step, while success is reported false at steps 0–7. Raw results report robocasa_terminated=false. The vla_desync flag is true at step 0 and steps 3–5, and false at steps 1–2 and 6–7.",
+      "objects_relations": [
+        "Reported: benchmark success is false throughout the recorded endpoints.",
+        "Unknown: quantified or semantic task progress from the empty progress fields.",
+        "Reported: step 0 has no preceding command/result in its state record."
+      ],
+      "refs": ["R0101", "R0102", "R0103", "R0109", "R0110", "R0116", "R0117", "R0123", "R0124", "R0130", "R0131", "R0137", "R0138", "R0144", "R0145", "R0151", "R0152", "R0157", "R0161", "R0163", "R0167", "R0169", "R0171", "R0173", "R0175"],
+      "uncertainty": "Empty progress is not zero progress. Flags are recorded feedback, not physical explanations or visual observations."
+    }
+  ],
+  "events": [
+    {
+      "description": "The historical planner announces inspection and localization, then requests step 0. Returned images show the closed-looking oven candidate and raised arm.",
+      "native_locator": "stream_lines 24, 52, 55; tool_step 0; view call wall time 1795148179496–1795148179572 ms",
+      "refs": ["R0180", "R0181", "R0156", "R0157", "R0104", "R0105", "R0106"],
+      "uncertainty": "This establishes the recorded initial observation, not a reset state or video timestamp."
+    },
+    {
+      "description": "The planner identifies an oven to the robot's left, requests four purported handle samples, and describes the returned location as within working range before choosing full-body task delegation.",
+      "native_locator": "stream_lines 88, 91, 133; back-projection result step 0",
+      "refs": ["R0182", "R0158", "R0159", "R0183"],
+      "uncertainty": "Object identification, reach estimate and intended pulling geometry are planner interpretations; sample-to-handle correspondence remains unverified."
+    },
+    {
+      "description": "First bounded full-task delegation runs with 'Open the oven door.' The planner waits for its result. It returns at the action cap with no detected grasp/contact; the endpoint hand is low and the oven appears closed.",
+      "native_locator": "stream_lines 161, 172; tool_step 1; call wall time 1795148191817–1795148258814 ms",
+      "refs": ["R0160", "R0184", "R0161", "R0107", "R0108", "R0111"],
+      "uncertainty": "A cap marks this delegation boundary, not a required atomic-task completion."
+    },
+    {
+      "description": "The planner elects one continuation with VLA history preserved. A second full-task call returns at the cap with no detected grasp/contact; the returned hand remains low and the oven remains closed-looking.",
+      "native_locator": "stream_lines 208, 213; tool_step 2; call wall time 1795148264261–1795148299029 ms",
+      "refs": ["R0185", "R0162", "R0163", "R0114", "R0115", "R0118"],
+      "uncertainty": "History preservation is the stated strategy; internal VLA history is not independently supplied."
+    },
+    {
+      "description": "The planner switches to recovery: re-localize the purported handle and stage the hand in free space in front of it. A second four-pixel back-projection returns valid coordinates.",
+      "native_locator": "stream_lines 247, 250; back-projection result step 2",
+      "refs": ["R0186", "R0164", "R0165"],
+      "uncertainty": "Returned point validity does not establish object identity or free-space clearance."
+    },
+    {
+      "description": "First recovery move commands [1.176,-3.691,0.696] with gripper=-1, intending a 0.28 m raise. Reported end-effector z rises from about 0.416 to 0.692 and gripper joint magnitude increases; the oven still appears closed.",
+      "native_locator": "stream_lines 286, 289; tool_step 3; call wall time 1795148309710–1795148314033 ms",
+      "refs": ["R0187", "R0166", "R0167", "R0121", "R0122", "R0125"],
+      "uncertainty": "Reported endpoint supports the raise; the planner's free-space characterization is not independently verified."
+    },
+    {
+      "description": "Second recovery move commands [1.102,-3.782,0.942], intending further upward motion and motion toward the handle. Returned end-effector z is about 0.947; the door remains closed-looking.",
+      "native_locator": "stream_lines 316, 319; tool_step 4; call wall time 1795148318776–1795148321269 ms",
+      "refs": ["R0188", "R0168", "R0169", "R0128", "R0129", "R0132"],
+      "uncertainty": "Direction relative to the actual handle is less certain than the recorded coordinate change."
+    },
+    {
+      "description": "Third recovery move commands [0.986,-3.886,1.177], intending handle-height staging with clearance. Returned end-effector z is about 1.176, and the hand is near handle image height. The planner declares the staging complete.",
+      "native_locator": "stream_lines 347, 350, 380; tool_step 5; move call wall time 1795148326431–1795148329805 ms",
+      "refs": ["R0189", "R0170", "R0171", "R0135", "R0136", "R0139", "R0190"],
+      "uncertainty": "Height staging is supported in recorded coordinates and projection; actual clearance and handle alignment remain unknown."
+    },
+    {
+      "description": "A fresh bounded full-task delegation follows staging. It returns at the cap with no detected grasp/contact. The end-effector z is again about 0.398, reversing the preceding upward endpoint progression; the oven appears closed.",
+      "native_locator": "stream_lines 380, 385; tool_step 6; call wall time 1795148336175–1795148375925 ms",
+      "refs": ["R0190", "R0172", "R0173", "R0142", "R0143", "R0146"],
+      "uncertainty": "The endpoint reversal is recorded; its physical cause and exact intermediate trajectory are not established."
+    },
+    {
+      "description": "The planner requests a continuation of the fresh attempt. The fourth full-task call returns at the cap, again reporting no detected grasp/contact. The final hand endpoint remains low and the oven appears closed.",
+      "native_locator": "stream_lines 419, 424; tool_step 7; call wall time 1795148381151–1795148418741 ms",
+      "refs": ["R0191", "R0174", "R0175", "R0149", "R0150", "R0153"],
+      "uncertainty": "The planner calls this continuation required; no independent requirement or full pre-execution plan is supplied."
+    },
+    {
+      "description": "The planner declares the run stuck and writes an audit describing four task delegations and three manual moves. The write returns a byte count.",
+      "native_locator": "stream_lines 465, 468; write call wall time 1795148428594–1795148428763 ms",
+      "refs": ["R0192", "R0176", "R0177"],
+      "uncertainty": "Audit statements about no contact, no progress and handle localization are historical interpretations, not additional physical observations."
+    },
+    {
+      "description": "The finish call records status='stuck' and returns the same status. A subsequent model-text record is empty; no further physical action or state is supplied.",
+      "native_locator": "stream_lines 470, 474; finish wall time 1795148429064–1795148429074 ms; final empty text at 1795148432028 ms",
+      "refs": ["R0178", "R0179", "R0193"],
+      "uncertainty": "Administrative completion does not establish physical goal satisfaction."
+    },
+    {
+      "description": "Independent video chronology begins with the oven closed-looking and the arm raised to its right.",
+      "native_locator": "video PTS 0.0 s; frame 0",
+      "refs": ["R0002", "R0003", "R0004"],
+      "uncertainty": "Video events are listed separately from tool events; list position does not imply cross-clock ordering. Frame zero is not specified as a reset state."
+    },
+    {
+      "description": "The hand descends through the oven-front region, briefly remains below handle image height, then moves toward the bottom edge. No door opening is visible.",
+      "native_locator": "video PTS 0.7–5.65 s; sampled frames 14–113",
+      "refs": ["R0005", "R0006", "R0007", "R0008", "R0009", "R0010", "R0011", "R0012"],
+      "uncertainty": "No particular skill call or physical contact is assigned to this visual segment."
+    },
+    {
+      "description": "A prolonged low-arm interval follows, with the hand mostly out of frame and the oven closed-looking throughout the supplied samples.",
+      "native_locator": "video PTS 6.4–32.6 s; sampled frames 128–652",
+      "refs": ["R0013", "R0014", "R0015", "R0016", "R0017", "R0018", "R0019", "R0020", "R0021", "R0022", "R0023", "R0024", "R0025", "R0026", "R0027", "R0028", "R0029", "R0030", "R0031", "R0032", "R0033", "R0034", "R0035", "R0036", "R0037", "R0038", "R0039", "R0040", "R0041", "R0042", "R0043", "R0044", "R0045", "R0046", "R0047", "R0048", "R0049", "R0050"],
+      "uncertainty": "Similar sampled views do not reveal off-screen activity."
+    },
+    {
+      "description": "The arm rises and extends leftward, returning the hand toward the oven handle's image height; the oven panel remains closed-looking.",
+      "native_locator": "video PTS 33.3–35.45 s; sampled frames 666–709",
+      "refs": ["R0051", "R0052", "R0053", "R0054"],
+      "uncertainty": "This is a visual rise, not an asserted alignment to the three recovery calls."
+    },
+    {
+      "description": "The visual rise reverses: the hand moves down past the lower oven region and largely leaves the frame again, without visible door opening.",
+      "native_locator": "video PTS 36.15–39.7 s; sampled frames 723–794",
+      "refs": ["R0055", "R0056", "R0057", "R0058", "R0059", "R0060"],
+      "uncertainty": "Depth, contact and the responsible action boundary are unresolved."
+    },
+    {
+      "description": "The remaining video samples retain a low arm and closed-looking oven through the last frame at 67.35 s, covering the available visual endpoint of the 67.4 s recording.",
+      "native_locator": "video PTS 40.4–67.35 s; sampled frames 808–1347; metadata duration 67.4 s",
+      "refs": ["R0002", "R0061", "R0062", "R0063", "R0064", "R0065", "R0066", "R0067", "R0068", "R0069", "R0070", "R0071", "R0072", "R0073", "R0074", "R0075", "R0076", "R0077", "R0078", "R0079", "R0080", "R0081", "R0082", "R0083", "R0084", "R0085", "R0086", "R0087", "R0088", "R0089", "R0090", "R0091", "R0092", "R0093", "R0094", "R0095", "R0096", "R0097", "R0098", "R0099"],
+      "uncertainty": "No exact video-to-tool correspondence or unobserved final event is inferred."
+    }
+  ],
+  "subgoals": [
+    {
+      "id": "G01",
+      "goal": "The oven door is open; initially pursue this condition through full-task delegation and its stated continuation.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0183", "R0160", "R0185", "R0162"],
+      "end_observation": "At step 2 the oven still appears closed, the hand endpoint is low, and the second capped delegation reports no detected grasp/contact. Reported success is false and task progress is unknown.",
+      "end_refs": ["R0114", "R0115", "R0116", "R0117", "R0118"],
+      "event_indices": [0, 1, 2, 3],
+      "uncertainty": "These are bounded full-task attempts, not atomic skills independently required to finish the task. Localization is preparatory, not a verified physical achievement."
+    },
+    {
+      "id": "G02",
+      "goal": "The hand is raised approximately 0.28 m from its low position, with the commanded gripper opening, as the first staging move.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0186", "R0187", "R0166"],
+      "end_observation": "Step 3 reports end-effector z≈0.692 versus ≈0.416 at step 2 and gripper joint magnitudes≈0.039. The move returns ok=true; the oven remains closed-looking.",
+      "end_refs": ["R0114", "R0121", "R0122", "R0125"],
+      "event_indices": [4, 5],
+      "uncertainty": "The raise is supported by robot feedback; the intended free-space condition is not independently verified."
+    },
+    {
+      "id": "G03",
+      "goal": "The hand is farther upward and toward the planner's handle estimate, near the commanded [1.102,-3.782,0.942] position.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0188", "R0168"],
+      "end_observation": "Step 4 reports [1.106,-3.776,0.947] and a final target distance≈0.0084. The arm is visibly raised relative to its preceding low pose; the oven appears closed.",
+      "end_refs": ["R0128", "R0129", "R0132"],
+      "event_indices": [6],
+      "uncertainty": "Coordinate attainment is reported; movement toward the actual handle depends on unresolved sample identity and geometry."
+    },
+    {
+      "id": "G04",
+      "goal": "The hand is staged at the planner's estimated handle height in front of the oven, retaining clearance.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0186", "R0189", "R0170"],
+      "end_observation": "Step 5 reports [0.987,-3.885,1.176] with final target distance≈0.0017. RGB shows the hand near handle image height. The planner declares staging complete, but no handle grasp is resolved.",
+      "end_refs": ["R0135", "R0136", "R0139", "R0140", "R0190"],
+      "event_indices": [7],
+      "uncertainty": "Matching estimated height does not verify actual clearance, approach orientation or grasp-ready alignment."
+    },
+    {
+      "id": "G05",
+      "goal": "The oven door is open following a fresh full-task attempt from the staged hand position.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0190", "R0172"],
+      "end_observation": "At step 6 the end-effector z has returned to≈0.398, the oven appears closed, and the capped result reports no detected grasp/contact. Success is reported false.",
+      "end_refs": ["R0142", "R0143", "R0144", "R0145", "R0146"],
+      "event_indices": [8],
+      "uncertainty": "This bounded delegation's endpoint does not explain the reversal or establish what happened between endpoints."
+    },
+    {
+      "id": "G06",
+      "goal": "The oven door is open after continuing the fresh full-task attempt.",
+      "origin": "explicit_planner",
+      "plan_refs": ["R0191", "R0174"],
+      "end_observation": "At step 7 the hand remains low at reported z≈0.393 and the oven appears closed. The result reports cap, no detected grasp/contact and success=false; progress remains unknown. The run is then administratively finished as stuck.",
+      "end_refs": ["R0149", "R0150", "R0151", "R0152", "R0153", "R0178", "R0179"],
+      "event_indices": [9, 10, 11],
+      "uncertainty": "The finish status is an administrative outcome, not an additional physical test."
+    },
+    {
+      "id": "G07",
+      "goal": "The task's oven door is physically open at the available end of the experience.",
+      "origin": "task_derived",
+      "plan_refs": ["R0001"],
+      "end_observation": "The last video frame at PTS 67.35 s and, independently, the final tool-step image both show a closed-looking oven panel and a low arm. Neither source shows the requested open condition.",
+      "end_refs": ["R0099", "R0153", "R0152"],
+      "event_indices": [12, 13, 14, 15, 16, 17],
+      "uncertainty": "This is an overall task-derived endpoint check, not an extra executed action or part of an original fixed plan. Video and tool endpoints are not synchronized."
+    }
+  ],
+  "recorded_plan": "No fixed complete pre-execution subgoal plan is supplied. Actual recorded sequence: inspect views/state and localize the oven (R0180,R0181; view_env_state R0156); sample the purported handle (R0182; R0158); choose full-body task delegation based on a stated reach estimate (R0183; rldx_skill R0160), wait for its result (R0184), and continue the same task once with stated history preservation (R0185; R0162). Then re-localize and stage the hand in front of the estimated handle (R0186; R0164): raise 0.28 m (R0187; move_to R0166), continue upward/toward the estimate (R0188; R0168), and move to estimated handle height with intended clearance (R0189; R0170). Start a fresh full-task attempt (R0190; R0172), continue it once (R0191; R0174), then save an audit and finish as stuck (R0192; R0176,R0178). R0193 contains no text. These statements describe intentions and historical assessments, not verified object geometry or physical causes.",
+  "final_state": "Visible: at video PTS 67.35 s the oven candidate retains its closed-looking panel/handle configuration and the arm is low, with the hand largely outside the frame (R0099). Independently, tool_step 7 shows the same qualitative relations (R0153). Reported: final end effector≈[1.392,-3.699,0.393], gripper joints near zero (R0149); the final delegation is capped with no detected grasp/contact (R0150), progress unknown (R0151), and success=false (R0152). The historical finish status is stuck (R0178,R0179). Actual handle-sample identity, precise door angle, clearance and transient contact remain unresolved.",
+  "limitations": [
+    "Only supplied evidence was used. No hidden ground truth or independent diagnostic report is available, and no physical cause is diagnosed.",
+    "Video PTS, tool_step and stream_line/wall time are distinct clocks. R0003 joins recorded tools to states but explicitly lacks a video mapping; visual resemblance does not establish one.",
+    "R0002 describes a 67.4 s, 20 fps, 1348-frame recording, but the supplied RGB evidence consists of sampled 256×256 frames through 67.35 s. Unsupplied intermediate frames are not treated as observed.",
+    "Continuous depth, audio, contact forces, precise 3D geometry, full simulator states and continuous wrist/navigation video are unavailable. Sparse back-projection returns do not replace those modalities.",
+    "The visible lower appliance is a plausible oven identity; exact semantic identity of sampled surfaces and small contextual objects remains unresolved. Planner handle labels, reach estimates and clearance claims are not ground truth.",
+    "Occlusion and off-screen hand positions limit contact assessment. Negative grasp detector feedback does not establish absence of every transient physical contact.",
+    "Empty task_progress fields mean unknown progress, not zero. Tool ok, action caps, file-write completion and finish status are distinct from physical goal satisfaction.",
+    "Offline video observations are not assumed to have been available to the historical planner. Subgoals summarize evolving explicit goals and a labeled task-derived endpoint check, not an original complete plan."
+  ]
+}
+
+## Original stage 2
+{"goal_id":"G01","status":"NO","reason":"At the recorded step-2 boundary, the supplied visual observation describes the oven as closed-looking with no visible opening. Tool feedback separately reports success=false and no detected grasp/contact. The verdict rests on the endpoint observation, not the delegation cap.","refs":["R0118","R0115","R0117","R0116"],"uncertainty":"The visual description does not establish exact door geometry. Sampled handle identity remains unverified; unknown progress and absent grasp detection do not establish zero progress or exclude transient contact. No physical cause or eventual episode outcome is inferred."}
+
+## Original stage 3
+{
+  "branch": "EXECUTION",
+  "process_summary": "G01 is the first verified unsatisfied subgoal. The recorded sequence comprises initial inspection, purported handle sampling, one bounded full-task delegation, and one continuation. Reported end-effector height decreased substantially during the first attempt and remained low after the continuation. Both endpoint descriptions show a closed-looking oven; the selected explanation ends at tool_step 2.",
+  "diagnosis": "The door-open condition was not observed at the selected boundary. Failure to acquire or maintain an effective door grasp is a plausible explanation, supported by absent grasp/contact detection, but is not established. Unverified target correspondence or approach geometry could also have contributed. The evidence does not distinguish these possibilities or establish a physical cause; delegation caps alone do not explain the result.",
+  "claims": [
+    {
+      "statement": "The supplied step-2 visual description reports a closed-looking oven with no visible opening, supporting the G01 NO verdict at that boundary.",
+      "strength": "observation",
+      "refs": ["R0118"],
+      "counterevidence": "No visible opening is described at this endpoint.",
+      "uncertainty": "The description does not establish exact door geometry or eventual episode outcome."
+    },
+    {
+      "statement": "Recorded states place the end effector substantially lower after the first delegation and still low after the continuation.",
+      "strength": "reported_feedback",
+      "refs": ["R0100", "R0107", "R0114"],
+      "counterevidence": "These coordinates do not establish the hand's position relative to the actual handle.",
+      "uncertainty": "Robot state is not measured appliance geometry; joint values do not prove a grasp."
+    },
+    {
+      "statement": "The selected endpoint feedback reports success=false, unknown task progress, and no detected grasp/contact.",
+      "strength": "reported_feedback",
+      "refs": ["R0115", "R0116", "R0117"],
+      "counterevidence": "Unknown progress is not zero progress, and absent detection does not exclude transient contact.",
+      "uncertainty": "Tool feedback does not independently establish the full physical interaction."
+    },
+    {
+      "statement": "Ineffective grasp acquisition or retention, potentially involving target correspondence or approach geometry, could explain the lack of visible opening.",
+      "strength": "hypothesis",
+      "refs": ["R0158", "R0159", "R0183", "R0115", "R0118"],
+      "counterevidence": "The planner considered the sampled location reachable, but that interpretation is unverified; no continuous contact evidence is supplied.",
+      "uncertainty": "These alternatives cannot be distinguished, and no specific localization, grasp, or mechanical failure is established."
+    }
+  ],
+  "relevant_native_times": [
+    "Initial inspection/localization: tool_step 0; stream_lines 24, 52, 55, 88, 91, 133.",
+    "First delegation: tool_step 1; stream_lines 161, 172; call wall time 1795148191817–1795148258814 ms.",
+    "Continuation and selected boundary: tool_step 2; stream_lines 208, 213; call wall time 1795148264261–1795148299029 ms.",
+    "No alignment with video PTS is established."
+  ],
+  "unresolved": [
+    "Exact appliance identity, sampled-handle correspondence, and door/hand geometry.",
+    "Whether transient contact or partial motion occurred between endpoints.",
+    "The physical cause of the unmet condition and the eventual task outcome."
+  ]
+}

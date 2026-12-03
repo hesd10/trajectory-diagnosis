@@ -1,0 +1,107 @@
+# C285 trajectory diagnosis
+
+## Task and evidence limits
+
+The task required two ordered placements: **the shrimp-containing meat container on the freezer’s second-highest rack**, followed by **the avocado-and-tomato container on its highest rack** (R0001).
+
+The evidence includes sampled frames from a 178.5-second agent-view recording, tool-step images, robot states, tool feedback, benchmark predicates, and historical Planner commentary. **Video seconds and tool steps have no established exact alignment**; they are cited separately below (R0002–R0003). The low-resolution images, occlusions, and absence of continuous depth, force measurements, and full object poses limit conclusions about contact, support, and spilling. Historical Planner statements are evidence of its interpretation, not independent verification.
+
+## Chronological process and important findings
+
+### 1. Initial grounding and successful shrimp-container pickup
+
+At step 0, both containers were on the counter beside the stove. Close views show an elongated orange food item in one tray and red and green-brown items in the other; their task identities are supported by the instruction and subsequent feedback, not appearance alone (R0104–R0106, R0001). All three food-containment predicates were true, while both rack predicates were false (R0102).
+
+The Planner inspected the scene, queried a world map, and sampled depth points before delegating the complete task to `rldx_skill` (R0191, R0195–R0201; R0241–R0243). These queries supplied geometry, but their valid-point results did not independently establish semantic object identities.
+
+In the video, the gripper makes repeated small adjustments around the shrimp tray during approximately **0–15 seconds**, then lifts it by approximately **16.9 seconds** (R0004–R0013). Step 1 independently supports a successful initial pickup: the tool reported contact and a held `meat_tupperware`, with `peak_lift: 0.298`; containment remained true (R0108–R0109, R0111–R0112).
+
+**Normal progress:** the correct first container was acquired and lifted. The Planner’s decision to continue rather than interrupt this grasp was consistent with the available evidence (R0244).
+
+### 2. Sustained transport, but with a prolonged circuit through the kitchen
+
+During approximately **18.8–47 seconds**, the robot carries the tray past several counters and repeatedly changes its heading around the sink-side area before the freezer comes into view (R0014–R0029). The sequence is not a direct approach to the destination; it includes repeated views of the same kitchen region.
+
+At steps 2 and 3, contact and grasp feedback remained positive for `meat_tupperware`, and shrimp containment remained true. The base changed position substantially, including a reported 3.61-m displacement in the step-2 call (R0114–R0123). Thus, this was not merely stationary arm dithering.
+
+The Planner described this as crossing the kitchen and turning toward the appliance side, then continued the identical full-task prompt (R0245–R0246). The grasp preservation was productive, but the circuitous travel was an early inefficiency. The evidence does not establish whether it resulted from destination search, navigation uncertainty, or another policy behavior.
+
+### 3. Freezer approach and unsuccessful placement-like interaction
+
+The freezer is visibly open by approximately **48.85 seconds**, and the robot approaches its exposed shelves while carrying the tray (R0030–R0035). The supplied evidence does not establish when or how that initial opening occurred.
+
+At approximately **58–64 seconds**, the tray is brought into the shelf-opening region and rotated substantially, becoming steeply tilted rather than visibly resting flat on a rack (R0035–R0038). Step-4 images similarly show the container and gripper crowded near the shelves (R0132–R0134).
+
+Step-4 feedback marks an important transition:
+
+- `grasp_contact` and `grasped` became false.
+- `grasp_detected` still identified `meat_tupperware`.
+- The gripper was open, at approximately 0.04.
+- Shrimp containment remained true, but the required rack predicate remained false (R0129–R0130).
+
+The retained `grasp_detected` field is therefore **not evidence of a secure terminal hold**. Nor does release near a shelf establish that the tray was supported there.
+
+The Planner recognized the missing placement predicate, sampled two surfaces at approximately **z = 1.420 m and 1.096 m**, and chose another full-task continuation (R0209–R0213, R0247–R0248). Those measurements did not establish correct tray seating or prove which visible surface was the intended rack. The subsequent skill call still received the same task text, rather than an explicit coordinate-based placement command.
+
+### 4. Return to the counter and transient containment failure
+
+Instead of leaving the tray in the freezer, the robot visibly carries it back toward the counter around **65.75–71.4 seconds**. Further counter-side manipulation follows through approximately **85 seconds**, with the tray repeatedly steeply tilted (R0039–R0049).
+
+At step 5, the container is back beside the vegetable tray, tilted near the counter edge (R0139–R0141). The shrimp-containment predicate changes from true at step 4 to **false at step 5**, while both rack predicates remain false (R0130, R0137). The tool reports that a grasp had been detected during the call but no terminal grasp or contact remained (R0136).
+
+This is a genuine recorded loss of the containment condition, but it is **not sufficient evidence of a complete spill onto the counter or floor**. The close image places the shrimp near the tray’s edge; its exact support relationship is ambiguous (R0140).
+
+The Planner noticed the tilted configuration and failed containment check and allowed another full-task call to attempt recovery (R0249, R0215). At step 6, containment returned to true, but the robot was empty-handed and neither rack placement had improved (R0143–R0144). In the video, the tray remains on the counter as the robot withdraws around **86–94 seconds** (R0050–R0054).
+
+**Recovery was limited:** the containment predicate recovered; the placement task did not. No evidence establishes a deliberate shrimp-retrieval maneuver.
+
+### 5. Empty-handed stagnation, then explicit repositioning
+
+For approximately **94–128 seconds**, the robot remains near the open freezer, making relatively modest positional changes without transporting either container (R0054–R0072). Steps 6–8 report no detected object grasp or terminal grasp contact, while both rack predicates remain false (R0143–R0158).
+
+The Planner first allowed further continuations, then explicitly recognized repeated no-contact/no-placement progress and re-localized the counter containers (R0250–R0253). It issued the trajectory’s sole explicit `navigate_to` call at step 9.
+
+That navigation call **succeeded at its stated geometric objective**: it moved about 1.50 m and ended 0.627 m from the requested point, within the 0.65-m tolerance (R0164). Step-9 images show both containers still on the counter, including the shrimp tray near the edge (R0167–R0169). All containment predicates were true, but both rack predicates remained false (R0165).
+
+The Planner refreshed depth samples and initiated what it called a fresh full-body attempt (R0225–R0229, R0254–R0255). Repositioning was real; successful reacquisition was not.
+
+### 6. Final attempt shifts to the door and stalls
+
+Following the counter approach, the video shows the robot returning to the appliance without a container. The exposed opening disappears as the door moves into a closed-looking position around **131.5–140.9 seconds** (R0074–R0079). This supports a door-closing transition, although the precise contact that produced it is obscured.
+
+At step 10, images show the robot at the closed freezer front while both containers remain on the counter; object-grasp feedback is negative (R0171–R0176). The Planner correctly identified that the skill had gone to the door instead of picking up a container and allowed further calls in the hope that it would reopen the freezer (R0256–R0257).
+
+From approximately **141 seconds to the final frame at 178.45 seconds**, the arm repeatedly adjusts near the handle and dispenser/front-panel region, without visible reopening or container transfer (R0079–R0099). Steps 11–12 likewise show no object grasp and no improved task predicates. The final call’s base displacement was only 0.004 m, despite continued arm motion (R0178–R0186).
+
+The Planner then recorded the run as **stuck** and finished (R0235–R0238, R0258). This was an unsuccessful termination, not a later verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Placement geometry was problematic, but the exact mechanism is unknown
+
+**If** the tray’s steep orientation or alignment prevented it from becoming stably supported on the intended rack, that would explain the failed placement and subsequent removal. The tilted tray at the shelf opening and consistently false rack predicate support this interpretation (R0036–R0039, R0130–R0134).
+
+However, the evidence cannot distinguish among wrong-rack targeting, insufficient insertion, premature release, interference with the door or shelf, or a policy decision to withdraw. No force or object-pose record proves a collision or slip. Successful transport through step 3 also argues against a continuously failed grasp from the outset.
+
+### Containment recovery need not imply deliberate recovery behavior
+
+The step-5 false containment predicate may reflect actual partial displacement of the shrimp or a tilted configuration crossing the benchmark’s containment boundary. Its return to true at step 6 could reflect settling or repositioning. The visible edge-adjacent shrimp supports instability, but does not identify which mechanism occurred (R0137, R0140, R0144). The Planner’s claim that the shrimp was outside should not be treated as stronger evidence than these observations.
+
+### The later skill behavior failed to resume the outstanding object-transfer phase
+
+**If** the full-task policy selected an inappropriate task phase, its empty-handed return to the freezer and prolonged door interaction would be consistent with that error. The same behavior could also arise from failed fixture manipulation or poor local alignment, rather than mistaken task sequencing.
+
+The evidence shows the behavioral mismatch, not its internal cause. In particular, negative object-grasp fields do not prove absence of all door contact. The offline `vla_desync` flag after navigation is also not a demonstrated cause: it was false again in the subsequent skill result, and its internal meaning is unspecified (R0224, R0230).
+
+### Planner, tool execution, and grading have different outcomes
+
+- **Planner:** preserved initially productive grasp continuity, recognized failed placement and transient containment loss, attempted one explicit repositioning, then stopped after further stagnation. Its continuations did not restore task progress.
+- **Individual VLA calls:** all 11 calls used the unchanged full-task prompt and reached the 40-chunk/320-action cap with `ok: true`; those fields establish execution, not successful manipulation (R0108–R0157, R0171, R0178, R0185).
+- **Navigation tool:** reached its requested tolerance, but that did not ensure a subsequent pickup (R0164).
+- **Task grading:** neither required rack predicate became true at any recorded step; final success was false despite restored food containment and gripper separation (R0186–R0187).
+
+## Final synthesis
+
+The trajectory achieved **correct initial pickup and sustained transport**, then failed at freezer placement. The shrimp tray returned to the counter after a tilted shelf interaction, temporarily lost its containment condition, and remained there after containment recovered. Empty-handed continuations and a successful counter repositioning did not restore object transfer; the final behavior instead closed the freezer and stalled around its front hardware. No vegetable-container pickup or placement is supported by the supplied evidence.
+
+The narrowly supported avoidance lesson is to distinguish **held-object progress, stable rack placement, and mere call completion**. Repeated no-grasp/no-placement continuations warrant reassessment, but this record does not justify a specific corrective motion, rack coordinate, or proven controller-level fix.

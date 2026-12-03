@@ -1,0 +1,126 @@
+# C047 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to take the chicken drumsticks from the pan and place **one on each dining-counter plate** (R0001). The initial images show two drumsticks in a black pan on the cooktop; later views show a red-rimmed plate and a plain white plate at the dining island (R0104–R0106, step 0; R0013, 21.35 s).
+
+This diagnosis uses the supplied images, tool records, robot states, grading feedback, and historical Planner statements. The video is described as 225.65 seconds long, but **video timestamps cannot be mapped exactly to tool steps** (R0002–R0003). Accordingly, video intervals and trace steps below provide complementary evidence, not exact synchronization.
+
+The images are low resolution, with intermittent occlusion and no continuous wrist/depth or force evidence. Historical Planner statements establish its interpretations and decisions—not physical truth. Offline record fields are not assumed to have been Planner-visible.
+
+## Chronological process and important findings
+
+### 1. Inspection and delegation to the full-task skill
+
+The Planner inspected step 0, sampled three sets of image pixels through `back_project_batch`, and read a historical policy-memory file before invoking the full-task skill (R0219–R0229). The back-projections returned valid surface coordinates, but those results alone did not establish object identity or grasp feasibility.
+
+The Planner described the drumsticks as reachable and delegated transfer and navigation to the skill (R0271–R0272). This was a high-level decision: subsequent grasp approaches and base movements occurred within `rldx_skill`, rather than being individually commanded by the Planner.
+
+### 2. First drumstick: successful acquisition, transport, and placement
+
+The early visual sequence shows the gripper approaching the pan, removing one drumstick, and traveling toward the dining island while another remains in the pan (R0005–R0012, 2.35–19.0 s). At step 1, feedback identifies the held object as `chicken_drumstick1`, with `grasp_contact:true` and `grasped:true`; the close-up image independently supports a held drumstick (R0108, R0112).
+
+The Planner continued the identical task call to preserve the grasp and motion sequence (R0274). This continuation produced real progress: the arm lowered toward the red-rimmed plate, and a drumstick was visible on it after withdrawal (R0014–R0015, 23.75–26.1 s). Step 2 grading changed from zero occupied plates to:
+
+- `drumsticks_in_plate1:0`
+- `drumsticks_in_plate2:1`
+
+The gripper was no longer holding the drumstick and was graded far away (R0115–R0117). Together, the images and feedback support identifying the red-rimmed destination as plate 2 and the transferred item as `chicken_drumstick1`. The robot then returned toward the stove (R0016–R0019, 28.5–35.6 s).
+
+**This was genuine partial task success**, not merely a successful tool return.
+
+### 3. Second drumstick: repeated approaches without a retained grasp
+
+At the stove, repeated approaches and withdrawals occurred around the remaining drumstick, which stayed visibly in the pan across many sampled views (R0020–R0045, approximately 38.0–97.35 s).
+
+The corresponding trace establishes a prolonged failure to secure the second item:
+
+- Steps 3–4 reported `grasp_detected:true` for `chicken_drumstick2`, but ended with `grasp_contact:false` and `grasped:false` (R0122, R0129).
+- Steps 5–6 reported neither detected grasp nor terminal contact (R0136, R0143).
+- Plate counts remained unchanged throughout (R0123, R0130, R0137, R0144).
+
+The Planner initially interpreted these movements as alignment and grasp attempts, then explicitly recognized two consecutive calls without contact or placement progress (R0276–R0279). Small reported base displacement during steps 4–6 supports a locally repetitive manipulation phase rather than continued transport.
+
+The observations locate the failure broadly at **acquiring and retaining the second drumstick**. They do not reveal the first failed finger contact or prove whether earlier detections represented brief grasps, slips, or detector behavior.
+
+### 4. First hover recovery, followed by displacement out of the pan
+
+After step 6, the Planner re-localized the presumed drumstick surface near `(2.635, −0.192, 0.978)` and commanded an open-gripper hover approximately 18 cm above it (R0241–R0243; R0280). Step 7 reached the requested position within about 8.8 mm (R0150). The drumstick remained in the pan in the returned images (R0153–R0155).
+
+That establishes a successful **positioning operation**, not a successful grasp recovery.
+
+After the subsequent skill call, the second drumstick was outside the pan at the front counter edge (R0160, step 8). In video time, it was still visible in the pan at 97.35 s, was partly obscured at 99.75 s, and was clearly outside at 102.1 s (R0045–R0047). Thus, the visible displacement occurred approximately within that interval; the exact contact event is not shown.
+
+Step 8 again reported a detected grasp of `chicken_drumstick2` but no retained grasp at completion (R0157). The Planner recognized the changed location and continued the skill (R0282). **The source relationship had deteriorated from “drumstick in pan” to “drumstick at counter edge,” without completing the second transfer.**
+
+### 5. Edge recovery remained ineffective; a second hover also failed to resolve it
+
+The displaced drumstick remained near the front edge while the arm repeatedly moved around the pan and nearby cooktop (R0048–R0068, 104.5–152.0 s). Some approaches were near the drumstick, while others were visibly directed farther back over the pan. These images establish unsuccessful recovery, but not the policy’s intended target on each movement.
+
+Steps 9–10 ended without detected grasp or contact, and plate counts stayed at 0/1 (R0164–R0173). The Planner then sampled the new location and issued a second hover command near `(2.693, −0.627, 1.163)` (R0251–R0253). Step 11 reached that target within about 7.8 mm; returned images still showed the drumstick at the edge (R0178, R0181–R0183).
+
+The Planner’s statement that the gripper was “centered above” the drumstick was an interpretation (R0286). Reaching the commanded coordinates did not verify finger alignment, a suitable approach orientation, or clearance for grasping.
+
+### 6. Wrong-object acquisition: the pan was lifted and transported
+
+The next skill call ended holding **the pan**, not the drumstick: step 12 reported `grasp_obj:"pan"`, contact, and a retained grasp (R0185). Returned images show the lifted pan and the drumstick still at the stove edge (R0188–R0190). Video likewise shows the pan tilting upward around 154.35 s and being carried away while the drumstick remains behind (R0069–R0074, 154.35–166.25 s).
+
+This was an unambiguous wrong-object action relative to the requested transfer. The Planner recognized it explicitly but chose to continue the full-task skill rather than interrupt the held-object sequence (R0287). Step 13 still reported the pan held after substantial base movement, and imagery placed the robot beside the dining island (R0192, R0195; R0075–R0079, 168.6–178.1 s).
+
+The pan was subsequently released: step 14 reported no retained grasp, and later images show an empty gripper returning toward the stove (R0199, R0202–R0204). However, **successful placement of the pan on the dining countertop is not established**. Around 182.85–187.6 s, the pan appears below the countertop edge beside the robot before leaving clear view (R0081–R0083). It may have dropped or been released low; neither its final support surface nor floor contact is verified.
+
+Consequently, the saved summary’s statement that the pan was transported “to the dining counter” supports arrival in that area, not a confirmed countertop placement (R0265).
+
+### 7. Return to the exposed drumstick and persistent failure
+
+The robot returned to the stove, where the remaining drumstick was still at the counter edge and the pan was absent (R0085–R0088, 192.35–199.5 s). Further approaches did not recover the drumstick through the final supplied frame (R0089–R0099, 201.85–225.6 s).
+
+Steps 15–16 reported no detected grasp, no contact, and no held object (R0206, R0213). Final images confirm the exposed drumstick remained near the edge (R0216–R0217). Final grading remained:
+
+- plate 1: **0**
+- plate 2: **1**
+- `gripper_far:false`
+- `success:false`  
+  (R0214–R0215)
+
+The Planner then recorded and finished the run as `stuck` (R0265–R0268, R0291). That finish operation recorded the outcome; it was not another manipulation or verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Local grasp difficulty is supported; its mechanical cause is not
+
+Repeated unsuccessful acquisition of the second drumstick is directly supported. Conditional explanations include poor finger alignment, unsuitable approach orientation, interference from the pan, or an unstable brief grasp. The later edge position may have further constrained access.
+
+However, the failure **preceded** displacement to the edge, so edge geometry cannot explain its original onset. The successful first transfer also argues against a complete inability to grasp chicken or navigate to the plates. Missing contact forces and detailed motion prevent choosing a specific mechanical cause.
+
+### The displacement may reflect a failed grasp or incidental pushing
+
+The second drumstick moved out of the pan during the resumed skill after the first hover. A brief grasp followed by loss, or pushing during an unsuccessful approach, could explain the transition. `grasp_detected:true` is compatible with the first possibility but does not prove it; the images do not show the exact event (R0157; R0045–R0047).
+
+The hover itself did not visibly displace the item: it remained in the pan at step 7. Therefore, attributing the displacement directly to the analytic move would exceed the evidence.
+
+### Wrong-object handling was compounded by a deliberate continuation decision
+
+The pan grasp was produced inside a single VLA skill execution at step 12, not by an explicit Planner command to pick up the pan. The Planner then knowingly allowed further full-task execution, and the skill transported it away (R0185, R0287, R0192).
+
+A target-selection error or inappropriate continuation of a transport behavior is plausible, but the VLA’s internal interpretation is unavailable. The Planner’s stated concern about avoiding abrupt manual motion explains its decision; it does not establish that continued transport was necessary or productive.
+
+### Tool completion and task completion remained distinct
+
+There were 14 full-task skill calls and two analytic `move_to` calls. Every skill call returned `ok:true` but also `status:"cap"`, with 40 chunks and 320 applied steps. These returns occurred during successful transport, failed acquisition, and wrong-object handling alike (for example, R0108, R0143, R0185, R0213).
+
+Thus:
+
+- `ok:true` did not certify task success.
+- A capped call was not inherently a failure—the early continuation completed a placement.
+- `grasp_detected:true` did not imply a retained grasp.
+- Reported `peak_lift` values alone did not establish target-object lifting.
+- Final failure was not merely a gripper-distance issue: plate 1 was still empty.
+
+Offline `vla_desync:true` fields appear after both analytic moves, followed by `false` after resumed skill calls. Their semantics are unspecified, so they do not establish a synchronization fault or explain the failure (R0244–R0246, R0254–R0256).
+
+## Final synthesis
+
+The trajectory achieved one correct drumstick placement, then stalled on acquiring the second. Repeated attempts were followed by displacement of that drumstick to the stove-counter edge, two ineffective hover recoveries, acquisition and transport of the wrong object—the pan—and further unsuccessful attempts after returning. The first placement remained credited, but the second never occurred.
+
+Narrowly supported avoidance lessons are to distinguish **correct-object progress** from contact alone, verify object identity before continuing transport, and treat accurate hover positioning as only positioning—not demonstrated grasp readiness. This record does not support a specific replacement grasp pose, force adjustment, or guaranteed recovery maneuver.

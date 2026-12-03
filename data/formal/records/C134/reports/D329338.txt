@@ -1,0 +1,111 @@
+# C134 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to put **two corn pieces into the pot**, retrieve the spatula, and lightly stir the vegetables. Although the instruction repeats “corn,” the initial images show two distinct corn pieces, so the intended object count is visually supported (R0001; R0104–R0106, step 0).
+
+The evidence includes sampled frames from a 192-second agent-view recording, three camera images at each recorded tool step, robot states, tool feedback, and historical Planner commentary. **Video seconds and tool steps have no established exact correspondence**; they are cited separately below (R0002–R0003). Depth history, contact forces, precise object poses, and the grading predicate are unavailable. Consequently, visible placement can be assessed more confidently than blade insertion, vegetable contact, or the “lightness” of stirring.
+
+Historical strategy notes and Planner summaries are evidence of decision-making, not independent verification. Offline video observations are not automatically observations available to the Planner.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and localization
+
+At the start, two yellow corn pieces and a turquoise-handled, pale-bladed spatula lie on the counter left of the stove. A red pot sits on the right side of the cooktop, partly obscured by the robot (R0004–R0005, 0–2 s; R0104–R0106, step 0).
+
+The Planner inspected the environment, read task-specific strategy notes, and requested four three-pixel back-projections. All returned valid coordinates. The Planner interpreted these samples as the two corn pieces, spatula, and visible pot surface, then judged the objects reachable without repositioning (R0191–R0202; R0233–R0234). These are sparse surface estimates, not a complete pot-interior or utensil-pose model.
+
+The strategy document advocated repeated full-task VLA calls while preserving contact continuity, but its reported historical validation results do not establish effectiveness for this case (R0193–R0194).
+
+### 2. First corn transfer: clear early progress
+
+In the video, the gripper approaches the corn nearest the stove, lifts it, and carries it rightward toward the pot. One corn piece is visibly inside the pot by approximately 16.15 s, while the other corn and spatula remain on the counter (R0006–R0012, 4.05–16.15 s).
+
+Separately, tool step 1 reports a detected grasp of `veg1`, a peak lift of 0.207, and an open, no-longer-grasping endpoint. The endpoint images show one corn in the pot (R0108; R0111–R0113). Thus, `grasped:false` at the end is consistent with releasing the corn after transfer, rather than evidence that pickup failed.
+
+The Planner recognized this progress and repeated the full task instruction (R0236; R0205). The association of `veg1` with the first transferred corn is supported by this sequence, but no explicit object-to-image identity map is supplied.
+
+### 3. Second corn transfer: placement visually achieved
+
+The robot returns to the remaining corn, lifts it, and carries it toward the pot. By approximately 32.35 s, both corn pieces are visible within the pot opening, and only the spatula remains on the left counter (R0013–R0020, 18.2–32.35 s).
+
+At step 2, feedback similarly reports a detected `veg2` grasp and peak lift of 0.226, followed by an open, non-grasping endpoint. Both corn pieces are visible in the pot in the returned images (R0115; R0118–R0120). These images independently support the Planner’s placement assessment (R0237).
+
+This establishes substantial physical progress, although it does not expose the benchmark’s exact containment criteria.
+
+### 4. Spatula retrieval, followed by a prolonged near-static interval
+
+The robot next approaches the spatula on the left counter. By approximately 40.4 s, it has lifted the utensil: the pale blade projects above the gripper and the turquoise handle extends below it (R0021–R0024, 34.35–40.4 s).
+
+Step 3 provides consistent tool evidence: `grasp_obj:"spatula"`, `grasp_contact:true`, `grasped:true`, and peak lift 0.286. The returned images also show the utensil held clear of its original location (R0122; R0125–R0127).
+
+The first conspicuous lack of visible progress occurs after this pickup. Across approximately 40.4–66.7 s, the held utensil remains in a broadly similar upright pose over the left/central cooktop, with only modest changes before a larger movement toward the pot (R0024–R0037). This is a visible plateau, **not a proven exact onset of the eventual stirring failure**.
+
+In the tool sequence, step 4 still reports a held spatula but only 0.012 peak lift and a larger reported base drift, 0.046, than adjacent calls (R0129). The Planner explicitly notices the zero counter and chooses another uninterrupted continuation (R0239). No separate manual base or arm intervention is recorded.
+
+### 5. Movement to the pot, then repeated ineffective adjustments
+
+At approximately 68.7–74.75 s, the arm moves the utensil toward the pot and substantially rotates its orientation (R0038–R0041). This is recovery from the earlier near-static interval in the limited sense that the robot reaches the next work area.
+
+Thereafter, the video shows repeated wrist/arm adjustments around the pot, interspersed with near-static stretches. The arm frequently blocks the blade and vegetables, so these movements cannot all be classified as either effective stirring or definite noncontact motion (R0042–R0061, 76.8–115.15 s; R0062–R0085, 117.2–163.65 s).
+
+The step images nevertheless expose an important spatial problem:
+
+- At steps 5–6, the utensil is near or across the pot opening, but blade depth and contact remain ambiguous (R0141, R0148).
+- At step 7, the pale blade projects toward the upper-right side of the pot rather than being clearly immersed (R0155).
+- At steps 9–11, the blade is visibly projected outside the pot rim, especially clearly at step 10 (R0169, R0176, R0183).
+- Late video frames likewise show the blade extending to the right of the arm/pot region during some orientations (R0086–R0090, 165.7–173.75 s).
+
+The Planner itself notes after step 10 that the blade appears outside the rim, yet continues the same full-task instruction while expecting further adjustment (R0245; R0223). This is stronger evidence of a decision to preserve the current execution than of an unseen recovery strategy.
+
+Throughout steps 3–12, endpoint feedback continues to report a grasped spatula. **That is gripper–utensil contact, not proof of blade–vegetable contact.** The recorded end-effector poses change substantially, so the execution is not simply frozen (R0122–R0185, corresponding feedback and robot-state records).
+
+### 6. Persistent non-completion and explicit stop
+
+The Planner makes nine further calls after the spatula-grasp endpoint at step 3, ending at step 12. All twelve motion calls use the same full-task prompt. Each reports:
+
+- `ok:true`;
+- `status:"cap"`;
+- 40 chunks and 320 applied action steps;
+- no prompt override.
+
+These indicate bounded skill execution, **not successful task completion** (R0108, R0115, R0122, R0129, R0136, R0143, R0150, R0157, R0164, R0171, R0178, R0185).
+
+Every recorded task checkpoint remains `success:false` with `success_time:0`, including the final endpoint (R0102–R0103 through R0186–R0187). The final images still show the robot holding the utensil near the pot; no successful stirring finish is demonstrated (R0188–R0190; R0098–R0099, 189.95–191.95 s).
+
+The Planner then writes an audit and calls `finish` with status `stuck` (R0227–R0230; R0247). That administrative completion is separate from environment success; the last raw environment result still has `robocasa_terminated:false` and `success:false` (R0226). There is no later verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most supported physical explanation: unsuitable blade placement or orientation
+
+**If the blade was not entering and sweeping through the vegetables,** the repeated orientation changes and persistent zero progress are readily explained. Several endpoint images directly show the blade outside the rim, while the corn remains visually in the pot (particularly R0176, step 10).
+
+However, the evidence does not show that the blade was outside throughout the attempt. Earlier views place the utensil near the opening, and occlusion could conceal brief insertion or contact (R0141, R0148). Thus, the supported conclusion is failure to demonstrate sustained effective stirring—not proof of no contact whatsoever.
+
+### Possible contributing grasp geometry
+
+The initial lifted pose shows a long turquoise handle extending away from the gripper while the blade lies relatively close to it (R0024; R0125–R0126). **If the grasp location or tool orientation was unsuitable for insertion,** maintaining that same grasp could have constrained subsequent stirring.
+
+This remains conditional: the grasp transform, collision geometry, and controller targets are unavailable. The record does not justify a definitive “wrong-end grasp,” mechanical jam, or joint-limit diagnosis. Persistent grasp feedback also argues against a simple dropped-utensil explanation.
+
+### Planner persistence prolonged an unresolved physical problem
+
+Early continuation was reasonable in light of visible progress: the first two calls transferred different corn pieces, and the third retrieved the spatula. Later, however, the Planner repeatedly continued despite unchanged task feedback, and eventually despite recognizing the exterior blade position (R0236–R0246).
+
+The historical notes plausibly influenced this continuity preference, and the Planner repeatedly cited preservation of contact history. But the record does not establish that continuity was technically mandatory or that a different action would have succeeded. The defensible planning finding is **continued use of the same skill without demonstrated task-level progress**, not a proven alternative solution.
+
+### Grading uncertainty and weaker alternatives
+
+The Planner calls `success_time` a stirring counter, but its exact semantics are not supplied. Zero could reflect unmet stirring, an unmet placement predicate, insufficient duration, or another conjunctive condition. Visual evidence strongly supports two corn placements, making a gross placement failure less likely, but does not certify benchmark acceptance.
+
+A grading mismatch is possible, yet unsupported as the primary explanation: there is no clear visual demonstration of successful stirring that contradicts the grade.
+
+The initial raw state contains `vla_desync:true`, while subsequent motion results report false (R0192; R0204–R0226). This does not support persistent desynchronization as the cause. Likewise, the step-4 base drift is measurable but cannot be causally tied to the later blade-placement problem.
+
+## Final synthesis and narrowly supported follow-up
+
+This run **visually completed both corn transfers and retrieved the spatula**, then spent most of the remaining execution holding and reorienting the utensil without registered task completion. The principal observable problem is the transition from utensil possession to effective in-pot use, with several clear instances of the blade outside the rim. Repeated identical VLA continuations did not resolve it.
+
+The narrow lesson is to distinguish **holding the spatula** from **stirring with its blade**. Persistent zero progress—especially once exterior blade placement is visible—supports reassessing the blade’s position relative to the pot before further unchanged continuations. The supplied evidence does not support a specific regrasp, motion trajectory, force adjustment, or guaranteed recovery.

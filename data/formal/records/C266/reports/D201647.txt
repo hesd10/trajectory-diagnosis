@@ -1,0 +1,119 @@
+# C266 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **pick the cereal, place it on the digital scale for weighing, and close the cabinet** (R0001).
+
+The evidence includes sampled video frames spanning 225.7 seconds, step-indexed images and robot states, tool feedback, and historical Planner commentary. Video time and tool steps have **no established exact correspondence**; they are cited separately below. Frame zero is not guaranteed to be the reset state. Missing continuous wrist views, contact forces, full object poses, and controller internals limit conclusions about collisions, grasp mechanics, and policy intent (R0002–R0003).
+
+The manipulated object is visually a **purple rectangular package**, marked “POWER UP” in close views. An orange package remains on the cabinet shelf. The purple package is consistently treated as the cereal by the Planner, while grasp feedback identifies it only as `obj`; the records do not provide an independent semantic object-ID mapping (R0106, R0112, R0269). There is nevertheless clear visual continuity from the purple package on the shelf to the package eventually lying in the sink.
+
+## Chronological process and important findings
+
+### 1. Scene inspection and initial grasp: genuine early progress
+
+Initially, the upper cabinet is open, both packages are on its shelf, and the digital scale is on the counter **to the left of the sink**. The scale is visibly empty (R0004, 0 s; R0104–R0106, step 0). Initial grading reports the object upright, not on the scale, and the cabinet not closed (R0102).
+
+The Planner inspected the scene and requested three batches of pixel back-projections, describing these as localization of the package, scale, and cabinet door. All sampled projections returned valid coordinates, but validity establishes a depth-derived point—not that the selected pixels identify the intended object correctly. The ensuing skill call received the complete task sentence rather than those coordinates (R0221–R0227; R0267–R0268).
+
+The robot reaches into the cabinet at approximately 2.4–7.15 s. By 9.5 s, the purple package has left the shelf and is held near the sink; the orange package remains behind (R0005–R0008). Step 1 independently supports a successful pickup: `grasp_contact=true`, `grasped=true`, and the images show the purple package in the gripper (R0108, R0111–R0113).
+
+This was successful **object acquisition**, not successful placement. At step 1, both scale placement and cabinet closure remained false (R0109–R0110).
+
+### 2. Prolonged held-object stall before placement
+
+From roughly 12–81 s, the package remains held near the counter’s front/right side, beside the sink rather than over the scale. There are gradual pose changes, but no visible set-down on the scale (R0009–R0038).
+
+The trace records five successive `rldx_arm` calls through step 5. After the initial pickup, steps 2–5 continue to report grasp contact and a held object, yet placement and cabinet closure remain false. Their reported `peak_lift` values are small, and endpoint images show broadly similar held-package configurations (R0115–R0116, R0122–R0123, R0129–R0130, R0136–R0141).
+
+The Planner repeatedly chose continuation, citing preserved grasp and motion history. It explicitly acknowledged the placement stall only before switching to the full-body skill (R0270–R0273).
+
+**Important distinction:** the object often looks approximately vertical in the images, but `obj_upright` is already false at step 1 and remains false thereafter. Without its orientation threshold or object-frame definition, this discrepancy cannot be resolved from appearance alone. It does not establish an early drop or identify the cause of the later failure (R0109; R0112, R0140).
+
+### 3. Full-body repositioning changes motion, but not toward a verified placement
+
+At step 6, the Planner switches from `rldx_arm` to `rldx_skill`, explicitly to permit base repositioning while preserving the grasp (R0237, R0273).
+
+The tool settings and motion change accordingly:
+
+- Arm calls report `base_clip=0.1`.
+- Full-body calls report `base_clip=null`.
+- Steps 6 and 7 report base displacement of 0.204 m and 0.374 m, respectively, while maintaining grasp contact (R0143, R0150).
+
+In the video, substantial viewpoint change becomes apparent around 83–104.5 s while the purple package remains held. Subsequently, the gripper and package move over the sink, beneath or alongside a projecting cabinet door (R0039–R0052, 83.15–114 s). Step-7 images similarly show the held package over the basin, with the scale separate on the left (R0153–R0155).
+
+Thus, full-body continuation restored substantial movement, but **movement was not equivalent to progress toward scale placement**. Neither required endpoint was registered at steps 6 or 7 (R0144, R0151).
+
+### 4. The package becomes separated from the gripper inside the sink
+
+Around 114–118.75 s, the purple package changes from being beside the gripper under the door to lying in the basin near the drain, visibly separate from the withdrawing hand. By 118.75 s, it is clearly not on the scale (R0052–R0054).
+
+The trace brackets the corresponding grasp-state transition between steps 7 and 8:
+
+- Step 7: `grasped=true`, contact present.
+- Step 8: `grasped=false`, contact absent, gripper opening approximately 0.04, and `gripper_obj_far=true` (R0150–R0158).
+
+Step-8 images confirm the package in the sink (R0160–R0162). The Planner recognized this as release into the sink and continued the full-task skill in an attempt to recover it (R0276).
+
+Although step 8 retains `grasp_detected=true`, that does **not** establish an ongoing grasp: its current-contact and held-state fields are false. It may summarize an earlier grasp during that call, but the aggregation semantics are not supplied.
+
+The **wrong destination is directly supported**. Whether the separation was a commanded release, a slip, or a consequence of contact with nearby geometry remains uncertain.
+
+### 5. Continued execution shifts to the cabinet without recovering the package
+
+After the package enters the sink, the arm spends a substantial interval near the projecting cabinet door. The package remains near the drain while the scale stays empty (R0055–R0068, 121.15–152 s).
+
+Around 154.4–161.5 s, a cabinet door visibly swings toward the cabinet front. The arm then continues moving near the cabinet, but the scene does not establish complete closure of the cabinet assembly (R0069–R0072). The Planner interpreted this as fixture progress and allowed further continuation (R0278–R0279).
+
+At steps 9–12, the skill reports no detected object grasp or object grasp contact. Placement, uprightness, and cabinet closure all remain false (R0164–R0187). These object-contact fields do not exclude contact with the cabinet.
+
+This interval therefore contains **partial fixture motion but no recovery of the cereal and no confirmed cabinet closure**. The visually more closed door should not be mistaken for satisfying the whole cabinet condition.
+
+### 6. Manual re-staging reaches its waypoints, but recovery fails
+
+Following continued noncompletion, the Planner explicitly changes strategy: it re-localizes the package in the sink and commands two open-gripper positioning moves (R0280–R0283).
+
+The new back-projection returns a median point near `[5.6514, -2.2364, 0.7754]` (R0251–R0252). The two `move_to` calls target:
+
+1. `[5.511, -2.331, 1.100]`
+2. `[5.651, -2.236, 0.975]`
+
+They reach their requested endpoints within approximately 12 mm and 5 mm, respectively (R0192, R0199). The second target is about 0.20 m above the projected point. Grading changes `gripper_obj_far` from true to false, supporting a closer approach—not acquisition (R0193, R0200).
+
+Late video frames show the gripper hovering and adjusting near the package and faucet at approximately 194.75–216.15 s. The package remains in the basin (R0086–R0095). Step-14 and step-15 images likewise show a close approach without the package being lifted (R0202–R0211).
+
+Two further full-task skill calls, steps 15 and 16, report no grasp detection or grasp contact. By the end, the arm withdraws and the package remains near the drain (R0206, R0213; R0096–R0099, 218.5–225.65 s).
+
+The Planner then records and finishes the run as `stuck`. That report is a contemporaneous summary, not an independent verification stage (R0261–R0264).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Restricted base motion may have contributed to the initial stall
+
+The prolonged arm-mode stall followed by larger movement in full-body mode is consistent with a reach or posture limitation associated with restricted base motion (R0129, R0136, R0143, R0150). However, there is no reachability or collision diagnostic, and removing the restriction did not yield correct placement. A poorly selected placement trajectory or persistent policy behavior remains an alternative.
+
+### The sink placement may reflect target confusion, premature release, or interference
+
+The gripper carries the package over the basin rather than over the adjacent scale, supporting a destination-selection or placement-control error. Nearby cabinet-door geometry could also have interfered: the hand and package pass close to its lower edge before separation (R0050–R0054).
+
+Neither explanation is proven. There are no force traces, internal target estimates, or action-level release commands. The open gripper at step 8 supports release having occurred by that endpoint but does not establish the exact trigger.
+
+### Recovery may have been limited by approach geometry or policy behavior
+
+The package lies low in a recessed basin, with the faucet and cabinet nearby. Recovery images repeatedly place the hand near the faucet rather than demonstrating a package grasp (R0203, R0210–R0211). Obstruction, unsuitable grasp orientation, localization error, or continuation of an unhelpful full-task behavior are all plausible.
+
+Counterevidence to a simple positioning-controller failure is that both manual waypoints were reached accurately. But waypoint accuracy does not validate the selected object point, collision clearance, or suitability of the pose for grasping.
+
+### Synchronization flags do not establish a causal fault
+
+Offline raw results show `vla_desync=true` initially and after the manual moves, then false after subsequent skill calls (R0220, R0254–R0260). Their exact meaning is unspecified, and these offline fields cannot automatically be attributed to Planner knowledge. They do not establish stale observations or explain the earlier sink release.
+
+## Final synthesis
+
+The run achieved a real pickup, then stalled while holding the package. Full-body continuation moved it over the sink, where it became separated from the gripper. Subsequent cabinet motion remained incomplete, and accurately executed recovery waypoints followed by two skill retries failed to reacquire the package.
+
+At the final recorded state, the package is visibly in the sink, the scale is empty, and grading reports placement, uprightness, cabinet closure, and overall success as false (R0214–R0218; R0099).
+
+All VLA calls returned `ok=true` but ended at `status="cap"` after 320 applied steps; these are execution results, not task-success certificates. Likewise, successful `move_to` calls establish endpoint attainment only (R0108, R0213, R0192, R0199).
+
+The narrowly supported avoidance lesson is to distinguish **maintained grasp, motion, and waypoint completion from actual subgoal progress**. The evidence supports checking package-to-scale alignment before release and reassessing repeated capped continuations without placement progress. It does not support prescribing a particular corrected grasp, cabinet maneuver, or controller modification.

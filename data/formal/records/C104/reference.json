@@ -1,0 +1,195 @@
+{
+  "case_id": "C104",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The initial task-directed arm attempt opened the toaster oven door rather than establishing completion of the timer-setting task.",
+      "necessary_components": [
+        "The toaster oven door changed from closed to swung downward and open.",
+        "This occurred during the first arm attempt, with the gripper near the door/handle region.",
+        "Opening the door was a fixture change, not evidence that the requested timer activation had succeeded."
+      ],
+      "auxiliary_evidence": [
+        "The first call returned capped with task success false."
+      ],
+      "importance": "Identifies the execution's major early physical change and distinguishes it from the requested operation.",
+      "evidence": [
+        "R0104 and R0106, tool_step 0: closed door.",
+        "R0111 and R0113, tool_step 1: open door and exposed oven interior.",
+        "Original video frames 220–290, inspected every 10 frames: door swings downward beside the gripper.",
+        "R0177, stream_line 142: first task-directed arm command and unsuccessful returned task state."
+      ],
+      "time_scope": "Tool_steps 0–1. Independently, video PTS approximately 11–14.5 seconds contains the opening transition; exact video/tool alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A verified handle grasp or exact contact mechanism.",
+        "Door opening proves timer activation."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "Early arm continuations changed the robot's stance and eventually raised the hand toward the controls, but did not complete the task.",
+      "necessary_components": [
+        "After the door opened, further attempts retained the full timer-setting instruction.",
+        "The base/viewpoint shifted while the hand remained near the lower door region, followed by a substantial upward hand movement toward the right-hand control area.",
+        "These continuations returned capped and unsuccessful before manual repositioning began."
+      ],
+      "auxiliary_evidence": [
+        "The step-2 result reports approximately 0.172 m base drift.",
+        "End-effector height increases from approximately 1.023 m at step 2 to 1.242 m at step 3.",
+        "Two additional arm calls precede the manual adjustment."
+      ],
+      "importance": "Shows that the intervening attempts were neither motionless nor successful, and explains the transition to explicit recovery.",
+      "evidence": [
+        "R0111, R0118 and R0125: hand changes from low near the open door to higher near the controls.",
+        "R0113, R0120 and R0127: changed viewing geometry followed by a largely stable stance.",
+        "R0179 and R0181: unchanged task instruction, base and hand states, capped returns and success false.",
+        "R0018–R0044: video samples show the viewpoint shift and subsequent upward reach."
+      ],
+      "time_scope": "Tool_steps 1–3, especially continuations returning at steps 2 and 3. Supporting video observations span approximately 16.7–47.7 seconds; exact cross-domain mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The base movement was a separately commanded navigation action.",
+        "The upward reach establishes knob engagement."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "A localized arm-staging recovery reached its commanded position, but subsequent retries moved lower and farther from the control face without completing the task.",
+      "necessary_components": [
+        "After the early stalls, the rightmost oven control was re-localized as the intended timer target.",
+        "The gripper was moved upward and forward to a stand-off position in front of that control.",
+        "The positioning command succeeded spatially, but following arm retries lowered and withdrew the hand and remained unsuccessful."
+      ],
+      "auxiliary_evidence": [
+        "The commanded stand-off was approximately 0.15 m in front of the localized point.",
+        "The move returned approximately 0.0043 m final positioning error.",
+        "Both following arm calls returned capped.",
+        "The recorded vla_desync flag changed to true after the positioning command and back to false after the next skill call; no mechanism is inferred."
+      ],
+      "importance": "Distinguishes a successful positioning action from an unsuccessful task recovery.",
+      "evidence": [
+        "R0183 and R0185, stream_lines 292 and 346: localization followed by the reached move_to target.",
+        "R0216: execution-time statement identifying the intended timer stand-off, used only as intent evidence.",
+        "R0125–R0126 versus R0132–R0133: higher and closer staging pose.",
+        "R0139–R0140 and R0146–R0147: subsequent lower, withdrawn hand poses.",
+        "R0187 and R0189: retry states remain unsuccessful."
+      ],
+      "time_scope": "Localization after tool_step 3, positioning at step 4, retries at steps 5–6; stream_lines 292–410. Exact video alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Reaching the staging point proves a timer grasp or turn.",
+        "The desynchronization flag proves a particular internal reset or physical failure mechanism."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "The attempted base-approach recovery produced a closer recorded pose, although navigation feedback itself reported no movement or navigation steps.",
+      "necessary_components": [
+        "Following the failed arm recovery, navigation was requested toward the re-localized timer/control position.",
+        "The navigation result accepted the returned position as within tolerance while reporting no movement and zero steps.",
+        "Nevertheless, the base state and viewpoint changed between the preceding and returned snapshots, placing the base closer to the target."
+      ],
+      "auxiliary_evidence": [
+        "The target distance decreased from approximately 0.570 m using the preceding state to a returned 0.497 m, within the requested 0.5 m tolerance.",
+        "The two recorded base positions differ by approximately 0.087 m.",
+        "The control was localized again after the navigation return."
+      ],
+      "importance": "Preserves a consequential feedback discrepancy without misdescribing the recovery as either a measured navigation trajectory or complete immobility.",
+      "evidence": [
+        "R0189 and R0193: preceding base state and refreshed target location.",
+        "R0197, stream_line 521: navigation target, accepted distance, moved 0.0, steps 0, and returned base state.",
+        "R0146/R0148 versus R0153/R0155: changed agent and navigation views.",
+        "R0199, stream_line 561: post-return localization."
+      ],
+      "time_scope": "Tool_steps 6–7; stream_lines 481–561. The timing and cause of the snapshot-to-snapshot displacement within this interval are unresolved.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Zero reported navigation steps proves the robot never moved between snapshots.",
+        "The discrepancy establishes a specific hidden navigation implementation or motion mechanism."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "Switching to the full-body task skill did not rescue the execution; it ended marked stuck without accepted task completion.",
+      "necessary_components": [
+        "After the base-approach recovery and renewed localization, the execution switched from arm calls to full-body task-skill calls and continued once more.",
+        "The late views show the hand near the right side of the open door, with no clearly demonstrated successful timer operation.",
+        "The final task feedback remained unsuccessful, and the execution explicitly finished as stuck.",
+        "The oven door remained open at the end."
+      ],
+      "auxiliary_evidence": [
+        "Both full-body calls returned normally but capped.",
+        "The last environment return had robocasa_terminated false; the subsequent finish call supplied the stuck termination.",
+        "Seven task-skill calls occurred overall; the count is not required to identify the failed progression."
+      ],
+      "importance": "Provides the final recovery strategy, observed terminal configuration and formal execution outcome.",
+      "evidence": [
+        "R0201 and R0203, tool_steps 8–9: full-body commands, capped returns and success false.",
+        "R0160–R0162 and R0167–R0169: late hand and open-door configuration.",
+        "R0076–R0099: late video samples through frame 2266 show the persisting configuration.",
+        "R0206–R0207, stream_line 683: finish requested and returned with status stuck."
+      ],
+      "time_scope": "Tool_steps 8–9 followed by finish at stream_line 683. Late video observations extend through PTS 113.3 seconds; exact mapping to finish is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Normal tool execution or a capped return means the task succeeded.",
+        "The finish summary independently proves the physical timer setting."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "BOUNDARY",
+      "core_event": "Negative returned grasp feedback must not be expanded into a claim of no physical interaction throughout the execution.",
+      "necessary_components": [
+        "The task-skill returns consistently report no detected grasp or grasp contact.",
+        "These returned summaries coexist with independently visible door movement.",
+        "They do not establish a continuous no-contact history or identify why timer operation failed."
+      ],
+      "auxiliary_evidence": [
+        "The returns also report no grasped object identifier."
+      ],
+      "importance": "Prevents feedback shorthand from erasing an observed fixture change or becoming an unsupported causal diagnosis.",
+      "evidence": [
+        "R0177, R0179, R0181, R0187, R0189, R0201 and R0203: negative grasp/contact fields at skill returns.",
+        "R0104 versus R0111 and original frames 220–290: independently verified door transition."
+      ],
+      "time_scope": "Returned task-skill states at tool_steps 1–3, 5–6 and 8–9; these are not a continuous contact trace.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The robot never touched the oven.",
+        "Negative grasp flags diagnose slipping, collision, unreachable geometry or a controller defect."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json, read completely.",
+    "Supplied original task, alignment, robot-state, command, feedback and execution-text records; memory content was excluded from reasoning.",
+    "Tool-resolved raw records R0171, R0173, R0175, R0177, R0179, R0181, R0183, R0185, R0187, R0189, R0193, R0197, R0199, R0201, R0203, R0206 and R0207.",
+    "All agentview, wrist and navview state images for tool_steps 0–9.",
+    "All 96 indexed original video images R0004–R0099.",
+    "Supplemental original video frames 220, 230, 240, 250, 260, 270, 280 and 290."
+  ],
+  "limitations": [
+    "Video PTS, tool steps and stream/wall-clock times are separate; exact alignment is unknown.",
+    "UNRESOLVED: precise timer rotation, timer setting, electrical activation and transient control contact. Low-resolution views and occlusion do not establish these independently of task feedback.",
+    "UNRESOLVED: the physical cause of the stalled attempts and the mechanism behind the navigation feedback discrepancy.",
+    "Continuous depth, audio, contact force, precise scene geometry and complete simulator states are unavailable. Recorded vla_desync changes do not supply a reliable implementation definition."
+  ],
+  "protocol_issues": [
+    "The supplied index embeds cross-task memory content in R0191 despite the case-only restriction. That content was excluded, and no memory file was accessed. Execution-authored summaries were used only for intent or termination, not as independent physical verification."
+  ]
+}

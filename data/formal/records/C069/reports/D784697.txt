@@ -1,0 +1,117 @@
+# C069 trajectory diagnosis
+
+## Task and evidence limits
+
+The requested sequence was to **open the microwave, place the bowl containing the waffle inside, close the door, and turn it on** (R0001).
+
+The evidence contains tool-step states, historical Planner statements, tool results, and sampled images from a 65.05-second agent-view recording. Video seconds and tool steps have **no established exact alignment**; the first video frame is not guaranteed to be the reset state (R0002–R0003). Consequently, the chronology below distinguishes tool-step events from visual intervals.
+
+Images support gross movement and object-location judgments, but not precise contact mechanics. Continuous wrist footage, force measurements, and complete simulator states are unavailable. Historical Planner statements—including its final report—are interpretations, not independent verification.
+
+## Chronological process and findings
+
+### 1. Initial inspection and localization
+
+At tool step 0, the microwave appears closed above the stove. A dark bowl containing the waffle sits on the counter to the stove’s left; the robot is positioned in front of the appliance (R0104–R0106). Benchmark feedback reports:
+
+- `waffle_in_bowl: true`
+- `bowl_in_microwave: false`
+- `microwave_on: false`
+- `success: false`  
+  (R0102–R0103)
+
+The Planner inspected the scene and submitted three pixel batches for back-projection. All returned valid coordinates (R0144–R0149). These results establish that the selected pixels could be projected into world coordinates; they do **not** independently establish correct bowl or handle identification. The Planner’s assertion that the bowl was reachable was likewise an assessment, not a demonstrated manipulation outcome (R0170–R0171).
+
+### 2. First full-task skill call: approach without opening
+
+The Planner delegated the entire instruction to `rldx_skill`, rather than issuing a separate door-opening command (R0150). Within this first VLA execution, the arm reached the microwave’s right-hand front region. At step 1, the close-up image prominently shows the keypad, while the door remains closed and the bowl remains on the counter (R0111–R0113).
+
+The tool returned `ok: true`, but also:
+
+- `status: "cap"`
+- 40 chunks and 320 applied action steps
+- no detected grasp or grasped object  
+  (R0108)
+
+Thus, the call ran to its configured cap; it did not certify physical or task success. Its reported `peak_lift: 0.257` cannot be interpreted as lifting the bowl: the images and unchanged placement predicate contradict that interpretation (R0108–R0110).
+
+The early video independently shows the arm rising and adjusting near the door’s right edge/keypad during approximately **0–9.6 seconds**. The bowl stays in place and no door opening is visible (R0004–R0018). This is useful approach motion, but not completion of the first required operation.
+
+### 3. Identical continuation: persistent non-progress
+
+The Planner explicitly recognized that the gripper had reached the controls, the door remained closed, and task progress was unchanged. It nevertheless allowed one identical continuation, stating an intention to preserve skill history (R0173).
+
+The second VLA call again reached its 40-chunk/320-step cap with no detected grasp. At step 2, all task predicates remained unchanged and success remained false (R0115–R0117). The returned close-up shows the lower keypad, including the Stop area, rather than an established handle grasp (R0118–R0120).
+
+Visually, the robot makes small adjustments and spends long periods near the lower-right microwave front during approximately **10–32 seconds**. Neither the bowl nor the door shows meaningful progress in the supplied samples (R0019–R0051). This supports persistent localized non-progress, not merely a tool-reporting failure. It does not establish precisely when the behavior first became stalled.
+
+### 4. Recovery intervention: arm repositioning and premature activation
+
+After two calls, the Planner described the attempt as stalled, read historical guidance, and back-projected another pixel batch intended to locate the handle (R0154–R0157; R0174–R0175). That guidance was an input to the historical decision, not evidence that the ensuing motion was safe or effective.
+
+The Planner then commanded an open-gripper `move_to` to `[3.331, -0.567, 1.605]`. The tool reported reaching within approximately **1.1 cm** of that commanded point in 12 steps (R0122). This supports successful execution of the coordinate move—not verified handle localization, a collision-free path, or door opening.
+
+A consequential state change appears at step 3:
+
+| Predicate | Step 2 | Step 3 |
+|---|---:|---:|
+| Waffle in bowl | true | true |
+| Bowl in microwave | false | false |
+| Microwave on | false | **true** |
+| Overall success | false | false |
+
+Sources: R0116–R0117, R0123–R0124.
+
+The activation therefore occurred, or was first registered, between these observations spanning the repositioning call. **The appliance became recorded as on before the bowl was loaded.** The Planner noticed this change and chose to resume the complete task rather than report success (R0176).
+
+The video shows a more substantial upward/leftward adjustment around **32.85–34.2 seconds**, followed by movement back toward the control region (R0052–R0056). This is broadly consistent with a repositioning phase, but cannot be assigned exactly to the `move_to` call.
+
+### 5. Two further VLA calls: recovery does not resolve the blockage
+
+Following the repositioning, the Planner issued two more identical full-task VLA calls, describing the latter as one continuation of the new attempt (R0160, R0162; R0177).
+
+Both again exhausted 40 chunks/320 action steps without detected grasp. At steps 4 and 5:
+
+- the waffle remained in the bowl;
+- the bowl remained outside the microwave;
+- `microwave_on` remained true;
+- success remained false  
+  (R0129–R0131, R0136–R0138).
+
+The images again show the gripper at the keypad/right-front area and the door closed (R0132–R0134, R0139–R0141). In the video, approximately **39–65 seconds** consists largely of a sustained pose with small adjustments in that region; the bowl remains on the left counter (R0061–R0099).
+
+The Planner finally saved a report and finished with status `stuck` (R0164–R0167; R0178). Those administrative completions are not additional physical trials or an independent verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Repeated targeting near the controls is the clearest behavioral failure
+
+Across the images and tool steps, the robot repeatedly approaches or remains beside the keypad without establishing a productive door-opening interaction. The required opening-and-loading sequence never visibly develops.
+
+**If the skill confused the controls with the door-opening target**, this could explain the repeated return to the same region. Alternatively, it may have intended to reach the adjacent handle but failed because of approach orientation, reach geometry, or ineffective contact. The evidence does not distinguish these mechanisms: proximity to the keypad does not reveal the VLA’s internal target, and no forces or handle-contact trajectory are available.
+
+Terminal grasp flags reinforce the absence of a sustained detected grasp, but do **not** prove there was never any transient contact during a call (R0108, R0115, R0129, R0136).
+
+### Activation during repositioning is supported; its mechanism is not
+
+An unintended control interaction during `move_to` is plausible because the robot started near the controls and the on-predicate changed across that call. However, the evidence cannot identify a particular button press or exclude delayed registration of earlier contact or simulator-specific activation behavior (R0119, R0122–R0127).
+
+The Planner’s “free-space adjustment” description is therefore unverified. Conversely, the predicate alone does not establish actual heating, temperature change, or damage.
+
+### Repetition prolonged the same failure, but the first continuation was not inherently invalid
+
+A capped call need not mean that all useful activity has stopped. Here, however, repeated caps were accompanied by unchanged placement predicates and a closed door. The repositioning was a genuine recovery attempt, but subsequent images and feedback show that it did not change the outcome.
+
+The trace records **four executions of the same full-task VLA skill**, not four successfully completed subgoals. Planner decisions determined when to continue, intervene, and stop; the VLA produced the within-call behavior; tool `ok` values described execution; benchmark predicates described task completion.
+
+### Other telemetry does not establish a root cause
+
+Reported per-call base drift increased from 0.002 to 0.025, but there is no demonstrated connection to the stall (R0108, R0136). Likewise, `vla_desync` was true initially and after the analytic move, then false following VLA calls (R0143, R0151, R0159, R0161). Without its operational semantics, that flag cannot establish a synchronization fault as the cause.
+
+## Final synthesis
+
+This run achieved an appliance-front approach and a coordinate-level repositioning, but **never demonstrated door opening, bowl transfer, or a subsequent closing operation**. The waffle-in-bowl relation was preserved. The only recorded task-predicate advance was microwave activation while the bowl remained outside—out of the requested sequence.
+
+The best-supported diagnosis is **persistent ineffective interaction near the microwave controls, surviving one repositioning attempt**, with an unresolved activation event during that intervention. Final benchmark failure agrees with the visible scene; it is not merely inferred from the Planner’s `stuck` label.
+
+Narrowly supported avoidance measures are to verify door-opening and loading progress before treating activation as useful progress, and to avoid further identical continuations once repeated observations show the same non-progress. The evidence does not justify prescribing a specific replacement grasp pose, button action, or motion path.

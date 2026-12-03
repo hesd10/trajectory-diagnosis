@@ -1,0 +1,133 @@
+{
+  "case_id": "N15",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot picks up the fork from the source counter, carries it to the island/table, and places it directly beside the plate on the left.",
+      "necessary_components": [
+        "The transferred object is the task fork.",
+        "The fork is lifted from the source counter and transported to the plate.",
+        "It is released onto the table directly left of the plate, before the spoon transfer."
+      ],
+      "auxiliary_evidence": [
+        "Wrist snapshots show the brown-handled metal utensil held during transport.",
+        "Step 3 feedback accepts the fork's left-side and on-table conditions; subsequent progress records preserve them."
+      ],
+      "importance": "Establishes successful completion of the first requested transfer, rather than merely an attempted grasp or navigation.",
+      "evidence": [
+        "R0104-R0105: initial fork and spoon on the source counter.",
+        "R0006-R0009, video 3.4-8.45 s: fork pickup and lift, with the spoon remaining behind.",
+        "R0112 and R0119: held fork in wrist views at steps 1 and 2; R0108 and R0115 identify the grasped object as fork.",
+        "R0026-R0030, video 37.25-44.05 s: lowering, withdrawal, and fork visible beside the plate on its left.",
+        "R0122-R0123: fork no longer grasped and its required placement accepted at step 3."
+      ],
+      "time_scope": "Tool steps 0-3. Video shows pickup by 6.8 s and placement during approximately 37.25-44.05 s. Exact video-to-tool mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": []
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "After placing the fork, the robot retrieves the spoon and transports it to the plate, but releases it on the left beside the fork instead of on the required right side.",
+      "necessary_components": [
+        "The second transferred object is the task spoon, retrieved from the source counter after the fork placement.",
+        "The spoon is successfully grasped and carried to the plate.",
+        "It is released onto the table next to the plate on the left, alongside the fork, rather than on the right."
+      ],
+      "auxiliary_evidence": [
+        "Step 5 wrist imagery shows the held spoon beside the plate before release.",
+        "Step 6 feedback reports the spoon on the table but rejects its right-side condition."
+      ],
+      "importance": "Distinguishes a successful pickup and transport followed by a wrong-side placement from a failed grasp, dropped utensil, or successful task.",
+      "evidence": [
+        "R0035-R0043, video 52.5-66.05 s: return to the spoon, pickup, and departure from the source counter.",
+        "R0133: held spoon in the step 4 wrist image; R0129 and R0136 report spoon grasp during transport.",
+        "R0140: spoon held beside the plate at step 5.",
+        "R0051-R0055, video 79.65-86.4 s: lowering and withdrawal leave both utensils on the plate's left.",
+        "R0143-R0144: release feedback and on-table but incorrect-side spoon state at step 6."
+      ],
+      "time_scope": "Tool steps 3-6, after the fork placement. Video pickup occurs approximately 54.2-59.3 s; placement occurs approximately 79.65-84.7 s and is clearly visible by 86.4 s. Exact cross-clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The spoon was correctly placed on the right.",
+        "A specific contact failure or internal control mechanism caused the wrong-side placement."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "Following the spoon placement, the robot returns to the source-counter area and makes unproductive motions there. Repeated full-task calls, including retries after a small base turn, fail to recover the spoon or change the arrangement.",
+      "necessary_components": [
+        "The robot returns to the source-counter area, where the task utensils are no longer present, rather than correcting the spoon at the plate.",
+        "Repeated full-task continuations make no successful utensil grasp or corrective transfer.",
+        "A small base-turn intervention occurs between unsuccessful attempts, and subsequent retries still fail to recover the spoon."
+      ],
+      "auxiliary_evidence": [
+        "Steps 7, 8, 10, and 11 report no detected grasp or grasp contact.",
+        "A navview floor-map query follows the base turn; it does not identify or recover the spoon.",
+        "The recorded vla_desync flag changes from false at step 8 to true at step 9 and back to false at step 10; this alone does not establish a history-reset mechanism."
+      ],
+      "importance": "Explains the prolonged lack of progress and the failed recovery intervention, rather than making the execution appear to stop immediately after the placement error.",
+      "evidence": [
+        "R0058, R0061, R0063, R0066, and R0069: return to the source area and arm motions around the now utensil-free counter.",
+        "R0146-R0147, R0153, and R0160: corresponding source-counter snapshots at steps 6-8.",
+        "R0150, R0157, R0171, and R0178: unsuccessful full-task continuations before and after the intervention.",
+        "R0164 and R0206-R0207: executed small base turn at step 9; R0167-R0169 show the adjusted view.",
+        "R0208-R0209: floor-map query after the turn.",
+        "R0174-R0175, R0181-R0182, and R0099: continued source-counter activity with no held utensil.",
+        "R0151, R0158, R0165, R0172, and R0179: unchanged utensil placement throughout the recovery phase."
+      ],
+      "time_scope": "Tool steps 6-11; the intervention is step 9, stream line 490, followed by the map query at line 525 and retries at lines 560 and 595. Video approximately 86.4-160.95 s independently shows departure and subsequent counter activity; the turn has no established exact video timestamp.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The base turn successfully returned the robot to the spoon.",
+        "The floor query localized the spoon.",
+        "The flag transition proves a particular internal reset or explains the failed recovery."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "The execution finishes with status stuck and without task success.",
+      "necessary_components": [
+        "Final task feedback remains unsuccessful.",
+        "The execution explicitly ends through a finish call marked stuck."
+      ],
+      "auxiliary_evidence": [
+        "The final environment result still reports robocasa_terminated as false, distinct from the controller's finish action.",
+        "An execution audit is written before finishing."
+      ],
+      "importance": "Separates partial physical progress from formal acceptance and records the actual stopping outcome.",
+      "evidence": [
+        "R0179-R0180 and R0213: unsuccessful final step 11 feedback.",
+        "R0216-R0217, stream line 647: finish request and acknowledged stuck status."
+      ],
+      "time_scope": "Final tool step 11, followed by finish at stream line 647. No exact mapping to the final video frame is established.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The task completed successfully.",
+        "The environment itself reported successful termination."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json; supplied original task, metadata, state, tool-result, and historical robot-text records. Historical narration and audit summaries were treated as claims, not independent physical verification.",
+    "Tool-resolved records: R0122-R0123, R0143-R0144, R0150, R0157, R0164, R0171, R0178-R0179, R0216-R0217.",
+    "Original state-image pixels: R0104-R0106, R0111-R0112, R0118-R0119, R0125-R0126, R0132-R0133, R0139-R0141, R0146-R0147, R0153, R0160, R0167-R0169, R0174-R0175, R0181-R0182.",
+    "Original video-frame pixels: R0004, R0006-R0010, R0013, R0016, R0019, R0022, R0025-R0031, R0034-R0043, R0046, R0049-R0055, R0058, R0061, R0063, R0066, R0069, R0072, R0075, R0078, R0081, R0084, R0087, R0090, R0093, R0096, R0099."
+  ],
+  "limitations": [
+    "Video PTS, tool steps, and stream/wall-clock times are separate; exact alignment is unknown.",
+    "Visual verification used selected original frames and camera snapshots, not every video frame. Gripper occlusion prevents precise release-time and contact-mechanism conclusions.",
+    "Final placement persistence is supported by recorded progress states; the last camera views face the source counter, not the plate.",
+    "Continuous depth, contact force, audio, precise 3D scene graph, and a fixed complete subgoal plan are unavailable. The physical cause of the placement error and any internal history-reset mechanism remain unestablished."
+  ],
+  "protocol_issues": []
+}

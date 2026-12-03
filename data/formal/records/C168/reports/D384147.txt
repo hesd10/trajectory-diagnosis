@@ -1,0 +1,125 @@
+# C168 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **briefly rinse the teapot, then place it in the dish rack** (R0001).
+
+The evidence comprises sampled video frames, step-indexed camera images and robot/tool feedback, benchmark predicates, and historical Planner statements. The video is 97.8 seconds long, but **video seconds cannot be mapped exactly to tool steps or wall time** (R0002–R0003). Accordingly, the chronology below uses those timelines separately.
+
+The supplied images support object motion and approximate spatial relationships, not precise contact or support geometry. Continuous wrist video, contact forces, and complete object states are unavailable. Planner statements and the saved audit are interpretations, not independent verification.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and limited viewpoint adjustment
+
+The brown teapot starts on the counter near the cooktop, to the right of the countertop oven. The robot’s arm obscures it in the main view; other step-0 views show its body and spout near the image edge (R0104–R0106). In the video it becomes clearer around **3.1–4.1 seconds** (R0007–R0008).
+
+The Planner inspected the scene, queried a world map, and read historical policy memory (R0163–R0168). The map returned geometric clusters without object identities; this alone did not establish which cluster was the teapot, sink, or rack.
+
+The Planner then requested a small base adjustment to improve visibility (R0200; R0169). At **step 1**, the tool reported an approximately **0.047 m displacement**, with `ok: true`; the teapot nevertheless remained at the edge of the available view (R0108, R0111–R0113). The `lateral: 0.3` argument should not be assumed to mean a requested 0.3 m displacement without tool semantics.
+
+Three wrist-image points were successfully back-projected near `[2.510, −0.454, 0.972]` (R0171–R0172). This supported localization of the selected visible surface, but semantic identification as the teapot still depended on image interpretation.
+
+**Assessment:** Inspection and staging occurred normally, but did not remove the initial visibility limitation.
+
+### 2. Initial acquisition and transport toward the sink
+
+The Planner launched the complete task through `rldx_skill`, rather than issuing separate grasp, rinse, and placement commands (R0173, R0202).
+
+The video shows the arm approaching the teapot around **4.1–8.25 seconds**. By approximately **9.25–11.3 seconds**, the brown body is elevated beside the wrist; it then travels with the robot toward the sink area through approximately **12.35–22.65 seconds** (R0008–R0026). This is substantial evidence of successful initial acquisition and transport, though the exact finger–handle contact is obscured.
+
+At **step 2**, the first skill execution reported:
+
+- 40 chunks and 320 applied action steps;
+- `status: "cap"` and `ok: true`;
+- `grasped: true` and `grasp_detected: true`;
+- but `grasp_contact: false` and `grasp_obj: null`;
+- base drift of 2.025 m (R0115).
+
+The wrist image shows the teapot immediately beside the gripper, supporting the transport interpretation despite the contradictory grasp fields (R0119). Benchmark feedback still reported **no water contact, zero contact time, and no rack placement** (R0116–R0117).
+
+The sink and wire rack had become visible. The rack sits on the counter to the left of the basin, and a blue stream is visible beneath the faucet (R0118–R0120; video R0020–R0026). Further back-projections sampled this newly visible area (R0175–R0178). The Planner interpreted this as productive progress and continued the identical full-task prompt (R0204–R0205).
+
+**Assessment:** Initial pickup and navigation were productive. The capped call was not task completion, but continuing after visible transport progress was distinguishable from blindly repeating a stationary failure.
+
+### 3. Rack-adjacent manipulation without verified rinsing or placement
+
+At the sink counter, the video shows the arm changing pose around **23.65–29.85 seconds**, then holding the brown teapot at or immediately in front of the rack’s near edge around **30.85–39.1 seconds** (R0027–R0042). The running stream remains to the right, over the basin.
+
+This is an important distinction from the Planner’s broad description of merely reaching the sink: **the robot visibly engaged the rack area while rinsing remained unregistered**. The frames do not show an unambiguous teapot–stream intersection or a released, independently supported teapot inside the rack.
+
+At **step 3**, the second full-body call again reached its 320-action cap. It reported a grasp, but again no grasp contact or identified grasp object (R0122). Step-3 images place the teapot and gripper close to the rack, with the wrist view showing the rack above the partly visible teapot (R0125–R0127). Water contact time remained zero and rack placement remained false (R0123–R0124).
+
+The Planner acknowledged the lack of registered rinsing, but chose another identical full-task continuation (R0206; R0181).
+
+**Assessment:** Global transport had succeeded, but the local rinse-and-place sequence had not. The prolonged rack-adjacent interaction is the clearest visible point where productive travel became ineffective manipulation. It does not establish an exact onset of grasp failure.
+
+### 4. Withdrawal, loss of reported grasp, and broad movement away
+
+Around **40.15–42.2 seconds**, the arm withdraws from the rack area and the fingers appear open (R0043–R0045). The teapot’s support relationship becomes difficult to determine because of arm occlusion.
+
+From approximately **43.2–54.55 seconds**, the robot moves away from the sink, past the cooktop and oven area toward the refrigerator; it subsequently travels back along the counter through approximately **55.55–64.8 seconds** (R0046–R0067). This movement produces no visible return to rinsing or verified placement.
+
+At **step 4**, the third full-body execution reported:
+
+- `grasped: false`, `grasp_detected: false`;
+- an open-gripper value near 0.04;
+- base drift of **2.593 m**;
+- another capped, `ok: true` return (R0129).
+
+The benchmark still reported neither rinsing nor placement (R0130–R0131). The Planner recognized the departure and loss of reported grasp, then allowed one further full-body continuation for recovery (R0207).
+
+That fourth call, ending at **step 5**, also returned no grasp and no task progress, with 0.783 m base drift (R0136–R0138). A small brown portion remained visible low in the wrist image (R0140).
+
+**Assessment:** The transition from reported grasp at step 3 to no reported grasp at step 4 is established. A clean drop, successful release, or exact physical detachment is **not** established. In particular, proximity feedback continued to say the gripper was not far from the teapot.
+
+### 5. Bounded restaging and constrained recovery did not restore progress
+
+The Planner explicitly treated the grasp as uncertain and back-projected the brown wrist-visible surface near `[3.167, −0.906, 1.359]` (R0185–R0186, R0208–R0209).
+
+At **step 6**, a commanded **0.08 m upward end-effector movement** was substantially executed: end-effector height increased from approximately 1.315 to 1.396 m, with little base movement (R0135, R0142–R0143). This was successful motion execution, **not successful recovery**: every task-progress predicate remained unchanged (R0144–R0145).
+
+The Planner then selected two `rldx_arm` executions with the same complete-task prompt (R0189, R0191). Both reached 40 chunks/320 actions and returned:
+
+- `base_clip: 0.1`;
+- smaller base drift, 0.080 and 0.136 m;
+- no detected grasp or grasp contact;
+- no rinsing or placement progress (R0150–R0159).
+
+Thus, the constraint reduced broad base movement but did not restore useful object interaction. It did not completely immobilize the base.
+
+In the late video, approximately **73.05–97.75 seconds**, a brown teapot-like body remains partly visible beside or below the wrist while the robot makes comparatively small movements near the cooktop-side counter (R0075–R0099). Step-7 and step-8 images corroborate this proximity (R0153–R0162). They do not reveal whether the object is securely held, caught against the robot, or otherwise supported.
+
+The Planner finally saved an audit and called `finish(status="stuck")` (R0193–R0196, R0212). This was an administrative termination, not a successful physical endpoint.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Local phase sequencing or alignment may have failed
+
+The rack-adjacent manipulation, visible stream to the right, and persistently zero rinse counter are consistent with the skill moving toward placement before establishing valid rinsing, or failing to align the teapot with the water.
+
+However, the internal VLA intent is unavailable. The rack-side motion could instead have been an unsuccessful repositioning maneuver. Occlusion prevents ruling out every transient physical water contact, but **no supplied measurement registers one** (R0123, R0130, R0158).
+
+### Reported grasp loss does not prove the teapot fell
+
+Opening of the fingers and the step-4 grasp-status change support loss of a conventional controlled grasp. Conversely, later brown-object visibility near the wrist and persistent `gripper_far_teapot: false` argue against confidently describing the teapot as abandoned at the sink or dropped elsewhere.
+
+If it remained mechanically caught or supported against the robot, that could explain proximity without a recognized grasp. This remains conditional: there are no force or object-pose records to establish entanglement, wedging, or collision.
+
+The earlier combination of `grasped: true`, `grasp_contact: false`, and `grasp_obj: null` also shows that grasp indicators were not interchangeable (R0115, R0122). Their implementation is not supplied.
+
+### Repetition prolonged the failure, but its initial use had supporting evidence
+
+The early continuations followed real acquisition and transport progress. Later continuations followed absent rinse/placement progress and increasingly uncertain object control. They did not recover the task.
+
+These are **Planner continuation decisions**. The detailed rack interaction, opening, and subsequent travel occurred **inside individual VLA executions**; the record does not show the Planner explicitly commanding those motions. All six VLA calls used the unchanged task prompt and ended at a cap, not a reported semantic completion.
+
+The raw `vla_desync` flags change after analytic actions and subsequent skill calls (R0170, R0174, R0188, R0190). Their meaning is not defined here, so they cannot establish a synchronization defect as the cause.
+
+## Final synthesis
+
+**The robot acquired and transported the teapot to the sink/rack area, but failed to establish a verified rinse or stable rack placement.** It spent time manipulating near the rack, withdrew with an open gripper and uncertain object control, then moved away. An upward restage and two base-constrained attempts reduced wandering but did not recover grasp or task progress.
+
+At the final recorded step, water contact was false, contact time was zero, rack placement was false, and benchmark success was false (R0158–R0159). The physical endpoint is narrower than “dropped” or “placed”: the teapot remained partly visible near the wrist, with its support unresolved.
+
+The supported avoidance lesson is to **separate tool completion, grasp heuristics, and proximity from verified rinse and placement milestones**. The unresolved object-support relationship also limits any justified manual recovery: this evidence does not support a specific corrective motion or a definitive mechanical root cause.

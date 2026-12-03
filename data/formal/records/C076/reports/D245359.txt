@@ -1,0 +1,2023 @@
+{
+  "L1": {
+    "case_key": "46795a47d0c39894e1d8e24e25617f475b135e763900d5549adf22b58b696dde",
+    "stage": "L1",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "Place the lid on the saucepan on the stove to boil water faster (R0001). The observable acquisition target is a light-gray round lid with a dark arched handle resting on an upper cabinet shelf. The saucepan is the destination named by the task and benchmark, not a visually localized vessel in this package. Every delivered tool-step benchmark sample, 0–13, reports saucepan_on_burner=true, lid_on_saucepan=false, and success=false. Boiling, water temperature, and a heating operation are not observed or required to infer placement progress. Tool completion/ok and cap are distinguished from task success. R0002–R0003 explicitly lack precise video-to-tool synchronization; the event sequence below has a tool/stream spine (E01–E16) and independent video observations (E17–E19), not an invented shared clock.",
+    "objects": [
+      "Lid-L: light-gray circular/elliptically projected lid with dark curved handle, tracked on the same upper shelf across the delivered multi-view states; treated as the task lid without inventing a simulator object ID.",
+      "Handle-H: dark raised curved handle belonging to Lid-L; target of the Planner's later wrist-pixel localization and grasp attempts.",
+      "Shelf-S: gray horizontal support inside a dark upper cabinet, above a black countertop appliance; Lid-L is visibly on this support at clear returned observations.",
+      "Door-D: open dark cabinet door with a long pale vertical handle, obstructing the main agentview of the working area; not established as a collision object.",
+      "Saucepan-P / burner-B: task destination and support relation reported by benchmark feedback; no reliable saucepan appearance, exact burner location, or visible water state is assigned.",
+      "Robot-G: white articulated arm with parallel fingers; wrist camera changes viewpoint with the arm. Closed fingers or elevated end effector alone are not evidence of holding Lid-L.",
+      "Background fixtures: black countertop appliance with a grid-like tray below Shelf-S, white counter, dark sink to the right, and brick walls; not substituted for the saucepan or stove."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initial task state: the light-gray circular lid with a dark curved handle lies flat on an upper cabinet shelf. The open dark cabinet door and robot obscure the agentview; another delivered view already exposes the lid. Benchmark feedback reports saucepan_on_burner=true, lid_on_saucepan=false, gripper_far=true, and success=false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0102",
+          "R0103",
+          "R0104",
+          "R0105",
+          "R0106"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The saucepan is not clearly identifiable in the images. The shelf lid is visually grounded; its identification as the task lid is consistent with the instruction and subsequent tracking.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "Before the first skill, the Planner queries a countertop-height world map and receives historical global memory. It says the task objects remain obscured and chooses a full-task skill. The map returns unlabeled clusters, not a verified saucepan/lid localization. The memory advises current-state grounding, continuity when productive, and re-localization before restaging after repeated no-contact calls.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0200",
+          "R0201",
+          "R0202",
+          "R0203",
+          "R0244",
+          "R0245",
+          "R0106"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "These are recorded inputs and Planner interpretations, not proof that both objects were invisible in every supplied camera: R0106 already shows the shelf lid. The memory is not an instruction for this diagnosis or evidence of present physical state.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 90,
+            "end": 134
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "First full-task rldx_skill call raises/advances the arm toward the upper shelf. The endpoint wrist view shows the lid still flat on the shelf, with open fingers at the lower image edge rather than carrying it. The call ends at its cap with no reported grasp/contact, while lid placement and success remain false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0100",
+          "R0107",
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0247"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The end-effector height change and reported peak_lift are not lid lift measurements. No uninterrupted contact history is available.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 182,
+            "end": 220
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "An identical second full-task skill continues the approach: the end effector moves from approximately (0.516,-0.441,1.494) to (0.511,-0.297,1.439), and the lid/handle occupies more of the wrist image. The lid remains at the shelf surface, the fingers are open, the call again caps with no reported grasp/contact, and the task predicates do not advance.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0107",
+          "R0114",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0112",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0248"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The increased image size primarily reflects camera approach; it does not establish lid translation. Transient contact between endpoints is unknown.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "domain": "stream_line",
+            "start": 224,
+            "end": 265
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "After two capped calls, the Planner back-projects wrist pixels, obtaining a median near (0.5012,-0.2344,1.4273), described by the Planner as the lid surface. It commands a raised approach at (0.501,-0.274,1.507). The end effector reaches approximately (0.507,-0.280,1.508), about 7 cm higher than at step 2, with open fingers; the lid remains on the shelf and no placement is achieved.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0208",
+          "R0209",
+          "R0249",
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0124",
+          "R0119",
+          "R0125",
+          "R0126",
+          "R0127"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The back-projection returns surface points without an independent object segmentation or contact verification. Reframing of the lid is not evidence of object motion.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 268,
+            "end": 315
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "From the raised pose, another full-task skill ends in a withdrawal: the end effector retreats from y approximately -0.280 to -0.645, and the wrist view shows a smaller lid still on the shelf. The gripper is open; the tool reports cap and no grasp/contact. Benchmark gripper_far becomes true, but lid_on_saucepan and success remain false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0126",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0251"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Withdrawal is supported by robot state and views. Its cause, and any contact during the preceding approach, are not established.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 345,
+            "end": 377
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "The next identical skill reverses the withdrawal and reapproaches the shelf, ending near (0.511,-0.382,1.470). The fingers are nearly closed, but the lid and curved handle remain visibly separate on the shelf in the wrist view; the tool reports no grasp/contact and no placement. The Planner describes closure short of the handle and seeks a closer approach.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0128",
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0133",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0252"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The endpoint is consistent with an empty closure; the precise closure trajectory and miss distance are not measured. No successful transfer is shown.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 382,
+            "end": 414
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "The Planner re-localizes wrist pixels labeled as the handle, with median (0.4872,-0.2028,1.452), then commands move_to (0.487,-0.223,1.482) with gripper=-1. The end effector advances about 15 cm in y from step 5 and the fingers reopen. The handle is now close to the lower wrist-image edge, with the lid still at the shelf; the task remains incomplete.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0216",
+          "R0217",
+          "R0253",
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0145",
+          "R0140",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0254"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Nearness in the wrist view does not prove that fingers bracket the handle in 3D. The tool's small final pose error establishes reach of its commanded pose, not a grasp.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 417,
+            "end": 488
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "The restarted full-task skill ends farther back than the closer approach, near (0.505,-0.330,1.473), with nearly closed fingers. The wrist image again shows the lid flat on the shelf beyond the fingers. The capped result reports no grasp/contact and the benchmark still reports no lid placement. The Planner recognizes an empty grasp and elects one continuation.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0142",
+          "R0149",
+          "R0150",
+          "R0151",
+          "R0152",
+          "R0147",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0255"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The loss of the closer approach pose is observed; it is not evidence of a previously held lid being released.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 492,
+            "end": 524
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "The sixth full-body skill call continues the attempt but ends still farther back and higher, near (0.495,-0.430,1.507), with open fingers. The lid remains visible on the shelf. The result again caps with no reported grasp/contact; no placement or success is recorded. The Planner changes strategy to a depth-grounded scripted grasp.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0149",
+          "R0156",
+          "R0157",
+          "R0158",
+          "R0159",
+          "R0154",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0256"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This is an unsuccessful acquisition endpoint, not a documented drop. Internal turns within the skill cannot be assigned exact video times.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 527,
+            "end": 559
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "New wrist back-projection gives a median handle-target point near (0.4717,-0.2022,1.4519). The Planner invokes scripted_grasp at (0.472,-0.202,1.452), approach_z=0.06 and grasp_z_offset=-0.015. The tool returns ok=true with a nearly closed gripper and end effector near (0.482,-0.207,1.558). Although the wrist view largely loses the lid below the frame, the alternate step-9 view shows the lid at the shelf surface under the arm. The Planner reports a miss; placement and success remain false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0224",
+          "R0225",
+          "R0257",
+          "R0163",
+          "R0164",
+          "R0165",
+          "R0166",
+          "R0161",
+          "R0167",
+          "R0168",
+          "R0169",
+          "R0258"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The scripted routine's completion and raised end effector do not establish lid acquisition. Occlusion limits exact finger-handle contact and any transient movement. Subsequent clear views support the retained shelf endpoint, not a proven lift-and-drop.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 8,
+            "end": 9
+          },
+          {
+            "domain": "stream_line",
+            "start": 562,
+            "end": 633
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "Following the reported fallback miss, the Planner commands move_delta (0,-0.2,0) with gripper=-1. The end effector retracts approximately 0.196 m in y at nearly unchanged height and opens. Both clearer views show the lid on the shelf, not moving with the retracted gripper. Benchmark gripper_far becomes true, with lid placement and success still false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0163",
+          "R0170",
+          "R0171",
+          "R0172",
+          "R0173",
+          "R0169",
+          "R0174",
+          "R0175",
+          "R0176",
+          "R0258",
+          "R0259"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The endpoint separation is supported. Opening is recorded, but there is no established held payload to call this a lid release.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 9,
+            "end": 10
+          },
+          {
+            "domain": "stream_line",
+            "start": 633,
+            "end": 669
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "With the arm withdrawn, the Planner requests a lateral base adjustment (lateral=0.2, steps=20). The measured base change is only about -0.0074 m in world x, with negligible y/z change. The shelf lid remains visible, and the Planner notes little change in viewpoint. It then re-localizes wrist pixels, obtaining median (0.4707,-0.2100,1.4282), before switching to an arm-only skill.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0178",
+          "R0179",
+          "R0180",
+          "R0175",
+          "R0176",
+          "R0181",
+          "R0182",
+          "R0183",
+          "R0232",
+          "R0233",
+          "R0260",
+          "R0261"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The lateral parameter is not evidence of a 0.2 m displacement. The refreshed lower surface height is not lid lowering: the sampled pixels differ. The cause of the small base motion is unknown.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 10,
+            "end": 11
+          },
+          {
+            "domain": "stream_line",
+            "start": 672,
+            "end": 734
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "The first arm-only rldx_arm call uses the unchanged full-task prompt and base_clip=0.1. The end effector moves down and slightly forward relative to step 11 and finishes near (0.526,-0.409,1.479) with nearly closed fingers. The wrist view still shows the lid on the shelf, separated from the fingers. The call caps without reported grasp/contact, and placement/success remain false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0177",
+          "R0184",
+          "R0185",
+          "R0186",
+          "R0187",
+          "R0182",
+          "R0188",
+          "R0189",
+          "R0190",
+          "R0262"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Arm-only is the recorded tool choice, not evidence of absolutely fixed base position; the tool reports about 0.002 m base drift. Exact closure geometry remains unavailable.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 11,
+            "end": 12
+          },
+          {
+            "domain": "stream_line",
+            "start": 737,
+            "end": 770
+          }
+        ]
+      },
+      {
+        "event_id": "E15",
+        "statement": "The second arm-only call continues but ends with the end effector withdrawn near (0.547,-0.625,1.494) and fingers open. Clear wrist/navview endpoints show the same gray handled lid flat on the upper shelf. This call also caps without reported grasp/contact. Benchmark gripper_far=true, saucepan_on_burner=true, lid_on_saucepan=false and success=false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0184",
+          "R0191",
+          "R0192",
+          "R0193",
+          "R0194",
+          "R0189",
+          "R0195",
+          "R0196",
+          "R0197"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "No successful acquisition, shelf clearance, or transport is established. The endpoint shelf relation is visible even though the detailed preceding contact history is not.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 12,
+            "end": 13
+          },
+          {
+            "domain": "stream_line",
+            "start": 773,
+            "end": 773
+          }
+        ]
+      },
+      {
+        "event_id": "E16",
+        "statement": "The execution ends as stuck after six full-body calls, two arm-only calls, two localized move_to corrections, a scripted grasp, an open-gripper retraction, and a small actual base adjustment. The Planner writes an audit and finishes with status stuck. Final physical imagery retains the lid on the shelf; final benchmark feedback retains the saucepan-on-burner prerequisite but not lid placement or success.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0193",
+          "R0194",
+          "R0196",
+          "R0197",
+          "R0238",
+          "R0239",
+          "R0240",
+          "R0241",
+          "R0263"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The audit is a historical summary, not independent proof of its causal descriptions. No subsequent physical state is supplied.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 13,
+            "end": 13
+          },
+          {
+            "domain": "stream_line",
+            "start": 811,
+            "end": 816
+          }
+        ]
+      },
+      {
+        "event_id": "E17",
+        "statement": "Independent video observations, early portion: the arm rises/reaches behind the cabinet door during 0.0–8.65 s, withdraws toward image-right by 11.5–12.95 s, returns behind the door during 14.4–18.7 s, withdraws again at 21.6–23.05 s, and returns during 24.5–31.7 s. It changes to a higher pose at 33.1 s, withdraws at 36.0–38.9 s, then returns during 40.3–44.65 s. These distinct returns and withdrawals are visible against a largely fixed cabinet/counter background; the lid interaction itself stays occluded.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0004",
+          "R0008",
+          "R0010",
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0017",
+          "R0019",
+          "R0020",
+          "R0021",
+          "R0024",
+          "R0026",
+          "R0027",
+          "R0029",
+          "R0030",
+          "R0031",
+          "R0032",
+          "R0035"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "These are sampled arm excursions, not a count of grasp attempts. No exact association with tool calls or object contact can be made without synchronization.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 44.65
+          }
+        ]
+      },
+      {
+        "event_id": "E18",
+        "statement": "Independent middle video observations: the arm withdraws at 46.1–47.5 s, returns during 48.95–54.7 s, withdraws at 56.15–57.6 s, returns during 59.05–63.35 s, changes pose through 64.8–67.7 s, and withdraws at 69.1–73.45 s. It approaches again during 74.9–80.65 s, withdraws at 82.1–84.95 s, returns during 86.4–92.15 s, withdraws at 93.6–95.05 s, and returns by 97.9 s. None of these sampled excursions visibly carries a recognizable lid out of the cabinet.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0036",
+          "R0037",
+          "R0038",
+          "R0042",
+          "R0043",
+          "R0044",
+          "R0045",
+          "R0048",
+          "R0049",
+          "R0050",
+          "R0051",
+          "R0052",
+          "R0055",
+          "R0056",
+          "R0060",
+          "R0061",
+          "R0062",
+          "R0063",
+          "R0064",
+          "R0068",
+          "R0069",
+          "R0070",
+          "R0071",
+          "R0072"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Occlusion and sparse sampling prevent ruling out brief contact or displacement. The arm's visible reversals are not evidence of lid movement.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 46.1,
+            "end": 97.9
+          }
+        ]
+      },
+      {
+        "event_id": "E19",
+        "statement": "Independent late video observations: a deep/occluded arm pose persists across samples at 99.35–102.25 s, followed by a higher pose at 103.7–106.55 s and another reach at 108.0–110.9 s. The arm withdraws at 112.3–113.75 s, returns during 115.2–119.5 s, withdraws again during 120.95–125.3 s, returns during 126.7–132.5 s, and withdraws through 133.9–136.8 s. Cabinet-door occlusion persists; no visible lid-to-saucepan transfer is established.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0073",
+          "R0074",
+          "R0075",
+          "R0076",
+          "R0077",
+          "R0078",
+          "R0079",
+          "R0080",
+          "R0081",
+          "R0082",
+          "R0083",
+          "R0084",
+          "R0087",
+          "R0088",
+          "R0089",
+          "R0090",
+          "R0091",
+          "R0092",
+          "R0094",
+          "R0096",
+          "R0097",
+          "R0098",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "These video episodes are not assigned to the fallback, base correction, or arm-only calls. Small viewpoint shifts do not justify inferring object motion.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 99.35,
+            "end": 136.8
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "Initial grounding and Planner inputs, E01–E02",
+        "finding": "The supplied initial alternate view already exposes Lid-L on Shelf-S, despite the Planner's statements that the task objects were hidden. The main view is indeed obstructed. Countertop-map clusters and historical memory are inputs, not current object identity/pose proof.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0201",
+          "R0203",
+          "R0244",
+          "R0245"
+        ],
+        "remaining_gap": "The saucepan cannot be independently localized. Which visible cues the Planner actually used is not fully recoverable from its text."
+      },
+      {
+        "scope": "First approach and continuation, E03–E04",
+        "finding": "Neighboring wrist images show closer framing as the arm approaches; no shelf clearance or lid transport is established. Both skill endpoints have open fingers and negative grasp/contact flags. Alternate views mainly show robot occlusion.",
+        "evidence_refs": [
+          "R0112",
+          "R0113",
+          "R0119",
+          "R0120",
+          "R0108",
+          "R0115"
+        ],
+        "remaining_gap": "Only returned states expose the lid clearly; transient contact between them is unresolved (Q001)."
+      },
+      {
+        "scope": "First correction, withdrawal and return, E05–E07",
+        "finding": "The commanded raise is achieved. The following skill withdraws far enough to change gripper_far to true, then the next skill returns and ends with closed fingers while the lid remains ahead on the shelf. This is recovery of approach proximity, not a successful object transfer followed by regression.",
+        "evidence_refs": [
+          "R0122",
+          "R0126",
+          "R0133",
+          "R0134",
+          "R0130",
+          "R0140",
+          "R0135",
+          "R0136"
+        ],
+        "remaining_gap": "Exact misses/contact geometry cannot be measured from these images. No evidence establishes that the door physically blocked the gripper."
+      },
+      {
+        "scope": "Second localization and closer open approach, E08",
+        "finding": "Fresh back-projection precedes a forward open-gripper correction. R0147 places the handle near the bottom of the wrist image; comparison with R0140 and the alternate view supports camera/arm approach, not lid motion.",
+        "evidence_refs": [
+          "R0217",
+          "R0143",
+          "R0140",
+          "R0147",
+          "R0148"
+        ],
+        "remaining_gap": "Pixel depth points are not a complete 3D grasp or handle-clearance model."
+      },
+      {
+        "scope": "Post-correction close and continued withdrawal, E09–E10",
+        "finding": "Step 7 ends closed and farther from the prior approach pose; step 8 ends open and farther back again. In both wrist images the lid remains on the shelf. There is no observed transient lid-on-saucepan achievement to regress from.",
+        "evidence_refs": [
+          "R0142",
+          "R0149",
+          "R0156",
+          "R0154",
+          "R0161",
+          "R0150",
+          "R0157",
+          "R0151",
+          "R0158"
+        ],
+        "remaining_gap": "The within-call contact history is unavailable; no-contact endpoints cannot prove zero contact at all times."
+      },
+      {
+        "scope": "Scripted fallback, E11",
+        "finding": "The wrist endpoint alone is ambiguous because most of the lid is below the visible area. The alternate step-9 image shows it on the shelf under the arm, and the next clear views retain that relation. The raised end effector and ok=true do not support a lid lift.",
+        "evidence_refs": [
+          "R0225",
+          "R0164",
+          "R0168",
+          "R0169",
+          "R0175",
+          "R0176"
+        ],
+        "remaining_gap": "A brief displacement or lift-and-return cannot be resolved from the fixed samples; no release/drop mechanism is asserted (Q001)."
+      },
+      {
+        "scope": "Retraction, actual base motion and renewed localization, E12–E13",
+        "finding": "Open-gripper retraction separates the arm from the shelf target. The actual base motion is about 7.4 mm, not a presumed 20 cm translation. The lid remains shelf-supported in multiple views, and a new back-projection occurs after the base move.",
+        "evidence_refs": [
+          "R0171",
+          "R0175",
+          "R0176",
+          "R0178",
+          "R0182",
+          "R0183",
+          "R0233"
+        ],
+        "remaining_gap": "No force/constraint data explain the small base movement. Different depth samples cannot establish object translation."
+      },
+      {
+        "scope": "Arm-only recovery pair, E14–E15",
+        "finding": "The first arm-only endpoint closes without a supported grasp; the continuation withdraws and opens. Clear final views preserve the shelf-lid relation. Both calls are capped, with no terminal grasp/contact and no placement progress.",
+        "evidence_refs": [
+          "R0185",
+          "R0189",
+          "R0190",
+          "R0192",
+          "R0196",
+          "R0197",
+          "R0186",
+          "R0193"
+        ],
+        "remaining_gap": "Internal control decisions and brief contacts are not exposed."
+      },
+      {
+        "scope": "Video local reversals, E17–E19",
+        "finding": "Existing adjacent sampled frames show repeated approach/withdrawal turns and a prolonged deep pose near 99–102 s. The cabinet/counter background is largely stationary, so the large visible excursions are arm motion. The door and arm hide the lid interaction throughout these samples; no identifiable lid transport is shown.",
+        "evidence_refs": [
+          "R0010",
+          "R0012",
+          "R0017",
+          "R0019",
+          "R0027",
+          "R0029",
+          "R0042",
+          "R0043",
+          "R0050",
+          "R0052",
+          "R0068",
+          "R0069",
+          "R0073",
+          "R0075",
+          "R0077",
+          "R0081",
+          "R0082",
+          "R0087",
+          "R0089",
+          "R0096",
+          "R0098"
+        ],
+        "remaining_gap": "Fixed access disallows additional temporal samples/crops/views. Re-reading the same sparse agentview images would not densify contact observations or supply a synchronization source."
+      },
+      {
+        "scope": "Task progress, regressions and final endpoint, E01–E16",
+        "finding": "All delivered benchmark endpoints retain the saucepan-on-burner prerequisite and never achieve lid_on_saucepan or success. The changing gripper_far flag reflects approach/withdrawal, not monotonic task progress. Final images show Lid-L on Shelf-S, and the execution explicitly finishes stuck.",
+        "evidence_refs": [
+          "R0102",
+          "R0103",
+          "R0109",
+          "R0116",
+          "R0123",
+          "R0130",
+          "R0137",
+          "R0144",
+          "R0151",
+          "R0158",
+          "R0165",
+          "R0172",
+          "R0179",
+          "R0186",
+          "R0193",
+          "R0194",
+          "R0196",
+          "R0197",
+          "R0241"
+        ],
+        "remaining_gap": "Continuous saucepan stability is not independently visible (Q002). No heating/boiling state is observable."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "E01–E02 establish a lid-acquisition task that never reaches transport or placement. Lid-L is a gray round lid with a dark curved handle, visibly resting on an upper cabinet shelf. A dark open cabinet door and the robot obstruct the main camera. Importantly, the supplied step-0 alternate view already shows the lid; the Planner's initial statements that the objects were hidden describe its interpretation, not universal visual absence. The saucepan is not clearly identifiable in the supplied images. Its initial and later burner relation is benchmark feedback. The Planner queries a countertop-height map and reads historical memory before acting; neither supplies independent present physical facts about an unseen saucepan.\n\nE03–E04 are the first full-body approach and continuation. The arm rises toward the shelf and then approaches more closely, changing the wrist framing substantially, but the lid remains on the shelf at the returned observations. Both calls cap without reported grasp/contact or task completion. E05 records a depth-localized raise of the gripper rather than a lid lift. E06 is a consequential withdrawal from that raised pose: the hand ends far back and open. E07 is a renewed approach on the next full-task call, ending with nearly closed fingers while the lid stays visibly beyond them. Thus the process includes a real withdrawal and return, not merely an undifferentiated series of attempts. The progress recovered is hand proximity, not possession of the lid.\n\nE08 uses a new set of wrist depth points for a closer, open-finger approach. E09 then ends farther back with closed fingers and the lid still on the shelf; E10 continues but ends still farther back and open. Across these six full-body calls the full task prompt is unchanged, each result is capped after 40 chunks/320 applied steps, and each reports false grasp/contact indicators. Those terminal reports and the images support unsuccessful sustained acquisition, not a claim that no contact ever occurred internally. The robot's gripper posture and reported peak_lift values cannot establish object possession or object lift.\n\nE11 is a distinct scripted fallback, after another localization at the handle-target point. The routine returns ok=true and a raised, nearly closed gripper. The wrist image is poor evidence of possession because the lid is mostly below its frame; the simultaneous alternate image shows the lid at the shelf surface. E12 then opens and retracts approximately 20 cm in y, with clearer views retaining the lid on the shelf. This establishes an unsuccessful acquisition endpoint and arm-target separation, not a documented lid release or drop. E13 follows in the recorded order: base adjustment, measured displacement of only about 7.4 mm, and renewed wrist localization. A requested lateral control value is not mistaken for the achieved displacement, and changed depth sample heights are not mistaken for lid movement.\n\nE14–E15 are the arm-only recovery pair from the adjusted stance. The first finishes with nearly closed fingers and the lid still on the shelf; its continuation withdraws and opens. Both cap without reported grasp/contact or placement. E16 records the supported endpoint and termination: the lid remains visibly on its original type of support, the benchmark still reports saucepan_on_burner=true and lid_on_saucepan=false, and success is false. The Planner saves an audit and finishes stuck. There is no observed successful transfer, seating, or transient placement to preserve or recover, and no observed loss of the saucepan-on-burner prerequisite in the returned benchmark samples.\n\nE17–E19 provide an independent video process check rather than an invented alignment with calls. The supplied neighboring frames show repeated reaches behind the door, withdrawals to image-right, renewed approaches, and a deeper/occluded pose around 99–102 video seconds before further returns and withdrawals. The large changes belong to the arm against a largely fixed background; none of these samples exposes recognizable lid transport. They corroborate recurring approach/retraction behavior but do not identify the exact contact or control boundary for any tool call. All supplied tool-step views and neighboring video samples were considered jointly. No supplementary evidence request was made because the fixed package already contains the allowed observations; rereading the same images would not resolve their occlusions. Q001 preserves uncertainty about unsampled transient contact/displacement/acquisition, and Q002 preserves the lack of independent visual localization of the saucepan. Neither uncertainty weakens the observed shelf-lid endpoint or the recorded failed task outcome.",
+    "coverage_gaps": [
+      "Q001 (unknown): exact finger-handle contact, any transient lid displacement/rotation, support clearance, or lift-and-return between delivered states. Existing alternate views narrow the endpoint but do not supply continuous interaction evidence.",
+      "Q002 (unknown): independently visible saucepan identity/location and continuous physical support history. All delivered benchmark samples report saucepan_on_burner=true; no claim of continuous visual tracking is made.",
+      "R0002–R0003: video PTS, tool steps, and stream lines have no precise common synchronization source. Video excursions cannot be assigned to specific VLA chunks or manual actions.",
+      "Fixed evidence capability: no additional frames, crops, views, states, or records are available. Only rereads of delivered IDs would be allowed; none was useful enough to request. query_updates is empty because no supplementary evidence was requested or returned.",
+      "256×256 views, main-camera occlusion, missing continuous wrist/navview recordings, contact force, full physical state and complete internal plan prevent a physical-cause diagnosis at L1. Door collision, reachability limits, calibration error, or policy failure are not asserted.",
+      "Negative grasp flags are returned-call feedback, not continuous contact measurements; successful tool execution is not task completion. Historical memory and Planner/audit statements are attributed as historical data rather than treated as ground truth."
+    ]
+  },
+  "L2": {
+    "case_key": "46795a47d0c39894e1d8e24e25617f475b135e763900d5549adf22b58b696dde",
+    "stage": "L2",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "Place the lid on the saucepan on the stove to boil water faster (R0001). The observable acquisition target is a light-gray round lid with a dark arched handle resting on an upper cabinet shelf. The saucepan is the destination named by the task and benchmark, not a visually localized vessel in this package. Every delivered tool-step benchmark sample, 0–13, reports saucepan_on_burner=true, lid_on_saucepan=false, and success=false. Boiling, water temperature, and a heating operation are not observed or required to infer placement progress. Tool completion/ok and cap are distinguished from task success. R0002–R0003 explicitly lack precise video-to-tool synchronization; the event sequence below has a tool/stream spine (E01–E16) and independent video observations (E17–E19), not an invented shared clock.",
+    "objects": [
+      "Lid-L: light-gray circular/elliptically projected lid with dark curved handle, tracked on the same upper shelf across the delivered multi-view states; treated as the task lid without inventing a simulator object ID.",
+      "Handle-H: dark raised curved handle belonging to Lid-L; target of the Planner's later wrist-pixel localization and grasp attempts.",
+      "Shelf-S: gray horizontal support inside a dark upper cabinet, above a black countertop appliance; Lid-L is visibly on this support at clear returned observations.",
+      "Door-D: open dark cabinet door with a long pale vertical handle, obstructing the main agentview of the working area; not established as a collision object.",
+      "Saucepan-P / burner-B: task destination and support relation reported by benchmark feedback; no reliable saucepan appearance, exact burner location, or visible water state is assigned.",
+      "Robot-G: white articulated arm with parallel fingers; wrist camera changes viewpoint with the arm. Closed fingers or elevated end effector alone are not evidence of holding Lid-L.",
+      "Background fixtures: black countertop appliance with a grid-like tray below Shelf-S, white counter, dark sink to the right, and brick walls; not substituted for the saucepan or stove."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initial task state: the light-gray circular lid with a dark curved handle lies flat on an upper cabinet shelf. The open dark cabinet door and robot obscure the agentview; another delivered view already exposes the lid. Benchmark feedback reports saucepan_on_burner=true, lid_on_saucepan=false, gripper_far=true, and success=false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0102",
+          "R0103",
+          "R0104",
+          "R0105",
+          "R0106"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The saucepan is not clearly identifiable in the images. The shelf lid is visually grounded; its identification as the task lid is consistent with the instruction and subsequent tracking.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "Before the first skill, the Planner queries a countertop-height world map and receives historical global memory. It says the task objects remain obscured and chooses a full-task skill. The map returns unlabeled clusters, not a verified saucepan/lid localization. The memory advises current-state grounding, continuity when productive, and re-localization before restaging after repeated no-contact calls.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0200",
+          "R0201",
+          "R0202",
+          "R0203",
+          "R0244",
+          "R0245",
+          "R0106"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "These are recorded inputs and Planner interpretations, not proof that both objects were invisible in every supplied camera: R0106 already shows the shelf lid. The memory is not an instruction for this diagnosis or evidence of present physical state.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 90,
+            "end": 134
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "First full-task rldx_skill call raises/advances the arm toward the upper shelf. The endpoint wrist view shows the lid still flat on the shelf, with open fingers at the lower image edge rather than carrying it. The call ends at its cap with no reported grasp/contact, while lid placement and success remain false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0100",
+          "R0107",
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0247"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The end-effector height change and reported peak_lift are not lid lift measurements. No uninterrupted contact history is available.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 182,
+            "end": 220
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "An identical second full-task skill continues the approach: the end effector moves from approximately (0.516,-0.441,1.494) to (0.511,-0.297,1.439), and the lid/handle occupies more of the wrist image. The lid remains at the shelf surface, the fingers are open, the call again caps with no reported grasp/contact, and the task predicates do not advance.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0107",
+          "R0114",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0112",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0248"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The increased image size primarily reflects camera approach; it does not establish lid translation. Transient contact between endpoints is unknown.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "domain": "stream_line",
+            "start": 224,
+            "end": 265
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "After two capped calls, the Planner back-projects wrist pixels, obtaining a median near (0.5012,-0.2344,1.4273), described by the Planner as the lid surface. It commands a raised approach at (0.501,-0.274,1.507). The end effector reaches approximately (0.507,-0.280,1.508), about 7 cm higher than at step 2, with open fingers; the lid remains on the shelf and no placement is achieved.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0208",
+          "R0209",
+          "R0249",
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0124",
+          "R0119",
+          "R0125",
+          "R0126",
+          "R0127"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The back-projection returns surface points without an independent object segmentation or contact verification. Reframing of the lid is not evidence of object motion.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 268,
+            "end": 315
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "From the raised pose, another full-task skill ends in a withdrawal: the end effector retreats from y approximately -0.280 to -0.645, and the wrist view shows a smaller lid still on the shelf. The gripper is open; the tool reports cap and no grasp/contact. Benchmark gripper_far becomes true, but lid_on_saucepan and success remain false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0126",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0251"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Withdrawal is supported by robot state and views. Its cause, and any contact during the preceding approach, are not established.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 345,
+            "end": 377
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "The next identical skill reverses the withdrawal and reapproaches the shelf, ending near (0.511,-0.382,1.470). The fingers are nearly closed, but the lid and curved handle remain visibly separate on the shelf in the wrist view; the tool reports no grasp/contact and no placement. The Planner describes closure short of the handle and seeks a closer approach.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0128",
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0133",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0252"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The endpoint is consistent with an empty closure; the precise closure trajectory and miss distance are not measured. No successful transfer is shown.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 382,
+            "end": 414
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "The Planner re-localizes wrist pixels labeled as the handle, with median (0.4872,-0.2028,1.452), then commands move_to (0.487,-0.223,1.482) with gripper=-1. The end effector advances about 15 cm in y from step 5 and the fingers reopen. The handle is now close to the lower wrist-image edge, with the lid still at the shelf; the task remains incomplete.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0216",
+          "R0217",
+          "R0253",
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0145",
+          "R0140",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0254"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Nearness in the wrist view does not prove that fingers bracket the handle in 3D. The tool's small final pose error establishes reach of its commanded pose, not a grasp.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 417,
+            "end": 488
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "The restarted full-task skill ends farther back than the closer approach, near (0.505,-0.330,1.473), with nearly closed fingers. The wrist image again shows the lid flat on the shelf beyond the fingers. The capped result reports no grasp/contact and the benchmark still reports no lid placement. The Planner recognizes an empty grasp and elects one continuation.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0142",
+          "R0149",
+          "R0150",
+          "R0151",
+          "R0152",
+          "R0147",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0255"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The loss of the closer approach pose is observed; it is not evidence of a previously held lid being released.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 492,
+            "end": 524
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "The sixth full-body skill call continues the attempt but ends still farther back and higher, near (0.495,-0.430,1.507), with open fingers. The lid remains visible on the shelf. The result again caps with no reported grasp/contact; no placement or success is recorded. The Planner changes strategy to a depth-grounded scripted grasp.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0149",
+          "R0156",
+          "R0157",
+          "R0158",
+          "R0159",
+          "R0154",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0256"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This is an unsuccessful acquisition endpoint, not a documented drop. Internal turns within the skill cannot be assigned exact video times.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 527,
+            "end": 559
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "New wrist back-projection gives a median handle-target point near (0.4717,-0.2022,1.4519). The Planner invokes scripted_grasp at (0.472,-0.202,1.452), approach_z=0.06 and grasp_z_offset=-0.015. The tool returns ok=true with a nearly closed gripper and end effector near (0.482,-0.207,1.558). Although the wrist view largely loses the lid below the frame, the alternate step-9 view shows the lid at the shelf surface under the arm. The Planner reports a miss; placement and success remain false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0224",
+          "R0225",
+          "R0257",
+          "R0163",
+          "R0164",
+          "R0165",
+          "R0166",
+          "R0161",
+          "R0167",
+          "R0168",
+          "R0169",
+          "R0258"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The scripted routine's completion and raised end effector do not establish lid acquisition. Occlusion limits exact finger-handle contact and any transient movement. Subsequent clear views support the retained shelf endpoint, not a proven lift-and-drop.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 8,
+            "end": 9
+          },
+          {
+            "domain": "stream_line",
+            "start": 562,
+            "end": 633
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "Following the reported fallback miss, the Planner commands move_delta (0,-0.2,0) with gripper=-1. The end effector retracts approximately 0.196 m in y at nearly unchanged height and opens. The clearer step-10 wrist and alternate views show the lid on the shelf, spatially separate from the retracted gripper. Benchmark gripper_far becomes true, with lid placement and success still false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0163",
+          "R0170",
+          "R0171",
+          "R0172",
+          "R0173",
+          "R0169",
+          "R0174",
+          "R0175",
+          "R0176",
+          "R0258",
+          "R0259"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The endpoint separation and retained shelf support are supported. The supplied images do not continuously track lid/gripper co-motion during the retraction. Opening is recorded, but no held payload has been established, so this is not classified as a lid release.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 9,
+            "end": 10
+          },
+          {
+            "domain": "stream_line",
+            "start": 633,
+            "end": 669
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "With the arm withdrawn, the Planner requests a lateral base adjustment (lateral=0.2, steps=20). The measured base change is only about -0.0074 m in world x, with negligible y/z change. The shelf lid remains visible, and the Planner notes little change in viewpoint. It then re-localizes wrist pixels, obtaining median (0.4707,-0.2100,1.4282), before switching to an arm-only skill.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0178",
+          "R0179",
+          "R0180",
+          "R0175",
+          "R0176",
+          "R0181",
+          "R0182",
+          "R0183",
+          "R0232",
+          "R0233",
+          "R0260",
+          "R0261"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The lateral parameter is not evidence of a 0.2 m displacement. The refreshed lower surface height is not lid lowering: the sampled pixels differ. The cause of the small base motion is unknown.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 10,
+            "end": 11
+          },
+          {
+            "domain": "stream_line",
+            "start": 672,
+            "end": 734
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "The first arm-only rldx_arm call uses the unchanged full-task prompt and base_clip=0.1. The end effector moves down and slightly forward relative to step 11 and finishes near (0.526,-0.409,1.479) with nearly closed fingers. The wrist view still shows the lid on the shelf, separated from the fingers. The call caps without reported grasp/contact, and placement/success remain false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0177",
+          "R0184",
+          "R0185",
+          "R0186",
+          "R0187",
+          "R0182",
+          "R0188",
+          "R0189",
+          "R0190",
+          "R0262"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Arm-only is the recorded tool choice, not evidence of absolutely fixed base position; the tool reports about 0.002 m base drift. Exact closure geometry remains unavailable.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 11,
+            "end": 12
+          },
+          {
+            "domain": "stream_line",
+            "start": 737,
+            "end": 770
+          }
+        ]
+      },
+      {
+        "event_id": "E15",
+        "statement": "The second arm-only call continues but ends with the end effector withdrawn near (0.547,-0.625,1.494) and fingers open. Clear wrist/navview endpoints show the same gray handled lid flat on the upper shelf. This call also caps without reported grasp/contact. Benchmark gripper_far=true, saucepan_on_burner=true, lid_on_saucepan=false and success=false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0184",
+          "R0191",
+          "R0192",
+          "R0193",
+          "R0194",
+          "R0189",
+          "R0195",
+          "R0196",
+          "R0197"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "No successful acquisition, shelf clearance, or transport is established. The endpoint shelf relation is visible even though the detailed preceding contact history is not.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 12,
+            "end": 13
+          },
+          {
+            "domain": "stream_line",
+            "start": 773,
+            "end": 773
+          }
+        ]
+      },
+      {
+        "event_id": "E16",
+        "statement": "The execution ends as stuck after six full-body skill calls (steps 1, 2, 4, 5, 7, 8), two arm-only calls (steps 12, 13), localized move_to corrections (steps 3, 6), a scripted grasp (step 9), open-gripper retraction (step 10), and a small actual base adjustment (step 11). The Planner writes an audit and finishes with status stuck. Final images show the lid flat on the upper shelf. At every delivered benchmark step, 0–13, saucepan_on_burner remains true, lid_on_saucepan remains false, and success remains false: the returned samples show neither a completed placement nor loss of the burner prerequisite.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0108",
+          "R0115",
+          "R0122",
+          "R0129",
+          "R0136",
+          "R0143",
+          "R0150",
+          "R0157",
+          "R0164",
+          "R0171",
+          "R0178",
+          "R0185",
+          "R0192",
+          "R0102",
+          "R0103",
+          "R0109",
+          "R0110",
+          "R0116",
+          "R0117",
+          "R0123",
+          "R0124",
+          "R0130",
+          "R0131",
+          "R0137",
+          "R0138",
+          "R0144",
+          "R0145",
+          "R0151",
+          "R0152",
+          "R0158",
+          "R0159",
+          "R0165",
+          "R0166",
+          "R0172",
+          "R0173",
+          "R0179",
+          "R0180",
+          "R0186",
+          "R0187",
+          "R0193",
+          "R0194",
+          "R0196",
+          "R0197",
+          "R0238",
+          "R0239",
+          "R0240",
+          "R0241",
+          "R0263"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This consolidates the returned benchmark samples, not continuous measurements of the saucepan or all within-call contacts. The final shelf-lid relation is directly visible. The audit is historical reporting, not independent proof of a physical mechanism. No subsequent physical state is supplied.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 13
+          },
+          {
+            "domain": "stream_line",
+            "start": 811,
+            "end": 816
+          }
+        ]
+      },
+      {
+        "event_id": "E17",
+        "statement": "Independent video observations, early portion: the arm rises/reaches behind the cabinet door during 0.0–8.65 s, withdraws toward image-right by 11.5–12.95 s, returns behind the door during 14.4–18.7 s, withdraws again at 21.6–23.05 s, and returns during 24.5–31.7 s. It changes to a higher pose at 33.1 s, withdraws at 36.0–38.9 s, then returns during 40.3–44.65 s. These distinct returns and withdrawals are visible against a largely fixed cabinet/counter background; the lid interaction itself stays occluded.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0004",
+          "R0008",
+          "R0010",
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0017",
+          "R0019",
+          "R0020",
+          "R0021",
+          "R0024",
+          "R0026",
+          "R0027",
+          "R0029",
+          "R0030",
+          "R0031",
+          "R0032",
+          "R0035"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "These are sampled arm excursions, not a count of grasp attempts. No exact association with tool calls or object contact can be made without synchronization.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 44.65
+          }
+        ]
+      },
+      {
+        "event_id": "E18",
+        "statement": "Independent middle video observations: the arm withdraws at 46.1–47.5 s, returns during 48.95–54.7 s, withdraws at 56.15–57.6 s, returns during 59.05–63.35 s, changes pose through 64.8–67.7 s, and withdraws at 69.1–73.45 s. It approaches again during 74.9–80.65 s, withdraws at 82.1–84.95 s, returns during 86.4–92.15 s, withdraws at 93.6–95.05 s, and returns by 97.9 s. None of these sampled excursions visibly carries a recognizable lid out of the cabinet.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0036",
+          "R0037",
+          "R0038",
+          "R0042",
+          "R0043",
+          "R0044",
+          "R0045",
+          "R0048",
+          "R0049",
+          "R0050",
+          "R0051",
+          "R0052",
+          "R0055",
+          "R0056",
+          "R0060",
+          "R0061",
+          "R0062",
+          "R0063",
+          "R0064",
+          "R0068",
+          "R0069",
+          "R0070",
+          "R0071",
+          "R0072"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Occlusion and sparse sampling prevent ruling out brief contact or displacement. The arm's visible reversals are not evidence of lid movement.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 46.1,
+            "end": 97.9
+          }
+        ]
+      },
+      {
+        "event_id": "E19",
+        "statement": "Independent late video observations: a deep/occluded arm pose persists across samples at 99.35–102.25 s, followed by a higher pose at 103.7–106.55 s and another reach at 108.0–110.9 s. The arm withdraws at 112.3–113.75 s, returns during 115.2–119.5 s, withdraws again during 120.95–125.3 s, returns during 126.7–132.5 s, and withdraws through 133.9–136.8 s. Cabinet-door occlusion persists; no visible lid-to-saucepan transfer is established.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0073",
+          "R0074",
+          "R0075",
+          "R0076",
+          "R0077",
+          "R0078",
+          "R0079",
+          "R0080",
+          "R0081",
+          "R0082",
+          "R0083",
+          "R0084",
+          "R0087",
+          "R0088",
+          "R0089",
+          "R0090",
+          "R0091",
+          "R0092",
+          "R0094",
+          "R0096",
+          "R0097",
+          "R0098",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "These video episodes are not assigned to the fallback, base correction, or arm-only calls. Small viewpoint shifts do not justify inferring object motion.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 99.35,
+            "end": 136.8
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "Initial grounding and Planner inputs, E01–E02",
+        "finding": "The supplied initial alternate view already exposes Lid-L on Shelf-S, despite the Planner's statements that the task objects were hidden. The main view is indeed obstructed. Countertop-map clusters and historical memory are inputs, not current object identity/pose proof.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0201",
+          "R0203",
+          "R0244",
+          "R0245"
+        ],
+        "remaining_gap": "The saucepan cannot be independently localized. Which visible cues the Planner actually used is not fully recoverable from its text."
+      },
+      {
+        "scope": "First approach and continuation, E03–E04",
+        "finding": "Neighboring wrist images show closer framing as the arm approaches; no shelf clearance or lid transport is established. Both skill endpoints have open fingers and negative grasp/contact flags. Alternate views mainly show robot occlusion.",
+        "evidence_refs": [
+          "R0112",
+          "R0113",
+          "R0119",
+          "R0120",
+          "R0108",
+          "R0115"
+        ],
+        "remaining_gap": "Only returned states expose the lid clearly; transient contact between them is unresolved (Q001)."
+      },
+      {
+        "scope": "First correction, withdrawal and return, E05–E07",
+        "finding": "The commanded raise is achieved. The following skill withdraws far enough to change gripper_far to true, then the next skill returns and ends with closed fingers while the lid remains ahead on the shelf. This is recovery of approach proximity, not a successful object transfer followed by regression.",
+        "evidence_refs": [
+          "R0122",
+          "R0126",
+          "R0133",
+          "R0134",
+          "R0130",
+          "R0140",
+          "R0135",
+          "R0136"
+        ],
+        "remaining_gap": "Exact misses/contact geometry cannot be measured from these images. No evidence establishes that the door physically blocked the gripper."
+      },
+      {
+        "scope": "Second localization and closer open approach, E08",
+        "finding": "Fresh back-projection precedes a forward open-gripper correction. R0147 places the handle near the bottom of the wrist image; comparison with R0140 and the alternate view supports camera/arm approach, not lid motion.",
+        "evidence_refs": [
+          "R0217",
+          "R0143",
+          "R0140",
+          "R0147",
+          "R0148"
+        ],
+        "remaining_gap": "Pixel depth points are not a complete 3D grasp or handle-clearance model."
+      },
+      {
+        "scope": "Post-correction close and continued withdrawal, E09–E10",
+        "finding": "Step 7 ends closed and farther from the prior approach pose; step 8 ends open and farther back again. In both wrist images the lid remains on the shelf. There is no observed transient lid-on-saucepan achievement to regress from.",
+        "evidence_refs": [
+          "R0142",
+          "R0149",
+          "R0156",
+          "R0154",
+          "R0161",
+          "R0150",
+          "R0157",
+          "R0151",
+          "R0158"
+        ],
+        "remaining_gap": "The within-call contact history is unavailable; no-contact endpoints cannot prove zero contact at all times."
+      },
+      {
+        "scope": "Scripted fallback, E11",
+        "finding": "The wrist endpoint alone is ambiguous because most of the lid is below the visible area. The alternate step-9 image shows it on the shelf under the arm, and the next clear views retain that relation. The raised end effector and ok=true do not support a lid lift.",
+        "evidence_refs": [
+          "R0225",
+          "R0164",
+          "R0168",
+          "R0169",
+          "R0175",
+          "R0176"
+        ],
+        "remaining_gap": "A brief displacement or lift-and-return cannot be resolved from the fixed samples; no release/drop mechanism is asserted (Q001)."
+      },
+      {
+        "scope": "Retraction, actual base motion and renewed localization, E12–E13",
+        "finding": "The recorded open-gripper retraction ends with the arm spatially separate from the shelf-supported lid. The actual base motion is about 7.4 mm, not a presumed 20 cm translation. Multiple returned views preserve the shelf-lid relation, and a new back-projection occurs after the base move. Endpoint views do not continuously track object/gripper co-motion.",
+        "evidence_refs": [
+          "R0171",
+          "R0175",
+          "R0176",
+          "R0178",
+          "R0182",
+          "R0183",
+          "R0233"
+        ],
+        "remaining_gap": "No force/constraint data explain the small base movement. Different depth samples cannot establish object translation."
+      },
+      {
+        "scope": "Arm-only recovery pair, E14–E15",
+        "finding": "The first arm-only endpoint closes without a supported grasp; the continuation withdraws and opens. Clear final views preserve the shelf-lid relation. Both calls are capped, with no terminal grasp/contact and no placement progress.",
+        "evidence_refs": [
+          "R0185",
+          "R0189",
+          "R0190",
+          "R0192",
+          "R0196",
+          "R0197",
+          "R0186",
+          "R0193"
+        ],
+        "remaining_gap": "Internal control decisions and brief contacts are not exposed."
+      },
+      {
+        "scope": "Video local reversals, E17–E19",
+        "finding": "Existing adjacent sampled frames show repeated approach/withdrawal turns and a prolonged deep pose near 99–102 s. The cabinet/counter background is largely stationary, so the large visible excursions are arm motion. The door and arm hide the lid interaction throughout these samples; no identifiable lid transport is shown.",
+        "evidence_refs": [
+          "R0010",
+          "R0012",
+          "R0017",
+          "R0019",
+          "R0027",
+          "R0029",
+          "R0042",
+          "R0043",
+          "R0050",
+          "R0052",
+          "R0068",
+          "R0069",
+          "R0073",
+          "R0075",
+          "R0077",
+          "R0081",
+          "R0082",
+          "R0087",
+          "R0089",
+          "R0096",
+          "R0098"
+        ],
+        "remaining_gap": "Fixed access disallows additional temporal samples/crops/views. Re-reading the same sparse agentview images would not densify contact observations or supply a synchronization source."
+      },
+      {
+        "scope": "Task progress, regressions and final endpoint, E01–E16",
+        "finding": "All delivered benchmark endpoints retain the saucepan-on-burner prerequisite and never achieve lid_on_saucepan or success. The changing gripper_far flag reflects approach/withdrawal, not monotonic task progress. Final images show Lid-L on Shelf-S, and the execution explicitly finishes stuck.",
+        "evidence_refs": [
+          "R0102",
+          "R0103",
+          "R0109",
+          "R0116",
+          "R0123",
+          "R0130",
+          "R0137",
+          "R0144",
+          "R0151",
+          "R0158",
+          "R0165",
+          "R0172",
+          "R0179",
+          "R0186",
+          "R0193",
+          "R0194",
+          "R0196",
+          "R0197",
+          "R0241"
+        ],
+        "remaining_gap": "Continuous saucepan stability is not independently visible (Q002). No heating/boiling state is observable."
+      },
+      {
+        "scope": "L1-to-L2 integration and fixed-evidence review",
+        "finding": "All draft events E01–E19 are retained. E12 is narrowed only for unsupported continuous co-motion wording; E16 now consolidates all sampled progress/success states and the operation sequence. E05/E08 corrections, E06/E07 withdrawal-return, E09/E10 renewed withdrawal, E11 fallback, E12/E13 recovery and re-localization, and E14/E15 final attempts remain distinct. E17–E19 retain the ordered video excursions independently of tool timing. No supported transfer, placement, regression, recovery, or useful supplementary observation has been dropped.",
+        "evidence_refs": [
+          "R0002",
+          "R0003",
+          "R0122",
+          "R0133",
+          "R0140",
+          "R0143",
+          "R0154",
+          "R0161",
+          "R0164",
+          "R0169",
+          "R0171",
+          "R0178",
+          "R0233",
+          "R0189",
+          "R0196",
+          "R0197",
+          "R0193",
+          "R0194",
+          "R0241"
+        ],
+        "remaining_gap": "Q001 and Q002 remain unknown. The fixed package cannot resolve intervening contacts or the unseen saucepan's continuous motion; rereading identical frames would not add temporal evidence."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "Integrated L2 process report\n\nTask and starting relations — E01–E02. The task is to place the lid on the saucepan on the stove, not merely to approach or close the gripper (R0001). Lid-L is the light-gray round lid with a dark curved handle on Shelf-S inside an upper cabinet. The initial alternate view already shows this lid, while the main agentview is obstructed by the open dark cabinet door and robot (R0104–R0106). The saucepan is not reliably identifiable in the supplied images. Its on-burner relation comes from benchmark feedback, which initially reports that prerequisite true and lid placement/success false (R0102–R0103). The Planner first queries a countertop-height map and receives historical global memory, then invokes the full-task skill (R0200–R0204). The map contains unlabeled surface clusters. The memory establishes received guidance, not live physical facts. The Planner's statements that both objects were obscured must not erase the lid already visible in R0106; those statements document its interpretation at that point, without proving why it did not use that view.\n\nInitial approach, continuation, and first correction — E03–E05. At step 1, the first full-body call brings the arm upward toward the shelf. The wrist view exposes the lid on its support, not a lid carried by the fingers (R0112). At step 2, the next identical call brings the end effector farther forward and lower, from about (0.516,-0.441,1.494) to (0.511,-0.297,1.439); the enlarged lid image is consistent with camera approach, not evidence that the lid itself moved (R0107, R0114, R0119). Both calls end capped with open fingers and false reported grasp/contact indicators (R0108, R0115). The Planner then back-projects selected wrist pixels, interprets the median near (0.5012,-0.2344,1.4273) as the lid surface, and commands a raised approach. Step 3 reaches approximately (0.507,-0.280,1.508), about 7 cm higher than step 2, with the lid still at the shelf (R0209, R0122, R0126). This is a successful commanded hand repositioning, not successful lid acquisition.\n\nWithdrawal and renewed approach after that correction — E06–E07. The next skill at step 4 retreats to y approximately -0.645 from -0.280. The wrist view now shows the lid smaller and still shelf-supported; the open hand is farther away, and benchmark gripper_far becomes true (R0128–R0134). The following call at step 5 returns toward the shelf and ends near (0.511,-0.382,1.470), with fingers nearly closed. The lid and handle remain on the shelf ahead of the fingers (R0135, R0140). No grasp/contact or lid placement is reported (R0136–R0138). This is a consequential withdrawal followed by a real reapproach, but it restores approach proximity only. The Planner describes the fingers as closing short of the handle (R0252); the endpoint image supports an unsuccessful closure, while the precise miss distance and contact trajectory are not established.\n\nCloser open approach and another unsuccessful pair — E08–E10. After fresh wrist-pixel localization near the handle, step 6 moves the open gripper to about (0.489,-0.231,1.481), advancing roughly 15 cm in y relative to step 5. The handle is near the lower wrist-image edge (R0217, R0143, R0147). This changes the hand-to-target relationship without establishing that the fingers correctly bracket the handle in 3D. At step 7, the full-task skill finishes farther back, near (0.505,-0.330,1.473), with nearly closed fingers and the lid still visible on the shelf. At step 8, its continuation finishes farther back and higher again, near (0.495,-0.430,1.507), with fingers open (R0149, R0154, R0156, R0161). Both calls cap with negative grasp/contact reports and no placement. These episodes retain the local sequence of near approach, closure without sustained acquisition, and withdrawal. They are not described as release or loss of a previously held lid. Across the six full-body calls, the full task prompt stays unchanged; each returns at 40 chunks/320 applied action steps. Neither the cap status nor a reported peak_lift value is a measurement of lid transport.\n\nScripted fallback and arm withdrawal — E11–E12. A third localization supplies a handle-target median near (0.4717,-0.2022,1.4519). The Planner calls scripted_grasp with target (0.472,-0.202,1.452), approach_z=0.06, and grasp_z_offset=-0.015 (R0225–R0227). At step 9, the routine returns ok=true and a nearly closed gripper at approximately (0.482,-0.207,1.558). The wrist endpoint alone is inconclusive about the lid because most of it is below the frame; the alternate view shows the lid at the shelf surface under the arm (R0168–R0169). The Planner reports that the fallback missed. It then commands an open-gripper retraction of (0,-0.2,0). Step 10 measures approximately 0.196 m of y retraction at nearly unchanged height, and clear views show the lid still on the shelf, separate from the hand (R0171, R0175–R0176). The recorded opening is not classified as a lid release: possession has not been established. L2 explicitly narrows E12's earlier co-motion wording to this endpoint relation, without weakening the known shelf endpoint or denying the real hand motion.\n\nBase recovery, renewed localization, and arm-only attempts — E13–E15. After retracting, the Planner requests lateral base motion with parameter 0.2 for 20 steps. The achieved displacement is only about -0.0074 m in world x, with negligible y/z change (R0178); it is not a demonstrated 20 cm repositioning. The lid remains on the shelf in both returned close and alternate views (R0182–R0183). The Planner notes the small shift, refreshes wrist localization, and then switches to rldx_arm (R0260–R0261, R0233). The new depth samples are from different pixels; their lower median height is not proof of lid lowering. Step 12 ends with a lower, somewhat forward hand pose and nearly closed fingers, while the lid remains on its support. Step 13 continues the arm-only attempt and ends farther back with open fingers (R0184–R0189, R0191–R0197). Both calls use the complete task prompt, return capped with no reported grasp/contact, and do not place the lid. This preserves the recovery order: retract, actually move the base a small amount, re-localize, attempt arm-only control, continue, then stop.\n\nIndependent visual chronology — E17–E19. The video samples add visible arm reversals that should not be flattened into 'many attempts.' Early reaches behind the cabinet door are interrupted by withdrawals around 11.5–12.95 s and 21.6–23.05 s, followed by renewed approaches; a higher pose around 33.1 s precedes withdrawal at 36.0–38.9 s and another return. The middle sequence repeats distinct withdrawals at 46.1–47.5 s, 56.15–57.6 s, 69.1–73.45 s, 82.1–84.95 s, and 93.6–95.05 s, interleaved with returns toward the obscured work area. Late samples show a deep/occluded pose across 99.35–102.25 s, then higher/reaching poses, withdrawal at 112.3–113.75 s, a return, another withdrawal during 120.95–125.3 s, a further return, and withdrawal through the final samples. The detailed source references and supported windows are retained in E17–E19. The cabinet/counter background stays largely fixed while the arm moves. These are observed arm excursions, not an exact grasp count, and no sample establishes recognizable lid transport. R0002–R0003 provide no precise synchronization with tool calls; these video episodes are therefore not assigned to particular manual corrections, the fallback, or VLA chunks.\n\nFinal outcome and remaining gaps — E16. Every delivered benchmark state from step 0 through step 13 retains saucepan_on_burner=true, lid_on_saucepan=false, and success=false. The changing gripper_far flag records approach/withdrawal, not a placement achievement. There is no observed successful lid-to-saucepan transfer, transient placement, or recorded regression of the burner prerequisite. Final multi-view images positively show the lid flat on the upper shelf (R0196–R0197), and the execution writes its audit and finishes stuck (R0238–R0241). Those endpoints are known even though internal contact details are not. The available evidence supports failure to establish sustained acquisition and complete placement, without identifying a physical cause. Q001 remains unknown for brief between-sample displacement, contact, support clearance, or lift-and-return; Q002 remains unknown for independent visual localization and continuous motion of the saucepan. All draft phases and existing neighboring/multiple views were reviewed. No new evidence was requested or returned under fixed access, and query_updates remains empty. Re-reading the same sparse, occluded frames would not resolve these gaps. No causal hypothesis or validated intervention is introduced at L2.",
+    "coverage_gaps": [
+      "Q001 (unknown): exact finger-handle contact, any transient lid displacement/rotation, support clearance, or lift-and-return between delivered states. Existing alternate views narrow the endpoint but do not supply continuous interaction evidence.",
+      "Q002 (unknown): independently visible saucepan identity/location and continuous physical support history. All delivered benchmark samples report saucepan_on_burner=true; no claim of continuous visual tracking is made.",
+      "R0002–R0003: video PTS, tool steps, and stream lines have no precise common synchronization source. Video excursions cannot be assigned to specific VLA chunks or manual actions.",
+      "Fixed evidence capability: no additional frames, crops, views, states, or records are available. Only rereads of delivered IDs would be allowed; none was useful enough to request. query_updates is empty because no supplementary evidence was requested or returned.",
+      "256×256 views, main-camera occlusion, missing continuous wrist/navview recordings, contact force, full physical state and complete internal plan prevent a physical-cause diagnosis from the integrated L2 process evidence. Door collision, reachability limits, calibration error, or policy failure are not asserted.",
+      "Negative grasp flags are returned-call feedback, not continuous contact measurements; successful tool execution is not task completion. Historical memory and Planner/audit statements are attributed as historical data rather than treated as ground truth."
+    ],
+    "revisions": [
+      {
+        "event_id": "E12",
+        "action": "revise",
+        "reason": "Replace the draft's potentially continuous claim that the lid was 'not moving with' the retracted gripper with the directly supported endpoint relation. The commanded/measured retraction, open fingers, shelf-supported lid and gripper separation are retained; the intervening co-motion is not observed.",
+        "evidence_refs": [
+          "R0163",
+          "R0170",
+          "R0171",
+          "R0169",
+          "R0175",
+          "R0176"
+        ]
+      },
+      {
+        "event_id": "E16",
+        "action": "revise",
+        "reason": "Integrate the complete ordered operation count and the full returned benchmark history, rather than leaving preservation of the prerequisite and absence of sampled placement distributed across the draft. Expand its tool-step domain and original references accordingly; retain the observed final shelf relation and stuck termination.",
+        "evidence_refs": [
+          "R0108",
+          "R0115",
+          "R0122",
+          "R0129",
+          "R0136",
+          "R0143",
+          "R0150",
+          "R0157",
+          "R0164",
+          "R0171",
+          "R0178",
+          "R0185",
+          "R0192",
+          "R0102",
+          "R0103",
+          "R0109",
+          "R0110",
+          "R0116",
+          "R0117",
+          "R0123",
+          "R0124",
+          "R0130",
+          "R0131",
+          "R0137",
+          "R0138",
+          "R0144",
+          "R0145",
+          "R0151",
+          "R0152",
+          "R0158",
+          "R0159",
+          "R0165",
+          "R0166",
+          "R0172",
+          "R0173",
+          "R0179",
+          "R0180",
+          "R0186",
+          "R0187",
+          "R0193",
+          "R0194",
+          "R0196",
+          "R0197",
+          "R0238",
+          "R0239",
+          "R0240",
+          "R0241",
+          "R0263"
+        ]
+      }
+    ]
+  },
+  "L3": {
+    "case_key": "46795a47d0c39894e1d8e24e25617f475b135e763900d5549adf22b58b696dde",
+    "stage": "L3",
+    "mode": "codex_subscription_pilot",
+    "premise_checks": [
+      {
+        "premise_id": "P01",
+        "statement": "The returned observations establish unsuccessful sustained acquisition endpoints and a final shelf-supported lid, not a continuously observed history of never touching or lifting the lid.",
+        "event_ids": [
+          "E03",
+          "E04",
+          "E06",
+          "E07",
+          "E09",
+          "E10",
+          "E11",
+          "E12",
+          "E14",
+          "E15",
+          "E16"
+        ],
+        "question_ids": [
+          "Q001",
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0112",
+          "R0119",
+          "R0133",
+          "R0140",
+          "R0154",
+          "R0161",
+          "R0169",
+          "R0175",
+          "R0176",
+          "R0189",
+          "R0196",
+          "R0197",
+          "R0108",
+          "R0115",
+          "R0129",
+          "R0136",
+          "R0150",
+          "R0157",
+          "R0185",
+          "R0192",
+          "R0193",
+          "R0194"
+        ],
+        "counterevidence_refs": [
+          "R0168"
+        ],
+        "judgment": "supported",
+        "retained_observation": "Clear returned views show the same gray handled lid at the upper shelf surface. The eight learned-skill results report false grasp/contact indicators, and final placement/success feedback is false. The scripted-grasp wrist endpoint R0168 is largely occluded/cropped, but its alternate view R0169 and the subsequent clear R0175–R0176 retain the shelf relation. R0168 limits an inference from that camera alone; it does not contradict the shelf endpoint.",
+        "implication": "Investigate failure to establish retained acquisition, not an assumed drop or release. The final shelf relation and failed placement remain known. Whether any brief contact, clearance from support, or acquisition-and-loss occurred between observations remains Q001; negative endpoint flags do not settle it."
+      },
+      {
+        "premise_id": "P02",
+        "statement": "The Planner's repeated 'closed short of/missed the handle' descriptions are consistent with unsuccessful closure endpoints, but the exact closure-time finger/handle geometry is only partly established.",
+        "event_ids": [
+          "E07",
+          "E08",
+          "E09",
+          "E10",
+          "E11",
+          "E14"
+        ],
+        "question_ids": [
+          "Q001",
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0135",
+          "R0136",
+          "R0140",
+          "R0149",
+          "R0150",
+          "R0154",
+          "R0163",
+          "R0164",
+          "R0169",
+          "R0184",
+          "R0185",
+          "R0189",
+          "R0252",
+          "R0255",
+          "R0256",
+          "R0258",
+          "R0262"
+        ],
+        "counterevidence_refs": [
+          "R0143",
+          "R0147",
+          "R0168"
+        ],
+        "judgment": "limited",
+        "retained_observation": "Steps 5, 7 and 12 end with nearly closed fingers while the lid is visibly on the shelf beyond them. Step 9 ends nearly closed with no established held lid. The step-6 correction actually brings the open gripper close to the handle; R0147 therefore counters a stronger claim that the arm never approached it. The endpoint after a skill may follow an internal withdrawal, and the step-9 wrist view does not reveal the full interaction.",
+        "implication": "Do not equate endpoint separation with proof that closure originally occurred at that same separation. A recurring closure/handle mismatch is plausible, but exact miss direction, clearance, and whether the same failure recurred in every call are unknown. Historical Planner descriptions are corroborating interpretations, not direct measurements of contact."
+      },
+      {
+        "premise_id": "P03",
+        "statement": "The recovery actions were based on fresh wrist back-projections and achieved recorded end-effector poses; those facts do not verify an accurate, reachable, properly oriented handle grasp.",
+        "event_ids": [
+          "E05",
+          "E08",
+          "E11",
+          "E13"
+        ],
+        "question_ids": [
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0209",
+          "R0122",
+          "R0126",
+          "R0217",
+          "R0143",
+          "R0147",
+          "R0225",
+          "R0164",
+          "R0233",
+          "R0249",
+          "R0253",
+          "R0257"
+        ],
+        "counterevidence_refs": [
+          "R0140",
+          "R0154",
+          "R0169",
+          "R0175"
+        ],
+        "judgment": "limited",
+        "retained_observation": "All queried wrist depth samples are returned as valid. The first move_to reaches its requested pose within about 8.5 mm and the second within about 8.6 mm; the scripted grasp returns ok=true. The recorded target points differ because the Planner samples a surface and later a handle-target region, then refreshes localization after base movement. Despite these actions, subsequent clear views retain the shelf-supported lid.",
+        "implication": "The evidence rules out describing the corrections as absent or simply unexecuted. It does not establish semantic target accuracy, correct camera calibration, an appropriate finger orientation, or collision-free clearance. Neither accurate targeting nor targeting error is proved by valid depth results and small end-effector target error. Different sampled heights are not evidence of lid displacement."
+      },
+      {
+        "premise_id": "P04",
+        "statement": "The actual decision record supports a Planner-level sequence of continuations and recovery actions made after unsuccessful returned states, while the detailed learned-controller and scripted-grasp contact decisions remain unexposed.",
+        "event_ids": [
+          "E02",
+          "E03",
+          "E04",
+          "E05",
+          "E06",
+          "E07",
+          "E08",
+          "E09",
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14",
+          "E15"
+        ],
+        "question_ids": [
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0203",
+          "R0205",
+          "R0207",
+          "R0247",
+          "R0248",
+          "R0251",
+          "R0252",
+          "R0254",
+          "R0255",
+          "R0256",
+          "R0227",
+          "R0258",
+          "R0229",
+          "R0231",
+          "R0260",
+          "R0233",
+          "R0261",
+          "R0235",
+          "R0262",
+          "R0237"
+        ],
+        "counterevidence_refs": [
+          "R0106",
+          "R0244",
+          "R0245"
+        ],
+        "judgment": "supported",
+        "retained_observation": "After the first call the Planner says it can see the shelf lid and continues the same full-task skill. After the second it explicitly recognizes two no-contact outcomes and localizes before correcting. Subsequent boundaries document withdrawal, renewed approach, another localization/correction, failed continuations, a localized fallback, retraction, a measured small base shift, refreshed localization, and the arm-only pair. Returned raw results contain images, robot state and task feedback; the Planner's own text acknowledges the unsuccessful outcomes. Initial claims of hidden objects are qualified by the already visible lid in R0106.",
+        "implication": "It is supported to attribute tool selection, prompts and analytic targets to the Planner, and the returned pose/result summaries to the tools. It is not supported to attribute a particular miss to the Planner's geometry, the VLA's internal closure decision, or scripted-tool execution without internal trajectory evidence. Offline video samples cannot be substituted for what the Planner saw at a decision boundary. The initial visibility discrepancy is not established as the cause of the later acquisition failures."
+      }
+    ],
+    "hypotheses": [
+      {
+        "premise_ids": [
+          "P01",
+          "P02",
+          "P03",
+          "P04"
+        ],
+        "claim": {
+          "claim_id": "H01",
+          "statement": "A recurring mismatch between the executed finger-closure configuration and the lid handle may have prevented stable acquisition during the shelf attempts. This is a candidate explanation for the observed unsuccessful endpoints, not a demonstrated common physical cause across all learned and scripted calls.",
+          "status": "Suspected",
+          "evidence_refs": [
+            "R0140",
+            "R0154",
+            "R0189",
+            "R0135",
+            "R0149",
+            "R0184",
+            "R0136",
+            "R0150",
+            "R0185",
+            "R0252",
+            "R0256",
+            "R0262",
+            "R0169",
+            "R0175",
+            "R0197"
+          ],
+          "counterevidence_refs": [
+            "R0143",
+            "R0147",
+            "R0164",
+            "R0168",
+            "R0209",
+            "R0217",
+            "R0225"
+          ],
+          "alternatives": [
+            "The apparent endpoint miss could follow brief correct contact or acquisition and subsequent loss before the return. Continuous absence of grasp is not established.",
+            "The depth samples could correspond to an unsuitable target region or an inappropriate grasp center/orientation. Valid samples and achieved end-effector targets do not verify finger/handle alignment.",
+            "The target could be adequate while execution constraints, approach orientation, or controller behavior prevent suitable closure. The open cabinet door visibly occludes the interaction, but physical collision or reach limits are not established.",
+            "The fingers could close around the handle but fail to retain it because of contact or grasp mechanics. In that case endpoint separation would not demonstrate an initial geometric miss.",
+            "Different calls may have failed differently; a single recurring mechanism is not required by the repeated unsuccessful outcomes."
+          ],
+          "uncertainty": "Endpoint separation and nearly closed fingers do not reveal closure-time contact geometry. The close open-hand approach at step 6 and achieved localized poses are counterevidence to the stronger claim that localization/approach never reached the vicinity of the handle. Scripted_grasp ok=true establishes routine completion, not acquisition. Neither lid motion during the calls nor the responsible control layer is resolved. The hypothesis is narrower than explanations based on a definite collision, calibration error, release, or policy defect, none of which is demonstrated.",
+          "source_basis": "mixed"
+        },
+        "falsifier": "Synchronized observations showing that the fingers correctly bracketed the handle at closure, established a retained grasp, and only subsequently lost it would falsify an initial closure-configuration miss for that episode. Clear successful bracketing without retention would instead direct attention to grasp mechanics. If separate calls show different failure sequences, the claim of one recurring cause must be narrowed or rejected rather than generalized from their similar endpoints.",
+        "required_validation": "For a representative unsuccessful closure and the scripted fallback, obtain synchronized close views of finger/handle geometry, object motion relative to the shelf, finger contact/grasp history, and commanded-versus-achieved end-effector/finger trajectories through approach, closure, any lift and withdrawal. This would distinguish displacement, support clearance, and gripper-supported transport. To validate a corrective intervention rather than merely a mechanism, a separately authorized matched comparison would need to change the identified geometric factor while checking retained acquisition and final placement; no such test exists or is performed here. All of these additional data/tests are unavailable under this fixed-evidence run.",
+        "intervention_candidate": "Conditional and unvalidated: if closure-time misalignment were confirmed, use a currently observed handle-centered approach with verified finger orientation and bracketing before closure, and verify retained lid acquisition before transport. If a valid grasp instead forms and is lost, this candidate would not address the demonstrated failure and would need replacement. The evidence does not justify an arbitrary Cartesian nudge, a larger base move, or a claim that another identical continuation would succeed. No robot action or tool modification is proposed as already validated.",
+        "online_input_requirements": "Use only observations available at the actual decision boundary: the returned wrist/alternate images, fresh depth samples, achieved robot pose and grasp/task feedback. The existing record supports recognition of an unsuccessful endpoint and selection of a bounded recovery; it does not supply continuous closure-time geometry. Confirming this intervention would require an additional authorized close-view/contact observation that was not available as a continuous stream in this history. Do not assume access to offline video timing, hidden object poses, or a precise video-to-tool alignment. Planner control is limited here to tool choice, prompt and exposed analytic targets; internal VLA closure behavior and scripted-grasp orientation/timing cannot be assigned or changed from the recorded interface alone."
+      }
+    ],
+    "causal_status": "Hypothesis_only",
+    "missing_evidence": [
+      "Q001 remains unknown: event-scale observations of contact, lid displacement/rotation, clearance from the shelf, possible transport with the gripper, and any regression between returned states. The retained shelf endpoint is not uncertain.",
+      "Q003 remains unknown: closure-time handle/finger configuration, synchronized contact history and low-level commanded-versus-achieved trajectories. These are needed to distinguish a geometric miss from inadequate retention, execution constraints or different causes across attempts.",
+      "Q002 remains unknown: independently visible saucepan localization and continuous physical support history. The delivered benchmark samples consistently preserve saucepan_on_burner=true and fail lid_on_saucepan/success; the missing visual data do not overturn those recorded results.",
+      "No force, collision or constraint record establishes that the cabinet door blocked the arm or that a reach limit caused failure. The small measured base displacement is real, but its cause is not determined and is not promoted to a separate causal hypothesis.",
+      "No independent ground-truth handle pose, calibrated grasp geometry or pixel-to-object segmentation verifies or disproves the selected depth targets. Valid depth points are not equivalent to a verified grasp target.",
+      "No precise video/tool synchronization or continuous wrist/navview history is supplied. The existing agentview frames reveal arm excursions but obscure the lid interaction.",
+      "No supplementary evidence was requested: fixed capability permits only rereading delivered IDs, and the existing neighboring/multiple views have already been inspected. Such rereads would not create the missing contact-time observations.",
+      "No intervention has been executed or validated. This L3 preserves the known failed acquisition/placement endpoints and offers one conditional mechanism hypothesis; it does not diagnose a definite Planner error, tool defect, VLA-internal failure mode, slip, release or collision."
+    ]
+  }
+}
+
+## Original stage L1 response
+L1 submitted in English for the specified case. No later stages performed.
+
+## Original stage L2 response
+L2 submitted in English. No later stages performed.
+
+## Original stage L3 response
+L3 submitted in English. No later stages performed.

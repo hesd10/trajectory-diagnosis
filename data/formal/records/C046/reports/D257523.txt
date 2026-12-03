@@ -1,0 +1,100 @@
+# C046 trajectory diagnosis
+
+## Task and evidence limits
+
+The requested sequence was to **start the toaster, wait for the lever to pop up, then transfer the bread to the plate on the dining counter** (R0001).
+
+The evidence contains tool steps 0–7, Planner statements, tool feedback, delivered camera snapshots, and sampled frames from a 112-second agent-view recording. **Video seconds cannot be assigned exactly to tool steps**; frame zero is not guaranteed to be the reset state (R0002–R0003). Continuous wrist views, contact forces, detailed object poses, and lever-state history are unavailable. Consequently, the record supports diagnosing approach, prolonged local interaction, and lack of demonstrated completion—not a definitive mechanical cause.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and localization
+
+At step 0, the task feedback identified bread in slot 0 and the toaster as off (R0102). The images show an upright bread slice in one channel of a black toaster, with the adjacent channel empty. The toaster stands beside a utensil holder on the counter; the destination plate is not visible in these views (R0104–R0106).
+
+The Planner inspected the scene, consulted a task-memory file, and selected four wrist-image pixels for back-projection (R0156, R0158, R0160). All four projections were valid, with median coordinates approximately `[3.2312, -0.2518, 1.1346]` (R0161). The Planner interpreted these points as bread and explicitly said the dining plate was outside the current view (R0182–R0183). Valid projection establishes coordinates, not independently verified object identity.
+
+The consulted memory claimed success on another seed, but supplied no current-scene validation or complete procedure. It is not evidence that this attempt should succeed (R0159).
+
+### 2. Initial skill execution: successful approach, no demonstrated activation
+
+The Planner dispatched the entire task sentence to `rldx_skill`, rather than issuing a separate lever-operation command (R0162).
+
+Physically, the early video frames show the arm approaching and rotating toward the toaster’s top/bread region. By approximately **5.9–10.6 seconds**, the gripper has settled near the slot, with substantially less gross motion afterward (R0004–R0013). These frames do not resolve a successful lever depression or pop-up.
+
+The first skill invocation ended at step 1 with:
+
+- `ok: true`, but `status: "cap"`;
+- 40 chunks and 320 applied action steps;
+- no detected grasp or grasp contact;
+- zero reported peak lift;
+- bread still in its slot and toaster off (R0108–R0110).
+
+The wrist snapshot shows the bread still upright in the toaster, close to the gripper (R0112). Thus, this call achieved useful approach, **not verified toaster operation or bread extraction**. The Planner recognized that the lever had not activated and chose to continue the same skill (R0185).
+
+### 3. Steps 2–3: grasp reporting changes without clear extraction
+
+At step 2, feedback changed to `grasp_detected: true` and `grasped: true`, but simultaneously reported:
+
+- `grasp_contact: false`;
+- `grasp_obj: null`;
+- `held_apart: true`;
+- zero peak lift (R0115).
+
+Bread remained classified as in-slot, and the toaster remained off (R0116). The Planner acknowledged the reported grasp and continued (R0186).
+
+At step 3, the same grasp/contact discrepancy persisted, while `toast_in_slot` changed to false (R0122–R0123). This was a **predicate change, not convincing evidence of completed removal**: the wrist images at steps 2 and 3 still show the bread aligned with the toaster channel, and the end-effector position changed by less than a millimetre between those endpoints (R0114, R0119, R0121, R0126).
+
+The Planner noticed the changed slot status and again continued, citing preservation of control history (R0187). The record establishes that continuation decision, but does not independently establish the skill’s internal history handling.
+
+### 4. Steps 4–7: stronger contact evidence, persistent lack of progress
+
+At step 4, feedback first reported actual grasp contact with an object labelled `"obj"`. The gripper narrowed to approximately 0.012, and reported peak lift was only 0.002 metres (R0128–R0129). The imagery makes bread the plausible contacted object, but the generic identifier alone does not prove that mapping (R0133).
+
+The last four calls all returned contact/grasp-positive feedback, with peak lifts of only **1–3 mm** (R0129, R0136, R0143, R0150). The bread remained visually aligned with the slot in the delivered wrist images (R0133, R0140, R0147, R0154). The slot predicate was false at step 4, returned to true at step 5, and remained true through step 7 (R0130, R0137, R0144, R0151).
+
+The endpoint poses support prolonged local stagnation: from steps 4 to 7, the end effector moved only a few millimetres overall, although orientation continued changing slightly (R0128, R0135, R0142, R0149). The sampled video likewise shows essentially the same arm-at-toaster configuration from roughly **10.6 seconds through 111.95 seconds**, with small adjustments but no visible withdrawal carrying bread or movement toward a plate (R0013–R0099). This identifies a prolonged stall, not its exact onset or mechanical cause.
+
+The Planner initially described confirmed bread contact as a reason to continue toward transfer, then explicitly recognized that the bread barely moved and the toaster remained off. Nevertheless, it issued further unchanged continuations because contact persisted (R0188–R0190).
+
+### 5. Termination without recovery
+
+There were seven invocations of the same full-task skill, each reaching its 40-chunk/320-action-step cap. Every invocation retained the same effective prompt and reported `prompt_overridden: false` (R0108, R0115, R0122, R0129, R0136, R0143, R0150). No separate manual recovery, lever-targeting action, or destination-localization operation appears in the supplied action trace.
+
+At step 7, task feedback still reported:
+
+- toaster off;
+- bread in slot 0;
+- task success false (R0151–R0152).
+
+The Planner then saved an audit and finished with status `"stuck"` (R0176–R0179, R0191). These were reporting operations, **not a later physical verification stage**. The benchmark result and the Planner’s termination label agree, but remain distinct from tool-call completion and grasp telemetry.
+
+## Explanations, competing evidence, and unresolved issues
+
+### The observed interaction did not establish the required first task phase
+
+The arm approached the bread/slot region, and later contact reports concerned an object rather than verified lever actuation. Every recorded task-progress endpoint showed the toaster off (R0102, R0109, R0116, R0123, R0130, R0137, R0144, R0151).
+
+**If the skill selected bread retrieval before completing toaster operation**, that would explain the mismatch with the required sequence. However, the images do not expose the intended low-level target or every lever movement. A failed lever attempt cannot be excluded, and endpoint feedback alone cannot rule out an unrecorded brief activation. What is established is that **no successful activation–pop-up sequence was demonstrated**.
+
+### Contact was not equivalent to a usable extraction grasp
+
+At steps 2–3, positive grasp flags lacked contact confirmation or an identified object. Those flags therefore did not establish secure possession of bread (R0115, R0122).
+
+Later contact-positive results strengthen the case for physical engagement, but negligible lift and persistent slot alignment show that engagement did not produce extraction (R0129–R0154). **If the bread or fingers were constrained by toaster geometry**, a contact-bound stall could explain this. Alternatively, the policy may simply have produced little effective withdrawal motion. Without action vectors, forces, or detailed contact geometry, these explanations cannot be separated; a jam, collision, or insufficient grip force is not proven.
+
+### Slot-status changes were not reliable evidence of phase completion
+
+The true → false → true slot sequence occurred without visible transport or substantial reported lift (R0116, R0123, R0130, R0137). **If small translations or rotations crossed the slot predicate’s boundary**, that could account for the changes. Partial displacement followed by reseating is another possibility. Neither mechanism is verified, and the record does not establish deliberate reinsertion or a dropped bread slice.
+
+### Repetition prolonged the stall but does not identify its original cause
+
+The Planner repeatedly chose unchanged continuation, eventually despite explicitly recognizing stagnation (R0185–R0190). This explains why the attempt remained in the same local interaction without a recorded strategy change. It does not prove that a particular intervention would have succeeded.
+
+The calls completed normally enough to return observations and applied-step counts; their `ok: true` values were not task-success claims. Conversely, the repeated `"cap"` results indicate exhausted call budgets rather than successful phase completion. The initial offline raw result also contained `vla_desync: true`, whereas subsequent skill results reported false; this flag alone does not establish a synchronization fault as the cause (R0157, R0163–R0175).
+
+## Final synthesis
+
+The robot **reached the toaster and developed sustained reported object contact, but never demonstrated toaster activation, the required pop-up event, meaningful bread extraction, or plate delivery**. Brief changes in grasp and slot feedback did not become sustained physical progress. Repeated identical skill continuations preserved the stalled interaction until the Planner stopped after seven calls.
+
+The narrowly supported avoidance lesson is to distinguish **contact, slot-predicate changes, and call completion from actual task-phase completion**. Repeated capped calls with negligible lift and unchanged fixture progress warrant reassessment rather than treating continued contact as sufficient progress. This record does not support prescribing a specific release, pulling direction, force, or lever manipulation.

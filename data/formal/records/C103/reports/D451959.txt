@@ -1,0 +1,105 @@
+# C103 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **turn on the toaster oven by setting its timer** (R0001). The oven is on the countertop, immediately left of a cooktop, beneath a wooden shelf. Its closed front door has a horizontal handle, with several controls arranged vertically on the right (R0104–R0106, step 0).
+
+The evidence contains tool calls, endpoint robot states, Planner commentary, camera snapshots, and sampled frames from a 132.45-second recording. **Video seconds cannot be mapped exactly to tool steps** (R0002–R0003). The chronology below therefore distinguishes trace events from visual intervals. Missing force data, continuous wrist imagery, and timer-joint or electrical-state measurements prevent confirmation of contact mechanics, knob rotation, or heating. Offline records are not assumed to have been available to the Planner.
+
+## Chronological process and important findings
+
+### 1. Inspection and localization: step 0
+
+The Planner inspected the scene, identified the oven’s right-side controls, and decided they were reachable without moving the base (R0202–R0205). Two back-projection calls returned valid coordinates for selected pixels on the apparent oven top and control region (R0172–R0175).
+
+This was useful scene localization, but **valid depth coordinates did not establish which knob was the timer**, nor prove a feasible grasp and rotation path. The initial control samples covered substantially different heights, approximately 1.003–1.100 m (R0175). The reachability statement remained a Planner assessment rather than a demonstrated manipulation capability.
+
+### 2. Three arm-skill executions: steps 1–3
+
+The Planner issued three `rldx_arm` calls with the identical full-task instruction. Each execution applied 320 action steps in 40 chunks and ended with `status: "cap"` and `ok: true`; none produced task success (R0108–R0124).
+
+**First execution, step 1.** The end effector descended from approximately 1.292 m to 1.065 m and reached the oven’s control vicinity (R0100, R0107, R0111). Its feedback was internally limited:
+
+- `grasp_detected: true`, `grasped: true`, and `held_apart: true`;
+- but `grasp_contact: false` and `grasp_obj: null` (R0108).
+
+Thus, the tool reported a grasp-like condition, not a verified timer grasp. The Planner interpreted this more specifically as reaching the timer and chose to continue the skill while preserving its history (R0206). Actual history preservation is not independently demonstrated by that statement.
+
+The video’s early interval shows genuine approach and repeated wrist reorientation at the right-hand controls: the gripper comes close around **2.8–6.95 s**, changes orientation around **8.35–13.95 s**, and begins moving away around **15.35–22.3 s** (R0006–R0020). These are manipulation-like movements, but the frames do not resolve a secured knob or a timer rotation.
+
+**Second execution, step 2.** Grasp flags became false, and the endpoint image shows the hand withdrawn toward the cooktop side (R0115, R0118). The Planner recognized withdrawal and retried (R0207).
+
+**Third execution, step 3.** The hand returned near the control panel, but feedback again reported no grasp/contact and no task success (R0122–R0126). Separately, the video shows a relatively stationary pose at **22.3–29.25 s**, further movement away at **30.65–33.45 s**, and a renewed approach at **39–43.2 s** followed by another extended near-static interval (R0020–R0046). These intervals show intermittent activity and little visible object change; they cannot be assigned exact skill boundaries.
+
+### 3. First staging recovery fails: step 4
+
+After the unsuccessful arm calls, the Planner re-localized the controls near **(3.583, −0.388, 1.092)** and proposed opening the gripper and staging it 15 cm in front of that area (R0182–R0183, R0208–R0209).
+
+The actual target was **(3.583, −0.538, 1.142)**—also about 5 cm above the localized point. The `move_to` call ran 200 steps and returned **`ok: false`, with 0.147 m final target error** (R0129, R0184–R0185). The end effector changed position only slightly from step 3, remaining beside the oven (R0121, R0128, R0132).
+
+This is a clear failure of the requested staging motion, not merely a failure of the overall timer task. The command requested gripper opening, but the two finger-position values were markedly asymmetric at the endpoint; the evidence does not establish why (R0128). Nor does the Planner’s description of a “clear” approach establish that the entire motion was collision-free.
+
+### 4. Switch to full-body skills: steps 5–6
+
+The Planner responded by switching to `rldx_skill`, explicitly intending to let the base adjust as well as the arm (R0210). Two calls again received the unchanged full-task prompt and each reached the 40-chunk cap. Both reported no grasp/contact and no task success (R0136–R0145).
+
+There was partial **pose recovery**, but not task recovery: the hand moved clear of the previous near-panel pose at step 5, then adopted another orientation beside the oven at step 6 (R0139, R0146). Despite the full-body intent, reported base drift was only **0.003 m and 0.001 m** (R0136, R0143).
+
+The video independently shows another approach/reorientation cycle around **59.95–71.1 s**, withdrawal and elevation around **72.45–76.65 s**, and a prolonged pose beside the control side around **78.05–89.2 s** (R0047–R0068). No definite oven-state transition is visible.
+
+### 5. Second staging attempt produces a larger deviation: step 7
+
+The Planner sampled the latest wrist view and obtained a control-region median of approximately **(3.587, −0.396, 1.093)** (R0190–R0191). This is within about 1 cm of the earlier median, supporting repeatable localization of a similar surface region—not necessarily identification of the correct control.
+
+The next `move_to` target was **(3.587, −0.516, 1.093)**, intended as an open-gripper approach 12 cm in front of the controls (R0212–R0213). Again, the call ran 200 steps and failed, this time with **0.361 m final error** (R0150).
+
+The associated state change was substantial:
+
+- Base position shifted approximately **0.296 m** between steps 6 and 7.
+- The end effector moved toward more positive y while remaining near its previous height, rather than reaching the requested lower staging position.
+- The wrist orientation changed markedly; the resulting wrist image largely showed tiled wall rather than the control panel (R0142, R0149, R0154).
+
+The Planner noticed the failed positioning and base displacement (R0214). In the video, a conspicuous arm extension and viewpoint retreat occurs around **90.6–100.35 s** (R0069–R0076). This is qualitatively consistent with the trace’s changed configuration, but the exact correspondence is unknown.
+
+### 6. Final recovery calls and termination: steps 8–9
+
+Two more full-body skill calls followed. Each again exhausted its 40-chunk allocation, with no reported grasp/contact and `success: false` (R0157–R0166). The base remained near the displaced position rather than returning to its earlier location (R0156, R0163).
+
+Visually, the final portion contains broad arm excursions: movement toward and away from the oven/cooktop region around **101.75–114.3 s**, withdrawal partly out of frame around **115.7–118.45 s**, and a high, upright pose through much of **119.85–132.4 s** (R0077–R0099). No secured timer manipulation is apparent.
+
+The Planner saved an audit and finished as **“stuck”** (R0198–R0201, R0216). This was a reporting decision, not another physical verification. The final benchmark success flag was false; progress remained **unknown because its field was empty**, not measured as zero (R0165–R0166).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Control engagement or identification may have been inadequate
+
+Repeated proximity without verified grasp or visible rotation supports an engagement/alignment problem. There is also a specific identity concern: the step-1 wrist image shows the **“TEMPERATURE”** label near the visible knob (R0112), whereas the Planner called the reached control the timer (R0206).
+
+**If that visible knob was the one engaged, the first attempt may have targeted the wrong control.** However, the camera view does not prove which surface the fingers contacted, and several controls occupy the same panel. Wrong-control selection is therefore plausible, not established.
+
+The positive initial grasp flags are counterevidence to saying that nothing engaged at all. Conversely, absent contact/object identification prevents treating those flags as proof of a successful grasp. Their detector semantics are not supplied.
+
+### Staging failure is established; its mechanism is not
+
+Both positioning calls explicitly failed their targets, and the second coincided with a large base displacement (R0129, R0150). If the arm encountered geometry, a kinematic limit, or controller coupling, that could explain poor Cartesian progress and changed body pose. But no force trace, joint-limit report, controller specification, or collision record distinguishes these possibilities. Incorrect approach geometry remains another possibility.
+
+The shelf, oven, and nearby cooktop constrain the visible workspace, but their presence alone does not prove collision. The approximately consistent back-projected points argue against a large localization inconsistency; they do not validate the chosen approach direction, orientation, or clearance.
+
+### Repeated skill execution did not establish task-directed progress
+
+All seven learned-skill calls completed their allotted execution with `ok: true` and `status: "cap"` (R0108, R0115, R0122, R0136, R0143, R0157, R0164). This separates four levels:
+
+- **Planner:** selected repetitions, staging interventions, and a switch of skill type.
+- **Tool wrapper:** completed calls or explicitly reported failed positioning.
+- **Individual VLA execution:** generated movement until its chunk cap.
+- **Task grading:** remained false at every recorded endpoint.
+
+A cap may have interrupted useful motion, but repeated withdrawal, stationary intervals, and failed recoveries provide no evidence that simply extending execution would have set the timer.
+
+Offline `vla_desync` flags were true initially and after both direct moves, then false after skill calls (R0171, R0185, R0193, R0187, R0195). Without their semantics, they cannot establish stale perception or a causal synchronization fault.
+
+## Final synthesis
+
+The robot successfully located the oven region and repeatedly brought its hand near the controls. It did **not establish a verified timer grasp or setting change**. The process then degraded through two unsuccessful staging interventions, the second leaving the base substantially displaced, followed by broad recovery motions without recorded task completion.
+
+The narrowly supported lessons are to distinguish **control-region localization from timer identification**, **grasp flags from confirmed engagement**, and **call completion from physical success**. After either failed staging move—especially the second—the requested approach pose should not be treated as achieved. The supplied evidence does not justify a particular rotation direction, force adjustment, or controller repair.

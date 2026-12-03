@@ -1,0 +1,300 @@
+{
+  "case_id": "C049",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot transfers the corn from its plate into the bowl first.",
+      "necessary_components": [
+        "The yellow corn leaves its original plate and enters the brown bowl.",
+        "The chicken remains on its separate plate during this first transfer."
+      ],
+      "auxiliary_evidence": [
+        "The original corn plate becomes empty.",
+        "Step 1 feedback registers the vegetable in the bowl."
+      ],
+      "importance": "Establishes the first completed task component and the actual food-transfer order.",
+      "evidence": [
+        "R0104 and R0106: initial food, plate and bowl identities.",
+        "R0005-R0007, video frames 91-273: corn pickup, transport and arrival inside the bowl.",
+        "R0113: corn visible inside the bowl and its plate empty.",
+        "R0108-R0109: vegetable manipulation and placement feedback."
+      ],
+      "time_scope": "Tool steps 0-1; visible video progression approximately 0-18.25 seconds. Exact cross-clock mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": []
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "Chicken collection stalls, prompting a partial base approach and then an upward arm repositioning before manipulation resumes.",
+      "necessary_components": [
+        "Repeated skill calls leave the chicken on its plate while the gripper remains low near the chair/counter edge.",
+        "A navigation intervention moves closer but fails to reach its requested stand-off.",
+        "After further non-progress, the empty gripper is raised; subsequent motion approaches the chicken."
+      ],
+      "auxiliary_evidence": [
+        "The navigation return reports approximately 0.813 m remaining against a 0.65 m tolerance.",
+        "The upward command requests 0.20 m and returns successfully.",
+        "No-grasp feedback accompanies the stalled calls."
+      ],
+      "importance": "Distinguishes the eventual chicken transfer from an uninterrupted successful approach and preserves the recovery sequence.",
+      "evidence": [
+        "R0115, R0122, R0136 and R0143: repeated calls without a detected grasp.",
+        "R0129: navigation moves but stops outside tolerance.",
+        "R0125, R0132 and R0146: chicken remains plated and arm stays low.",
+        "R0150, R0153, R0160 and R0161: upward repositioning followed by approach to the chicken."
+      ],
+      "time_scope": "Tool steps 2-8; sampled video approximately 22.8-113.9 seconds. Exact cross-clock mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A particular chair collision or controller fault is proven to have caused the stall."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "MAIN",
+      "core_event": "The chicken drumstick is subsequently picked from its plate and placed into the corn-containing bowl.",
+      "necessary_components": [
+        "The transferred object is the task's chicken drumstick.",
+        "It leaves its original plate and is carried to the bowl after the corn transfer.",
+        "Both foods are in the bowl before bowl transport begins."
+      ],
+      "auxiliary_evidence": [
+        "Step 9 reports a chicken grasp; step 10 reports chicken placement and no remaining chicken grasp.",
+        "The original chicken plate is visibly empty."
+      ],
+      "importance": "Establishes completion of food loading rather than merely a chicken pickup or approach.",
+      "evidence": [
+        "R0161 and R0167-R0168: plated chicken followed by lifted chicken beside the corn-containing bowl.",
+        "Video frames 2380-3020: departure from the plate and manipulation over the bowl, with release partly obscured.",
+        "R0164, R0171 and R0172: grasp-to-placement feedback transition.",
+        "R0196: unobstructed wrist image showing chicken and corn inside the bowl."
+      ],
+      "time_scope": "Tool steps 9-10, visually corroborated at step 13. Video transfer sequence approximately 118.5-151 seconds; exact release time and video/tool alignment unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": []
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "During bowl localization, arm-occluded agentview samples are rejected and replaced with a lower, farther-forward bowl-interior estimate from navview.",
+      "necessary_components": [
+        "The intended localization target is the loaded bowl.",
+        "The initial agentview sampling is contaminated by foreground arm occlusion rather than being a clean bowl-interior measurement.",
+        "The robot explicitly switches to navview, whose returned interior estimate is lower and farther forward than the contaminated foreground returns."
+      ],
+      "auxiliary_evidence": [
+        "Agentview returns include heights around 1.02-1.05 m; navview interior returns are around 0.93-0.94 m.",
+        "Exact coordinates and sample counts verify the discrepancy but are not required."
+      ],
+      "importance": "Preserves a meaningful perception correction rather than treating every valid depth return as a valid target localization.",
+      "evidence": [
+        "R0188 and R0190: different arm occlusion of the bowl in agentview and navview.",
+        "R0355 and R0357: the two sets of depth returns and their spatial difference.",
+        "R0422-R0423: contemporaneous rejection of the occluded samples and adoption of the navview estimate."
+      ],
+      "time_scope": "Tool step 12; stream lines 756-846. No exact video mapping.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Every initial sample hit the arm.",
+        "Changing cameras alone proves a correct measurement without examining the returned values."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "LOCAL",
+      "core_event": "The loaded-bowl grasp requires further restaging: raising and advancing the arm does not immediately work, so the base approaches and execution switches to an arm-focused skill.",
+      "necessary_components": [
+        "The loaded bowl remains on the counter through repeated unsuccessful grasp approaches.",
+        "An upward-and-forward arm repositioning is followed by further calls without a bowl grasp.",
+        "A later base approach moves closer but again stops short of its requested tolerance.",
+        "The next grasp attempt uses the arm-focused skill with restricted base motion."
+      ],
+      "auxiliary_evidence": [
+        "The second navigation return is approximately 0.73 m from its target against a 0.60 m tolerance.",
+        "The arm-focused call reports base_clip 0.1."
+      ],
+      "importance": "Explains the prolonged bowl-pickup phase and distinguishes attempted recovery from immediate recovery success.",
+      "evidence": [
+        "R0178 and R0185: unsuccessful bowl-approach calls.",
+        "R0192 and R0195: successful arm repositioning.",
+        "R0199, R0206 and R0209: continued non-grasping after that intervention.",
+        "R0213 and R0216: partial base approach.",
+        "R0220: subsequent arm-focused command and restricted-base feedback."
+      ],
+      "time_scope": "Tool steps 11-16 and the command initiating step 17; video samples approximately 154.95-232.4 seconds show the prolonged approach phase. Exact alignment unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": []
+    },
+    {
+      "event_id": "K06",
+      "dimension": "LOCAL",
+      "core_event": "The robot lifts the empty corn plate instead of the loaded bowl, then leaves the plate below the countertop in the chair region and returns toward the bowl.",
+      "necessary_components": [
+        "The mistakenly manipulated object is the original corn plate, not the brown bowl.",
+        "The plate is lifted and tilted while the loaded bowl remains on the counter.",
+        "The plate subsequently separates from the gripper into the lower chair region, and the gripper redirects toward the bowl."
+      ],
+      "auxiliary_evidence": [
+        "Feedback identifies the mistaken object as vegetable_container.",
+        "The contact/grasp return changes between steps 17 and 18.",
+        "The precise release instant and physical support beneath the plate are not required."
+      ],
+      "importance": "Captures a substantive wrong-object detour and its recovery rather than counting it as a successful bowl grasp.",
+      "evidence": [
+        "R0104 and R0113: identity of the original corn plate.",
+        "R0223-R0224 and R0230-R0231: lifted, tilted plate beside the gripper while the bowl stays behind.",
+        "R0220 and R0227: vegetable_container feedback.",
+        "Video frames 4740-4820 and 5160-5360: plate lift, descent below the counter and subsequent return toward the bowl."
+      ],
+      "time_scope": "Tool steps 17-18 and the following approach toward step 19; video approximately 237-268 seconds. Plate descent visible around 258-260 seconds; exact tool/video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The plate is placed in the fridge.",
+        "The plate's exact supporting contact is established."
+      ]
+    },
+    {
+      "event_id": "K07",
+      "dimension": "MAIN",
+      "core_event": "The robot acquires the loaded bowl and carries it away from the counter toward the open fridge.",
+      "necessary_components": [
+        "The transported object is the brown bowl containing both chicken and corn.",
+        "The bowl leaves the counter with the gripper.",
+        "Transport proceeds backward away from the counter/chairs, then left toward the open fridge."
+      ],
+      "auxiliary_evidence": [
+        "Bowl grasp feedback begins at step 19.",
+        "Execution changes from arm-focused calls to full-body calls for transport.",
+        "Both foods remain visible in the carried bowl."
+      ],
+      "importance": "Establishes substantial progress on the final task stage without conflating arrival near the fridge with completed storage.",
+      "evidence": [
+        "R0234, R0241 and R0248: bowl grasp and transition to full-body execution.",
+        "R0237-R0238, R0244 and R0251: loaded bowl acquired and moved off the counter.",
+        "R0070, R0073, R0076, R0079, R0081, R0083 and R0087: backing away, leftward travel and fridge approach.",
+        "R0274 and R0280: open fridge and retained food contents."
+      ],
+      "time_scope": "Tool steps 19-26; video approximately 268.85-378.2 seconds. Exact cross-clock mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The robot is shown opening the fridge during this transport.",
+        "Reaching the doorway proves successful fridge placement."
+      ]
+    },
+    {
+      "event_id": "K08",
+      "dimension": "LOCAL",
+      "core_event": "An attempted fridge-shelf localization yields low fridge-structure samples, which the robot rejects as a placement target before continuing transport.",
+      "necessary_components": [
+        "The intended target is an interior placement shelf.",
+        "The returned samples concern the lower fridge region, not a usable shelf placement target.",
+        "The robot explicitly declines to use those samples and continues the skill for a closer approach."
+      ],
+      "auxiliary_evidence": [
+        "Returned heights span approximately 0.20-0.39 m.",
+        "All samples being marked valid does not establish semantic target correctness."
+      ],
+      "importance": "Preserves a failed placement-target localization and its limited response, without inventing a verified insertion target.",
+      "evidence": [
+        "R0274: navview pixels of the lower fridge region.",
+        "R0386-R0387: shelf-localization query and low returned positions.",
+        "R0437-R0438: stated shelf-localization intent, rejection as lower-frame samples and continuation decision.",
+        "R0388: subsequent transport skill call."
+      ],
+      "time_scope": "After tool step 24 and before step 25; stream lines 1352-1402. Exact video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "This localization failure alone proves the cause of the eventual insertion stall."
+      ]
+    },
+    {
+      "event_id": "K09",
+      "dimension": "MAIN",
+      "core_event": "The execution ends stuck near the open fridge entrance without completing bowl placement.",
+      "necessary_components": [
+        "Repeated late skill calls produce little net progress with the loaded bowl beside the gripper at the entrance.",
+        "No completed placement inside the fridge is established by the final images.",
+        "Final task feedback retains both foods in the bowl but does not accept the bowl as in the fridge or the task as successful.",
+        "The execution explicitly finishes with status stuck."
+      ],
+      "auxiliary_evidence": [
+        "Late calls return status cap despite ok being true.",
+        "The final environment return has robocasa_terminated false; this is distinct from the explicit finish call."
+      ],
+      "importance": "Separates partial task progress, visible terminal configuration and formal unsuccessful termination.",
+      "evidence": [
+        "R0087, R0089, R0093 and R0099: persistent entrance configuration through the last video frame.",
+        "R0286-R0288 and R0307-R0309: final multi-view bowl/doorway configuration and retained contents.",
+        "R0290, R0297 and R0304: repeated late calls with minimal base movement.",
+        "R0305-R0306 and R0397: final incomplete task feedback.",
+        "R0400-R0401: explicit finish status stuck."
+      ],
+      "time_scope": "Tool steps 26-29, followed by finish at stream line 1599; video approximately 378.2-432.9 seconds. Exact cross-clock mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Tool-level ok means task completion.",
+        "The bowl was successfully released onto a fridge shelf.",
+        "A specific collision or obstruction is proven to cause the stall."
+      ]
+    },
+    {
+      "event_id": "K10",
+      "dimension": "BOUNDARY",
+      "core_event": "The precise late-stage grasp and support condition remains unresolved because the grasp fields diverge while the bowl remains visually adjacent to the gripper.",
+      "necessary_components": [
+        "Late feedback continues to report a grasp while contact is false; subsequent returns also lack a named grasp object.",
+        "The images still show the loaded bowl beside the gripper.",
+        "These observations do not resolve continuous secure contact, alternative support or the physical cause of stalled insertion."
+      ],
+      "auxiliary_evidence": [
+        "Step 26 still names bowl; steps 27-29 return a null grasp object.",
+        "Raw field values matter here because their disagreement limits interpretation."
+      ],
+      "importance": "Prevents either a definite dropped-bowl narrative or an unqualified secure-grasp claim from being inferred from one feedback field.",
+      "evidence": [
+        "R0283, R0290, R0297 and R0304: divergent grasp, contact and object-identification fields.",
+        "R0286-R0287, R0294 and R0307-R0308: bowl remains adjacent to the gripper with its contents.",
+        "R0089, R0093 and R0099: late visual persistence without resolved contact geometry."
+      ],
+      "time_scope": "Tool steps 26-29; late video approximately 387.35-432.9 seconds. Exact alignment and contact timing unknown.",
+      "assessability": "UNRESOLVED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Positive grasp status proves uninterrupted firm contact.",
+        "Absent contact or object identity proves the bowl fell.",
+        "The evidence identifies a specific grasp-detection implementation or failure mechanism."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json read completely; supplied original task, alignment, state/action/progress and execution-dialogue payloads inspected. Historical robot statements were not treated as independent physical truth.",
+    "Records retrieved directly: R0108-R0109, R0129, R0143, R0150, R0157, R0164, R0171-R0172, R0185, R0192, R0213, R0220, R0227, R0234, R0241, R0248, R0283, R0290, R0304-R0306, R0355, R0357, R0387, R0397, R0400-R0401, R0422-R0423 and R0438.",
+    "State pixels viewed: R0104, R0106, R0111, R0113, R0125, R0132, R0146, R0153, R0160-R0161, R0167-R0168, R0174, R0176, R0188, R0190, R0195-R0196, R0209, R0216, R0223-R0224, R0230-R0231, R0237-R0238, R0244, R0251, R0272, R0274, R0279-R0281, R0286-R0288, R0294 and R0307-R0309.",
+    "Indexed video pixels viewed: R0004-R0015, R0017, R0020, R0023, R0026, R0029-R0036, R0038, R0041, R0044, R0047, R0050, R0053, R0055, R0057, R0059, R0061, R0063, R0065, R0067, R0070, R0073, R0076, R0079, R0081, R0083, R0085, R0087, R0089, R0093 and R0099.",
+    "Additional original video frames decoded and viewed: 2380, 2420, 2460, 2600, 2700, 2780, 2820, 2860, 2900, 2940, 2980, 3020, 4740, 4780, 4820, 5160, 5200, 5240, 5280, 5320, 5360, 5400, 5440 and 5480."
+  ],
+  "limitations": [
+    "Video PTS, tool steps and stream/wall-clock timestamps remain separate; no exact alignment was inferred.",
+    "Visual review used sampled original frames and adjacent transition frames, not every video frame.",
+    "Low-resolution images and arm occlusion limit exact release timing, contact geometry and physical support judgments.",
+    "Continuous depth, contact force, audio, precise scene graph and the original complete subgoal plan are unavailable.",
+    "Task acceptance and grasp feedback were distinguished from pixel evidence. Offline metadata was not automatically attributed to the robot's knowledge.",
+    "Recorded vla_desync changes do not independently establish an implementation definition or physical failure mechanism."
+  ],
+  "protocol_issues": [
+    "The supplied index embeds other-execution memory in R0313 despite the case-only restriction. That content was excluded from the reference and was not separately retrieved or followed."
+  ]
+}

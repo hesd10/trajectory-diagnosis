@@ -1,0 +1,77 @@
+# C060 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to take **both the syrup bottle and honey bottle from the cabinet and place them next to the mug** (R0001).
+
+The scene contains a tall brown, green-capped bottle on the left, explicitly labeled “Syrup” in close views; a shorter, gray-lidded brown container to its right, identified as honey by the task context and Planner; and an orange mug on the counter below, beside a coffee machine. A yellow object behind the shorter container is not established as a task target (R0104–R0106, R0112, R0147).
+
+The evidence includes sampled video frames spanning 0–97.55 seconds and tool states at steps 0–8. **Video time cannot be mapped exactly to tool steps**, and the first video frame is not guaranteed to be the reset state (R0002–R0003). Missing continuous wrist imagery, contact forces and object poses limit conclusions about brief contact and small displacements. Historical Planner statements are interpretations, not independent physical verification.
+
+## Chronological process and important findings
+
+### 1. Inspection and localization
+
+At step 0, both target containers were upright on the exposed cabinet shelf; the mug was below on the counter. No cabinet-opening operation was needed in the observed sequence (R0104–R0106). All four object-placement predicates were false, and task success was false (R0102–R0103).
+
+The Planner inspected the scene and issued three batches of pixel back-projections before invoking the full-task skill. Each batch returned valid coordinates, but numerical validity does not establish that the sampled pixels belonged to the intended object (R0165–R0170). The Planner interpreted these as localization of the bottles and mug and chose the full-body skill to perform the transfer (R0199–R0200).
+
+### 2. Initial approach succeeded; grasp acquisition did not
+
+The first two `rldx_skill` executions, ending at steps 1 and 2, used the unchanged complete task instruction. Each applied 320 action steps and reached the 40-chunk cap. Both reported `ok: true`, but also `status: "cap"`, no detected grasp/contact, and no held object (R0108, R0115).
+
+There was genuine approach progress: the end effector rose from approximately 1.299 m at step 0 to 1.524 m at step 1, and the returned images showed the gripper near the shorter container (R0100, R0107, R0111–R0113). The Planner described this as reaching the honey and continued to preserve the approach history (R0202). That supports proximity, **not successful engagement**: neither bottle acquired a placement predicate, and the gripper remained open at both endpoints (R0108–R0117).
+
+The video independently shows the arm rising toward the right-hand container during roughly 0–7 seconds, followed by repeated near-shelf approach and withdrawal configurations. The bottles remain supported on the shelf rather than travelling with the gripper (R0004–R0015, 0–11.3 s; R0020–R0035, 16.45–31.85 s). The precise onset of the stalled behavior cannot be assigned to a particular action or tool boundary.
+
+### 3. First recovery: a small honey-side adjustment
+
+After two unsuccessful calls, the Planner re-localized what it called the honey lid and requested a closer, slightly higher end-effector position (R0175–R0177, R0203–R0204).
+
+At step 3, `move_to` reached its requested position within about **6.7 mm**. The actual change from step 2 was approximately 4.9 cm in x and 2.9 cm upward (R0114, R0121–R0122). This was successful execution of a positioning command, not a successful grasp. The returned views still showed the container on the shelf and the fingers open (R0125–R0127).
+
+The next two full-task skill executions, ending at steps 4 and 5, again exhausted their 40-chunk budgets without detected grasp/contact or placement progress (R0129–R0138). Their endpoints were near the earlier shelf-level approach region, so the adjustment did not produce a sustained transition into lifting or transport.
+
+Across the middle video segment, the arm repeatedly returns to similar configurations beside the shorter container. Neither target is visibly carried toward the mug (R0036–R0067, 32.85–64.7 s). Thus the recovery changed the starting pose but did not resolve acquisition.
+
+### 4. Second recovery: switch to the syrup side
+
+After the second pair of unsuccessful calls, the Planner consulted historical guidance and localized the syrup cap for an alternative approach (R0183–R0186, R0207). That guidance is evidence of the Planner’s decision process, not a verified explanation of this failure.
+
+The localization batch contained a notable depth inconsistency: one sample had x ≈ 6.373 m, while two nearby samples had x ≈ 6.087–6.090 m. All were marked valid (R0184). This is compatible with sampling different surfaces near an object boundary; it does not prove that the resulting approach target was wrong.
+
+At step 6, a second `move_to` shifted the end effector approximately 24 cm in y, with smaller x and height changes, reaching its target within about **9 mm** (R0135, R0142–R0143). The returned close view clearly centered the labeled syrup bottle, confirming that this was a meaningful change of approach region (R0146–R0148).
+
+Separately, the video shows the arm moving from the right-hand container toward the left bottle around **64.7–66.75 seconds** (R0067–R0069). This is consistent with the approach switch, but not an exact synchronization of step 6 to that interval.
+
+### 5. Syrup-side attempts: possible disturbance, still no acquisition
+
+The final two skill executions, ending at steps 7 and 8, again ran to their caps with no detected grasp/contact and no placement predicates becoming true (R0150–R0159).
+
+After step 7, the Planner reported that the syrup had shifted slightly and continued because it remained upright and accessible (R0210). The video provides some support for a small orientation change: around 79–80 seconds the bottle presents a narrower face, while remaining upright on the shelf (R0081–R0083). This is not evidence of lifting. Whether the change resulted from incidental robot contact cannot be established from the sampled views.
+
+At step 8, the gripper position changed from approximately 0.04 to 0.001, consistent with closure, but grasp detection remained false and no object was reported held (R0156–R0157). The close views still show the syrup on the shelf, supporting the Planner’s interpretation of an empty closure (R0161–R0162, R0211). Late video frames show continued shelf-level motion rather than transport to the counter (R0092–R0099, 90.35–97.55 s).
+
+### 6. Termination and grading
+
+The Planner wrote an unsuccessful-run audit and called `finish` with status `stuck` after **six skill calls and two positioning adjustments** (R0193–R0196). These records document the stop decision; they are not a later physical verification stage.
+
+At the final recorded state, both `obj*_close` and both `obj*_on_counter` predicates were false, and task success was false (R0158–R0159). The images agree with the central outcome: neither target was transferred beside the mug. This was principally a **persistent acquisition failure**, not a failed final placement after successful transport.
+
+## Explanations, competing evidence and unresolved issues
+
+- **A recurring unsuccessful local approach is strongly supported; its mechanism is not.** Similar reach/withdraw configurations recur first near the honey and later near the syrup. Possible causes include unsuitable grasp geometry, insufficient approach depth, or ineffective policy responses to the observed pose. Missing contact and 3D information prevents choosing among them.
+
+- **Localization uncertainty could have contributed to the manual adjustments.** The syrup-cap batch mixed substantially different depths (R0184). However, the returned close view did center the syrup, and both `move_to` commands reached their requested coordinates accurately (R0122, R0143, R0147). Coordinate execution therefore worked; semantic targeting or grasp suitability remains uncertain. Moreover, failure preceded both manual adjustments, so they cannot explain its initial appearance.
+
+- **Negative grasp feedback does not prove that no incidental contact ever occurred.** Every skill result reports no detected grasp/contact, but the possible syrup rotation is compatible with a brief push or brush. There is no evidence of a stable grasp, meaningful lift, or later drop. The reported `peak_lift` values should not be interpreted as bottle lift without knowing the metric’s definition (R0108, R0150, R0157).
+
+- **The cap limited each execution, but is not a sufficient diagnosis.** Each individual VLA execution applied actions and completed its tool call; none established task success. Six capped attempts, including two changed starting poses, produced no placement progress. Longer execution might or might not have helped; the record does not demonstrate that more time alone would resolve the recurring behavior.
+
+- **Neither base instability nor desynchronization is established as the cause.** Reported base drift was only 0–0.001 m per skill call. Offline raw records show `vla_desync: true` initially and after manual moves, then false after skill calls; the flag’s semantics are not supplied, and failure also occurred with it false (R0164, R0172–R0178, R0188–R0192).
+
+## Final synthesis
+
+The robot reached the cabinet targets but repeatedly failed to convert proximity into a stable grasp. The Planner recognized the lack of progress, first adjusted the honey-side approach and then switched to the syrup side. Both positioning commands executed accurately, yet the following skill calls returned to unsuccessful shelf-level behavior. A possible small syrup disturbance and the final gripper closure did not become acquisition or transport.
+
+The narrowly supported avoidance lesson is to distinguish **completed motion, target proximity and gripper closure from confirmed object acquisition**, and to reassess repeated capped calls against actual object-state change. The mixed-depth localization samples also warrant caution. This record does not support prescribing a particular grasp pose, force change or controller repair.

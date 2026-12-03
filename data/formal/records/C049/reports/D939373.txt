@@ -1,0 +1,131 @@
+# C049 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move the chicken drumstick and corn from their separate plates into the brown bowl, then place that bowl in the fridge (R0001). **Both food transfers succeeded; bowl transport progressed to the open fridge, but insertion and release were not completed.**
+
+This diagnosis uses the supplied images, tool records, robot states, benchmark feedback, and historical Planner statements. Video timestamps and tool steps are separate timelines with no established exact correspondence (R0002–R0003). Video observations below refer to the supplied sampled frames, not unseen intervening motion. Missing force measurements, continuous depth, and precise object poses prevent a definitive collision or grasp-mechanics diagnosis. Historical Planner explanations are treated as interpretations, not ground truth.
+
+## Chronological process and important findings
+
+### 1. Initial localization and successful corn transfer
+
+The initial scene shows the chicken on a pale-blue plate at the left, an empty brown bowl in the middle, and corn on a light-colored plate at the right. Chairs occupy the space immediately in front of the counter (R0004, **0 s**; R0104–R0106, **step 0**).
+
+The Planner inspected the scene, read a historical task-memory file, and sampled three groups of image points before invoking the full-task skill (R0310–R0320). The memory described a different run involving cucumber; it is not verification of this episode (R0313). Here, the executed prompt consistently named **corn**.
+
+The first skill call made substantive progress:
+
+- At **4.55–9.1 s**, the gripper approaches and lifts the corn from its plate.
+- At **13.65 s**, the corn is visible inside the bowl (R0005–R0007).
+- At **step 1**, `vegetable_in_bowl` becomes true, and the returned images show corn in the bowl and its source plate empty (R0109, R0112–R0113).
+
+The call reports a detected grasp of `vegetable`, peak lift of 0.19 m, and no remaining grasp at its endpoint—consistent with a completed pick-and-release rather than a failed hold (R0108). Its `ok: true` nevertheless does not mean the whole task succeeded: the chicken and fridge conditions remained false.
+
+### 2. Chicken approach stalls, then recovers after repositioning
+
+The next two full-task calls move the base but do not detect a grasp; reported base displacement is 0.304 and 0.362 m (R0115, R0122, **steps 2–3**). Visually, the empty gripper becomes low beside the chair backs while the chicken stays on its plate (R0010–R0014, **27.35–45.55 s**; R0125–R0127).
+
+The Planner recognized the absence of contact, re-localized the chicken, inspected floor geometry, and requested a bounded approach (R0409–R0410; R0326–R0330). At **step 4**, navigation moved the base but failed its requested tolerance: final distance was about **0.813 m**, versus **0.65 m** requested, after 300 steps. The tool reported `ok: false` but `stuck: false` (R0129). Thus it made partial motion without reaching its goal; the tool’s “not stuck” classification did not establish adequate manipulation access.
+
+Two further skill calls still found no grasp (R0136, R0143, **steps 5–6**). The sampled video shows a prolonged low-arm configuration with little visible progress around **50–96 s** (R0015–R0025).
+
+The Planner then commanded a **0.20 m vertical lift of the empty gripper**. This motion reached its target within approximately 4.5 mm (R0150, **step 7**). Subsequent skill execution approached the chicken and achieved a contact-supported chicken grasp at **step 9**, with reported peak lift of 0.212 m (R0157, R0164; R0168). Video frames independently show approach to the chicken and movement from its now-empty plate toward the bowl around **113.9–123.05 s** (R0029–R0031).
+
+At **step 10**, `chicken_in_bowl` becomes true and the gripper is no longer grasping the chicken (R0171–R0172). Both foods are clearly visible together in the bowl in the later **step-13** image (R0196).
+
+**Recovery finding:** Raising the arm preceded successful chicken pickup. This supports a beneficial change in approach configuration, but does not prove that a chair collision was the original cause.
+
+### 3. Bowl acquisition stalls, including a wrong-object pickup
+
+After loading both foods, the next difficulty was acquiring the bowl. At **steps 11–12**, the skill reports no grasp, and the bowl remains on the counter (R0178–R0186; R0183, R0190). Sampled frames around **141–173 s** show repeated small arm adjustments near the bowl without transport (R0035–R0042).
+
+The Planner identified agentview occlusion, switched to navview depth samples, and moved the empty gripper upward and partway toward the bowl (R0421–R0423; R0354–R0359). The **step-13** move reached its coordinate target, but the next two skill calls still detected no grasp (R0192, R0199, R0206).
+
+A second base approach at **step 16** also stopped short: approximately **0.730 m** final distance against a **0.60 m** tolerance, again with `ok: false`, `stuck: false`, and 300 steps (R0213). The Planner then selected `rldx_arm` to constrain base motion while retaining the complete task prompt (R0428–R0429). This mode reported `base_clip: 0.1`, not a perfectly immobile base.
+
+The first such call picked up the **wrong object**:
+
+- At **step 17**, the grasp identity is `vegetable_container`, not `bowl`, with active contact and a reported 0.25 m peak lift (R0220).
+- Images show the corn’s now-empty light-colored plate tilted upright beside the gripper, while the loaded brown bowl remains on the counter (R0223–R0225).
+- The sampled video shows the same plate handling around **241.5–259.75 s** (R0057–R0061).
+
+The Planner explicitly recognized the plate error but chose to continue the same skill rather than manually interrupt it (R0430–R0431). At **step 18**, the tool no longer reports active contact or a current grasp, although the plate remains visibly close to the gripper (R0227, R0230–R0232). Its exact release mechanics are therefore unresolved.
+
+The next call recovered to the intended object: at **step 19**, the tool identifies a contact-supported bowl grasp, corroborated by bowl-rim and contents images (R0234, R0237–R0239). The video shows the hand returning to the bowl around **268.85–273.4 s** (R0063–R0064).
+
+The displaced corn plate later appears resting on a chair seat rather than back on the counter (R0253, R0260, **steps 21–22**). This is an incidental scene change, not a required task operation; the evidence does not establish whether it was deliberately placed there or fell there.
+
+### 4. Loaded-bowl transport succeeds
+
+The bowl grasp persists through **step 20** (R0241). The Planner then switches back to the full-body skill because transport requires base movement (R0433).
+
+At **steps 21–25**, grasp feedback consistently identifies the bowl with active contact, while the base backs away, turns, and travels toward the fridge (R0248, R0255, R0262, R0269, R0276). Both food-in-bowl predicates remain true.
+
+The images provide direct corroboration:
+
+- Around **296–337 s**, the bowl moves away from the counter and chairs with both foods visible inside (R0069–R0078).
+- Around **346–369 s**, the robot approaches the open fridge while carrying the bowl (R0080–R0085).
+- Step images show the same loaded-bowl transport and open appliance (R0251–R0253, R0272–R0281).
+
+There is no supported food-spill event. Although the bowl is visibly tilted during carriage, its contents remain visible and the benchmark containment predicates remain true.
+
+At **step 24**, the Planner sampled fridge depth but judged the returned points to lie on the lower frame rather than a usable shelf target (R0386–R0387, R0437–R0438). It continued the learned skill rather than executing a coordinate-based placement. No robot door-opening operation is established; the fridge is already open when clearly visible.
+
+### 5. Persistent failure at the fridge entrance
+
+The robot reaches the opening but does not complete placement. The sampled video shows the bowl beside the fridge opening around **378–383 s**, followed by little visible change through **432.9 s** (R0087–R0099).
+
+The tool sequence independently shows a transition from travel to near-stationary behavior:
+
+- **Step 26:** reported base displacement is 0.833 m.
+- **Steps 27–29:** displacement drops to 0.012, 0.004, and 0.003 m, with only small end-effector changes (R0283, R0290, R0297, R0304).
+
+Grasp feedback becomes less conclusive at this stage. At **step 26**, `grasped` remains true despite `grasp_contact: false`. At **steps 27–29**, `grasped` and `held_apart` remain true but `grasp_obj` is null and contact remains false (same records). These fields cannot independently establish a secure, identified bowl grasp. Nevertheless, the images show the loaded bowl staying immediately beside the gripper; they do not show a drop, completed release, or placement on a shelf (R0286–R0309).
+
+The Planner repeatedly continued the unchanged full-task skill, describing the bowl as held near the entrance, then terminated the episode as stuck (R0440–R0443; R0400). Final grading remains:
+
+- `chicken_in_bowl: true`
+- `vegetable_in_bowl: true`
+- `bowl_in_fridge: false`
+- `gripper_far: false`
+- overall `success: false`  
+  (R0305–R0306, **step 29**)
+
+The saved summary and `finish` response record that conclusion; they are not an independent later verification (R0398–R0401).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Early approach difficulty
+
+**If reach or clearance was limiting**, the low arm beside chairs, incomplete navigation approaches, and later success after raising the gripper fit that explanation. However, no force or collision evidence identifies a particular blocking surface. Poor visual access, an unfavorable learned-policy configuration, or ineffective action selection could also explain the stagnation. Navigation’s `stuck: false` does not resolve this distinction (R0129, R0146–R0155).
+
+### Wrong-object acquisition
+
+The plate pickup is strongly established by both object-labelled feedback and images, not merely by the Planner’s interpretation (R0220–R0225). **If target selection was confused**, nearby dish geometry or the unchanged composite instruction may have contributed. Alternatively, the policy may have contacted the plate during an unsuccessful bowl approach without semantically mistaking its identity. The policy’s internal target is unavailable.
+
+Importantly, continuing execution did recover to the bowl at step 19. The wrong-object event was consequential but not the terminal failure.
+
+### Fridge-entry stagnation
+
+**If the bowl or arm was constrained by the door, frame, or approach geometry**, the close visual proximity and near-zero subsequent movement are compatible with that mechanism. They do not prove contact or wedging. Alternative explanations include an unsuitable insertion pose, inadequate perception of a shelf, or a learned-policy stall at the transition from transport to placement.
+
+The unresolved shelf sampling supports uncertainty about the Planner’s explicit placement target, but does not establish what the VLA perceived internally (R0387, R0438). The ambiguous final grasp fields also leave open whether the bowl was securely pinched, otherwise supported, or only classified as held by a heuristic.
+
+### Execution versus success
+
+Each recorded VLA invocation ends with `status: "cap"` after 40 chunks and 320 applied action steps. This denotes a bounded execution endpoint, not demonstrated subtask completion. The same `ok: true` appears during successful food transfer, wrong-plate handling, and final stagnation (R0108, R0220, R0304).
+
+Planner claims about preserving skill history are not proof of the underlying state mechanism. Likewise, raw `vla_desync` flags after manual moves do not establish a causal desynchronization failure: subsequent skill results report false, and useful progress resumes (R0343–R0349; R0359–R0361).
+
+## Final synthesis
+
+This was **partial success with several recoveries, followed by an unresolved placement failure**:
+
+1. Corn transferred successfully.
+2. Chicken approach stalled, then recovered after arm repositioning.
+3. Bowl acquisition stalled and briefly selected the empty corn plate.
+4. Execution recovered to the bowl and transported both foods to the fridge.
+5. Repeated final skill calls failed to insert and release the bowl.
+
+The evidence supports checking actual object identity after pickup and distinguishing capped execution from physical progress. At the final stall, verifying bowl support and door/frame/shelf clearance would be a justified diagnostic step before more identical retries. It does **not** support a specific corrective motion or a confirmed collision mechanism.

@@ -1,0 +1,132 @@
+# C251 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move **both the syrup bottle and honey bottle from the cabinet to positions next to the mug** (R0001).
+
+The evidence includes tool-step states and images, Planner commentary, tool results, and sampled frames spanning approximately 130 seconds. **Video time and tool-step time are not aligned**, so individual motions in the video cannot reliably be assigned to particular calls (R0002–R0003). The first video frame is not guaranteed to be the reset state. Missing continuous depth, contact forces, and continuous wrist views limit conclusions about collisions, finger contact, and brief object motion.
+
+Object identification is uneven:
+- The tall brown bottle with a green cap is clearly labeled **syrup** in close views (R0112, R0126).
+- A small yellow, apparently bear-shaped object lies sideways to its right; it is a plausible honey-bottle candidate, but its identity is not conclusively readable. A separate transparent jar is farther right (R0106, R0112, R0119). The evidence does not justify calling that jar the honey bottle.
+- The blue mug is on the counter below the cabinet, beside the coffee machine (R0104–R0106).
+
+The sideways yellow object is already present in the initial supplied views. There is **no demonstrated tipping event** during this run.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and source/destination localization
+
+The cabinet door was already open in the first supplied images. Its projecting door and handle partly obscured the cabinet and robot in agentview; the closer camera views showed the shelf contents more clearly (R0004, **0.0 s**; R0104–R0106, **step 0**).
+
+The Planner inspected the state and sampled three pixel groups, describing them as the two bottles and the mug (R0177–R0184; R0219). Back-projection returned valid points, with median heights around 1.559, 1.458, and 0.937 m. These establish sampled surfaces, not independently verified object identities or grasp poses. The Planner chose arm-only manipulation because it judged the bottles close enough to the base (R0220).
+
+All four bottle-placement predicates were false initially, and task success was false (R0102–R0103).
+
+### 2. First two VLA calls: approach without acquisition
+
+At **steps 1–2**, the Planner issued the same full-task prompt to `rldx_arm`, continuing after the first result rather than changing the task description (R0185, R0187; R0224).
+
+There was genuine arm progress: the end effector rose from approximately **z = 1.291 m to 1.568 m** by step 1, bringing it to cabinet height (R0100, R0107). The corresponding close image centered the upright syrup bottle (R0112).
+
+However, both calls ended with:
+- `status: cap`, 40 chunks and 320 applied action steps;
+- `ok: true`;
+- no detected grasp, no reported grasp contact, and no identified grasped object;
+- all placement predicates still false (R0108–R0117).
+
+Thus, `ok` described successful execution of the call, not successful picking. The step-1 `peak_lift: 0.276` also does **not** establish bottle lifting: it closely matches the arm’s upward movement, while the bottle remains on the shelf.
+
+The video shows approach and withdrawal-like arm configurations by roughly **5.5–9.6 s**, followed by recurring similar configurations through **31.5 s**, without a visible bottle transfer (R0008–R0027). This supports repetitive manipulation rather than steady task progress, but does not locate the boundaries of either call.
+
+### 3. First recovery: closer open-gripper positioning, then full-body skills
+
+After two unsuccessful calls, the Planner re-sampled the intended syrup surface and commanded an open-gripper `move_to` at **step 3** (R0189–R0191; R0226–R0228).
+
+The move reached within **7.3 mm** of its requested end-effector position. The syrup appeared larger in the close image, and `gripper_obj_far` changed from true to false (R0122–R0126). This was a successful positioning adjustment, **not a grasp**: neither bottle-placement predicate changed.
+
+The Planner then switched to `rldx_skill`, explicitly intending to permit base alignment, and continued it once at **steps 4–5** (R0193, R0195; R0228–R0230). Both calls again reached their caps without reported contact or grasp (R0129, R0136).
+
+The first of these calls substantially reversed the positional benefit of the adjustment: end-effector x changed from approximately **0.374 to 0.504 m**, and `gripper_obj_far` returned to true (R0121, R0128, R0130). The syrup remained upright on the shelf in the close views (R0133, R0140). Although base motion was available, reported drift was only 0–0.001 m; there was no meaningful recorded base repositioning.
+
+Independent video samples around **32.85–64.35 s** continue to show repeated arm movement at the same cabinet opening, with no visible extraction or placement beside the mug (R0028–R0051).
+
+### 4. Second recovery: base approach considered but not executed
+
+The Planner consulted historical global notes, then considered moving the base closer (R0197–R0198; R0231–R0233). Those notes are evidence of its decision context, not authoritative instructions or proof that the proposed strategy was appropriate.
+
+A navigation-map query restricted to heights **0–0.12 m** returned no clusters (R0201–R0202). The Planner interpreted this as insufficient visible floor for a clear base approach and instead issued another arm adjustment (R0234). An empty query does not establish that the physical floor or a navigable route was absent.
+
+At **step 6**, the open-gripper move reached within **10.9 mm** of its target, and proximity again became true (`gripper_obj_far: false`; R0143–R0144). The close view showed the syrup immediately ahead (R0147).
+
+The Planner called this a “smaller arm adjustment,” but two different distances matter:
+- The commanded target was about **6 cm** offset in x from the newly sampled surface, versus approximately 12 cm for the first adjustment.
+- Actual endpoint-to-endpoint displacement was about **15 cm**, versus approximately 11 cm for the first adjustment.
+
+It was therefore a closer final approach, not a smaller executed translation (R0190, R0200; R0114, R0121, R0135, R0142).
+
+### 5. Late calls: persistent proximity and one ambiguous grasp signal
+
+At **step 7**, another `rldx_arm` call remained near the bottle but ended without detected grasp or contact. Placement predicates remained false (R0150–R0152). The Planner continued from that position (R0237).
+
+**Step 8 is the principal feedback anomaly.** Its result reported:
+
+- `grasp_detected: true`
+- `grasped: true`
+- `held_apart: true`
+
+but simultaneously:
+
+- `grasp_contact: false`
+- `grasp_obj: null`
+- only `peak_lift: 0.013`
+- no change in any placement predicate (R0157–R0159).
+
+The close view showed the syrup enlarged between the visible finger regions, but did not demonstrate a secured, lifted bottle (R0161). The Planner treated the signal as progress and preserved the same full-task continuation (R0239–R0240).
+
+At **steps 9–10**, grasp detection returned to false, contact remained false, and the fingers ended open. The syrup was still upright at shelf level in the final close image (R0164, R0171; R0168, R0175). There was no demonstrated transition into carrying, destination alignment, or release.
+
+The sampled video from approximately **65.7–130.05 s** likewise shows recurring local arm motion rather than a transfer to the counter (R0052–R0099). The precise video location of the step-8 signal is unknown.
+
+### 6. Stopping and grading
+
+The recorded action sequence contains **eight VLA calls—six `rldx_arm`, two `rldx_skill`—and two explicit arm-positioning moves**. Each VLA call reached its configured cap; none returned task success.
+
+At the last recorded state, both objects’ `close` and `on_counter` predicates were false, while the gripper remained near the objects (R0172–R0173). The Planner saved an audit and finished with status `stuck` (R0213–R0216).
+
+That finish result is an administrative termination, not an independent physical check. Its assertion of a “transient syrup grasp” is stronger than the underlying evidence: **a transient grasp-detection signal is established; a physically secured syrup grasp is not**.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most strongly supported: failure to progress from approach to reliable acquisition
+
+The robot repeatedly reached cabinet height and, after adjustments, remained close to the syrup. Nevertheless, repeated calls produced no sustained grasp evidence or placement progress. The first adjustment was partly undone by the following skill, while the second improved proximity without producing extraction (R0122–R0136; R0143–R0173).
+
+This localizes the demonstrated bottleneck to **grasp acquisition or initial extraction**, rather than navigation to the mug or final placement. No separate honey-handling phase is established.
+
+### Possible alignment or access difficulty
+
+If the gripper orientation or approach path was unsuitable for the shelf geometry, proximity alone would not secure the bottle. The open door, shelf boundaries, and nearby objects make constrained access plausible; the agentview also obscures the contact region (R0104, R0126–R0127, R0147–R0148).
+
+However, **no specific collision or obstruction is proven**. The tools report no grasp contact, and close views expose the syrup clearly enough that total visual invisibility is not a sufficient explanation. Valid back-projected surface points also do not prove a feasible finger placement.
+
+### Step-8 signal: weak grasp versus detection ambiguity
+
+Two explanations remain viable:
+
+1. A brief or weak physical engagement occurred and was lost before extraction.
+2. The grasp detector responded to finger separation or another condition without securing the target.
+
+The concurrent `held_apart` signal supports considering the second explanation, but detector implementation is unavailable. Conversely, `grasp_contact: false` cannot exclude every brief contact inside the call. With no identified grasped object or demonstrated lift, **slippage, collision-induced release, and sensor false positive cannot be distinguished** (R0157, R0161, R0164).
+
+### Repetition and synchronization
+
+Every VLA call used the unchanged task prompt and exhausted the same action budget. This is consistent with repeated unproductive local behavior, but does not prove that the cap itself caused failure or that a longer call would succeed.
+
+Offline raw results show `vla_desync: true` at initialization and after both manual moves, then false after subsequent VLA calls (R0178, R0192–R0194, R0204–R0206). That pattern does not establish persistent stale-state execution, nor should it be assumed to have been Planner-visible.
+
+## Final synthesis
+
+The run achieved **cabinet approach and improved gripper proximity**, but never established reliable bottle acquisition or transport. Two positioning recoveries did not resolve the bottleneck. A single ambiguous grasp signal prompted further continuations, after which the run remained at the syrup with all placement predicates false.
+
+The narrowly supported avoidance lessons are to distinguish **surface proximity, grasp detection, and demonstrated object carriage**, and to avoid treating repeated capped calls as progress when object state remains unchanged. Any further attempt would first need better evidence of finger–bottle engagement and extraction clearance; this record does not support a specific corrective motion or a definitive mechanical root cause.

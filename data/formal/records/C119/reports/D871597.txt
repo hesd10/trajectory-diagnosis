@@ -1,0 +1,121 @@
+# C119 — Oven-door opening trajectory diagnosis
+
+## Task and evidence limits
+
+The task was **“Open the oven door”** (R0001). The target is the lower, glass-fronted oven on the left, beneath a separate upper appliance. Its horizontal handle lies above the door window. The countertop to its right holds a green bottle, a small red container, a knife block and a spatula; no relevant manipulation of those objects is visible (R0004, 0.0 s; R0104–R0106, step 0).
+
+This diagnosis uses the supplied frames, robot states, tool records and historical Planner statements only. Important limits are:
+
+- Video presentation time and tool steps have **no established exact correspondence**; similar-looking frames do not establish synchronization (R0002–R0003).
+- The images are low-resolution, and the gripper is frequently occluded or outside the frame. Continuous wrist imagery, contact forces, complete simulator states and door-joint measurements are unavailable.
+- Historical Planner explanations are evidence of its decisions, not proof of physical conditions or internal skill behavior. Offline-only fields are not automatically information the Planner possessed.
+
+**Overall observation:** the supplied images show no appreciable oven-door opening, and benchmark success remains false. The meaningful process failure is repeated failure to establish an effective handle interaction, including after successful manual arm repositioning.
+
+## Chronological process and important findings
+
+### 1. Inspection and candidate-handle localization
+
+The initial delivered images show a closed oven and an elevated robot arm beside the countertop (R0104–R0106, step 0). The Planner identified the oven to its left and requested five back-projections intended to sample the handle (R0191; R0165).
+
+The tool returned five valid points, with median position approximately **[0.939, −0.779, 1.122] m** (R0166, step 0). This establishes successful numerical back-projection, **not independent semantic verification that all samples belonged to the handle**.
+
+The Planner estimated the handle was about 0.65 m from the base and selected `rldx_skill` to permit stance adjustment (R0192). That was a reachability judgment, not a demonstrated collision-free grasp configuration. The actual skill call supplied only the task sentence, not the localized coordinates (R0167).
+
+### 2. Two initial VLA executions: motion without demonstrated engagement
+
+The first `rldx_skill` execution applied **320 action steps in 40 chunks**, exhausting its configured cap. It returned `ok: true`, but also `status: "cap"`, no detected grasp/contact and benchmark success false (R0108, R0110, step 1).
+
+The robot state shows substantial downward motion: end-effector height changed from approximately **1.285 m to 0.528 m**, and the gripper configuration became nearly closed (R0100, R0107). The returned image still shows the oven closed (R0111).
+
+The early video separately shows the arm descending from countertop height toward the lower oven window and then largely below the image:
+
+- **0.0–2.15 s:** clear downward movement (R0004–R0007).
+- **2.9–5.05 s:** the gripper remains around the lower door-window region, below the handle in image space (R0008–R0011).
+- **5.8–32.5 s:** much of the distal arm is out of view, with little visible change to the oven or surrounding scene (R0012–R0049).
+
+These observations support unsuccessful approach behavior, but do not identify an exact action-step onset or prove complete robot immobility during the visually quiet interval.
+
+The Planner recognized the first cap termination and chose one continuation, stating an intention to preserve frame history (R0194). The second call again used the unchanged task sentence and again exhausted 40 chunks/320 steps without reported grasp contact or success (R0169; R0115, R0117, step 2). Its endpoint was lower still, at approximately **[1.204, −1.591, 0.350] m**, with a nearly closed gripper (R0114). The oven remained visibly closed (R0118).
+
+Thus, neither initial execution produced demonstrated handle capture or opening. The recorded history-preservation intention does not verify how the tool actually maintained its internal context.
+
+### 3. Recovery: repeat localization and four successful positioning moves
+
+After the two unsuccessful calls, the Planner explicitly changed strategy: re-localize and stage an open gripper near the handle (R0195–R0196).
+
+The repeated back-projection returned a median of approximately **[0.932, −0.785, 1.122] m**, within about 1 cm of the earlier result (R0171–R0172). This is evidence of repeatability, although repeated sampling can reproduce the same semantic or calibration error.
+
+Four `move_to` operations then raised and translated the end effector:
+
+| Tool step | Achieved end-effector position, metres | Reported target error |
+|---|---|---:|
+| 3 | [1.204, −1.591, 0.615] | 4.9 mm |
+| 4 | [1.142, −1.480, 0.863] | 7.1 mm |
+| 5 | [1.061, −1.298, 1.060] | 10.0 mm |
+| 6 | [0.949, −1.042, 1.142] | 11.1 mm |
+
+The first move explicitly opened the gripper; subsequent states retained the wider configuration (R0121–R0122, R0128–R0129, R0135–R0136, R0142–R0143).
+
+This was **real recovery of arm position**: the robot followed the requested Cartesian staging sequence. It was not recovery of task completion. At step 6, the end-effector reference point remained approximately **0.26 m from the candidate-handle median**, mostly along the y direction. That agrees with the Planner’s stated intent to stop roughly 0.27 m in front and leave alignment and pulling to the skill (R0199). It does not establish finger placement, suitable orientation, collision clearance or grasp readiness.
+
+The video shows a corresponding broad pattern, without proving exact step alignment: the arm rises back into view around **33.25–36.85 s**, reaching the handle/control-panel region in projection (R0050–R0055). The step-6 image likewise shows the arm elevated across the oven front, while the door remains closed (R0146).
+
+### 4. Two arm-skill executions: staging did not persist into effective manipulation
+
+The Planner next selected `rldx_arm`, describing it as a fresh attempt (R0200; R0181). The tool applied another 320 steps and reached its 40-chunk cap. It reported no grasp/contact and no task success (R0150, R0152, step 7).
+
+The endpoint had moved from the staged height of **1.142 m down to 0.461 m**, with a nearly closed gripper (R0142, R0149). Relative to the candidate-handle coordinates, the arm had moved substantially away rather than finishing the approach.
+
+The video independently shows an elevated approach followed by renewed descent: around **37.6–40.45 s**, the wrist drops across and below the oven window; by **41.2 s**, it is mostly out of view again (R0056–R0061). No door rotation is visible.
+
+The Planner recognized this retreat and allowed one uninterrupted continuation to test recovery (R0201). The fourth VLA execution, also `rldx_arm`, again ended at the cap with no reported grasp/contact and success false (R0157, R0159, step 8). Final end-effector height was approximately **0.395 m** (R0156).
+
+The later video remains largely unchanged, with the oven closed through **68.65 s** (R0062–R0099). A late viewpoint shift is visible. Separately, the recorded base height increases from approximately **0.704 m at step 7 to 0.745 m at step 8**, while reported `base_drift` is 0.009 (R0149, R0156–R0157). These are different measurements; the drift scalar should not be treated as total three-dimensional base displacement. Neither the base-height change nor the viewpoint shift establishes a collision or its cause.
+
+### 5. Termination and grading
+
+The Planner saved an unsuccessful-attempt summary and called `finish` with status `stuck` (R0185–R0188). This accurately reflects the observed lack of opening; the saved summary is not independent verification.
+
+Across the record:
+
+- **Tool execution:** all four VLA calls returned `ok: true` but terminated at their action cap.
+- **Individual VLA behavior:** each execution consumed 40 chunks/320 steps without a reported grasp. Those chunks are internal skill execution, not separate Planner decisions.
+- **Manual control:** the four positioning moves reached their requested endpoints closely.
+- **Task grading:** success remained false at every recorded state.
+- **Progress reporting:** empty progress fields mean **unknown/unreported progress**, not a measured zero (for example R0109, R0144, R0158).
+
+## Explanations, competing evidence and unresolved issues
+
+### Most strongly supported: unsuccessful approach and engagement
+
+The repeated low endpoints, renewed descent after staging, absence of reported grasp and unchanged door collectively support a failure **before effective opening manipulation** (R0107–R0117; R0142–R0159; R0055–R0061).
+
+This is stronger than a diagnosis of “insufficient pulling force” or a stuck hinge: there is no demonstrated secure handle grasp followed by a failed pull. Brief incidental contact remains possible because image coverage and contact reporting are incomplete.
+
+### A VLA perception or action-selection problem is plausible, but unproven
+
+If the skill misinterpreted the target, its observations or the appropriate motion, repeated descent could result. The same broad behavior recurred after the Planner materially improved arm position.
+
+Counterevidence to a general actuation failure is that manual Cartesian moves worked accurately. However, this does **not** isolate the fault to the learned policy: observation processing, action interpretation, orientation constraints or tool integration could also produce the pattern.
+
+### Localization and staging were not fully validated
+
+The candidate coordinates were stable and staging reached their approximate height. Nevertheless:
+
+- Numerical validity does not prove correct object identity.
+- The staging point retained substantial separation.
+- No explicit grasp orientation was commanded in the recorded moves.
+- The localized coordinates were not passed as arguments to the VLA calls.
+
+Consequently, neither “the handle was certainly localized correctly” nor “the robot was already in a valid grasp pose” is established. Conversely, there is no sufficient evidence to conclude localization was wrong.
+
+### History/desynchronization is not an established cause
+
+Offline raw results show `vla_desync: true` initially and after manual moves, and `false` after VLA calls (R0164, R0168, R0174–R0184). Its operational meaning is not supplied. That pattern cannot establish stale observations, a broken reset or successful history refresh, and it should not be presumed Planner-visible.
+
+## Final synthesis
+
+The robot executed **two initial VLA attempts, a successful four-move positional recovery, and two further arm-skill attempts**. Manual staging restored proximity in height, but the subsequent skill again moved the end effector down and away. No effective handle grasp or appreciable door opening was demonstrated, and the task ended correctly reported as stuck.
+
+The narrow follow-up supported by this record is to distinguish **verified handle localization and grasp pose** from merely reaching a nearby Cartesian point, and to inspect the first motion after the manual-to-VLA handoff. The evidence does not justify prescribing more force, a particular replacement trajectory or a specific model fix. Repeated cap completion should not be accepted as progress without an observed improvement in handle engagement or door state.

@@ -1,0 +1,130 @@
+# C042 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to retrieve a straw from the drawer in front of the robot and place it **inside the glass cup on the dining counter** (R0001).
+
+The supplied evidence supports a clear process-level conclusion: **drawer opening, straw acquisition and transport succeeded; placement failed, and subsequent recovery never established another straw grasp.**
+
+This diagnosis uses the supplied images, tool records and feedback only. Video seconds and tool steps are separate timelines with no exact alignment (R0002–R0003). The 256×256 images, sampled video frames and lack of continuous wrist imagery, contact forces and precise object poses limit reconstruction of the release mechanism. Planner statements and the historical strategy note are evidence of reasoning, not independent proof of physical events or applicable instructions.
+
+## Chronological process and important findings
+
+### 1. Drawer opening was genuine progress, despite no straw grasp at the first endpoint
+
+The initial scene shows the robot at the kitchen cabinetry beneath a toaster. The Planner inspected the scene, read a strategy note and back-projected drawer-front pixels before issuing the complete task to the full-body skill (R0104–R0106, R0207–R0211, R0253–R0254).
+
+In the video, the hand approaches the drawer handle around **7.55–13.2 s**, and the drawer is visibly pulled open by **15.05–16.95 s** (R0008–R0013). At **tool step 1**, the delivered images show a pale green straw lying inside the open drawer (R0111, R0113).
+
+The first skill invocation returned `ok:true`, but also `status:"cap"`, 320 applied action steps and no detected grasp (R0108). Thus:
+
+- The tool executed its allotted actions.
+- The physical subtask of exposing the straw advanced.
+- Neither straw acquisition nor the overall task had yet succeeded.
+
+The Planner’s decision to continue rather than treat this first endpoint as total failure was consistent with the visible progress (R0256).
+
+### 2. The straw was acquired and transported to the correct counter
+
+The hand enters the drawer and then lifts away during approximately **18.85–30.15 s** (R0014–R0020). At **step 2**, feedback identifies the grasped object as `"straw"`, with contact and grasp flags true; a wrist image independently shows the green straw at the gripper (R0115, R0119).
+
+Transport follows in the video around **32–45.2 s**, ending at the stool-lined dining counter and its small transparent cup (R0021–R0028). At **step 3**, the skill still reports the straw grasped, and the delivered image shows it held above the cup area (R0122, R0125–R0126). The base changed position substantially during this call—reported drift was 3.662—but this was productive transport, not by itself an anomaly.
+
+The straw was **not yet established inside the cup**: `straw_in_glass_cup` remained false (R0123). Visual overlap between straw and cup should not be read as successful insertion.
+
+### 3. Placement failed near the cup, followed by departure
+
+Before continuing, the Planner sampled pixels intended to locate the glass. Their back-projected heights were tightly clustered near **0.924 m**, and the Planner explicitly treated these as approximate counter-height returns rather than reliable glass geometry (R0217–R0218, R0260). It then delegated placement refinement to another full-task skill invocation.
+
+The decisive physical transition is visible around **47.1–54.6 s**:
+
+- The hand lowers toward the upright cup (R0029–R0031).
+- By **52.75 s**, the green straw is visibly lying across the counter beside the cup, while the fingers are open and withdrawing (R0032).
+- At **54.6 s**, the straw remains outside the cup as the arm retreats (R0033).
+
+This locates the placement failure approximately, but does not reveal the exact instant or mechanism of loss.
+
+At **step 4**, the endpoint corroborates the transition: `grasp_contact:false`, `grasped:false`, an open gripper, and `straw_in_glass_cup:false` (R0129–R0131). Although `grasp_detected:true` and `grasp_obj:"straw"` remain in that result, they do not override the explicit absence of a current grasp; they may reflect detection earlier within the call.
+
+The robot also departed the dining counter. Video frames around **56.5–65.9 s** show movement back toward kitchen cabinetry beneath the coffee maker (R0034–R0039); the step-4 image confirms that different work area (R0132).
+
+**This transition occurred during the fourth VLA skill invocation, before the later manual recovery moves.** No separate Planner-issued release appears in the preceding trace (R0219–R0220). The evidence therefore does not support blaming a manual release for the initial failed placement.
+
+### 4. Two unchanged retries failed to recover the loose straw
+
+The Planner recognized that the straw had been released without satisfying placement, then allowed two more identical full-task calls (R0261–R0263).
+
+At **steps 5 and 6**, neither call detected a grasp or grasp contact, and placement remained false (R0136–R0145). The robot stayed at the kitchen cabinetry rather than beside the loose straw (R0139, R0146). In the video, approximately **67.8–96.05 s** contains repeated local arm motions around those drawers, without visible progress toward the dining-counter straw (R0040–R0055).
+
+This was not a failure to open the original drawer or retain the straw during initial transport. It was a **post-placement recovery failure**, including manipulation away from the remaining target.
+
+### 5. Repositioning restored a useful view, but navigation did not meet its own target
+
+The Planner next backed and turned the base slightly at **step 7**, then navigated toward the earlier estimated glass location at **step 8** (R0150, R0157; R0263–R0266).
+
+The navigation call made measurable progress but returned:
+
+- `ok:false`
+- final distance **1.011 m**, outside the requested **0.65 m** tolerance
+- 300 executed steps
+- `stuck:false`
+
+Accordingly, it neither succeeded at reaching its requested tolerance nor reported itself physically stuck (R0157). The glass nevertheless became visible again (R0160–R0162). The video separately shows turning and approaching the opposite side of the counter around **97.9–113 s** (R0056–R0064).
+
+A subsequent localization call produced an extreme coordinate, approximately **[-238, -944, -458]**, while still marking that sample `valid:true` (R0232). This is a genuine tool-output anomaly, but not a demonstrated motion cause: the Planner noticed the outlier and explicitly declined to use it for a scripted grasp (R0267).
+
+### 6. Returning to the straw did not restore contact
+
+Two further full-body calls, **steps 9 and 10**, brought the robot to the stool side of the dining counter but reported no grasp detection or contact (R0164, R0171). The delivered images show the green straw lying separately beside the upright glass (R0167, R0174).
+
+The video likewise shows the return around **120.5–128.05 s**, followed by hand motions above and away from the work surface through approximately **145 s** (R0068–R0081). There is no visible successful pickup.
+
+Thus the recovery did regain spatial access and visibility, but did not recover the critical object–gripper relationship.
+
+### 7. Manual hand staging and restricted-base calls also failed
+
+After step 10, the Planner attempted to localize the exposed straw and stage the hand for an arm-focused recovery (R0269–R0272).
+
+There is an additional localization concern here. The queried pixels were **[188,54], [186,62], [184,70]** (R0237), whereas the step-10 agent image shows the straw much farther down and left (R0174). The returned points again lie near counter height (R0238). This suggests the samples may have selected countertop rather than straw. Without a high-resolution annotated image, exact object correspondence remains uncertain.
+
+The two `move_to` calls at **steps 11–12** reached their commanded positions to approximately **1.1 cm** (R0178, R0185). That is successful coordinate execution, not proof of successful object alignment or grasp. The hand ended nearer the cup area, with the straw still on the counter (R0188–R0190).
+
+The following **two `rldx_arm` calls**, steps 13–14, limited base motion using `base_clip:0.1`, but neither detected a grasp or grasp contact (R0192, R0199). The video shows a brief close approach around **146.9 s**, withdrawal by **148.75–150.65 s**, and then persistent separation through **178.9 s** (R0082–R0099). Final multi-view images continue to show the straw outside the cup (R0202–R0204).
+
+The Planner saved a report and finished with status `"stuck"` (R0247–R0250). That is the Planner’s termination classification, distinct from the earlier navigation tool’s `stuck:false`.
+
+## Explanations, competing evidence and unresolved issues
+
+### Initial placement failure: mechanism unresolved
+
+A placement alignment error is plausible: the straw reached the cup area but ended on the adjacent counter. Transparent cup geometry and low-resolution imagery could have made the opening difficult to estimate.
+
+However, the evidence cannot distinguish confidently among:
+
+- release while laterally misaligned;
+- slipping before insertion;
+- contact with the rim followed by deflection;
+- brief entry followed by falling out.
+
+No supplied frame proves a rim collision or successful transient insertion. The Planner’s approximate back-projection was also not supplied as an explicit placement coordinate to the next skill call, so its uncertainty cannot be directly assigned as the skill’s cause (R0218–R0219).
+
+### Recovery behavior: consistent with an unsuitable continuation, not proof of internal intent
+
+Returning to other drawers and repeating contact-free movements is consistent with a full-task policy reverting to an earlier task phase or failing to handle the loose-straw state. It could also reflect perception or reach-planning limitations. Internal policy state is unavailable, so “the policy believed the task was complete” would be unsupported.
+
+Counterevidence to a universal manipulation failure is strong: the same skill had already acquired and transported the straw successfully (R0115, R0122). The failure is more specifically associated with placement and recovery after release.
+
+### Planner, execution and grading must remain separate
+
+- **Planner:** chose ten VLA invocations—eight full-body and two restricted-base—plus navigation and hand-staging interventions. Its early continuation produced useful progress; later repetition did not.
+- **Individual skill execution:** every VLA invocation reached the 40-chunk/320-step cap. `ok:true` did not certify completion of a physical subgoal.
+- **Other tools:** navigation missed tolerance; the two hand-position moves reached their commanded coordinates; back-projection included an implausible “valid” sample.
+- **Task grading:** every recorded endpoint retained `straw_in_glass_cup:false`; final `gripper_far:true` was insufficient for success (R0102–R0201).
+
+The raw `vla_desync` flags change around manual interventions, but their semantics are not supplied. They do not establish a causal fault, and the original placement failure occurred before those recovery interventions (R0220, R0226, R0230, R0240–R0246).
+
+## Final synthesis
+
+This run achieved **retrieval and transport**, then lost the required containment relationship during placement near **49–53 video seconds**, within the transition from **tool step 3 to step 4**. The straw remained on the dining counter beside an upright cup. Subsequent actions restored visibility and moved the hand closer, but never established another grasp or completed insertion.
+
+Narrowly supported avoidance lessons are to distinguish capped execution from progress, reassess unchanged contact-free retries, and verify that localization pixels actually correspond to the target object before using them for recovery staging. These are supported checks—not evidence that any particular replacement motion would have succeeded.

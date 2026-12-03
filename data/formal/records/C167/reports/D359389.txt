@@ -1,0 +1,105 @@
+# C167 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **briefly rinse the teapot, then place it in the dish rack** (R0001).
+
+The evidence supports a persistent failure to secure the teapot before either downstream operation. It includes sampled frames from a 96.95-second agent-view video, tool-step images and states, tool results, and historical Planner commentary. **Video seconds cannot be mapped exactly to tool steps**, and the first video frame is not guaranteed to be the reset state (R0002–R0003). Accordingly, the two timelines are described separately where necessary.
+
+The small cream-colored, floral-patterned vessel with a spout and loop handle is the teapot; the large white-and-black shapes are robot components (R0105, R0119). Missing continuous wrist views, contact forces, and precise object poses limit conclusions about individual contacts, brief lifting, and grasp mechanics. Historical Planner explanations are evidence of its decisions, not independent confirmation of physical events.
+
+## Chronological process and important findings
+
+### 1. Initial observation and localization
+
+At step 0, the teapot was upright on the countertop, to the right of the cooktop and in front of the utensil holder. The robot hand was above it; neither sink nor dish rack was visible in the supplied initial views (R0104–R0106; video 0–2.05 s, R0004–R0006).
+
+The Planner identified the teapot and chose to delegate the full task to the VLA skill rather than first locating the unseen destinations (R0182–R0183). Four back-projected pixels returned valid coordinates with median approximately **(4.888, −0.503, 1.003)** (R0158–R0159). These are sampled surface coordinates, not a verified object center or grasp pose.
+
+Initial grading showed the gripper far from the teapot, no water contact, and no rack placement (R0102–R0103).
+
+### 2. Early approaches reached the object but did not establish a sustained grasp
+
+In the video, the hand descended toward the teapot during approximately **2–7 s**, withdrew around **8–11 s**, and subsequently approached again. The teapot remained on the countertop when exposed after the withdrawal (R0006–R0015). These motions are consistent with attempted acquisition, but the images do not reveal precise finger contacts.
+
+The first full-task skill invocation ended at step 1 with:
+
+- `ok: true`, but **`status: "cap"`**;
+- 40 chunks and 320 applied action steps;
+- no detected grasp, no identified grasped object, and an open final gripper;
+- proximity improved to `gripper_far_teapot: false`, but water-contact time remained zero and rack placement remained false (R0108–R0110).
+
+Thus, the call executed and brought the hand near the target, but did not achieve the task. Its reported `peak_lift: 0.348` is not evidence that the teapot was lifted that distance: the metric’s definition is absent, and no object attachment was reported.
+
+The Planner recognized the lack of grasp and water contact and issued another identical full-task call (R0185, R0162).
+
+### 3. Repetition displaced and tipped the teapot rather than securing it
+
+The video shows further approach–withdrawal cycles around **12–29 s**. By approximately **22.45 s**, the teapot is visibly farther right than in the early frames. Around **29.6–35.7 s**, its exposed body changes orientation beneath or beside the hand, consistent with tipping or rolling rather than stable transport (R0016–R0039). Occlusion prevents assigning an exact first tipping instant.
+
+The step images independently establish a meaningful orientation change: the teapot is upright in the step-1 close view but markedly tilted, with its base and floral side exposed, at step 2 (R0112, R0119). The second invocation again returned a capped execution with no detected grasp and no task-condition progress (R0115–R0117).
+
+The Planner interpreted the displacement and tipping as evidence of interaction and chose to continue, explicitly seeking to preserve skill history (R0186). That was a **Planner rationale**; the records do not establish how internal VLA history was maintained.
+
+At steps 3 and 4, two more identical full-task invocations also exhausted their 320-step caps without a detected grasp or registered rinse/rack progress (R0122–R0124, R0129–R0131). In the video’s middle portion, approximately **35–58 s**, the hand stays close to and frequently obscures the teapot, with repeated small adjustments but no clear sustained carry (R0039–R0061).
+
+By **60.2–62.2 s**, withdrawal exposes the teapot lying on its side near the front countertop edge (R0063–R0065). The step-4 close view also shows the tilted vessel near that edge (R0133). This is deterioration of the object’s pose and location, not advancement toward rinsing.
+
+### 4. A successful hand re-stage did not recover object acquisition
+
+After four capped skill calls, the Planner changed its immediate strategy: re-localize the exposed surface and raise the open hand for a fresh approach (R0188–R0189).
+
+The second back-projection returned a median approximately **(4.937, −0.625, 1.001)**. The Planner commanded an open-hand `move_to` at **(4.937, −0.625, 1.201)**, approximately 20 cm above that sample (R0168–R0170). The tool reached within **0.00375 m** of the requested position in 10 steps (R0136).
+
+This was a verified **end-effector positioning success**, not a teapot recovery. The close views at steps 4 and 5 show the teapot still tilted near the counter edge, and task-progress values remained unchanged (R0133, R0140, R0137–R0138). The difference between the two localization samples should not be treated as an exact object displacement because different exposed surfaces were sampled.
+
+A visible hand lift around **64–66 s** is qualitatively compatible with clearance/re-approach behavior, but cannot be assigned conclusively to this manual command (R0067–R0069; R0003).
+
+### 5. Two further skill calls reproduced the acquisition failure
+
+The Planner restarted the full-task skill after re-staging and then continued once more despite reporting that the teapot was near the edge (R0190–R0191).
+
+Both later invocations ended at their caps with no detected grasp (steps 6 and 7: R0143, R0150). At step 6, the gripper was classified as far from the teapot; at step 7 it was near again. Neither proximity state produced water contact or rack placement (R0144–R0145, R0151–R0152).
+
+The late video, approximately **67–96.9 s**, shows continued lowering, withdrawal, and reorientation around the same counter-edge area. The teapot remains visible on the countertop in exposed frames; there is no confirmed carry toward another station or fall off the counter (R0070–R0099). Step-6 and final close views likewise show the same floral vessel, not a substituted object (R0147, R0154).
+
+Finally, the Planner saved a report and terminated with **`stuck`** (R0176–R0179, R0192). Those actions recorded its conclusion; they did not independently verify the physical outcome.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Best-supported failure: unstable or unsuccessful object acquisition
+
+The repeated hand approaches, object displacement and tipping, absence of sustained transport, and consistently negative returned grasp fields jointly support failure to establish a stable grasp (R0112, R0119, R0133, R0147; R0108–R0150).
+
+**If the approaches contacted the vessel off-center or failed to enclose it, they could have pushed or rotated it instead of securing it.** The observations fit that mechanism, but do not prove a particular finger alignment, collision point, closure-timing error, or friction problem.
+
+A competing explanation is brief acquisition followed by release or slip. Endpoint grasp flags cannot exclude this, and the object is often obscured. Conversely, motion near the hand and nonzero `peak_lift` values do not establish such a grasp. The defensible conclusion is **no confirmed sustained grasp**, not “no physical contact ever occurred.”
+
+### Repetition persisted without demonstrated improvement
+
+The Planner repeatedly submitted the same task prompt despite explicit no-grasp feedback. All six invocations ran 40 chunks/320 action steps and returned `status: "cap"`; none reported task completion (R0108, R0115, R0122, R0129, R0143, R0150).
+
+This may reflect a VLA behavior loop or difficulty adapting to the teapot’s changing pose. Alternatively, each invocation may have been continuing an incomplete acquisition attempt. Internal policy state is unavailable, so these mechanisms cannot be distinguished.
+
+The manual re-stage successfully changed hand position but did not restore the teapot upright or produce a subsequently confirmed grasp. Its outcome therefore demonstrates limited recovery, not complete inaction by the Planner.
+
+### Destination visibility was unresolved, but not the observed immediate bottleneck
+
+The sink and rack were absent from the supplied views, and the trace contains no dedicated destination-localization or navigation action. Base-position feedback shows little movement during the skill calls (R0108–R0150).
+
+This could have become a later planning problem. However, acquisition failed first; the evidence does **not** show that missing destination information caused the grasp failures.
+
+### Tool and grading signals must remain distinct
+
+- **Tool execution:** `ok: true` meant the calls ran; `cap` indicated their execution limit was reached.
+- **Physical behavior:** the arm moved and the teapot shifted/tipped, without confirmed sustained transport.
+- **Task grading:** all supplied progress checkpoints retained zero water-contact time and false rack placement; final success was false (R0102–R0152).
+- **Planner disposition:** `stuck` was the chosen termination status, consistent with—but not a substitute for—the preceding evidence.
+
+Offline raw records also contain `vla_desync: true` initially and after manual re-staging, followed by false values after skill calls. Without flag semantics, these do not establish a synchronization fault or its causal contribution (R0157, R0171, R0173).
+
+## Final synthesis
+
+This run stalled at **teapot acquisition**. Repeated local approaches moved an initially upright vessel into a tipped, counter-edge position. One accurately executed open-hand re-stage changed the approach position but did not break the failure pattern. No rinse or rack placement was registered, and the visible trajectory supports that lack of downstream progress.
+
+The narrowly supported avoidance lesson is to distinguish object motion from secure acquisition and call completion from task completion. Repeated no-grasp returns combined with worsening object pose warrant reassessment before further identical continuation. The evidence does not support prescribing a particular grasp pose, force setting, or controller repair.

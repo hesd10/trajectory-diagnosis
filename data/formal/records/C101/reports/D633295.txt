@@ -1,0 +1,122 @@
+# C101 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **turn off the stove’s front-right burner** (R0001). Initially, that burner is visibly red; a saucepan rests on the rear-right burner, separate from the target. The stove has a front control row above the oven door (R0104–R0106, step 0; R0004–R0006, 0–3.65 s).
+
+The evidence includes tool calls, returned robot states, task feedback, step images, and sampled frames from a 174.45-second agent-view recording. **Video seconds cannot be mapped exactly to tool steps** (R0002–R0003). Continuous wrist imagery, contact forces, knob-angle states, and precise scene geometry are unavailable. Consequently, proximity to a dial, wrist rotation, and gripper closure do not establish that a particular knob was engaged or turned.
+
+Historical Planner statements are treated as interpretations. Offline diagnostic fields are not assumed to have been available to the Planner.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and arm-only strategy — step 0
+
+The Planner inspected the scene and sampled two groups of image pixels through `back_project_batch`. Both calls returned valid world coordinates, but those coordinates identify sampled surfaces—not which knob controls the target burner (R0191–R0196).
+
+It also read a stored account claiming success on a **different, front-center-burner task**, after two consecutive arm-skill calls (R0197–R0198). That account supplies context for the continuation strategy, not evidence that this scene had the same control layout or reachable approach.
+
+The Planner judged the controls reachable without base movement and delegated the complete instruction to `rldx_arm` (R0233–R0234). Initial task feedback explicitly reported `burner_on: true`, `success: false` (R0102–R0103).
+
+### 2. Four arm-skill executions approach the panel but do not shut off the burner — steps 1–4
+
+Four consecutive `rldx_arm` calls used the unchanged front-right-burner instruction. **Each individual execution** applied 320 action steps in 40 chunks, returned `ok: true`, and ended with `status: cap`, not task success (R0108, R0115, R0122, R0129).
+
+There was genuine approach motion:
+
+- The end effector descended from approximately **z = 1.300 m** initially to **0.836 m** after the first call.
+- Subsequent endpoints stayed around **z = 0.804–0.848 m**, with changes in wrist orientation and gripper closure (R0100, R0107, R0114, R0121, R0128).
+- In the video, the raised arm moves down toward the stove’s right-front area during approximately **0–7.35 s**. Later samples show repeated local posture changes and long periods of little visible displacement, while the target remains red (R0004–R0008; R0009–R0039, 9.2–64.25 s).
+
+The important distinction is between **reaching the panel area** and **reaching the correct burner control**. Step images already show temperature-scale markings near the wrist: partial markings at step 2 and clearer 350/400-style markings at steps 3–4 (R0119, R0126, R0133). These support proximity to the oven-temperature-dial region, but do not establish which surface the fingers touched.
+
+The Planner interpreted the motion as an ongoing knob-turn attempt and continued to preserve history (R0236–R0238). All four endpoint task reports nevertheless remained `burner_on: true`, `success: false`; all four tool results reported `grasp_contact: false` (R0108–R0131).
+
+**Finding:** The first approach made positional progress but no demonstrated task progress. Possible wrong-control proximity is visible early, although its exact onset and any actual dial engagement remain unresolved.
+
+### 3. First manual recovery partially repositions the hand — step 5
+
+After four capped calls, the Planner re-sampled the panel and commanded a **12 cm negative-x displacement and 10 cm rise**, with the fingers opening (R0207–R0209; R0239–R0240).
+
+The hand moved substantially: from approximately `[4.531, −1.805, 0.848]` to `[4.413, −1.823, 0.922]`. The gripper opened. However, `move_delta` returned **`ok: false`**, with **0.0317 m remaining error after 80 steps** (R0128, R0135–R0136).
+
+Thus, this was a partial repositioning, not a completed staging move. The Planner acknowledged the shortfall but interpreted the hand as clear enough to retry (R0241). The images show a changed, more withdrawn view of the stove; they do not independently prove collision-free clearance (R0139–R0141).
+
+The burner remained on (R0137).
+
+### 4. Full-body retries descend below the controls, then return upward — steps 6–9
+
+The Planner switched to `rldx_skill`, intending to allow stance adjustment (R0241; R0211–R0218). Its reported `base_clip` changed from `0.1` to `null`, but endpoint base drift remained small—approximately **2–5 mm per call** over these four executions. The mode change therefore did not produce a large observed base relocation (R0143, R0150, R0157, R0164).
+
+Each call again reached 40 chunks/320 action steps with `status: cap`.
+
+- **Step 6:** The end effector descended to **z = 0.789 m**. The wrist image clearly shows the temperature dial with markings from roughly 200 to 450, supporting continued proximity to an oven control rather than proving target-burner engagement (R0142, R0147).
+- **Step 7:** The hand descended farther to **z = 0.649 m**; the wrist image faces the oven-door area below the control row (R0149, R0154). The tool reported `grasp_detected: true`, `grasped: true`, and `held_apart: true`, but simultaneously **`grasp_contact: false` and `grasp_obj: null`** (R0150). The Planner used the grasp signal as a reason to continue (R0243). It was not evidence of a verified target-knob grasp.
+- **Step 8:** The hand rose to **z = 0.855 m** and shifted laterally. The grasp indicators returned false, and the burner remained on (R0156–R0158). This was a recovery in hand height, not a successful shutoff.
+- **Step 9:** The hand returned to approximately **z = 0.841 m**, again with a temperature-marked dial prominently visible in the wrist image (R0163, R0168).
+
+Independently, video samples show prolonged near-panel dwelling around **67.9–100.95 s**, followed by posture changes around **102.8–117.5 s** and another relatively stable interval through **132.2 s**. The target stays red throughout these samples (R0041–R0076). These intervals cannot be assigned to particular calls.
+
+### 5. Explicit wrong-control recognition and a larger failed staging move — step 10
+
+After step 9, the Planner explicitly stated that the wrist view showed the hand near the **oven-temperature dial rather than a burner control** (R0245). This interpretation is supported by the visible temperature markings in R0168.
+
+It sampled another candidate knob location, obtaining a median point near `[4.529, −1.499, 0.808]`, then commanded an open-gripper staging move to `[4.379, −1.648, 0.888]` (R0219–R0221). The claim that the sampled point was the desired burner knob remained unverified: valid back-projection alone does not establish the burner-to-knob association.
+
+The move failed substantially:
+
+- Returned position: approximately `[4.395, −1.752, 0.743]`.
+- Remaining error: **0.180 m after 200 steps**.
+- Result: **`ok: false`** (R0170–R0171).
+
+Although the requested destination was higher than the preceding endpoint, the hand finished lower. The wrist view showed the oven door and handle below the controls (R0175). The Planner acknowledged that the staging point had not been reached, then restarted the full-body skill from the changed pose (R0247).
+
+### 6. Final retries remain below the control row — steps 11–12
+
+The final two `rldx_skill` executions again exhausted their action budgets without task success (R0178, R0185).
+
+Their endpoints were nearly identical:
+
+- Step 11: `[4.514, −1.622, 0.653]`
+- Step 12: `[4.513, −1.621, 0.654]`
+
+This is only about **2 mm of net endpoint change**, although it does not exclude intervening motion within the final call (R0177, R0184). Wrist images show the oven-front/handle region rather than the burner controls (R0182, R0189).
+
+Video samples likewise show a later posture change around **134–150.55 s**, followed by a persistently low hand near the oven front through **174.4 s**. The front-right burner remains red (R0077–R0099).
+
+Final task feedback still reported `burner_on: true`, `success: false` (R0186–R0187). The Planner saved a failure summary and ended with `status: stuck` (R0227–R0230). That finish status is the Planner’s disposition, not an additional physical verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Wrong-control localization is supported, but actual wrong-dial actuation is not
+
+Temperature markings recur near the wrist before the Planner explicitly recognizes the issue at step 9 (R0126, R0133, R0147, R0168; R0245). **If the skill was targeting that dial**, this would explain why panel-directed motion did not affect the front-right burner.
+
+However, camera proximity does not establish contact, torque transfer, or rotation. No knob-angle trajectory or oven-state change is supplied. The evidence supports **repeated work near an unsuitable control region**, not a confirmed oven activation or a proven wrong-knob turn.
+
+### Local manipulation or reachability difficulty may have compounded targeting error
+
+Both manual staging commands missed their requested positions, particularly step 10, and later skill endpoints remained below the controls (R0136, R0171, R0177–R0185). **If collision constraints, reach limits, or unfavorable arm configuration prevented the approach**, these could account for the shortfalls and low terminal posture.
+
+The available record cannot distinguish those mechanisms from controller tracking limitations or unsuitable target coordinates. There are no force measurements or detailed collision diagnostics. The initial “within reach” judgment was therefore not validated merely by visual proximity (R0234).
+
+### Repetition preserved activity without demonstrating useful engagement
+
+The Planner repeatedly continued the same task prompt to preserve motion history, then tried two manual restagings and a mode change (R0236–R0248). This was not total inaction: the hand moved, rose again after step 7, and changed posture after both interventions.
+
+Nevertheless, ten capped executions produced no reported burner-off transition. The isolated grasp signal did not identify an object and conflicted with the contact field (R0150). Conversely, false grasp-contact flags alone cannot rule out every incidental touch or knob interaction.
+
+Offline `vla_desync` fields are true after the manual moves and false after subsequent skill calls (R0210–R0212, R0222–R0224). Without their implementation semantics, they do **not** establish history corruption as the cause. Failure also preceded either manual intervention.
+
+## Final synthesis and narrowly supported follow-up
+
+This run progressed from a real approach to the stove into **repeated unproductive manipulation near the control panel**, with evidence of oven-dial proximity, an ambiguous grasp indication below the controls, two incomplete restaging moves, and a persistent low terminal posture.
+
+The layers agree on the outcome but mean different things:
+
+- **Planner:** ultimately declared the run stuck.
+- **Tools:** executed ten skill calls to their caps; both manual moves reported failure to reach their targets.
+- **Physical imagery:** showed no demonstrated successful target-control engagement and a persistently red target burner.
+- **Task grading:** reported the burner on and success false at every recorded step.
+
+The evidence supports checking the **burner-to-knob identity and attained staging pose before treating another retry as progress**, and avoiding reliance on `ok: true`, wrist rotation, or an object-unidentified grasp flag as proof of shutoff. It does not support prescribing a particular turning direction, force, or collision-recovery motion.

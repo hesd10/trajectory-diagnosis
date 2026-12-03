@@ -1,0 +1,100 @@
+# Q24 trajectory diagnosis
+
+## Task and evidence limits
+
+The requested sequence was **knife from drawer to cutting board, then meat from plate to cutting board** (R0001). The recorded run achieved the food transfer first, but never established knife placement.
+
+The evidence includes sampled video frames, tool-step images, robot/tool feedback, task predicates, and historical Planner commentary. Video seconds and tool steps are **not exactly aligned** (R0002–R0003); the chronology below uses both without assigning exact correspondences. The video does not begin at a guaranteed reset state. Missing continuous wrist views, contact forces, and complete object states limit conclusions about drawer contact, transient grasps, and the knife’s whereabouts.
+
+The food is visually **fish-shaped**, including in the close views at steps 4–5. Tool feedback identifies the manipulated object as `meat`; these are compatible visual and task-level descriptions, not evidence of a wrong-object pickup (R0133, R0140, R0129).
+
+## Chronological process and important findings
+
+### 1. Initial inspection changed the view but did not locate the task objects
+
+At steps 0–3, the arm, countertop, and cabinetry dominate the returned images. The Planner made three short base turns: `+0.3`, `−0.3`, then `−0.3`, each for 20 steps. The first reversal approximately restored the starting pose; the third exposed more countertop (R0108, R0115, R0122; images R0104–R0127). Video frames at **0–5.25 s** show a similar progression from the kitchen corner toward the counter (R0004–R0007).
+
+The floor-map query returned geometric clusters, and the initial back-projections returned points around countertop height, approximately **z = 0.924 m**. Neither result supplied an object identity or established a knife location (R0225–R0234). The Planner explicitly acknowledged that the task objects remained hidden, then delegated repositioning to the full-body policy (R0281–R0283).
+
+This was useful viewpoint exploration, but not completed target localization. Both placement predicates remained false through step 3 (R0102, R0123).
+
+### 2. The first two full-body calls successfully transferred the food—out of the requested order
+
+The Planner submitted the **entire original instruction**, rather than an explicit food-first instruction, to `rldx_skill` (R0235, R0237). Nevertheless, the first call approached the plate:
+
+- At **7–14 s**, the plate and elongated food become visible as the robot approaches (R0008–R0012).
+- At **15.75–21 s**, the gripper lowers around the food (R0013–R0016).
+- At tool step 4, feedback reports `grasp_obj: meat`, `grasp_contact: true`, and `grasped: true`; neither placement goal is yet satisfied (R0129–R0130).
+
+The step-4 `peak_lift` value of 0.009 alone would not establish successful transport. The subsequent evidence does: the plate appears empty by **22.75–24.5 s**, the robot travels toward the board beside the sink and refrigerator, and lowers the food onto it around **31.5–35 s** (R0017–R0024).
+
+At step 5, the close image clearly shows the fish-shaped food on the wooden cutting board. Feedback reports it is no longer grasped, and `meat_on_board` becomes true while `knife_on_board` remains false (R0136–R0140). Thus, release here is consistent with successful placement, not a demonstrated accidental drop.
+
+The Planner recognized this partial completion and continued the policy for the outstanding knife goal (R0285–R0286). **The food-first behavior originated within the full-task skill execution; the Planner then accepted and continued from that state.**
+
+### 3. Cabinet interaction followed, but knife acquisition was never established
+
+After food placement, the robot returned along the counter. Around **48.95–59.45 s**, the arm lowered and reoriented near cabinet/drawer fronts, then withdrew by approximately **61.2 s** (R0032–R0039). This is observable fixture-directed motion; it does not itself establish a successful handle grasp or drawer opening.
+
+At steps 6–7, the tool reported no detected object grasp, and the knife predicate remained false (R0143–R0152). These grasp fields should not be interpreted as proving that *all* fixture contact was absent: they do not independently measure every drawer or cabinet interaction.
+
+The Planner subsequently asserted that “the left drawer is now visibly open” (R0288). That claim needs qualification:
+
+- An open-looking drawer is already visible on the left in the **43.7 s** frame (R0029).
+- The returned step-7 views mainly show the sink/board region, not a clear knife-bearing drawer interior (R0153–R0155).
+- No drawer-joint state or confirmed knife location is supplied.
+
+Consequently, neither a precise opening onset nor successful opening by that particular call can be established. Some fixture interaction may have occurred, but it did not produce verified knife retrieval.
+
+### 4. Repeated full-body continuation produced travel without further task progress
+
+The robot returned toward the cutting board with no visibly carried knife. At **68.2–83.95 s**, it approached and lingered near the board, where the transferred food remained visible (R0043–R0052). Later frames show repeated movement between the plate, sink, board, and refrigerator areas, with the arm often held in a similar elevated pose (**85.7–131.15 s**, R0053–R0079).
+
+The trace independently shows the stalled outcome:
+
+- Steps 8–9: no detected grasp; meat remains on the board; knife remains unplaced (R0157–R0166).
+- Steps 10–11: two short base turns and additional surface back-projections, but no changed placement predicates (R0171–R0180, R0251–R0260).
+- Steps 12–13: two further full-body calls, again with no detected grasp or knife progress (R0185–R0194).
+
+The Planner did recognize the lack of progress and attempted re-staging rather than claiming completion (R0290–R0293). However, its refreshed projections established surface coordinates, not a confirmed knife pose. The repeated unchanged full-task calls did not resolve that uncertainty.
+
+### 5. Arm-focused recovery reduced base movement but did not initiate retrieval
+
+At step 13, the Planner selected pixels it interpreted as a drawer handle. Their projected median position was approximately **[0.616, −3.705, 0.793] m**; the projection tool itself did not identify the object (R0265–R0266, R0294–R0295).
+
+The subsequent `move_to` shifted the end effector approximately 0.20 m along the counter while retaining its elevated height. It reached the commanded point within **0.0052 m**, demonstrating successful execution of that positioning command (R0191, R0198–R0199). It did **not** demonstrate handle engagement: the resulting end-effector position remained approximately 0.45 m above and 0.24 m horizontally from the projected handle candidate.
+
+The Planner then used two `rldx_arm` calls with the same full instruction. Their reported base displacement fell to **0.015 m and 0.041 m**, compared with much larger displacements during the full-body calls. Yet both returned no detected grasp and unchanged task predicates (R0206–R0215). The late video, approximately **134.65–166.15 s**, shows small adjustments and prolonged hovering above the counter near the empty plate, without visible knife retrieval (R0081–R0099).
+
+This recovery changed the motion pattern, but not the unresolved task state.
+
+### 6. Termination correctly recorded partial completion
+
+The final recorded predicates were:
+
+- `meat_on_board: true`
+- `knife_on_board: false`
+- `gripper_far: true`
+- overall success: **false**
+
+These are the step-16 benchmark results, not an inference from the final report (R0214–R0215). The Planner saved an audit and finished with status `stuck` (R0273–R0276).
+
+Its assertion that the knife “remained … inside the drawer” is stronger than the supplied physical evidence supports. The knife’s final location was not independently established.
+
+## Explanations, competing evidence, and unresolved issues
+
+**Target localization or fixture interpretation may have limited retrieval.** Initial occlusion, repeated projections of ordinary surfaces, and the absence of a confirmed knife pose support this possibility. The Planner also revised its interpretation of a visible front to “dishwasher” (R0292). Against a general perception failure, the policy successfully found and transferred the food. The evidence therefore supports a knife/fixture-specific difficulty more strongly than total scene misunderstanding.
+
+**The policy may have favored the readily accessible food and then failed to select or execute the remaining drawer interaction.** It performed the second requested operation first despite receiving the unmodified task instruction, and later repeatedly revisited already relevant locations without acquiring the knife. This is a plausible behavioral explanation, not proof of an internal planning mechanism.
+
+**Base motion alone does not explain the failure.** Full-body calls reported substantial displacement, but the meat transport required movement and succeeded. Constraining the base sharply reduced displacement without restoring knife progress. Conversely, the elevated arm staging may have left the gripper poorly positioned for drawer access; without reachability or contact data, that remains conditional.
+
+**The tools did not report execution errors.** All ten VLA calls—eight full-body and two arm-focused—returned `ok: true`, but also `status: cap`, with 40 chunks and 320 applied action steps each (R0129, R0136, R0143, R0150, R0157, R0164, R0185, R0192, R0206, R0213). These are bounded executions, not ten successful tasks. A larger budget cannot be assumed to solve the problem: many continuations already produced no new progress.
+
+The raw records’ `vla_desync` changes around manual versus VLA actions do not establish a malfunction or causal explanation; their operational meaning is not supplied (e.g., R0258, R0262, R0268, R0270).
+
+## Final synthesis
+
+This run shows **successful food acquisition, transport, release, and preserved placement**, followed by **persistent failure to establish knife acquisition**. The requested order was not followed. Cabinet-directed motion, repeated full-body continuation, base reorientation, and arm-focused recovery never produced verified knife progress.
+
+The narrow lesson is to distinguish **fixture appearance, confirmed object localization, and actual grasp/placement evidence** before treating a retry as progress. Here, rechecking the outstanding knife and drawer state would have been better supported than assuming the knife remained inside a successfully opened drawer. The evidence does not justify a specific blind grasp, a claimed knife-drop mechanism, or confidence that additional identical calls would have succeeded.

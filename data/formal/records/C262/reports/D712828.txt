@@ -1,0 +1,125 @@
+# C262 trajectory diagnosis
+
+## Task and evidence limits
+
+The requested sequence was: **open the microwave → insert the bowl containing the waffle → close the door → turn the microwave on** (R0001).
+
+The evidence includes tool-step states 0–8, historical Planner statements, tool results, three returned images per state, and sampled frames from a 113.5-second agent-view recording. Video seconds cannot be mapped exactly to tool steps; frame zero is not guaranteed to be the reset state (R0002–R0003). Continuous wrist imagery, contact forces, and precise object geometry are unavailable.
+
+The bowl and waffle are not clearly identifiable in the supplied images. Their relationship is supported by task feedback, not direct visual tracking. Likewise, the historical Planner’s “handle,” “grasp,” and “free-space” descriptions are interpretations rather than established physical facts.
+
+## Chronological process and important findings
+
+### 1. Initial inspection established the task state, but not the bowl’s location
+
+At step 0, feedback reported:
+
+- `waffle_in_bowl: true`
+- `bowl_in_microwave: false`
+- `microwave_on: false`
+- `success: false`
+
+(R0102–R0103.)
+
+The images show the robot close to a stacked appliance installation: an upper microwave with a right-side vertical handle and a separate lower oven. The microwave door appears closed; no bowl is clearly visible (R0104–R0106).
+
+The Planner requested pixel back-projections and a world-map query before starting manipulation (R0165–R0168). These returned valid surface coordinates and unlabeled spatial clusters, **not a verified bowl identity or location**. The Planner explicitly described the bowl as outside the current camera view and delegated opening and repositioning to the full-task skill (R0195–R0196). It also read historical policy guidance, but that material is not evidence that its conditions held here (R0169–R0170).
+
+### 2. First skill execution approached the microwave’s control region without completing a prerequisite
+
+The first `rldx_skill` invocation received the entire task sentence. It applied 320 action steps, reached its 40-chunk cap, and returned `ok: true`, but no detected grasp and no task-predicate change (step 1; R0108–R0110).
+
+Physically, the early video samples show the arm moving upward and toward the right edge of the microwave over approximately **0–5.95 seconds** (R0004–R0009). The returned step-1 close-up shows the microwave keypad, including “START” and “STOP/CLEAR,” rather than a demonstrated handle grasp (R0112). The door still appears closed (R0111, R0113).
+
+This was successful approach motion, not successful door opening. The reported `peak_lift: 0.257` cannot establish an object lift: no object was identified as grasped.
+
+The Planner recognized that the gripper had reached the controls and chose another identical full-task invocation (R0198). Its reference to unchanged “door … predicates” exceeds the supplied structured feedback: no explicit door-open predicate appears in these records.
+
+### 3. An ambiguous grasp signal encouraged continuation, followed by clear stagnation
+
+At step 2, the second skill execution reported `grasp_detected: true`, `grasped: true`, and `held_apart: true`. However, it simultaneously reported `grasp_contact: false` and `grasp_obj: null` (R0115). The close-up remained centered near the keypad’s “STOP/CLEAR” area, and the door showed no clear opening (R0118–R0120).
+
+The Planner interpreted this as a grasp near the microwave handle and continued to preserve the opportunity to pull the door open (R0199). **The evidence supports an ambiguous detection, not a confirmed handle grasp.**
+
+The next two executions, ending at steps 3 and 4, again exhausted their caps. Both returned no detected grasp, no grasp contact, and unchanged task feedback (R0122–R0124, R0129–R0131). The end-effector positions at steps 2–4 differed by only a few millimetres, although orientation changed somewhat (R0114, R0121, R0128). Close-ups continued to show the same control-panel neighborhood (R0126, R0133).
+
+Separately, the video samples from roughly **7.15–64.5 seconds** show prolonged near-static positioning, with small arm changes but no visible door swing or bowl transport (R0010–R0058). These support sustained stagnation, without identifying exact call boundaries or proving complete immobility between samples.
+
+### 4. A localized restaging motion executed, but did not recover the task
+
+After acknowledging two attempts without visible progress, the Planner sampled three new pixels and described them as the handle (R0201–R0202). Back-projection returned a median position of approximately `[0.6372, -2.8849, 1.5274]`; it did not independently identify the sampled surface as a handle (R0179–R0180).
+
+The Planner then commanded an open-gripper move to `[0.757, -2.885, 1.527]`. At step 5:
+
+- The end effector moved about 17 cm from its preceding position.
+- The gripper opened.
+- The move finished approximately 9.8 mm from its requested target.
+- All task predicates remained unchanged.
+
+(R0128, R0135–R0138.)
+
+The returned close-up exposed more of the keypad and adjacent handle, consistent with a retreat or changed approach (R0140). A noticeable arm repositioning also occurs around **65.7–69.25 seconds** in the video (R0059–R0062), but exact correspondence with step 5 is unknown.
+
+Thus, the motion tool achieved its positional objective. It did **not** verify the Planner’s claimed collision-free geometry, correct handle alignment, or recovery of door manipulation.
+
+### 5. The fresh skill execution switched the microwave on before placement
+
+The next full-task invocation, ending at step 6, returned the end effector close to its previous control-panel region. It again exhausted its cap and reported no detected grasp or grasp contact (R0142–R0143). The close-up still showed the keypad area (R0147).
+
+The important state transition was:
+
+| Feedback | Step 5 | Step 6 |
+|---|---:|---:|
+| Bowl in microwave | false | false |
+| Microwave on | false | **true** |
+| Waffle in bowl | true | true |
+| Success | false | false |
+
+(R0137–R0138, R0144–R0145.)
+
+This is **premature activation relative to the requested sequence**, not completion of reheating preparation. The transition is localized to the interval between returned steps 5 and 6; the evidence does not identify an exact video second or button-contact event.
+
+The Planner noticed the ordering error and nevertheless continued the same full-task skill, hoping it would correct the sequence and open the door (R0204).
+
+### 6. Two further executions preserved the failure state
+
+The final two skill invocations again reached their caps, returned no grasp/contact detection, and made no recorded task progress (steps 7–8; R0150–R0152, R0157–R0159). Their terminal end-effector positions were almost identical, and close-ups remained near the control panel (R0149, R0156, R0154, R0161).
+
+Video samples from approximately **70.45–113.45 seconds** likewise show small local changes without visible door opening or payload transport (R0063–R0099).
+
+The Planner then saved a report and finished with status `stuck` (R0189–R0192, R0206). These are reporting actions, not independent later verification. The final recorded task grade remained false, with the microwave on and the bowl outside it according to feedback (R0158–R0159).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Likely local control-panel fixation; mechanism uncertain
+
+Repeated keypad close-ups, nearly unchanged terminal end-effector positions, and recurrence after restaging support a persistent **local manipulation stall at the microwave’s control region**.
+
+If the skill confused the handle with nearby controls, that could explain both ineffective opening attempts and eventual activation. Alternatively, it may have attempted a handle interaction with unsuitable alignment, encountered a physical constraint, or selected a later task action prematurely. The supplied actions and images do not expose the skill’s internal target selection or establish a collision, jam, or reachability limit.
+
+### The grasp indication was insufficient evidence of productive contact
+
+Step 2’s positive grasp fields offered some basis for a cautious continuation. However, absent object identity, false contact feedback, keypad-centered imagery, and no door motion weaken the interpretation that the handle had been acquired (R0115, R0119, R0199).
+
+A false-positive detector response or transient interaction are both possible. The evidence does not establish which occurred. Conversely, negative terminal grasp flags do not prove that no button or fixture contact happened during an entire execution.
+
+### Bowl visibility was a limitation, not a proven root cause
+
+The Planner began without a verified bowl location, and no later supplied image clearly resolves it. This could have impaired later transport planning. However, failure to open the microwave was already sufficient to block the requested sequence; bowl visibility alone does not explain the repeated control-panel interaction.
+
+The feedback consistently preserved `waffle_in_bowl: true`. There is no evidence of a spill, dropped bowl, or payload loss. Nor does `bowl_in_microwave: false` establish that the bowl never moved anywhere between observations.
+
+### Planner, skill, tools, and grading failed or succeeded differently
+
+- **Planner:** Chose seven identical full-task skill calls, interpreted an ambiguous grasp as handle progress, performed one localized restage, then continued twice after recognizing premature activation.
+- **Individual skill executions:** Each reached its configured cap. Most ended in nearly the same local region; none returned successful task completion.
+- **Tool execution:** Calls returned normally, and the explicit restaging move reached its requested vicinity. `ok: true` did not mean the task succeeded.
+- **Task grading:** Success remained false throughout; the only recorded predicate improvement was microwave activation without placement.
+
+Raw results also show `vla_desync: true` initially and after the manual move, but false after skill calls. Without defined semantics, this flag does not establish a synchronization fault as the cause (R0164, R0182, R0184).
+
+## Final synthesis
+
+The trajectory was an **approach followed by prolonged local stagnation, one successfully executed but ineffective restage, premature microwave activation, and renewed stagnation**. No successful opening, loading, or subsequent closing operation is demonstrated. Final feedback confirms an unmet placement prerequisite despite the microwave being on.
+
+Narrowly supported avoidance lessons are to require stronger evidence before treating a grasp flag as handle acquisition, assess repeated calls by fixture/object progress rather than normal tool completion, and verify bowl placement before permitting activation. The evidence does not justify a specific replacement grasp pose, force adjustment, or mechanical repair.

@@ -1,0 +1,117 @@
+# C223 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **preheat the oven by turning its temperature knob**; no target temperature was specified (R0001).
+
+The evidence contains tool calls and endpoint states for steps 0–9, Planner commentary, sampled video frames across 98.8 seconds, and endpoint camera images. **Video seconds cannot be mapped exactly to tool steps**, and video frame zero is not guaranteed to be the reset state (R0002–R0003). Continuous wrist imagery, force measurements, knob-joint states, and heating-state measurements are unavailable. Consequently, proximity, physical contact, knob rotation, and actual heating must be distinguished.
+
+The strongest supported outcome is: **the robot recovered from an initially low approach to repeated near-knob positioning, but never established verified successful knob actuation; the recorded task-success flag remained false.**
+
+## Chronological process and important findings
+
+### 1. Inspection and localization — step 0
+
+The scene shows a lower oven with a closed glass door, horizontal handle, central display, and two controls, beneath another appliance. The arm initially overlaps the control area (R0104; video R0004, 0.0 s).
+
+The Planner inspected the state and selected two small pixel clusters for back-projection. Both returned valid coordinates, at approximately:
+
+- `(0.611, −3.395, 1.292)`
+- `(0.624, −2.814, 1.294)`
+
+(R0170–R0175).
+
+These results establish successful geometric queries, not independently verified control identities. The Planner interpreted them as the two oven controls and judged them reachable (R0204–R0205). Later close-up imagery provides stronger semantic evidence for the pursued control: the knob is surrounded by temperature markings and the label “TEMPERATURE °F” (R0140, R0147, steps 5–6). Thus, wrong-control selection is not the leading explanation for the later failure.
+
+### 2. Two arm-skill executions ended below the controls — steps 1–2
+
+The Planner issued two separate `rldx_arm` calls with the unchanged task instruction, choosing the second as a continuation after the first reached its cap (R0176, R0178, R0206).
+
+Each individual VLA execution applied **320 action steps in 40 chunks**, returned `ok: true`, and ended with `status: "cap"`. Neither reported a detected grasp or grasp contact; task success was false after both (R0108–R0110, R0115–R0117). These are completed capped executions, not successful task completions.
+
+The endpoint positions reveal an important early deviation:
+
+- Initial end-effector height: approximately **1.280 m**.
+- After the first call: **0.936 m**.
+- After the second: **0.883 m**.
+
+The subsequently localized target height was approximately **1.294 m**, leaving the step-2 end effector roughly **41 cm below** that reference (R0100, R0107, R0114, R0181). Endpoint images corroborate the hand being below the control band (R0111, R0118–R0119).
+
+The video independently shows the corresponding broad pattern: the arm descends toward the oven’s lower-right area during approximately **0–4 s**, makes further adjustments, and occupies a very similar low/right pose through much of **18.7–32.2 s** (R0004–R0008, R0022–R0035). This is consistent with an ineffective low approach and a prolonged plateau, without establishing exact call boundaries or a precise failure onset.
+
+### 3. First recovery successfully restored control-height positioning — steps 3–4
+
+The Planner recognized the low hand position, refreshed the intended knob location, and planned an outward lift followed by a rise to knob height (R0207–R0209). The refreshed back-projection was approximately `(0.6172, −2.8177, 1.2942)` (R0180–R0181).
+
+Two `move_to` calls then reached:
+
+- `(0.788, −2.822, 1.104)`, about **10 mm** from the first requested waypoint.
+- `(0.797, −2.819, 1.292)`, about **2.3 mm** from the second waypoint.
+
+(R0121–R0122, R0128–R0129).
+
+This was genuine positioning progress: the robot reached the commanded staging locations, and the step-4 close-up brought the knob into view (R0132–R0133). However, the commands did not establish a grasp or a turn. The Planner’s description of “free space” is an intended property of the motion, not verified collision clearance.
+
+In the video, a conspicuous upward repositioning occurs around **33.25–35.35 s**, followed by movement toward the right-side control region through approximately **39.5 s** (R0036–R0042). This is visually consistent with recovery from the low pose, but is not an exact step-to-video alignment.
+
+### 4. Two full-body skill executions approached the temperature knob, then stalled — steps 5–6
+
+The Planner switched from `rldx_arm` to `rldx_skill`, retaining the exact task prompt, and then repeated that skill once (R0186, R0188, R0210–R0211).
+
+After the first call, the end effector was approximately `(0.619, −2.753, 1.294)`. After the second, it was `(0.620, −2.752, 1.288)`—only about **7 mm** away from the previous endpoint (R0135, R0142). Relative to the refreshed target reference, the hand remained approximately **6 cm offset along world y**. This supports the Planner’s report of being stalled beside the knob, although an end-effector reference point is not itself a fingertip-contact location (R0191, R0212–R0213).
+
+Both calls again consumed 320 action steps and reached their caps, with no reported grasp contact and false task success (R0136–R0138, R0143–R0145). Close-ups clearly show the temperature knob, but do not show a secure grasp enclosing it (R0140, R0147).
+
+The video shows the hand near the right control by approximately **38–40 s**, followed by a long near-static interval, especially **49.9–65.5 s** (R0041–R0043, R0052–R0067). The evidence therefore supports **successful approach recovery but persistent failure to transition into verified manipulation**.
+
+### 5. Second recovery opened and repositioned the hand — step 7
+
+The Planner refreshed the target location again, then explicitly requested an open-handed staging pose at `(0.717, −2.814, 1.294)` (R0190–R0192, R0212–R0214).
+
+The move ended about **11 mm** from its target. Gripper joint positions changed from near zero to approximately `+0.028/−0.030`, and the endpoint close-up shows separated fingers with the knob between them in the image (R0149–R0150, R0154).
+
+This supports successful opening and repositioning. It does **not** prove three-dimensional alignment, fingertip clearance, or readiness to transmit torque. The Planner’s claimed “10 cm clearance” refers to its staging construction, not measured surface-to-finger clearance.
+
+### 6. Final two skill executions did not produce verified recovery — steps 8–9
+
+Two further `rldx_skill` calls used the same task prompt (R0194, R0196). Both again reached the 40-chunk/320-step cap, reported no grasp contact or detected grasp, and ended with false task success (R0157–R0159, R0164–R0166).
+
+The end effector finished at heights of approximately **1.229 m** and **1.223 m**, below the target reference height, with gripper positions again near zero (R0156, R0163). Thus, the open staging configuration was not retained at the endpoints.
+
+The video shows renewed motion around **66.55–81.1 s**, including wrist reorientation near and partially obscuring the right knob, followed by smaller adjustments and another prolonged near-control pose through **98.75 s** (R0068–R0082, R0083–R0099).
+
+Late close-ups show changes in the knob’s projected appearance, but the camera viewpoint also changes considerably (R0154, R0161, R0168). They do not establish a reliable rotation angle. Neither “absolutely no rotation” nor “a partial turn occurred” is securely demonstrated.
+
+Finally, the Planner saved a report and ended with `status: "stuck"` (R0198–R0201). Its statement that the knob had not turned “enough” is a task-outcome interpretation, not a measured angular result (R0216). Report writing and `finish` provide no independent physical verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most supported: difficulty completing the approach-to-manipulation transition
+
+The initial low endpoints, later side-offset plateau, repeated gripper closure without reported grasp, and persistent near-control positioning support a failure to establish effective knob engagement (R0114, R0142–R0143, R0156–R0164).
+
+**If** the reported end-effector offsets reflect fingertip misalignment, then approach geometry or closure timing could explain why retries failed. However, fingertip geometry, contact forces, and continuous wrist observations are missing. A specific collision, obstruction, premature closure event, or slipping mechanism cannot be assigned.
+
+Moreover, `grasp_contact: false` does not necessarily rule out all contact with an articulated appliance control; the detector’s coverage is unspecified. Transient touching or a small unmeasured rotation remains possible.
+
+### Positioning recovery worked; task recovery did not
+
+The three manual moves reached their requested positions closely and visibly improved target visibility (R0122, R0129, R0150). This argues against a general inability to move the arm to the control region.
+
+Conversely, the later VLA executions repeatedly returned to ineffective near-control states. This is consistent with a local policy plateau, but endpoint similarity alone does not prove that the policy was internally repeating identical actions.
+
+### Localization and synchronization are uncertainties, not established causes
+
+Repeated target-coordinate estimates were similar, and later images visibly identify a temperature control (R0181, R0191, R0140). That counters gross target drift or persistent wrong-object pursuit. Nevertheless, valid back-projection does not guarantee a correct grasp point or approach orientation.
+
+Offline raw results show `vla_desync: true` initially and after manual moves, but `false` after the VLA calls (R0171, R0183, R0185, R0193 versus R0177–R0179, R0187–R0189, R0195–R0197). Without defined semantics, these flags do not establish a synchronization fault. They also should not be treated as information necessarily available to the Planner.
+
+### Grading is clear; physical completion remains incompletely measured
+
+Every recorded task-success flag was false, while task-progress fields were empty/unknown rather than evidence of zero intermediate progress (R0102–R0103 through R0165–R0166). The oven door remains visibly closed, but neither the display nor the supplied imagery verifies heating activation. A threshold miss, no effective turn, or another unmet success condition cannot be separated without the omitted knob/heating state.
+
+## Final synthesis
+
+This task contains **six capped VLA executions and two manual recovery episodes comprising three moves**. The first recovery corrected a substantial low-hand deviation; the second opened and repositioned the gripper. Neither produced verified successful actuation. The dominant observed pattern is **approach, plateau, restaging, renewed approach, and persistent unverified engagement**, not a tool-call crash.
+
+A narrowly supported lesson is to keep **waypoint completion, proximity, grasp feedback, knob-state change, and task success separate**. After repeated capped near-knob attempts, the useful missing evidence would be target-relative fingertip alignment and knob-angle/heating-state change—not another assumption that a completed call or a nearby hand constitutes a successful turn.

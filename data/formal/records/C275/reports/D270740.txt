@@ -1,0 +1,104 @@
+# C275 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to retrieve a cucumber and cream cheese from the fridge, put both in the blender, and turn it on (R0001).
+
+The evidence supports a **persistent failure to secure the cucumber**, followed by an unsuccessful reposition-and-retry recovery. No ingredient transport to the blender or blender operation is demonstrated.
+
+This diagnosis uses the supplied video frames, step images, tool feedback, and historical Planner statements. The video spans 97.75 seconds, but its exact correspondence to tool steps is unknown; the timelines below are therefore not synchronized (R0002–R0003). Video frame zero is not guaranteed to be the reset state. Missing continuous wrist/depth views, contact forces, and object trajectories prevent a definitive account of finger contact or brief lifting. Historical Planner claims and the saved audit are interpretations, not independent verification.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and localization
+
+The fridge is already open in the first supplied image. A mottled green/yellow oblong object is on the upper shelf; a pale rectangular item and a separate orange-brown stack are below (R0004, 0.0 s; R0104–R0106, step 0). The upper object is consistent with the cucumber. The Planner identifies the pale lower item as cream cheese, although its exact identity is less visually distinctive. The orange-brown stack should not be conflated with either target (R0186).
+
+The Planner inspected three camera views and requested two batches of pixel back-projections. Both batches returned valid coordinates, with median heights of approximately 1.144 and 1.468, consistent with the two shelf levels (R0156, R0158–R0161). These results establish sampled surface locations—not verified object centers, grasp poses, or collision-free reachability.
+
+The Planner judged both ingredients reachable and chose the complete-task VLA skill. It also stated that the blender was outside the current view; no blender appears in the supplied images (R0186–R0187). Initial grading reported both task predicates false (R0102–R0103).
+
+### 2. Early cucumber approaches: transient detections, no retained grasp
+
+In the video, the gripper approaches the upper-shelf object during roughly 1–4 seconds. It then repeatedly moves close to and away from it, including visible withdrawals around 7–8 and 13 seconds. The cucumber remains at the shelf rather than being visibly carried away (R0005–R0018, 1.05–14.4 s). Further near-object movement continues through approximately 28 seconds (R0019–R0032).
+
+The first two full-task skill executions provide qualified evidence of interaction:
+
+| Tool step | Returned interaction evidence | Endpoint |
+|---|---|---|
+| 1 | `grasp_detected=true`, `grasp_obj="vegetable"`, `peak_lift=0.208` | `grasp_contact=false`, `grasped=false`; gripper nearly closed |
+| 2 | `grasp_detected=true`, same object label, `peak_lift=0.048` | `grasp_contact=false`, `grasped=false`; gripper open |
+
+Both executions reached the 40-chunk/320-action-step cap and returned `ok=true`, without satisfying either task predicate (R0108–R0117). **Here, `ok=true` denotes successful tool execution, not successful retrieval.**
+
+Step images place the cucumber near the gripper after step 1 and visibly on the upper shelf after step 2 (R0111–R0113, R0118–R0120). Thus, a transient grasp or object disturbance is possible, but a secure, sustained lift is not established. In particular, the reported `peak_lift` value should not be treated as an independently observed cucumber displacement.
+
+The Planner recognized that the object was not currently held and continued the same full-task prompt to preserve the ongoing attempt (R0189–R0190). This was a Planner decision based on the transient detections; it was not evidence that the retrieval subtask had succeeded.
+
+### 3. Repeated attempts become a prolonged stall
+
+The third and fourth full-task calls also exhausted their action caps. Both reported no detected grasp, no final grasp contact, and no held object; reported peak lift was zero or negligible (R0122, R0129). The open-gripper endpoints and images show little useful change around the upper shelf (R0121, R0125–R0128, R0132–R0134).
+
+Separately, the video shows an extended near-static configuration from approximately 30 to 64 seconds: the hand remains beside the cucumber, with no visible extraction or transition to the lower ingredient (R0033–R0066, 29.8–63.75 s). This is strong evidence of prolonged lack of task progress, but not proof of a software freeze or mechanically locked joint.
+
+After step 3, the Planner chose one more continuation. After step 4, it explicitly recognized two consecutive unsuccessful calls and changed approach (R0191–R0192). Its phrase “required continuation” describes its historical rationale; the evidence does not establish that another unchanged call was necessary.
+
+### 4. Recovery move reaches its target but does not recover grasping
+
+The Planner re-localized the cucumber region. The new back-projection median was approximately `(0.642, −3.073, 1.464)` (R0172–R0173). It then commanded the gripper to `(0.722, −3.073, 1.584)`, describing this as staging above and in front of the cucumber (R0193).
+
+The `move_to` call reached within approximately **5.3 mm** of its commanded point in 26 steps (R0136, step 5). This is genuine motion-controller progress: the commanded staging position was reached. It does not validate the staging pose as a viable grasp approach. The cucumber remained on the shelf, and both task predicates remained false (R0137–R0141).
+
+The video independently shows a substantial upward/reorienting arm movement around 64.8–66.85 seconds, followed by the gripper positioned above the upper-shelf object (R0067–R0069). This resembles the recorded recovery sequence, without establishing an exact step-to-video alignment.
+
+### 5. Arm-skill retries also fail; the run stops at the fridge
+
+The Planner switched to `rldx_arm`, intending to limit base drift, while retaining the complete task prompt (R0194). It made two calls, continuing once after the first unsuccessful attempt (R0195).
+
+Both calls again reached 320 applied steps and returned:
+
+- no detected grasp;
+- no endpoint grasp contact or held object;
+- an open gripper;
+- unchanged false task predicates.
+
+These outcomes are recorded at steps 6–7 (R0143–R0152). The arm-mode calls reported `base_clip=0.1`, but also base drift of 0.066 and 0.050, greater than the preceding full-body calls’ reported drift of 0–0.011 (R0108, R0115, R0122, R0129). Thus, switching modes did **not** make the base stationary.
+
+From approximately 67.9 seconds to the final frame, the hand stays close to the cucumber while the viewpoint gradually shifts. No clear removal from the shelf occurs (R0070–R0099). Final step images likewise show the cucumber on the upper shelf and the pale lower item still below; no retrieval of the latter is demonstrated (R0153–R0155).
+
+The Planner saved an audit and ended with `status="stuck"` (R0180–R0183). This was a deliberate stopping decision, not a successful environment termination: the final raw result still had `robocasa_terminated=false` (R0179).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Primary bottleneck: acquiring and retaining the cucumber
+
+Repeated approaches without sustained object transport, combined with every call ending `grasped=false`, locate the demonstrated bottleneck at ingredient acquisition—not blender placement or activation.
+
+Several mechanisms remain possible:
+
+- **Unstable transient engagement:** Early grasp detections and lift metrics could reflect brief acquisition followed by loss.
+- **Unsuccessful closure or detector ambiguity:** Those same signals could arise without a stable grasp. The nearly closed first endpoint does not prove an object was enclosed.
+- **Poor approach geometry or local control convergence:** Repeated similar poses and prolonged inactivity are consistent with an ineffective approach or a controller settling into an unproductive configuration.
+- **Shelf interference or perception limitations:** Nearby shelf geometry and partial occlusion could contribute, but no force or precise geometric evidence establishes a collision, obstruction, or localization error.
+
+The later staging motion demonstrates that the robot could move to a different pose, which argues against a global motion-system failure. However, its subsequent return to unsuccessful near-object behavior shows that positional reach alone did not resolve the acquisition problem.
+
+### Planner repetition versus skill execution
+
+The Planner issued four full-body skill calls, one analytic staging move, and two arm-skill calls. Each skill call was a separate capped execution containing 320 action steps; these were not six successfully completed subtasks (R0164–R0178).
+
+Initial continuation had some evidential basis in the transient detections. Later repetition consumed additional execution without demonstrated semantic progress. The Planner eventually recognized that pattern and attempted recovery rather than repeating indefinitely. Neither the records nor the video establish that a different prompt or earlier reposition would have succeeded.
+
+### Feedback must be interpreted narrowly
+
+The Planner’s “no-contact calls” wording is stronger than can be established physically: the feedback reports no detected grasp and false endpoint grasp contact, not a continuous force history proving that no surface was touched.
+
+Similarly, `objs_inside_blender=false` establishes that the required combined placement condition was unmet; alone, it does not prove that neither object was inside. Here, the final shelf images separately support that both visible target candidates remained in the fridge. `turned_on=false` supplies the grading evidence for non-activation because the blender itself is not shown (R0151–R0155).
+
+The offline `vla_desync` flag is true initially and after the analytic move, but false after the recorded VLA calls. Its undefined semantics and lack of demonstrated linkage to the failure do not justify diagnosing desynchronization as the cause (R0157, R0165–R0179).
+
+## Final synthesis
+
+The run made normal progress in inspection, surface localization, initial approach, and execution of a recovery waypoint. It failed to convert repeated cucumber interactions into a retained grasp. A prolonged stall was followed by a real repositioning attempt, but two further skill executions still produced no acquisition or task-level progress. The run ended at the fridge with both grading predicates false.
+
+The narrowly supported avoidance lesson is to distinguish **transient grasp detection, waypoint attainment, tool completion, and verified object transport**. Persistent unchanged object state warrants reassessment, but this evidence does not support prescribing a particular grasp pose, collision correction, or controller repair.

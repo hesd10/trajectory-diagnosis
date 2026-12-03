@@ -1,0 +1,256 @@
+{
+  "case_id": "C191",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "BOUNDARY",
+      "core_event": "The initial claimed drawer localization does not securely identify the task destination.",
+      "necessary_components": [
+        "The robot claimed to identify an open drawer alongside the utensils.",
+        "The apparent destination samples visually correspond to the light-colored countertop appliance below the utensil shelf, not an identifiable drawer interior.",
+        "Correspondence to the task's actual drawer remains unresolved."
+      ],
+      "auxiliary_evidence": [
+        "Returned destination height was approximately 1.22, below the utensil samples near 1.44.",
+        "The row/column interpretation of the sampled pixels is corroborated by the later spoon-localization queries."
+      ],
+      "importance": "Prevents treating the robot's initial destination interpretation as verified scene knowledge.",
+      "evidence": [
+        "R0215, stream_line 99: historical claim to see and ground the drawer.",
+        "R0179-R0184: initial utensil and apparent-destination queries and returns.",
+        "R0104-R0106: original initial views show the elevated utensils and countertop appliance."
+      ],
+      "time_scope": "Tool_step 0; stream_lines 99-106. Exact video mapping unknown.",
+      "assessability": "UNRESOLVED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The sampled appliance is certainly the task drawer.",
+        "This localization caused the subsequent execution failure."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "The first arm attempt reached the spoon but ended without maintaining a grasp, despite reporting grasp detection.",
+      "necessary_components": [
+        "This was the first arm-call endpoint, before the later successful pickup.",
+        "The blue spoon remained at the source shelf beside the fork.",
+        "Grasp detection was reported, but current grasp/contact was not."
+      ],
+      "auxiliary_evidence": [
+        "R0186 reports grasp_detected=true, grasped=false and grasp_contact=false for utensil2.",
+        "The returned gripper was open."
+      ],
+      "importance": "Distinguishes an unsuccessful early attempt from the subsequent acquisition and prevents misreading detection as a maintained grasp.",
+      "evidence": [
+        "R0186, tool_step 1: detection and endpoint grasp feedback differ.",
+        "R0111-R0113: gripper at the source utensils; wrist view shows the spoon and fork still together."
+      ],
+      "time_scope": "Tool_step 1, stream_line 183; before tool_step 2. Exact video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The first call never contacted or briefly grasped anything."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "MAIN",
+      "core_event": "The robot subsequently acquired the blue spoon and withdrew it from the elevated shelf, leaving the wooden fork behind.",
+      "necessary_components": [
+        "The manipulated object was the blue spoon, initially beside the wooden fork in the open upper cabinet.",
+        "The spoon moved outward and downward from the shelf with the gripper toward the counter area.",
+        "The fork remained on the source shelf."
+      ],
+      "auxiliary_evidence": [
+        "The corresponding grasp feedback identifies utensil2 and reports current grasp/contact."
+      ],
+      "importance": "Establishes genuine partial progress and identifies which task utensil was transported rather than implying both were collected.",
+      "evidence": [
+        "R0106: initial spoon and fork arrangement.",
+        "Original video frames 520-620: spoon emerges with the withdrawing gripper.",
+        "R0118-R0120: held spoon and fork remaining alone on the shelf.",
+        "R0188, tool_step 2: positive grasp/contact feedback."
+      ],
+      "time_scope": "Pickup and withdrawal visible approximately 26-31 video seconds; independently confirmed at tool_step 2. Exact cross-clock mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": []
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "Placement stalled while repeated arm-only continuations kept the spoon held near the counter.",
+      "necessary_components": [
+        "The spoon remained in the gripper after acquisition.",
+        "The arm made limited changes around the same counter/appliance area rather than completing a placement.",
+        "This stalled phase preceded the switch to substantial base motion."
+      ],
+      "auxiliary_evidence": [
+        "Arm-call results retained a base-motion limit and reported small base displacement.",
+        "The calls returned capped execution rather than task completion."
+      ],
+      "importance": "Explains the prolonged lack of placement progress and the subsequent change in execution mode.",
+      "evidence": [
+        "R0125-R0126 and R0132-R0134: held spoon at similar poses; fork still on shelf.",
+        "R0025-R0028, R0032, R0036, R0040, R0044-R0046: sustained held-spoon phase.",
+        "R0190 and R0192: repeated arm calls with grasp retained and drawer condition unmet."
+      ],
+      "time_scope": "After pickup and before departure; sampled video approximately 32-64 seconds and tool_steps 3-4. Exact mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A specific collision or base constraint is proven to be the physical cause of the stall."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "Execution switched to base-mobile motion and carried the spoon away from the source counter around the kitchen.",
+      "necessary_components": [
+        "The switch followed the stalled arm-only phase.",
+        "The robot translated and rotated substantially away from the source area.",
+        "The spoon initially remained held during this transport."
+      ],
+      "auxiliary_evidence": [
+        "The action changes from rldx_arm to rldx_skill.",
+        "Tool_step 5 reports approximately 1.29 base displacement while retaining grasp feedback."
+      ],
+      "importance": "Separates successful transport from successful placement and establishes the circumstances preceding the loss.",
+      "evidence": [
+        "R0192-R0194: action change, substantial base displacement and retained grasp.",
+        "R0139-R0141: robot at another counter with spoon still held.",
+        "R0047-R0050, R0052, R0054, R0056, R0058-R0059: changing kitchen views with spoon attached to the raised hand."
+      ],
+      "time_scope": "Video approximately 65.65-84.1 seconds; action switch at tool_step 5. Exact cross-clock mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The observed travel was demonstrably toward the correct drawer."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "MAIN",
+      "core_event": "During mobile transport, the spoon separated from the gripper, fell downward and was subsequently visible on the kitchen floor.",
+      "necessary_components": [
+        "The falling object was the same blue spoon previously carried.",
+        "It moved below and away from the raised gripper, rather than being placed into a drawer.",
+        "The later floor position was beside the sink/refrigerator area, and the hand was empty."
+      ],
+      "auxiliary_evidence": [
+        "Grasp/contact feedback changes from present at tool_step 5 to absent at tool_step 6.",
+        "Tool_step 7 floor localization corroborates a near-floor height."
+      ],
+      "importance": "Captures the principal regression from acquired utensil to dropped utensil and explains why recovery became necessary.",
+      "evidence": [
+        "Original video frames 1680-1692: spoon initially held, then visibly falling below the gripper.",
+        "R0068: spoon visible on the floor at 97.7 video seconds.",
+        "R0146-R0147: empty hand at tool_step 6.",
+        "R0153-R0155 and R0200: floor spoon and low localization.",
+        "R0194-R0198: loss of maintained grasp."
+      ],
+      "time_scope": "Visible separation/fall approximately 84.1-84.6 video seconds; landing is occluded, floor position confirmed later at 97.7 seconds. Tool checkpoints bracket loss between steps 5 and 6 and confirm floor position at step 7; exact mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A particular slip, commanded release, collision or controller defect is established as the cause."
+      ]
+    },
+    {
+      "event_id": "K07",
+      "dimension": "LOCAL",
+      "core_event": "The robot restaged for recovery by localizing the floor spoon, navigating closer and localizing it again from the new view.",
+      "necessary_components": [
+        "The recovery target was the dropped blue spoon.",
+        "Localization preceded the closer base approach, and a second localization followed navigation.",
+        "Both returns placed the spoon at approximately the same floor-level location."
+      ],
+      "auxiliary_evidence": [
+        "Navigation reduced target distance to approximately 0.55.",
+        "Pre/post-navigation median heights were approximately 0.05 and 0.06.",
+        "The navigation result changed vla_desync to true; the following skill result changed it back to false. No mechanism is inferred."
+      ],
+      "importance": "Shows a deliberate recovery intervention rather than uninterrupted repetition, while preserving that a closer approach did not itself retrieve the utensil.",
+      "evidence": [
+        "R0200, stream_line 445: floor-target localization.",
+        "R0202, stream_line 485: navigation toward that target and successful approach result.",
+        "R0204, stream_line 521: post-navigation localization.",
+        "R0153-R0155 and R0160-R0162: spoon on floor before and after the viewpoint change."
+      ],
+      "time_scope": "Tool_steps 7-8; stream_lines 445-521, before the final skill retries. Exact video mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Navigation or a flag change proves a particular internal synchronization mechanism."
+      ]
+    },
+    {
+      "event_id": "K08",
+      "dimension": "MAIN",
+      "core_event": "The post-navigation retries failed to retrieve the spoon: the base moved away and later nearer again, but the hand remained raised and the spoon stayed on the floor.",
+      "necessary_components": [
+        "Repeated full-task continuations followed the localized recovery approach.",
+        "The first retry moved away from the localized spoon; later motion brought the base nearer again.",
+        "No renewed pickup was visible, and the returned feedback reported no grasp/contact.",
+        "The spoon remained on the floor at the final observed state."
+      ],
+      "auxiliary_evidence": [
+        "There were two post-navigation skill calls.",
+        "Recorded hand height remained approximately 1.33, well above the floor-level spoon.",
+        "Base-to-target distance increased after the first retry and decreased again by the final checkpoint."
+      ],
+      "importance": "Explains why restaging did not restore progress and avoids describing all later motion as either successful recovery or simply continuous retreat.",
+      "evidence": [
+        "R0202, R0204, R0206 and R0208: target location, base positions, raised hand and absent grasp/contact.",
+        "R0167-R0168 and R0174-R0175: empty hand and unrecovered floor spoon.",
+        "R0080, R0084, R0088, R0092, R0096 and R0099: late raised-arm movement and final floor spoon."
+      ],
+      "time_scope": "Post-navigation tool_steps 9-10; late video samples approximately 116-145 seconds independently corroborate the outcome. Exact mapping unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": []
+    },
+    {
+      "event_id": "K09",
+      "dimension": "MAIN",
+      "core_event": "The execution ended explicitly marked stuck, without recorded task acceptance.",
+      "necessary_components": [
+        "The final task feedback still reported the drawer condition unmet and success false.",
+        "No recorded checkpoint registered successful completion.",
+        "The finish operation acknowledged stuck status after tool_step 10, rather than successful completion."
+      ],
+      "auxiliary_evidence": [
+        "The final environment result had robocasa_terminated=false; the separate finish acknowledgement had _finish=true."
+      ],
+      "importance": "Distinguishes the observed failed recovery, formal task feedback and administrative stopping condition.",
+      "evidence": [
+        "R0178, R0186-R0198, R0202, R0206 and R0208: all recorded checkpoint success/drawer conditions remain unmet.",
+        "R0211-R0212, stream_line 638: explicit stuck finish and acknowledgement."
+      ],
+      "time_scope": "Final checkpoint tool_step 10 and subsequent stream_line 638. No exact video-time correspondence is available.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A successful tool execution or finish acknowledgement means the task succeeded."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json and supplied original record index; targeted read_records inspection of R0178-R0184, R0186, R0188, R0190, R0192, R0194, R0196, R0198, R0200, R0202, R0204, R0206, R0208, R0211-R0212, R0215-R0216, R0218, R0221, R0224-R0228.",
+    "Original state pixels: R0104-R0106, R0111-R0113, R0118-R0120, R0125-R0126, R0132-R0134, R0139-R0141, R0146-R0148, R0153-R0155, R0160-R0162, R0167-R0169, R0174-R0176.",
+    "Original indexed video pixels: R0004-R0028, R0032, R0036, R0040, R0044-R0050, R0052, R0054, R0056, R0058-R0060, R0062, R0064, R0066-R0068, R0070, R0072, R0076, R0080, R0084, R0088, R0092, R0096, R0099.",
+    "Additional original video frames: 480, 500, 520, 540, 560, 580, 600, 620, 1640, 1660, 1680, every second frame from 1682 through 1698, 1700, 1710, 1720, 1740; video metadata checked."
+  ],
+  "limitations": [
+    "Video PTS, tool steps and stream/wall time are separate clocks with no exact join.",
+    "Original video was inspected through sampled frames and denser transition frames, not every frame. Continuous wrist/nav video, depth, contact forces and a precise scene graph are unavailable.",
+    "The actual task drawer's visual identity remains unresolved; historical robot descriptions are not treated as independent scene truth.",
+    "The spoon's downward separation is visible, but exact landing contact and physical loss mechanism are not established.",
+    "The fork is verified remaining on its source shelf before departure; its later physical position is not continuously visible.",
+    "Task acceptance feedback is not pixel evidence, and offline metadata is not automatically attributed to the robot's knowledge."
+  ],
+  "protocol_issues": []
+}

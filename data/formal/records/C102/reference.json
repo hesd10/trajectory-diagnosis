@@ -1,0 +1,222 @@
+{
+  "case_id": "C102",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The initial attempts lowered the hand toward the stove's rightmost oven/timer controls and stalled there rather than completing the requested front-right burner shutoff.",
+      "necessary_components": [
+        "The task target was the front-right burner.",
+        "The hand approached the low, rightmost oven/timer-control area, not an established target burner knob.",
+        "Repeating the arm command produced little net progress; feedback still reported the burner on."
+      ],
+      "auxiliary_evidence": [
+        "Two arm calls ended with status cap.",
+        "Endpoint hand height was approximately 0.79 m.",
+        "Wrist images show timer markings and an oven-temperature scale."
+      ],
+      "importance": "Identifies the initial off-target approach and explains why a recovery was needed instead of describing an ordinary successful knob turn.",
+      "evidence": [
+        "TASK.json and R0001: requested burner identity.",
+        "R0104-R0106, R0111-R0112 and R0118-R0119: initial pose followed by the low right-side approach and recognizable oven/timer controls.",
+        "R0171, R0177 and R0179: initial and subsequent burner-on feedback, repeated commands and closely spaced endpoint poses.",
+        "Video frames 0, 26, 104, 260, 519, 623 and 637: descent followed by prolonged limited progress at the right end."
+      ],
+      "time_scope": "Tool steps 0-2, stream lines 47-197. Corresponding visual pattern is sampled during video 0-31.85 s; exact video-to-tool mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The robot successfully engaged the front-right burner knob during these attempts.",
+        "The lack of a reported grasp proves that no physical contact occurred at any instant."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "After the initial stall, a manual recovery raised the hand and withdrew it from the low control-panel pose; the move reached its staging target successfully.",
+      "necessary_components": [
+        "This recovery followed the initial repeated arm attempts.",
+        "The hand moved upward and away from the panel rather than continuing the same low approach.",
+        "The move itself was accepted as successful, without completing the burner task."
+      ],
+      "auxiliary_evidence": [
+        "Hand height rose from approximately 0.79 m to 0.97 m.",
+        "The returned distance to the staging target was approximately 1.1 cm.",
+        "A localization query preceded the move."
+      ],
+      "importance": "Preserves a meaningful successful repositioning within an otherwise unsuccessful execution.",
+      "evidence": [
+        "R0179 and R0183: before/after hand positions and successful move result, with burner still on.",
+        "R0125-R0126: raised, withdrawn endpoint and changed wrist view.",
+        "R0208-R0210: contemporaneous recovery intention, corroborated by the move result."
+      ],
+      "time_scope": "Tool step 2 to step 3; stream lines 238-279, before the next task retry. Exact video mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Successful staging meant the burner had been switched off.",
+        "The move result proves a completely contact-free trajectory."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "MAIN",
+      "core_event": "The robot switched to base-enabled task retries, returned toward the right-side controls, rotated the wrist and made further lifting/repositioning motions, but did not achieve a burner-state change.",
+      "necessary_components": [
+        "These retries followed the first manual withdrawal and used the base-enabled alternative to the initial arm command.",
+        "The hand returned toward the right-side control area and visibly changed orientation.",
+        "Further wrist/hand motion included rising away from the low panel pose, without a reported burner shutoff."
+      ],
+      "auxiliary_evidence": [
+        "The command changed from rldx_arm to rldx_skill.",
+        "Three retries returned status cap.",
+        "Wrist images continued to show timer/oven markings during this phase."
+      ],
+      "importance": "Shows that the middle phase contained a changed approach and substantial motion, not merely a stationary failure or a verified knob turn.",
+      "evidence": [
+        "R0185, R0187 and R0189: changed command, capped retries, changing hand poses and unchanged task feedback.",
+        "R0132-R0133, R0139-R0140 and R0146-R0147: return to the control area, wrist reorientation and later raised pose.",
+        "R0210: execution explicitly described the next retry as allowing base movement.",
+        "Video frames 1246, 1272, 1298, 1324, 1376, 1402, 1454, 1480 and 1583: rotation, lift and return/repositioning excursions."
+      ],
+      "time_scope": "Tool steps 4-6, stream lines 306-379. Video motion examples occur at 62.3-79.15 s; their exact tool-step joins are unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Wrist rotation establishes that the intended burner knob rotated.",
+        "These motions establish the mechanical cause of failure."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "A positive grasp report appeared transiently during the middle retries despite absent contact/object corroboration, then disappeared on the following retry.",
+      "necessary_components": [
+        "The positive report occurred during the first base-enabled retry.",
+        "The same result did not report grasp contact or identify a grasped object.",
+        "The next retry no longer reported a grasp; the earlier signal therefore does not establish a sustained target-knob grasp."
+      ],
+      "auxiliary_evidence": [
+        "At step 4, grasp_detected, grasped and held_apart were true, while grasp_contact was false and grasp_obj was null.",
+        "At steps 5 and 6, the grasp indicators were false.",
+        "R0211 shows that the execution acknowledged the signal before continuing."
+      ],
+      "importance": "Prevents a consequential transient feedback signal from being mistaken for confirmed physical progress or being omitted entirely.",
+      "evidence": [
+        "R0185 and R0187: positive-to-negative grasp-report transition and missing contact/object corroboration.",
+        "R0189: the negative grasp report persisted at the next endpoint.",
+        "R0133 and R0140: wrist views show the control area but do not independently establish a sustained grip."
+      ],
+      "time_scope": "Tool step 4 to step 5, with step 6 corroboration; stream lines 306-379. Exact physical contact timing and video mapping are unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A specific knob was definitely grasped and then slipped.",
+        "The signal proves a sensor fault or a particular grasp-detection implementation."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "The next recovery redirected the hand leftward toward the smaller burner-control knobs, but the manual staging move stopped short of its requested pose.",
+      "necessary_components": [
+        "The revised approach was toward the smaller burner controls left of the previous oven/timer-control area.",
+        "The hand was repositioned before returning to arm-command retries.",
+        "The staging move made progress but did not reach its requested target; its result was unsuccessful."
+      ],
+      "auxiliary_evidence": [
+        "A new localization query preceded the move.",
+        "The final staging error was approximately 4.7 cm.",
+        "The gripper opened during staging.",
+        "The new wrist view showed burner symbols and smaller knobs beside the central display."
+      ],
+      "importance": "Captures the important target-area correction while preserving that the recovery was only partially achieved.",
+      "evidence": [
+        "R0213-R0215: contemporaneous recognition of oven/timer markings, intended leftward redirection and acknowledged staging shortfall.",
+        "R0191 and R0193: localization followed by the staging command and unsuccessful move result.",
+        "R0146-R0147 and R0153-R0154: changed pose and new view of the smaller burner-control group."
+      ],
+      "time_scope": "After tool step 6 through step 7; stream lines 416-496. Exact video mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The staging target was fully reached.",
+        "The new view establishes exactly which knob controls the front-right burner or proves that knob was engaged."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "MAIN",
+      "core_event": "After the leftward recovery, renewed arm attempts lowered the hand below the control-knob row and again stalled without completing the shutoff.",
+      "necessary_components": [
+        "The renewed arm attempts followed the revised staging toward the smaller burner controls.",
+        "The hand descended from the staging pose to a position below the knobs.",
+        "A further retry left it at a similar low pose, with no reported burner shutoff."
+      ],
+      "auxiliary_evidence": [
+        "Both renewed arm calls returned status cap.",
+        "Hand height fell from approximately 0.90 m to 0.73-0.74 m.",
+        "Final wrist images mainly show the panel below the display and beside a knob."
+      ],
+      "importance": "Explains why correcting the approached control area still did not produce task completion.",
+      "evidence": [
+        "R0193, R0195 and R0197: staging and later low endpoint positions, repeated arm calls and unchanged task feedback.",
+        "R0153-R0154, R0160-R0161 and R0167-R0168: descent and below-knob endpoint views.",
+        "Video frames 1921, 1947, 1973, 2051, 2232 and 2466: late low approach and limited subsequent progress."
+      ],
+      "time_scope": "Tool steps 7-9, with renewed arm calls at steps 8-9; stream lines 501-538. Late video samples span 96.05-123.3 s; exact joins are unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The hand's proximity establishes successful target-knob rotation.",
+        "A collision, joint limit or synchronization problem is the confirmed reason for the stall."
+      ]
+    },
+    {
+      "event_id": "K07",
+      "dimension": "MAIN",
+      "core_event": "The execution ended unsuccessfully: final task feedback still reported the front-right burner on, and the run was explicitly finished as stuck.",
+      "necessary_components": [
+        "The final target-burner feedback remained on and task success was not achieved.",
+        "The execution explicitly ended with status stuck rather than successful completion.",
+        "The burner-state conclusion is feedback-based, not a visible heat or flame observation."
+      ],
+      "auxiliary_evidence": [
+        "All recorded task-progress endpoints also reported the burner on.",
+        "The last environment result did not report environment termination.",
+        "The final image still shows a pan covering the front-right heating area."
+      ],
+      "importance": "Establishes the final outcome and separates actual termination feedback from visual interpretation.",
+      "evidence": [
+        "R0197 and R0165-R0166: final burner-on and unsuccessful task feedback.",
+        "R0200-R0201: finish command and returned stuck status; their narrative summaries are not used as independent physical verification.",
+        "R0167 and video frame 2466: final visible configuration and obscured heating surface."
+      ],
+      "time_scope": "Final tool step 9, followed by finish at stream line 590. Video ends at 123.3 s; exact alignment with finish is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The burner was visibly glowing throughout the recording.",
+        "The run ended because the environment accepted success or because a crash was recorded."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json, read completely.",
+    "Supplied original task, alignment, state, command and feedback records; case-local tool reads additionally inspected R0171, R0175, R0177, R0179, R0181, R0183, R0185, R0187, R0189, R0191, R0193, R0195, R0197, R0200-R0201 and R0208-R0215.",
+    "Original state-image pixels: R0104-R0106, R0111-R0112, R0118-R0119, R0125-R0126, R0132-R0133, R0139-R0140, R0146-R0147, R0153-R0154, R0160-R0161 and R0167-R0168.",
+    "Original video metadata and decoded frames: 0, 26, 104, 260, 519, 623, 637, 649, 655, 670, 701, 857, 960, 986, 1116, 1194, 1246, 1272, 1298, 1324, 1376, 1402, 1454, 1480, 1557, 1583, 1635, 1687, 1739, 1817, 1921, 1947, 1973, 2051, 2232 and 2466."
+  ],
+  "limitations": [
+    "Video presentation time, tool steps and stream/wall-clock time have no exact recorded mapping; sampled video was not an exhaustive frame-by-frame review.",
+    "UNRESOLVED: sustained physical knob contact, exact knob rotation, the precise front-right-knob correspondence after retargeting, and the mechanical cause of failure. These are not required truths.",
+    "The front-right heating surface is largely covered by a pan. Task feedback, not pixels, establishes the recorded burner-on state.",
+    "Continuous depth, audio, contact force, a precise 3D scene graph and a fixed complete subgoal plan are unavailable. Wrist and navigation views are endpoint images rather than continuous videos.",
+    "Historical robot statements support expressed intentions, not independent physical truth. Raw vla_desync changes do not establish their implementation meaning or a causal failure mechanism."
+  ],
+  "protocol_issues": [
+    "The supplied index embeds memory concerning another execution in R0173 despite the case-local-only restriction. Its substantive claims were excluded from this reference; no referenced memory file or other case was accessed."
+  ]
+}

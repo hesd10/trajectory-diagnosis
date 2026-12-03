@@ -1,0 +1,162 @@
+{
+  "case_id": "C207",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "Starting at the stove with the kettle's monitored heat setting above low, the robot lowers its hand toward the front stove controls to attempt adjustment.",
+      "necessary_components": [
+        "The task concerns lowering the kettle's heat, initially above the low-heat range.",
+        "The hand approaches the front control row while the kettle remains on the stovetop."
+      ],
+      "auxiliary_evidence": [
+        "Initial knob value 2.5928; low-heat interval 0.35–1.3963.",
+        "Initial back-projection queries sample the kettle and control region before the arm call."
+      ],
+      "importance": "Establishes the starting condition and that the attempted solution is control adjustment, not kettle relocation.",
+      "evidence": [
+        "TASK.json and R0164: task and initial monitored setting.",
+        "R0165–R0168: initial localization queries and returns.",
+        "R0104–R0113: initial views and hand arrival near the controls, including a close wrist view.",
+        "R0004, R0006, R0010, R0014: visible downward approach."
+      ],
+      "time_scope": "Tool steps 0–1; approach visible in video PTS 0–11.9 s. Exact video-to-tool mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The initial heat level is measured visually from flame size."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "Early continued attempts increase the monitored knob setting away from the requested low range, followed by a pre-recovery plateau.",
+      "necessary_components": [
+        "The monitored target knob increases rather than decreases during the early continuations.",
+        "It remains above the low range and subsequently stops changing before the manual repositioning."
+      ],
+      "auxiliary_evidence": [
+        "Values are 2.5928 at steps 0–1, 2.665 at step 2, and 2.7984 at steps 3–5.",
+        "The arm calls return execution-cap status rather than task completion.",
+        "Wrist views show the hand close to a stove knob during the early attempts."
+      ],
+      "importance": "Distinguishes wrong-direction task-state change followed by stagnation from either successful lowering or complete absence of interaction.",
+      "evidence": [
+        "R0170, R0172, R0174: successive monitored knob values.",
+        "R0176 and R0178: unchanged pre-recovery values.",
+        "R0119 and R0126: close knob-region views; R0132–R0140: subsequent wrist repositioning."
+      ],
+      "time_scope": "Tool steps 1–5, stream lines 237–398. Exact corresponding video intervals are unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The numerical increase establishes a measured rise in kettle temperature.",
+        "Negative grasp feedback proves that no knob contact occurred."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "The initially dark, empty front-middle burner develops a visible blue circular patch, separate from the kettle on the rear-middle burner; the blue patch is also visible at the end.",
+      "necessary_components": [
+        "A previously dark burner changes to a visibly blue state.",
+        "The affected burner is the uncovered front-middle burner, not the burner occupied by the kettle behind it.",
+        "The blue state is present in the final views."
+      ],
+      "auxiliary_evidence": [
+        "Blue becomes visible around video PTS 51.5–52 s, with partial hand occlusion.",
+        "Later wrist and navigation views clearly distinguish the blue burner from the kettle."
+      ],
+      "importance": "Reveals a separate stove-state change that a description of only stalled target adjustment would miss.",
+      "evidence": [
+        "R0105 and R0127: dark front-middle burner and kettle behind it.",
+        "Original video frames 1030–1060 and R0048–R0050: blue appearance during manipulation.",
+        "R0140, R0147 and R0148: blue patch on the empty burner, spatially separate from the kettle.",
+        "R0160–R0162 and R0099: final blue state and kettle position."
+      ],
+      "time_scope": "Video: visible by approximately 51.5–52 s, seen again in later views through 113.15 s; exact onset and intervening continuity are partly occluded. Tool snapshots clearly show it at steps 5–8. Exact clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The pixels alone establish exact flame power or a specific ignition mechanism.",
+        "This blue burner change demonstrates successful lowering of the kettle's heat."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "After stagnation, the robot re-localizes a center-front control, raises and repositions its open hand above it, and changes skill calls for a fresh approach.",
+      "necessary_components": [
+        "The intervention follows the stalled arm attempts.",
+        "A selected center-front stove control is re-localized.",
+        "The hand is opened and moved upward into a clear position above that control.",
+        "The robot then switches from the earlier arm calls to renewed task-skill attempts."
+      ],
+      "auxiliary_evidence": [
+        "The selected control is approximately at height 0.935 m; the commanded hand position is approximately 0.20 m higher.",
+        "The move returns near its requested endpoint.",
+        "Calls change from rldx_arm to rldx_skill; the robot states an intent to allow base alignment.",
+        "vla_desync changes from false at step 5 to true at step 6 and false at step 7; this does not independently establish an internal reset mechanism."
+      ],
+      "importance": "Preserves the execution's deliberate recovery intervention rather than portraying all attempts as uninterrupted repetition.",
+      "evidence": [
+        "R0202–R0204: stated recovery intent, used only as intent evidence.",
+        "R0179–R0182: re-localization, upward open-hand command and achieved endpoint.",
+        "R0139–R0148: before-and-after hand configuration and clearance.",
+        "R0183–R0184: subsequent changed skill dispatch."
+      ],
+      "time_scope": "After tool step 5, through repositioning at step 6 and renewed dispatch at step 7; stream lines 432–520. Exact video mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The selected center-front control is independently proven to be the kettle's exact control.",
+        "The desynchronization flag proves a particular motion-history reset implementation or physical failure cause."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "The post-repositioning retries produce no further monitored knob change, and the execution finishes stuck without achieving low heat.",
+      "necessary_components": [
+        "Renewed attempts occur after the recovery intervention.",
+        "The monitored knob remains unchanged and above the low-heat range.",
+        "Task feedback remains unsuccessful and the run explicitly ends with stuck status."
+      ],
+      "auxiliary_evidence": [
+        "Both later calls return cap status, with knob value 2.7984.",
+        "Seven task-skill calls and one manual repositioning are recorded overall.",
+        "The final environment result still reports robocasa_terminated false; the explicit finish record closes the attempt."
+      ],
+      "importance": "Establishes failed recovery and the actual terminal outcome, rather than leaving the execution apparently ongoing or successful.",
+      "evidence": [
+        "R0184 and R0186: post-recovery calls, unchanged target setting and unsuccessful feedback.",
+        "R0153–R0162: later hand activity and final stove scene.",
+        "R0189–R0190: finish request and acknowledged stuck status."
+      ],
+      "time_scope": "Tool steps 7–8, followed by finish at stream line 620. Final video frame is 2263 at PTS 113.15 s; its exact relationship to finish wall time is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Successful tool execution means successful task completion.",
+        "Final heat acceptance or kettle temperature can be established from the final pixels alone."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json; supplied original record index and payloads.",
+    "Retrieved original records R0164–R0168, R0170, R0172, R0174, R0176, R0178–R0186, R0189–R0190 and R0202–R0204.",
+    "All three original state-camera images at tool steps 0–8: R0104–R0106, R0111–R0113, R0118–R0120, R0125–R0127, R0132–R0134, R0139–R0141, R0146–R0148, R0153–R0155 and R0160–R0162.",
+    "Original video-image records R0004, R0006, R0010, R0014, R0018, R0022, R0026, R0030, R0034, R0038, R0042, R0046–R0062, R0066, R0068, R0070, R0072, R0074, R0078, R0082, R0086, R0090, R0094 and R0099.",
+    "Original video metadata and additionally decoded frames 1010, 1020, 1030, 1040, 1050 and 1060."
+  ],
+  "limitations": [
+    "Video PTS, tool steps and stream/wall time have no exact supplied alignment.",
+    "Visual review used sampled original frames and all state snapshots, not every video frame; hand occlusion limits precise contact and burner-transition timing.",
+    "Knob trends and task acceptance are feedback evidence, not pixel-derived temperature measurements.",
+    "Exact contact mechanics, the cause of failed adjustment and the internal meaning of vla_desync remain unresolved.",
+    "Continuous depth, audio, contact force, precise 3D scene graph and a fixed complete original subgoal plan are unavailable. Historical robot statements are not independent physical verification."
+  ],
+  "protocol_issues": []
+}

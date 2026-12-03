@@ -1,0 +1,115 @@
+# Q22 trajectory diagnosis
+
+## Task and evidence limits
+
+The task required the colander **in the sink**, all three named fruits—peach, tangerine and orange—**inside the colander**, and faucet water poured over it (R0001).
+
+The evidence contains sampled video frames spanning 0–258.3 seconds, tool-step images and telemetry for steps 0–19, and historical Planner commentary. **Video time and tool steps have no established exact mapping**; the chronology below uses both without equating them (R0002–R0003). The first video frame is not guaranteed to be the reset state. Missing continuous wrist imagery, contact forces, full object poses and precise geometry limit conclusions about grasp mechanics and water contact.
+
+Planner statements and its final report are interpretations, not independent verification. Conversely, offline metadata is not assumed to have been available to the Planner.
+
+## Chronological process and important findings
+
+### 1. Initial observation and grounding
+
+The starting views show an empty sink basin, a rectangular wire rack along its left side, a faucet at the rear, a round metal colander on the right counter, and an orange-colored fruit on the left counter. The robot obscures some other objects (R0004, 0 s; R0104–R0106, step 0). The wire rack is distinct from the target colander.
+
+The Planner inspected the scene and made four batches of pixel back-projections before invoking the full-task skill (R0240–R0249). Those calls returned valid surface coordinates, but validity does not independently establish which object each pixel represented. The Planner estimated that the colander was about 0.91 m from the base and chose the full-body skill rather than first issuing a separate colander-placement command (R0304–R0305).
+
+### 2. Two fruits moved into the basin, not the colander
+
+The early manipulation produced genuine object transport:
+
+- A pink, peach-like fruit was carried over the basin and left near the drain by approximately **19.05 s** (R0009–R0012, 13.6–21.75 s).
+- An orange-colored fruit was subsequently transferred from the right side into the basin. By **35.35 s**, two fruits were visibly resting near the drain, while the colander remained on the counter and another fruit remained on the left counter (R0013–R0018, 24.45–38.05 s).
+
+Tool feedback separately reports contact-backed grasps of `fruit0` at step 1 and `fruit2` at step 2 (R0108, R0115). The close views support identifying the first as the peach and the second as a citrus fruit, but do not securely distinguish the orange from the tangerine or establish every internal-ID-to-name mapping (R0112, R0119).
+
+This is the first clear task-relation mismatch: **fruit reached the sink floor rather than the required container**. It is not merely a failure to register a visually completed placement—the colander was still elsewhere. The Planner recognized that the fruit-in-colander condition remained false but continued because transport was occurring (R0306–R0307). Step 3 images show both fruits released into the basin (R0125–R0127).
+
+### 3. Faucet activation preceded colander placement; colander acquisition then stalled
+
+The arm approached the faucet around **40.8–51.65 s**. A blue stream is clearly visible by **54.4 s**, entering the basin near the drain while the colander is still on the right counter (R0019–R0025). Step 4 views independently show this configuration (R0132–R0134).
+
+The robot then worked beside the colander through approximately **59.8–92.45 s**, without transferring it into the sink. The colander changed position on the counter, and the arm eventually withdrew (R0026–R0038). Steps 5 and 6 ended without a detected grasp; their images still show the colander outside the sink (R0136, R0143; R0139–R0148). These endpoint flags do not rule out transient contact during the calls.
+
+The Planner explicitly noted two unsuccessful attempts to secure the colander and switched to relocalization and base repositioning (R0310–R0312). Thus, this phase was not wholly unrecognized failure.
+
+### 4. Base navigation failed; two subsequent skill calls made little progress
+
+At step 7, the Planner requested navigation toward the relocalized colander position with a **0.65 m tolerance**. The tool returned:
+
+- `ok: false`;
+- final distance approximately **1.087 m**;
+- movement approximately **0.138 m** over 300 steps;
+- `stuck: false` (R0150).
+
+The navigation therefore failed its requested proximity condition. The separate `stuck: false` flag does not make it successful, nor does the record establish why it failed.
+
+The video shows a changed viewpoint around **97.9 s**, followed by long intervals with little change in the fruit/container arrangement (R0040–R0056, 97.9–141.4 s). In the trace, steps 8 and 9 repeated the full-task skill, ending without grasp contact and with reported `peak_lift` values of only 0.004 and 0.005 (R0157, R0164). Step 8 did change the base position, but neither endpoint showed colander acquisition (R0160–R0169).
+
+The Planner acknowledged the failed navigation, then the stalled approach, rather than claiming successful placement (R0313–R0316).
+
+### 5. Arm restaging was followed by successful colander transfer
+
+The Planner next relocalized the colander and commanded two empty-gripper waypoints at steps 10 and 11 (R0272–R0277; R0317–R0319). Both `move_to` calls reached their requested positions, with endpoint errors below 1 mm (R0171, R0178). That establishes successful **positioning**, not a grasp or completed subtask.
+
+The next full-task skill produced a meaningful recovery. In the video, the arm approaches the colander around **144.1–152.25 s**, carries it toward the basin at **155 s**, and leaves it in the sink by **157.7 s** (R0057–R0063). Step 12 imagery confirms the colander in the basin, beside rather than around the two fruits (R0188–R0190).
+
+The colander appears tilted in the right side of the basin. Its exact support contacts are not recoverable from these views. Importantly, step 12 ends with no detected grasp (R0185), illustrating why an endpoint “not grasped” result cannot negate a transfer completed earlier within the call.
+
+### 6. Repeated faucet interaction did not resolve fruit placement
+
+After placing the colander, the robot returned to the faucet instead of visibly loading fruit into it:
+
+- Water is visible at **168.55 s**, absent at **171.3–176.75 s**, and visible again by **179.45 s** (R0066–R0070).
+- The hand remains near the fixture for an extended period, with water visible through **214.8 s** (R0071–R0083).
+- By **217.5 s**, the stream is absent and remains absent in later supplied views (R0084–R0099).
+
+This is repeated fixture interaction, not a single sustained final rinsing operation. The visible stream enters near the drain, to the left of the colander; the images do not demonstrate water being directed over the colander’s contents.
+
+At steps 13–14, feedback reports `grasped: true` and `held_apart: true`, but also `grasp_contact: false` and `grasp_obj: null` (R0192, R0199). The corresponding images place the hand at the faucet, not holding fruit (R0195–R0204). These flags therefore cannot substantiate fruit acquisition.
+
+The Planner recognized that the fruit remained outside the colander and later noticed that the faucet was off (R0321–R0324). The aggregate fruit-placement predicate remained false throughout these steps.
+
+### 7. Final fruit-directed restaging did not recover the task
+
+The Planner relocalized the peach on the basin floor and commanded a staging point above it (R0288–R0293; R0325–R0326). Step 17 reached that waypoint within approximately **8 mm** (R0220). Its height was about 0.21 m above the back-projected fruit surface; it was an approach pose, not a pick.
+
+Two more full-task skill calls followed. Neither ended with a detected grasp or a satisfied fruit-placement predicate (R0227–R0229, R0234–R0236). Late video frames show arm motion and some colander displacement, but the two fruits remain beside it and the faucet remains off (R0088–R0099, 228.4–258.3 s).
+
+The third fruit was still visible on the left counter in the step 12 close view (R0189). It is outside the later main camera framing, so its exact final location is not independently established. No supplied evidence demonstrates its subsequent transfer.
+
+The Planner saved a report and finished with status `stuck` (R0298–R0301). Those calls document termination and reporting, not another physical action or independent verification.
+
+## Explanations, competing evidence and unresolved issues
+
+### The strongest finding is an unresolved containment relation
+
+The robot achieved several component actions—two fruit transfers into the sink, faucet activation, and eventual colander placement—but never visibly combined them into the required arrangement. Early fruit placement occurred before the container was available in the basin; later container placement left the fruits outside it.
+
+A sequencing or task-state interpretation problem is therefore plausible. However, the evidence does not expose the VLA’s internal subgoal representation. It cannot distinguish misunderstanding of “in the colander” from unsuccessful execution of an otherwise correct intention.
+
+### Reach or approach geometry may have contributed to the colander delay
+
+The unsuccessful navigation, repeated non-contact approaches, and transfer after closer arm staging support an approach-geometry explanation (R0150, R0157, R0164, R0171, R0178, R0188). But restaging also changed the visual input and skill starting state. The evidence cannot isolate distance, orientation, visibility or policy variability as the cause. Collision, inverse-kinematics failure and a specific navigation obstruction remain unverified possibilities.
+
+### Faucet repetition suggests poor transition to the remaining subtask
+
+Repeated returns to the faucet while fruit containment stayed unresolved are consistent with the skill repeatedly selecting or remaining in a fixture-interaction behavior. They might instead reflect failed local manipulation or an attempted washing sequence. Neither explanation establishes an internal loop mechanism.
+
+The Planner’s repeated identical full-task requests did not produce reliable recovery, but repetition was not uniformly futile: the step 12 call successfully transferred the colander. Likewise, the Planner did intervene with navigation and arm staging; this was not simply unattended replay.
+
+### Tool completion, skill behavior and grading are different
+
+There were **15 full-task skill calls**. Each returned `ok: true`, `status: cap`, and 320 applied action steps. These fields show execution reaching its configured limit, not successful fulfillment of the compound task (for example R0108, R0185, R0234).
+
+All supplied task checkpoints report `fruit_in_colander: false` and overall success false, including the final checkpoint (R0102–R0103; R0235–R0236). `num_fruit: 3` is not a count of successful placements. The grading agrees with the visible containment failure, but does not disclose every unmet success condition.
+
+Offline `vla_desync` flags change after manual moves and subsequent skill calls (R0265, R0269, R0275–R0279, R0293–R0295). Without their implementation semantics, they do not establish a synchronization fault or explain the physical failure.
+
+## Final synthesis
+
+This was **partial physical progress followed by persistent failure to place fruit inside the colander**. The colander-transfer problem recovered after arm restaging, but the fruit-placement problem did not. Repeated faucet interaction also ended with the water off, and rinsing over the colander was not demonstrated.
+
+The narrowly supported lesson is to keep **object relations and water-target alignment separate from grasp flags, motion completion and faucet activation**. Relation-specific checks could have distinguished basin placement from colander placement and exposed the unchanged remaining subtask before further identical continuations. The evidence does not establish which alternative grasp, approach or controller would have succeeded.

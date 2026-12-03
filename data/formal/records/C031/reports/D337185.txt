@@ -1,0 +1,1796 @@
+{
+  "L1": {
+    "case_key": "0f35a5ec969f3e910ede98946896932ba799b30ab41475db54c01fcdd57eb464",
+    "stage": "L1",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "Preheat the oven by turning its temperature knob (R0001). This is a fixture-control task, not object transport. The visible oven has a closed door, a central display and two mounted knobs. Later wrist views expose a numbered right-hand dial that becomes the working target; the Planner initially named the left control instead. Benchmark success, tool completion and visual control movement are separate facts.",
+    "objects": [
+      "Oven: lower built-in appliance, silver control strip above a closed black door and horizontal handle.",
+      "Dial-R: dark protruding right-hand panel knob, with numbered surrounding scale visible in later wrist images; subsequent temperature-control working target.",
+      "Knob-L: dark left-hand panel knob with surrounding marks; initially called the temperature knob by the Planner, identity not conclusively validated.",
+      "Display: narrow black central panel between the knobs; visible digits/icons do not establish a temperature setting.",
+      "Robot hand/arm: white articulated arm and two-finger gripper, repeatedly reoriented near Dial-R; no carried object is established.",
+      "Upper microwave and cabinet: fixed visual context for separating camera changes from hand/fixture motion."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initial observations show a closed built-in oven below a microwave, two dark panel knobs flanking a central display, and the robot arm in front. Both knobs are fixture-mounted; there is no carried task object. Initial benchmark success is false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0100",
+          "R0103",
+          "R0104",
+          "R0105",
+          "R0106"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The exact temperature setting and heating state are not readable.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "The Planner initially calls the left panel control the temperature knob and samples four pixels. Back-projection returns median [0.6193,-4.3397,1.2898]; the Planner then invokes the full-task arm skill. This establishes the received localization and intended target, not validated physical identity.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0165",
+          "R0166",
+          "R0195",
+          "R0196",
+          "R0167"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Whether the initial sampled surface was the intended temperature dial is unresolved (Q001).",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 93,
+            "end": 181
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "The first rldx_arm call changes arm orientation and closes the fingers from their initial opening. At step 1 the hand is in front of the central/right panel area and the wrist image is dominated by the display, rather than a secured dial. The call ends at 40 chunks/320 actions, ok=true and status=cap; terminal grasp/contact flags and benchmark success are false. The Planner elects to continue the same task.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0100",
+          "R0107",
+          "R0108",
+          "R0110",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0198"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Cap and ok describe execution, not task completion; endpoint flags do not exclude transient fixture contact.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 181,
+            "end": 212
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "The second rldx_arm call brings the hand toward the panel's right-hand control. Step 2 wrist imagery clearly exposes a black protruding dial inside a numbered scale; the fingers remain nearly closed. The tool again caps with negative terminal grasp/contact flags and false success. The Planner now describes/localizes the temperature dial near the right-hand knob.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0114",
+          "R0115",
+          "R0117",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0199",
+          "R0171",
+          "R0172"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The numbered right dial is the subsequent working target; its relationship to the initial sampled target is unresolved.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "domain": "stream_line",
+            "start": 216,
+            "end": 265
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "After the second capped call, renewed back-projection returns median [0.6178,-3.8591,1.2829]. The Planner requests an open-gripper staging point [0.698,-3.859,1.283], described as 8 cm in front of the dial. move_to reaches [0.7033,-3.8551,1.2795], 0.0074 m from the command, and opens the fingers. Step 3 views retain the mounted numbered dial and place the hand nearby; success remains false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0172",
+          "R0200",
+          "R0121",
+          "R0122",
+          "R0124",
+          "R0125",
+          "R0126",
+          "R0127"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Successful commanded positioning is observed; collision-free clearance and precise dial-to-finger distance are not measured.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 265,
+            "end": 316
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "From that staging pose a third rldx_arm call closes/reorients the gripper and ends with the hand to the right of the dial in agentview. The wrist still sees the numbered dial from a substantially changed orientation. The call caps without terminal grasp detection or benchmark success. The Planner says the dial appears rotated and continues rather than inserting a new staging move.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0128",
+          "R0129",
+          "R0131",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0201",
+          "R0202",
+          "R0177"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The Planner's apparent-rotation judgment is historical evidence; physical dial rotation is assessed separately in E21.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 341,
+            "end": 385
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "The fourth rldx_arm call ends farther from the previously localized dial, with end effector [0.5635,-3.6773,1.1423] versus [0.6631,-3.7799,1.2656] at step 4. The wrist loses the dial and sees cabinet/adjacent background; agentview places the hand at the far right. The call again caps with false terminal grasp/contact and success. The Planner recognizes departure from the dial and decides to relocalize and restage.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0128",
+          "R0135",
+          "R0136",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0172",
+          "R0203"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This is loss of useful approach/proximity, not evidence of dropping a grasped object or undoing a known successful turn.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 385,
+            "end": 428
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "A second renewed localization returns [0.6176,-3.8591,1.282], consistent with the step 2 sample. The Planner requests open-gripper move_to [0.718,-3.859,1.282]. The hand returns upward and toward the localized region, reaching [0.7218,-3.8548,1.2813] within 0.0057 m; fingers open and the numbered dial reappears in the wrist view. Success is still false. The Planner then switches from rldx_arm to rldx_skill to allow base adjustment.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0179",
+          "R0180",
+          "R0204",
+          "R0142",
+          "R0143",
+          "R0145",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0205",
+          "R0183"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This restores an approach pose and visibility, not verified engagement or temperature progress.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 431,
+            "end": 501
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "The first rldx_skill call (fifth skill call overall) moves the hand back close to the right-hand dial. Step 7 wrist/nav images show the dial adjacent to the fingers; the gripper remains open at about 0.039 qpos. Base drift is reported as 0.012 m. The call caps, with all terminal grasp/contact flags false and benchmark success false. The Planner continues this skill because the fingers appear close.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0149",
+          "R0150",
+          "R0152",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0206"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Proximity is supported; opposed-finger engagement, torque and a completed turn are not.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 501,
+            "end": 532
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "The second rldx_skill call closes the gripper and ends lower and offset from the step 7 pose: end effector [0.6841,-3.7471,1.1875]. Agentview shows the hand to the right/below the panel control; wrist imagery still includes the mounted numbered dial at greater apparent separation. Reported base drift is 0.006 m. This sixth skill call also ends at the 40-chunk cap with negative terminal grasp/contact flags and false success.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0149",
+          "R0156",
+          "R0157",
+          "R0159",
+          "R0160",
+          "R0161",
+          "R0162"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "No measured final dial angle or heating state is supplied.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 536,
+            "end": 536
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "After step 8, the Planner reads global policy memory, interprets it as supporting stopping repeated unproductive attempts, writes an audit and finishes with status stuck. The record contains four arm-only calls, two full-body calls and two open-gripper move_to recoveries, with no reset action. Success is false at every supplied step 0–8; task_progress is missing/empty rather than a zero-progress measurement.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0103",
+          "R0110",
+          "R0117",
+          "R0124",
+          "R0131",
+          "R0138",
+          "R0145",
+          "R0152",
+          "R0159",
+          "R0158",
+          "R0187",
+          "R0188",
+          "R0189",
+          "R0190",
+          "R0191",
+          "R0192",
+          "R0207",
+          "R0208"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Memory was retrieved only after the final physical call and is not evidence of current fixture state. No later recovery or success is recorded.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 576,
+            "end": 635
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "In the independently timed video, the hand initially descends from above the panel toward the door below the left knob, then reorients at that lower level. The oven door stays closed and the knobs remain attached; no task object is carried.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0009",
+          "R0010",
+          "R0011"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "These video motions cannot be assigned exact tool-call boundaries.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 7.2
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "The hand reverses its downward excursion, rises from the door area through the central display region and travels toward the right-hand dial while changing wrist orientation. It then withdraws to the right by 17.5 s, exposing the dial again.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0016",
+          "R0018",
+          "R0020",
+          "R0021"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Occlusion and scale prevent confirmation of contact or dial turning during the crossing.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 8.25,
+            "end": 17.5
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "After remaining right of the dial, the hand renews its approach around 21.65–23.7 s, then recedes rightward by 25.75–27.8 s. The right control remains on the panel; these are distinct approach/withdrawal episodes rather than established manipulation progress.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0022",
+          "R0024",
+          "R0025",
+          "R0026",
+          "R0027",
+          "R0028",
+          "R0029",
+          "R0030",
+          "R0031"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Exact contact onset and minimum clearance fall between or are unresolved in the fixed samples.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 18.55,
+            "end": 27.8
+          }
+        ]
+      },
+      {
+        "event_id": "E15",
+        "statement": "The gripper returns toward the right control at 28.85 s, makes further local pose changes through 35 s, then aligns a finger/end-effector tip toward the dial by 38.1–39.15 s. This near-dial alignment persists in the sampled images through 44.3 s.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0032",
+          "R0033",
+          "R0035",
+          "R0036",
+          "R0038",
+          "R0040",
+          "R0041",
+          "R0042",
+          "R0044",
+          "R0047"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Apparent overlap/proximity is not sufficient to establish force-bearing contact or a sustained grip.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 28.85,
+            "end": 44.3
+          }
+        ]
+      },
+      {
+        "event_id": "E16",
+        "statement": "The hand reorients and withdraws rightward from the close approach between 45.3 and 49.45 s, leaving the dial exposed. It then stays largely at the right edge with little visible change through 64.9 s; the oven remains closed.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0048",
+          "R0049",
+          "R0050",
+          "R0051",
+          "R0052",
+          "R0053",
+          "R0057",
+          "R0062",
+          "R0065",
+          "R0067"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "A departure from the target is clear; no object release or loss of a verified turned setting is established.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 45.3,
+            "end": 64.9
+          }
+        ]
+      },
+      {
+        "event_id": "E17",
+        "statement": "A renewed inward return is visible at 65.9–68 s. The hand settles close to the right-hand dial and remains similarly positioned in successive samples through 88.6 s. Small common shifts in the appliance/background late in this interval are not treated as knob translation.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0068",
+          "R0069",
+          "R0070",
+          "R0073",
+          "R0078",
+          "R0082",
+          "R0086",
+          "R0090"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The record does not resolve whether near-static alignment includes transient contact or tiny dial motion.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 65.9,
+            "end": 88.6
+          }
+        ]
+      },
+      {
+        "event_id": "E18",
+        "statement": "The final video episode reorients the hand at 89.6–90.65 s, withdraws it farther right/down by 91.65 s, and ends with small local adjustments while it stays offset from the right control through 97.85 s. Both panel knobs remain mounted and the oven door remains closed.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0091",
+          "R0092",
+          "R0093",
+          "R0094",
+          "R0095",
+          "R0097",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The final visual relation is supported, but cannot by itself determine temperature setting or benchmark success.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 89.6,
+            "end": 97.85
+          }
+        ]
+      },
+      {
+        "event_id": "E21",
+        "statement": "Whether the numbered dial underwent any genuine partial rotation, transient achievement or subsequent reversal is unresolved. The Planner's step-4 apparent-rotation report is not independently established as dial motion by the supplied changing-view images.",
+        "status": "Unknown",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0119",
+          "R0126",
+          "R0133",
+          "R0154",
+          "R0161",
+          "R0202"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Wrist-camera orientation and perspective change substantially; no joint angle, fixed close view or readable before/after temperature setting is available. False benchmark success does not disprove partial rotation.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 381,
+            "end": 381
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "Initial grounding and localization (E01–E02)",
+        "finding": "Compared initial agent/wrist/nav views with later numbered-dial views and localization records. Two mounted controls are visible; initial left-control naming differs from the later right-dial working target.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0119",
+          "R0166",
+          "R0172",
+          "R0195"
+        ],
+        "remaining_gap": "Q001: initial target/pixel identity; do not reinterpret the changed coordinates as movement of a mounted knob."
+      },
+      {
+        "scope": "Initial arm calls and early video excursions (E03–E04, E12–E14)",
+        "finding": "The hand first descends, returns upward, traverses the panel and withdraws; a later approach is followed by a second withdrawal. Step 1 wrist sees the display; step 2 sees the numbered dial. Robot motion and reorientation are clear, but no transport, supported grip or semantic success is shown.",
+        "evidence_refs": [
+          "R0006",
+          "R0011",
+          "R0014",
+          "R0021",
+          "R0026",
+          "R0031",
+          "R0111",
+          "R0112",
+          "R0118",
+          "R0119",
+          "R0108",
+          "R0115"
+        ],
+        "remaining_gap": "No exact video/tool synchronization and no event-scale densification allowed; intervening contact remains Q003."
+      },
+      {
+        "scope": "First recovery (E05)",
+        "finding": "The new localization is followed by a successful open-gripper move; all three step 3 views were checked. Dial visibility is restored/retained and the hand is repositioned, without a supported change to fixture support or success.",
+        "evidence_refs": [
+          "R0172",
+          "R0122",
+          "R0125",
+          "R0126",
+          "R0127"
+        ],
+        "remaining_gap": "Exact free-space clearance is unmeasured."
+      },
+      {
+        "scope": "Third/fourth arm attempts and withdrawal (E06–E07, E15–E16, E21)",
+        "finding": "Neighboring wrist/nav images show major viewpoint change, then loss of the dial from the wrist. Video separately shows near-dial dwell, reorientation, withdrawal and an extended offset interval. The Planner's apparent-rotation statement is retained as a statement, not converted into a proven turn.",
+        "evidence_refs": [
+          "R0126",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0041",
+          "R0047",
+          "R0052",
+          "R0067",
+          "R0202",
+          "R0203"
+        ],
+        "remaining_gap": "Q002/Q003: actual angle change and transient contact, including whether any partial progress was later reversed."
+      },
+      {
+        "scope": "Second recovery and control-mode change (E08)",
+        "finding": "Repeated localization agrees with the previous later-target measurement. End-effector position rises/returns, fingers open, and wrist view reacquires the dial. The next call switches to rldx_skill; no physical completion is inferred from move_to ok.",
+        "evidence_refs": [
+          "R0172",
+          "R0180",
+          "R0143",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0205",
+          "R0183"
+        ],
+        "remaining_gap": "Restaging restores proximity, not demonstrated mechanical engagement."
+      },
+      {
+        "scope": "Full-body attempts and final video return/departure (E09–E10, E17–E18)",
+        "finding": "Checked step 6–8 multiview neighbors: open fingers near the dial at step 7 become closed and offset at step 8. Video independently shows a renewed inward return, prolonged near-dial pose and final withdrawal. Both knobs stay fixture-mounted; no dropped or transferred object is evident.",
+        "evidence_refs": [
+          "R0146",
+          "R0147",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0068",
+          "R0070",
+          "R0090",
+          "R0093",
+          "R0099",
+          "R0150",
+          "R0157"
+        ],
+        "remaining_gap": "No exact within-call contacts or final knob setting; camera/base shifts must not be mistaken for dial motion."
+      },
+      {
+        "scope": "Endpoint, feedback and stop (E11)",
+        "finding": "All supplied success samples are false; task_progress is unavailable rather than measured zero. Six skill caps and two completed staging moves precede the late memory consultation and stuck finish. Memory supplies historical guidance only.",
+        "evidence_refs": [
+          "R0103",
+          "R0110",
+          "R0117",
+          "R0124",
+          "R0131",
+          "R0138",
+          "R0145",
+          "R0152",
+          "R0159",
+          "R0158",
+          "R0188",
+          "R0192"
+        ],
+        "remaining_gap": "No direct thermal measurement, final temperature value or subsequent execution."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "GLOBAL PROCESS DRAFT. E01 establishes the closed oven and mounted controls. The task requires turning the temperature knob, not opening the door or carrying an object. In E02 the Planner first identifies the left control and receives an initial back-projection. That association is not independently validated; the later numbered right-hand dial is the stable working alias Dial-R.\n\nTOOL-STEP/RECORD TRACK. E03–E04 are two successive full-task rldx_arm calls. The first changes arm posture and ends facing the display region; the second ends nearer Dial-R, which becomes clearly visible in the wrist image. Both cap without benchmark success. E05 is a distinct recovery: renewed localization, an explicitly open-gripper move to an 8-cm-offset commanded staging point, and successful arrival near that point. E06 retries the arm skill, closes/reorients the hand and ends to the right of the dial. At that decision boundary the Planner reports apparent rotation and chooses continuity. That statement is evidence of the Planner's interpretation, not proof of physical turning (E21). E07 continues the arm call but ends lower and farther from the localized target; the wrist no longer sees the dial. This is a supported approach regression, not a demonstrated slip or dropped grasp.\n\nE08 records a second actual recovery rather than merely an intention: the dial is re-localized at essentially the same later-target coordinates, move_to opens the fingers and returns the hand upward/near the control, and the wrist reacquires it. The Planner then switches to the full-body skill. E09 ends with open fingers near Dial-R; the Planner continues because of that proximity. E10 ends with closed fingers lower and offset from the preceding near-dial pose. Each of the six skills reports 40 chunks, 320 applied actions, ok=true, status=cap, and negative terminal grasp/contact flags. These are tool endpoints, not a continuous contact history or successful temperature control. All supplied benchmark success samples remain false; empty task_progress does not measure zero incremental progress.\n\nINDEPENDENT VIDEO TRACK. E12 shows the initial descent below the panel and low reorientation. E13 shows the upward reversal, central-panel crossing toward the right knob, then a rightward withdrawal. E14 retains another approach and withdrawal, rather than merging them into generic repetition. E15 shows renewed local reorientation and a sustained near-dial alignment. E16 shows the ensuing withdrawal and extended offset interval. E17 shows a later inward return and long near-dial pose. E18 preserves the final reorientation and right/down withdrawal, ending with the gripper offset while both knobs remain mounted and the door stays closed. These ordered episodes are independently observed in video seconds; they are not extra tool calls and are not assigned exact tool steps. The supplied step views and video together support repeated approach, lost proximity and recovery, but R0002–R0003 explicitly provide no precise synchronization.\n\nFINAL SITUATION. In E11 the Planner consults memory only after all physical attempts, saves an audit and finishes stuck. No reset or further action appears in the supplied record. The observed endpoint is a closed oven with mounted controls and an offset gripper; the benchmark endpoint is unsuccessful. E21 remains specifically unresolved: the images do not establish whether the numbered dial partially turned or later reversed, because wrist perspective changes and the agentview dial is small. Thus a blanket claim of no physical contact or no partial rotation would exceed the evidence, as would a claim that preheating was achieved. No mechanism explanation is adopted at L1.",
+    "coverage_gaps": [
+      "Fixed evidence access permits only rereading already delivered IDs. All supplied neighboring video frames and multiview step observations were reviewed; no supplementary evidence was requested because it cannot add temporal density, resolution or new states. query_updates is consequently empty.",
+      "Q001: Initial left-control identification and first sampled pixel/surface association remain unvalidated; the large difference between first and later localization is not treated as knob displacement.",
+      "Q002 / E21: No reliable dial-angle history, readable before/after setting or thermal measurement; apparent rotation could include perspective change. Transient achievement or subsequent reversal cannot be established.",
+      "Q003: Terminal negative grasp/contact flags and near-dial images do not resolve brief fixture contact, sustained finger engagement or torque transmission.",
+      "R0002–R0003: No action-frame cursor or precise video/tool join. Video time, tool step and stream line remain separate; visually similar endpoint images do not supply a genuine timestamp mapping.",
+      "Approximately one-second supplied video sampling and occlusion leave subsecond transitions unresolved; repeated reading of these frames would not densify them.",
+      "Continuous wrist/nav video, force, continuous depth, full simulator state and the original fixed complete subgoal plan are absent. No unsupported physical failure mechanism is inferred."
+    ]
+  },
+  "L2": {
+    "case_key": "0f35a5ec969f3e910ede98946896932ba799b30ab41475db54c01fcdd57eb464",
+    "stage": "L2",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "Preheat the oven by turning its temperature knob (R0001). This is a fixture-control task, not object transport. The visible oven has a closed door, a central display and two mounted knobs. Later wrist views expose a numbered right-hand dial that becomes the working target; the Planner initially named the left control instead. Benchmark success, tool completion and visual control movement are separate facts.",
+    "objects": [
+      "Oven: lower built-in appliance, silver control strip above a closed black door and horizontal handle.",
+      "Dial-R: dark protruding right-hand panel knob, with numbered surrounding scale visible in later wrist images; subsequent temperature-control working target.",
+      "Knob-L: dark left-hand panel knob with surrounding marks; initially called the temperature knob by the Planner, identity not conclusively validated.",
+      "Display: narrow black central panel between the knobs; visible digits/icons do not establish a temperature setting.",
+      "Robot hand/arm: white articulated arm and two-finger gripper, repeatedly reoriented near Dial-R; no carried object is established.",
+      "Upper microwave and cabinet: fixed visual context for separating camera changes from hand/fixture motion."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initial observations show a closed built-in oven below a microwave, two dark panel knobs flanking a central display, and the robot arm in front. Both knobs are fixture-mounted; there is no carried task object. Initial benchmark success is false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0100",
+          "R0103",
+          "R0104",
+          "R0105",
+          "R0106"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The exact temperature setting and heating state are not readable.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "The Planner initially calls the left panel control the temperature knob and samples four pixels. Back-projection returns median [0.6193,-4.3397,1.2898]; the Planner then invokes the full-task arm skill. This establishes the received localization and intended target, not validated physical identity.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0165",
+          "R0166",
+          "R0195",
+          "R0196",
+          "R0167"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Whether the initial sampled surface was the intended temperature dial is unresolved (Q001).",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 93,
+            "end": 181
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "The first rldx_arm call changes arm orientation and closes the fingers from their initial opening. At step 1 the hand is in front of the central/right panel area and the wrist image is dominated by the display, rather than a secured dial. The call ends at 40 chunks/320 actions, ok=true and status=cap; terminal grasp/contact flags and benchmark success are false. The Planner elects to continue the same task.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0100",
+          "R0107",
+          "R0108",
+          "R0110",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0198"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Cap and ok describe execution, not task completion; endpoint flags do not exclude transient fixture contact.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 181,
+            "end": 212
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "The second rldx_arm call brings the hand toward the panel's right-hand control. Step 2 wrist imagery clearly exposes a black protruding dial inside a numbered scale; the fingers remain nearly closed. The tool again caps with negative terminal grasp/contact flags and false success. The Planner now describes/localizes the temperature dial near the right-hand knob.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0114",
+          "R0115",
+          "R0117",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0199",
+          "R0171",
+          "R0172"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The numbered right dial is the subsequent working target; its relationship to the initial sampled target is unresolved.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 1,
+            "end": 2
+          },
+          {
+            "domain": "stream_line",
+            "start": 216,
+            "end": 265
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "Following the second capped arm call, renewed back-projection returns median [0.6178,-3.8591,1.2829]. The Planner commands an open-gripper staging point [0.698,-3.859,1.283], described as 8 cm in front of the dial. move_to reaches [0.7033,-3.8551,1.2795], within 0.0074 m of that command, and opens the fingers. The hand moves upward and changes approach position while Dial-R stays mounted and visible. Its end-effector distance to the sampled point changes from approximately 0.079 m at step 2 to 0.086 m at step 3: this is restaging, not a demonstrated closer grasp. Benchmark success remains false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0172",
+          "R0200",
+          "R0121",
+          "R0122",
+          "R0124",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0114"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Distances are derived from reported end-effector coordinates and a sampled surface point, not finger-to-dial clearance. The move's ok result establishes commanded-position completion, not engagement or collision-free motion.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 265,
+            "end": 316
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "After the first restaging, the third rldx_arm call closes/reorients the gripper and ends with the hand to the right of Dial-R in agentview. The wrist still sees the mounted numbered dial from a substantially changed camera orientation. The tool caps with negative terminal grasp/contact flags and benchmark success false. At the next decision boundary, the Planner explicitly reports apparent dial rotation despite false success and continues the same arm skill without a new move_to.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0128",
+          "R0129",
+          "R0131",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0201",
+          "R0202",
+          "R0177",
+          "R0126"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The Planner's apparent-rotation judgment is historical evidence, not an independently established dial-angle change. No verified productive grip or partial temperature setting is inferred; see E21.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 341,
+            "end": 385
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "The fourth rldx_arm call ends with the hand lower and farther from the previously localized Dial-R: end effector changes from [0.6631,-3.7799,1.2656] at step 4 to [0.5635,-3.6773,1.1423] at step 5. Distance to the step-2 sampled point increases from approximately 0.093 m to 0.236 m. Agentview places the hand at the far right, and the wrist loses the dial in favor of cabinet/adjacent background. The call caps with negative terminal grasp/contact flags and false success. The Planner recognizes the departure and chooses renewed localization and restaging.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0128",
+          "R0135",
+          "R0136",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0172",
+          "R0203"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This establishes loss of proximity and useful wrist visibility, not a drop, slip or reversal of a proven successful turn. The sampled-point distances are approximate end-effector geometry, not contact measurements.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 385,
+            "end": 428
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "After that departure, a second renewed localization returns [0.6176,-3.8591,1.282], consistent with the prior later-target measurement. An open-gripper move_to [0.718,-3.859,1.282] reaches [0.7218,-3.8548,1.2813], within 0.0057 m of the command. The hand returns upward/toward the target region, opens its fingers, and reacquires the numbered dial in wrist view. Its endpoint lies approximately 0.104 m from the refreshed sampled point, compared with roughly 0.236 m before recovery. Benchmark success is still false. The next skill changes from rldx_arm to rldx_skill, which the Planner selected to permit base alignment.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0179",
+          "R0180",
+          "R0204",
+          "R0142",
+          "R0143",
+          "R0145",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0205",
+          "R0183",
+          "R0135",
+          "R0172"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This is an actual recovery of approach pose and visibility, not verified engagement. Approximate sampled-point distance does not establish fingertip clearance.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 431,
+            "end": 501
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "The first rldx_skill call, fifth skill call overall, brings the hand back close to Dial-R. End-effector distance to the refreshed sampled point decreases from approximately 0.104 m at step 6 to 0.037 m at step 7. Wrist/nav views show the mounted dial adjacent to the open fingers; gripper qpos remains about 0.039. Reported base drift is 0.012 m. The call caps with negative terminal grasp/contact flags and benchmark success false. The Planner continues because the fingers appear close.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0149",
+          "R0150",
+          "R0152",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0206",
+          "R0180",
+          "R0142"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Near-target recovery is supported independently of success; the approximate end-effector distance and image overlap do not prove opposed-finger grasp, torque or completed turning.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 7
+          },
+          {
+            "domain": "stream_line",
+            "start": 501,
+            "end": 532
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "The second rldx_skill call closes the gripper and ends lower and offset from its preceding near-dial pose, at end effector [0.6841,-3.7471,1.1875]. Distance to the refreshed sampled point increases from approximately 0.037 m at step 7 to 0.161 m at step 8. Agentview shows the hand right/below the panel control, while the wrist still includes the mounted numbered dial. Reported base drift is 0.006 m. This sixth skill call caps with negative terminal grasp/contact flags and benchmark success false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0149",
+          "R0156",
+          "R0157",
+          "R0159",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0180"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This is a supported final loss of proximity, not evidence that a held knob slipped or a verified turn was undone. The final dial angle, heating state and within-call contact remain unknown.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 536,
+            "end": 536
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "After step 8, the Planner reads global policy memory, interprets it as supporting stopping repeated unproductive attempts, writes an audit and finishes with status stuck. The record contains four arm-only calls, two full-body calls and two open-gripper move_to recoveries, with no reset action. Success is false at every supplied step 0–8; task_progress is missing/empty rather than a zero-progress measurement.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0103",
+          "R0110",
+          "R0117",
+          "R0124",
+          "R0131",
+          "R0138",
+          "R0145",
+          "R0152",
+          "R0159",
+          "R0158",
+          "R0187",
+          "R0188",
+          "R0189",
+          "R0190",
+          "R0191",
+          "R0192",
+          "R0207",
+          "R0208"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Memory was retrieved only after the final physical call and is not evidence of current fixture state. No later recovery or success is recorded.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 576,
+            "end": 635
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "In the independently timed video, the hand initially descends from above the panel toward the door below the left knob, then reorients at that lower level. The oven door stays closed and the knobs remain attached; no task object is carried.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0009",
+          "R0010",
+          "R0011"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "These video motions cannot be assigned exact tool-call boundaries.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 7.2
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "The hand reverses its downward excursion, rises from the door area through the central display region and travels toward the right-hand dial while changing wrist orientation. It then withdraws to the right by 17.5 s, exposing the dial again.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0016",
+          "R0018",
+          "R0020",
+          "R0021"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Occlusion and scale prevent confirmation of contact or dial turning during the crossing.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 8.25,
+            "end": 17.5
+          }
+        ]
+      },
+      {
+        "event_id": "E14",
+        "statement": "After remaining right of the dial, the hand renews its approach around 21.65–23.7 s, then recedes rightward by 25.75–27.8 s. The right control remains on the panel; these are distinct approach/withdrawal episodes rather than established manipulation progress.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0022",
+          "R0024",
+          "R0025",
+          "R0026",
+          "R0027",
+          "R0028",
+          "R0029",
+          "R0030",
+          "R0031"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Exact contact onset and minimum clearance fall between or are unresolved in the fixed samples.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 18.55,
+            "end": 27.8
+          }
+        ]
+      },
+      {
+        "event_id": "E15",
+        "statement": "The gripper returns toward the right control at 28.85 s, makes further local pose changes through 35 s, then aligns a finger/end-effector tip toward the dial by 38.1–39.15 s. This near-dial alignment persists in the sampled images through 44.3 s.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0032",
+          "R0033",
+          "R0035",
+          "R0036",
+          "R0038",
+          "R0040",
+          "R0041",
+          "R0042",
+          "R0044",
+          "R0047"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Apparent overlap/proximity is not sufficient to establish force-bearing contact or a sustained grip.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 28.85,
+            "end": 44.3
+          }
+        ]
+      },
+      {
+        "event_id": "E16",
+        "statement": "The hand reorients and withdraws rightward from the close approach between 45.3 and 49.45 s, leaving the dial exposed. It then stays largely at the right edge with little visible change through 64.9 s; the oven remains closed.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0048",
+          "R0049",
+          "R0050",
+          "R0051",
+          "R0052",
+          "R0053",
+          "R0057",
+          "R0062",
+          "R0065",
+          "R0067"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "A departure from the target is clear; no object release or loss of a verified turned setting is established.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 45.3,
+            "end": 64.9
+          }
+        ]
+      },
+      {
+        "event_id": "E17",
+        "statement": "A renewed inward return is visible at 65.9–68 s. The hand settles close to the right-hand dial and remains similarly positioned in successive samples through 88.6 s. Small common shifts in the appliance/background late in this interval are not treated as knob translation.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0068",
+          "R0069",
+          "R0070",
+          "R0073",
+          "R0078",
+          "R0082",
+          "R0086",
+          "R0090"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The record does not resolve whether near-static alignment includes transient contact or tiny dial motion.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 65.9,
+            "end": 88.6
+          }
+        ]
+      },
+      {
+        "event_id": "E18",
+        "statement": "The final video episode reorients the hand at 89.6–90.65 s, withdraws it farther right/down by 91.65 s, and ends with small local adjustments while it stays offset from the right control through 97.85 s. Both panel knobs remain mounted and the oven door remains closed.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0091",
+          "R0092",
+          "R0093",
+          "R0094",
+          "R0095",
+          "R0097",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The final visual relation is supported, but cannot by itself determine temperature setting or benchmark success.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 89.6,
+            "end": 97.85
+          }
+        ]
+      },
+      {
+        "event_id": "E21",
+        "statement": "Whether Dial-R underwent a genuine partial rotation, transient achievement or subsequent reversal remains unresolved. The Planner's apparent-rotation statement after step 4 is retained as its interpretation. A targeted comparison of the already delivered wrist endpoints at steps 2, 3, 4, 7 and 8 and the step-4 navview confirms a mounted dial under strongly changing viewpoints, but does not establish an unambiguous pointer-to-fixed-scale change.",
+        "status": "Unknown",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0119",
+          "R0126",
+          "R0133",
+          "R0154",
+          "R0161",
+          "R0202",
+          "R0134"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The fixed-image reread is not temporal densification. Camera/perspective change prevents a reliable angle conclusion in this comparison; no dial joint state or measured temperature is supplied. False benchmark success does not disprove partial turning, and negative terminal grasp flags do not disprove transient fixture contact.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 381,
+            "end": 381
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "Initial grounding and localization (E01–E02)",
+        "finding": "Compared initial agent/wrist/nav views with later numbered-dial views and localization records. Two mounted controls are visible; initial left-control naming differs from the later right-dial working target.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0119",
+          "R0166",
+          "R0172",
+          "R0195"
+        ],
+        "remaining_gap": "Q001: initial target/pixel identity; do not reinterpret the changed coordinates as movement of a mounted knob."
+      },
+      {
+        "scope": "Initial arm calls and early video excursions (E03–E04, E12–E14)",
+        "finding": "The hand first descends, returns upward, traverses the panel and withdraws; a later approach is followed by a second withdrawal. Step 1 wrist sees the display; step 2 sees the numbered dial. Robot motion and reorientation are clear, but no transport, supported grip or semantic success is shown.",
+        "evidence_refs": [
+          "R0006",
+          "R0011",
+          "R0014",
+          "R0021",
+          "R0026",
+          "R0031",
+          "R0111",
+          "R0112",
+          "R0118",
+          "R0119",
+          "R0108",
+          "R0115"
+        ],
+        "remaining_gap": "No exact video/tool synchronization and no event-scale densification allowed; intervening contact remains Q003."
+      },
+      {
+        "scope": "First recovery (E05)",
+        "finding": "Checked the move command, end-effector coordinates and all three step-3 views. The recovery opens the gripper and raises/restages the hand while preserving dial visibility; derived sampled-point distance increases slightly (0.079 to 0.086 m), so this is not described as verified closer engagement.",
+        "evidence_refs": [
+          "R0172",
+          "R0122",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0114",
+          "R0121"
+        ],
+        "remaining_gap": "Exact free-space clearance is unmeasured."
+      },
+      {
+        "scope": "Third/fourth arm attempts and withdrawal (E06–E07, E15–E16, E21)",
+        "finding": "Step-3/4 wrist and nav neighbors show changing viewpoint; the step-5 wrist then loses the dial. The Q002 reread adds no reliable fixed-scale rotation conclusion. Reported geometry supports increasing target distance from step 4 to 5 (approximately 0.093 to 0.236 m). Independently timed video preserves the close approach, departure and extended offset interval.",
+        "evidence_refs": [
+          "R0126",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0041",
+          "R0047",
+          "R0052",
+          "R0067",
+          "R0202",
+          "R0203",
+          "R0128",
+          "R0135",
+          "R0172"
+        ],
+        "remaining_gap": "Q002/Q003: actual angle change and transient contact, including whether any partial progress was later reversed."
+      },
+      {
+        "scope": "Second recovery and control-mode change (E08)",
+        "finding": "Refreshed localization agrees with the previous later-target sample. Actual move_to opens the fingers, raises/returns the end effector and restores wrist visibility, reducing approximate distance from 0.236 to 0.104 m. rldx_skill follows. This is recovery of approach, not temperature completion.",
+        "evidence_refs": [
+          "R0172",
+          "R0180",
+          "R0143",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0205",
+          "R0183"
+        ],
+        "remaining_gap": "Restaging restores proximity, not demonstrated mechanical engagement."
+      },
+      {
+        "scope": "Full-body attempts and final video return/departure (E09–E10, E17–E18)",
+        "finding": "Step-6/7/8 neighbors and coordinates show a return to near-target alignment (approximately 0.104 to 0.037 m), followed by closing and renewed departure (to approximately 0.161 m). The mounted dial persists. The independent video preserves return, near-static dwell and final withdrawal. None establishes transport, release or a measured setting.",
+        "evidence_refs": [
+          "R0146",
+          "R0147",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0068",
+          "R0070",
+          "R0090",
+          "R0093",
+          "R0099",
+          "R0150",
+          "R0157",
+          "R0180",
+          "R0142",
+          "R0149",
+          "R0156"
+        ],
+        "remaining_gap": "No exact within-call contacts or final knob setting; camera/base shifts must not be mistaken for dial motion."
+      },
+      {
+        "scope": "Endpoint, feedback and stop (E11)",
+        "finding": "All supplied success samples are false; task_progress is unavailable rather than measured zero. Six skill caps and two completed staging moves precede the late memory consultation and stuck finish. Memory supplies historical guidance only.",
+        "evidence_refs": [
+          "R0103",
+          "R0110",
+          "R0117",
+          "R0124",
+          "R0131",
+          "R0138",
+          "R0145",
+          "R0152",
+          "R0159",
+          "R0158",
+          "R0188",
+          "R0192"
+        ],
+        "remaining_gap": "No direct thermal measurement, final temperature value or subsequent execution."
+      },
+      {
+        "scope": "L1-to-L2 event retention and query integration",
+        "finding": "All 19 L1 events are retained with the same IDs, including the separate video excursions E12–E18 and unresolved turning event E21. E05–E10 refine actual before/after relations and decision boundaries; E21 incorporates the Q002 reread. No draft event is retracted, no new physical episode is invented, and the video track is not counted as extra tool actions.",
+        "evidence_refs": [
+          "R0002",
+          "R0003",
+          "R0122",
+          "R0135",
+          "R0143",
+          "R0149",
+          "R0156",
+          "R0119",
+          "R0126",
+          "R0133",
+          "R0134",
+          "R0154",
+          "R0161"
+        ],
+        "remaining_gap": "Cross-domain synchronization remains absent; all three existing questions Q001–Q003 remain unknown."
+      }
+    ],
+    "query_updates": [
+      {
+        "question_id": "Q002",
+        "observation": "The base_records reread returned the same close-view endpoints R0119, R0126, R0133, R0134, R0154 and R0161. They retain a mounted numbered dial; panel/scale orientation and perspective change with the wrist. No additional intermediate view or unambiguous fixed-scale rotation is established. The negative conclusion is about evidential resolution, not about whether the dial physically moved.",
+        "event_ids": [
+          "E06",
+          "E09",
+          "E10",
+          "E21"
+        ],
+        "evidence_refs": [
+          "R0119",
+          "R0126",
+          "R0133",
+          "R0134",
+          "R0154",
+          "R0161"
+        ],
+        "remaining_gap": "Q002 remains unknown: genuine partial rotation, its magnitude and any later reversal. Stop this reread approach because the fixed evidence cannot supply missing intermediate geometry."
+      }
+    ],
+    "process_report": "INTEGRATED PROCESS REPORT — L2\n\nTASK AND OBJECT RELATIONS. The instruction is to preheat the oven by turning the temperature knob (R0001). E01 establishes a closed oven with two attached controls, Knob-L and Dial-R, flanking a central display; the robot carries no established task object. Later wrist images expose Dial-R's numbered scale. E02 preserves the initial Planner identification of the left control and its first back-projection, but does not adopt that identification as ground truth. The later target localization is substantially different in y. This is an unresolved target-association question (Q001), not evidence that a mounted knob translated.\n\nORDERED EXECUTION AND RECOVERY. In E03, the first full-task arm call changes hand posture and ends with the wrist facing the display region. The fingers are nearly closed; the call reaches its cap and success is false. The Planner continues. E04 ends the second arm call near Dial-R, clearly visible in the wrist image, again without a registered grasp or benchmark success. These calls establish actual approach motion, not a completed turn.\n\nE05 is the first distinct recovery: after renewed localization, the Planner opens the fingers and commands a staging pose nominally 8 cm in front of the sampled dial surface. The robot reaches the command within 7.4 mm, raises/restages the hand and retains dial visibility. Derived end-effector distance to the sampled point changes from about 7.9 to 8.6 cm; the recovery is a changed approach configuration, not proof of moving closer or gripping.\n\nE06 is the third arm attempt. The hand closes/reorients, ends to the dial's right, and the wrist shows the dial under a different camera orientation. At the continuation boundary the Planner explicitly says it appears rotated despite success=false (R0202). That received visual interpretation explains the recorded decision to continue; it does not independently establish physical progress. E21 retains the unresolved turning premise. In E07 the fourth arm call ends lower and farther away: approximate end-effector-to-sampled-point distance increases from 9.3 to 23.6 cm, and the wrist loses the dial. This is a concrete regression in proximity and visibility. There is no established held object, release, slip or reversal of a known successful setting.\n\nE08 is a second actual recovery, not merely a stated intention. Fresh localization agrees with the previous later-target sample. The open-gripper move returns upward/toward Dial-R, reaches the new command within 5.7 mm and reacquires the dial in wrist view. Approximate sampled-point distance returns to 10.4 cm. The Planner then changes to rldx_skill, explicitly allowing base alignment.\n\nIn E09 the first full-body call approaches again: approximate sampled-point distance falls to 3.7 cm, and step-7 wrist/nav images show the mounted dial adjacent to open fingers. The Planner continues on the basis of that proximity, while the returned success and terminal grasp/contact flags are false. E10 is a further distinguishable loss of proximity: the second full-body call closes the gripper, ends lower/right and roughly 16.1 cm from the same sampled point. The dial remains mounted. These distances are calculations from supplied robot and back-projection records, not fingertip clearances, contact measurements or a precise scene model.\n\nINDEPENDENT VIDEO TIMELINE. Video seconds cannot be assigned exact tool steps (R0002–R0003), so the visual episodes remain a parallel ordered track rather than additional robot commands. E12 (0–7.2 s) shows descent from above the panel to below it and low reorientation. E13 (8.25–17.5 s) shows the upward reversal, passage across the display toward the right control, then rightward withdrawal. E14 (18.55–27.8 s) preserves another approach around 21.65–23.7 s and subsequent retreat by 25.75–27.8 s. E15 (28.85–44.3 s) shows renewed local reorientation and a sustained near-dial alignment. E16 (45.3–64.9 s) preserves the following withdrawal and extended offset interval. E17 (65.9–88.6 s) shows an inward return followed by a long similar near-dial pose. E18 (89.6–97.85 s) records final reorientation and right/down withdrawal, ending offset from the control. The oven door stays closed and both controls remain attached. Small shared background shifts are not mistaken for knob movement. Image overlap does not prove a force-bearing grip.\n\nFEEDBACK, QUERY REVIEW AND ENDPOINT. All six skills—four rldx_arm and two rldx_skill—apply 320 actions in 40 chunks and return ok=true/status=cap. Each has negative terminal grasp/contact flags. Neither completion of the tool budget nor a successful move_to equals completion of the preheat task. The supplied benchmark success samples at every step 0–8 are false; missing/empty task_progress does not measure zero partial progress.\n\nThe Q002 reread of R0119, R0126, R0133, R0134, R0154 and R0161 returned only previously supplied close endpoints. It supports retaining the mounted-dial relation and the changing-view caveat, but does not establish a reliable pointer-to-scale change, transient successful setting or later reversal. E21 therefore remains Unknown rather than declaring either a real turn or no turn. Q003 likewise remains unresolved: endpoint negative flags do not rule out transient fixture contact between samples. No further reread can create denser evidence.\n\nE11 closes the execution: after the last physical attempt the Planner reads global memory, saves an audit and finishes stuck. That memory is evidence of late guidance received, not current physical facts or a cause assigned to earlier actions. No reset or subsequent physical attempt appears. The known visual endpoint is a closed oven, mounted knobs and an offset gripper; the known benchmark endpoint is unsuccessful. Heating state and final dial angle remain unknown. All L1 events survive; the explicit revisions sharpen local outcomes and integrate the reread without inventing a physical mechanism.",
+    "coverage_gaps": [
+      "Evidence access is fixed. L2 performed one targeted base_records reread for Q002, returning R0119, R0126, R0133, R0134, R0154 and R0161 only. It provided no new frames or temporal density; its result is integrated in query_updates and E21. No further reread is justified for that gap.",
+      "Q001: Initial left-control identification and first sampled pixel/surface association remain unvalidated; the large difference between first and later localization is not treated as knob displacement.",
+      "Q002 / E21: No reliable dial-angle history, readable before/after setting or thermal measurement; apparent rotation could include perspective change. Transient achievement or subsequent reversal cannot be established.",
+      "Q003: Terminal negative grasp/contact flags and near-dial images do not resolve brief fixture contact, sustained finger engagement or torque transmission.",
+      "R0002–R0003: No action-frame cursor or precise video/tool join. Video time, tool step and stream line remain separate; visually similar endpoint images do not supply a genuine timestamp mapping.",
+      "Approximately one-second supplied video sampling and occlusion leave subsecond transitions unresolved; repeated reading of these frames would not densify them.",
+      "Continuous wrist/nav video, force, continuous depth, full simulator state and the original fixed complete subgoal plan are absent. No unsupported physical failure mechanism is inferred.",
+      "Derived end-effector distances use the returned sampled surface coordinate as a reference. They support approach/departure trends but are not validated dial-center positions, fingertip distances or contact predicates."
+    ],
+    "revisions": [
+      {
+        "event_id": "E05",
+        "action": "revise",
+        "reason": "Clarify the actual before/after geometry: the first recovery opens and restages the hand, rather than necessarily moving it closer to the target.",
+        "evidence_refs": [
+          "R0114",
+          "R0121",
+          "R0122",
+          "R0172",
+          "R0125",
+          "R0126"
+        ]
+      },
+      {
+        "event_id": "E06",
+        "action": "revise",
+        "reason": "Integrate the Planner's actual continuation boundary with both the observed changed view and the negative endpoint feedback; do not silently turn apparent rotation into physical progress.",
+        "evidence_refs": [
+          "R0126",
+          "R0129",
+          "R0131",
+          "R0132",
+          "R0133",
+          "R0202",
+          "R0177"
+        ]
+      },
+      {
+        "event_id": "E07",
+        "action": "revise",
+        "reason": "Strengthen the observed approach regression with reported position changes while explicitly excluding unsupported possession/release claims.",
+        "evidence_refs": [
+          "R0128",
+          "R0135",
+          "R0172",
+          "R0139",
+          "R0140",
+          "R0203"
+        ]
+      },
+      {
+        "event_id": "E08",
+        "action": "revise",
+        "reason": "Integrate the second recovery's realized before/after relation and the following control-mode change rather than reporting only its command.",
+        "evidence_refs": [
+          "R0135",
+          "R0172",
+          "R0180",
+          "R0142",
+          "R0143",
+          "R0147",
+          "R0205",
+          "R0183"
+        ]
+      },
+      {
+        "event_id": "E09",
+        "action": "revise",
+        "reason": "Make the renewed approach and its local outcome explicit without treating terminal grasp flags as a continuous contact history.",
+        "evidence_refs": [
+          "R0180",
+          "R0142",
+          "R0149",
+          "R0150",
+          "R0154",
+          "R0155",
+          "R0206"
+        ]
+      },
+      {
+        "event_id": "E10",
+        "action": "revise",
+        "reason": "Integrate the final near-target-to-offset transition as a distinct regression in approach geometry, preserving uncertainty about the dial's motion.",
+        "evidence_refs": [
+          "R0180",
+          "R0149",
+          "R0156",
+          "R0157",
+          "R0159",
+          "R0160",
+          "R0161",
+          "R0162"
+        ]
+      },
+      {
+        "event_id": "E21",
+        "action": "revise",
+        "reason": "Carry the Q002 reread back into the process account; preserve the unresolved premise rather than adopting the historical apparent-rotation claim or declaring no rotation.",
+        "evidence_refs": [
+          "R0119",
+          "R0126",
+          "R0133",
+          "R0134",
+          "R0154",
+          "R0161",
+          "R0202"
+        ]
+      }
+    ]
+  },
+  "L3": {
+    "case_key": "0f35a5ec969f3e910ede98946896932ba799b30ab41475db54c01fcdd57eb464",
+    "stage": "L3",
+    "mode": "codex_subscription_pilot",
+    "premise_checks": [
+      {
+        "premise_id": "P01",
+        "statement": "The execution ended without benchmark success after six capped skill calls and two completed open-gripper restagings; this does not establish that the dial never moved.",
+        "event_ids": [
+          "E03",
+          "E04",
+          "E05",
+          "E06",
+          "E07",
+          "E08",
+          "E09",
+          "E10",
+          "E11"
+        ],
+        "question_ids": [
+          "Q004"
+        ],
+        "evidence_refs": [
+          "R0108",
+          "R0115",
+          "R0122",
+          "R0129",
+          "R0136",
+          "R0143",
+          "R0150",
+          "R0157",
+          "R0103",
+          "R0110",
+          "R0117",
+          "R0124",
+          "R0131",
+          "R0138",
+          "R0145",
+          "R0152",
+          "R0159",
+          "R0158",
+          "R0192"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "Every supplied step-level success value is false. Six skill calls return status=cap and ok=true; both move_to calls reach their commanded staging points. The run finishes stuck. Missing/empty task_progress is not a measured zero-progress signal.",
+        "implication": "Investigate an unsuccessful registered endpoint, not a proven absence of physical turning. Tool completion cannot supply the missing physical premise."
+      },
+      {
+        "premise_id": "P02",
+        "statement": "The hand repeatedly approached the mounted right-hand dial and later moved away; sustained gripping, a subsequent slip and continuous absence of fixture contact are not established.",
+        "event_ids": [
+          "E04",
+          "E05",
+          "E06",
+          "E07",
+          "E08",
+          "E09",
+          "E10",
+          "E13",
+          "E14",
+          "E15",
+          "E16",
+          "E17",
+          "E18"
+        ],
+        "question_ids": [
+          "Q003",
+          "Q004"
+        ],
+        "evidence_refs": [
+          "R0118",
+          "R0119",
+          "R0125",
+          "R0126",
+          "R0132",
+          "R0139",
+          "R0140",
+          "R0146",
+          "R0147",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0128",
+          "R0135",
+          "R0142",
+          "R0149",
+          "R0156",
+          "R0172",
+          "R0180",
+          "R0041",
+          "R0047",
+          "R0052",
+          "R0068",
+          "R0070",
+          "R0090",
+          "R0093",
+          "R0099",
+          "R0129",
+          "R0136",
+          "R0150",
+          "R0157"
+        ],
+        "counterevidence_refs": [
+          "R0154",
+          "R0155",
+          "R0202"
+        ],
+        "judgment": "limited",
+        "retained_observation": "Approach, wrist-view loss/reacquisition, open/closed finger endpoints and later departure are supported by images and robot coordinates. Negative terminal grasp/contact flags are supported. The controls remain mounted; there is no transported object or observed release. Near-dial images and the Planner's apparent-turn report prevent treating endpoint flags as proof of never making contact.",
+        "implication": "An engagement explanation must remain conditional. End-effector distance to a sampled surface point is not finger clearance or proof of grasp. A specific slip, collision or release mechanism would require a prior engagement premise that is absent."
+      },
+      {
+        "premise_id": "P03",
+        "statement": "Investigated premise: Dial-R physically rotated during the third arm call, producing partial progress that might subsequently have been reversed.",
+        "event_ids": [
+          "E06",
+          "E21"
+        ],
+        "question_ids": [
+          "Q002",
+          "Q004"
+        ],
+        "evidence_refs": [
+          "R0119",
+          "R0126",
+          "R0133",
+          "R0134",
+          "R0154",
+          "R0161",
+          "R0202"
+        ],
+        "counterevidence_refs": [
+          "R0202"
+        ],
+        "judgment": "not_established",
+        "retained_observation": "The Planner did report apparent rotation. The same mounted numbered dial is visible from substantially changing wrist viewpoints. The L2 reread returned these same endpoints and did not resolve a reliable pointer-to-fixed-scale change.",
+        "implication": "Do not explain a verified successful turn being undone, and do not assert that the dial was stationary. Partial turning remains a live alternative to no effective engagement. R0202 is evidence of the Planner's perception, not an independent dial-angle measurement."
+      },
+      {
+        "premise_id": "P04",
+        "statement": "The record locates continuation, restaging and tool selection at the Planner boundary, but does not expose a specific low-level grasp/torque error or prove that the initial target naming caused the failure.",
+        "event_ids": [
+          "E02",
+          "E03",
+          "E04",
+          "E05",
+          "E06",
+          "E07",
+          "E08",
+          "E09",
+          "E10",
+          "E11"
+        ],
+        "question_ids": [
+          "Q001",
+          "Q004"
+        ],
+        "evidence_refs": [
+          "R0165",
+          "R0166",
+          "R0195",
+          "R0196",
+          "R0167",
+          "R0198",
+          "R0199",
+          "R0172",
+          "R0200",
+          "R0122",
+          "R0202",
+          "R0203",
+          "R0180",
+          "R0143",
+          "R0205",
+          "R0183",
+          "R0206",
+          "R0185",
+          "R0188",
+          "R0208"
+        ],
+        "counterevidence_refs": [
+          "R0195",
+          "R0166",
+          "R0172"
+        ],
+        "judgment": "limited",
+        "retained_observation": "The Planner initially named the left control, later used the right numbered dial, continued after an apparent-turn interpretation at step 4, restaged after departure at step 5, and continued after near-dial alignment at step 7. The two analytic commands explicitly set position and open the gripper. All six skills receive the unchanged full-task prompt, not an explicit sampled target coordinate. Global memory is read only after the last physical action.",
+        "implication": "The supplied evidence supports these actual decision inputs and boundaries, not a demonstrated causal localization error. The observed approaches/departures occur during skill execution, but the internal action sequence and its feedback dependence are unavailable. Do not attribute a torque failure to a particular Planner instruction, internal controller defect, desynchronization flag or late memory rule."
+      }
+    ],
+    "hypotheses": [
+      {
+        "premise_ids": [
+          "P01",
+          "P02",
+          "P03",
+          "P04"
+        ],
+        "claim": {
+          "claim_id": "H01",
+          "statement": "Conditional hypothesis: the unsuccessful endpoint may reflect failure to establish or maintain mechanically effective finger–dial engagement long enough to produce the required temperature-setting change. Repeated near approaches followed by departures are compatible with this explanation, but do not establish it.",
+          "status": "Suspected",
+          "evidence_refs": [
+            "R0119",
+            "R0129",
+            "R0135",
+            "R0136",
+            "R0140",
+            "R0143",
+            "R0150",
+            "R0154",
+            "R0155",
+            "R0156",
+            "R0157",
+            "R0159",
+            "R0160",
+            "R0161",
+            "R0041",
+            "R0047",
+            "R0052",
+            "R0068",
+            "R0070",
+            "R0093"
+          ],
+          "counterevidence_refs": [
+            "R0202",
+            "R0133",
+            "R0154",
+            "R0155"
+          ],
+          "alternatives": [
+            "No force-bearing engagement occurred: the visible approaches remained near misses rather than grasps.",
+            "Brief or intermittent fixture contact occurred, perhaps producing some rotation, but the required direction or magnitude was not reached. No specific slip is established.",
+            "A partial or correct turn occurred that the supplied viewpoints cannot resolve; success stayed false because a setting threshold or another unobserved completion condition was unmet.",
+            "Early localization/target association was inaccurate, but its causal effect is unproven: the full-task skills did not receive those coordinates as explicit arguments, and later attempts visibly concern the numbered right-hand dial."
+          ],
+          "uncertainty": "Terminal grasp flags are endpoint outputs, not continuous fixture-contact measurements. The apparent-turn report is counterevidence to a categorical no-interaction account, but is not proof of turning. Near-dial views likewise establish proximity rather than effective coupling. Without dial angle and contact history, the evidence cannot distinguish failure to acquire engagement from failure to sustain it, an insufficient turn, or another unmet condition. The Planner's decisions and explicit move_to interventions are observable; precise responsibility within the tool/VLA-internal control or feedback interpretation is not localized. No physical cause is validated.",
+          "source_basis": "mixed"
+        },
+        "falsifier": "A synchronized trace showing sustained effective engagement and the intended dial reaching and retaining the required setting while success remains false would refute inadequate turning engagement as the sufficient explanation for the unsuccessful endpoint. Evidence of a completed turn followed by a verified reversal would instead require a different, explicitly supported regression account. Conversely, confirmed absence of all contact would narrow the hypothesis to acquisition failure and refute its loss-of-engagement branch.",
+        "required_validation": "Within this same execution, validation would require a dial-angle trajectory relative to its fixed scale, gripper/finger and dial contact or torque history, and the relevant success condition, synchronized to actual actions and decision boundaries. These are unavailable under fixed evidence access. Existing images, endpoint flags and robot coordinates cannot substitute for them; no further reread or external execution is proposed.",
+        "intervention_candidate": "Unvalidated candidate only: if live observation confirmed the correct dial and a feasible approach, require a fixed-scale angle check before and after a bounded turning attempt; continue an engagement only when observable progress supports it, and use a bounded open-gripper relocalized restaging after confirmed departure. The run already used two restagings, so this is not evidence that another restaging would help. If sustained contact or a correct setting were confirmed, avoid treating negative generic grasp flags alone as a reason to interrupt it. No particular grasp pose, rotation command or improvement is justified by the current evidence.",
+        "online_input_requirements": "The Planner actually had the full-task instruction, returned multiview endpoint images, tool feedback and success values. Its step-4 apparent-rotation interpretation and step-7 proximity interpretation preceded the corresponding continuation decisions; offline video and L2 distance calculations were not established online inputs. The unchanged full-task prompt was the supplied argument to each skill; internal skill observations/actions are not exposed. Implementing the candidate would require reliable online dial identity and fixed-scale angle/contact observability at the decision boundary, not retrospective privileged evidence. The initial left/right ambiguity must be resolved from current perception rather than imported coordinates or late memory."
+      }
+    ],
+    "causal_status": "Hypothesis_only",
+    "missing_evidence": [
+      "Q001: Validated initial sampled-surface/control identity and evidence showing whether the initial localization influenced the skill's internal target selection.",
+      "Q002: Reliable dial-angle change relative to the fixed scale, required setting, and any transient achievement or subsequent reversal. The one targeted L2 reread of existing wrist/nav endpoints did not resolve this.",
+      "Q003: Continuous finger–dial contact, normal force/torque and grasp geometry; terminal false flags cannot establish the absence of all transient fixture contact.",
+      "Q004: Evidence separating failed acquisition, lost effective engagement, insufficient turning and a different unmet completion condition.",
+      "Explicit benchmark success predicate and quantitative task-progress history. Empty task_progress is not a measured progress trace; no actual oven temperature/heating-state measurement is supplied.",
+      "Precise video/tool-action synchronization and within-call VLA control history. Video seconds, tool steps and stream lines remain separate; no inferred alignment or attribution of every video excursion to a particular skill call is used.",
+      "No new frames, crops, views, full simulator state or contact histories are available under the fixed capability. No extra evidence request was made at L3 because rereading existing endpoints cannot supply the missing causal measurements."
+    ]
+  }
+}
+
+## Original stage L1 response
+L1 submitted in English. No further stages performed.
+
+## Original stage L2 response
+L2 submitted in English. No further stages performed.
+
+## Original stage L3 response
+L3 submitted in English. No further stages performed.

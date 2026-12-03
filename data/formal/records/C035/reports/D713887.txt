@@ -1,0 +1,147 @@
+# C035 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to open the cabinet, put the **bowl and condiment on the counter**, and then put the **lime and garlic on the cutting board** (R0001).
+
+The evidence supports **successful cabinet opening and condiment placement, followed by persistent failure to retrieve the bowl**. The lime and garlic remained off the board.
+
+This diagnosis uses the supplied images, tool records, and historical Planner statements—not the Planner’s final report as independent verification. Video timestamps and tool steps have **no established exact correspondence** (R0002–R0003). The video evidence supplied here consists of sampled 256×256 frames; contact forces, continuous depth, and continuous wrist footage are unavailable. Consequently, brief contact, exact grasp geometry, and collision mechanisms cannot be established reliably.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and localization
+
+Initially, the cabinet doors were closed. The green lime and pale garlic were on the counter immediately left of an empty wooden cutting board; the sink was farther left, and a paper-towel holder stood behind the ingredients. These relations are visible both at video 0.0 s and in the step-0 images (R0004; R0104–R0106).
+
+The Planner inspected the scene and requested several pixel back-projections before starting manipulation (R0198–R0209; R0248–R0251). The projection results were numerically valid, but those results alone do not establish which physical object each sampled pixel represented. The Planner’s claim that the visible targets were within reach was an assessment, not a demonstrated reachability result (R0251).
+
+At step 0, both placement predicates and overall success were false (R0102–R0103).
+
+### 2. Cabinet opening: clear early progress
+
+The arm approached the cabinet handle, and the left-hand door visibly swung outward around **8–18 s**. By **18.25–20.25 s**, the opening exposed a blue-capped condiment container and a brown bowl on the shelf, with the bowl to the container’s right (R0008–R0014).
+
+The first arm-skill invocation ended at step 1 with `ok: true`, but also `status: "cap"` after 40 chunks/320 applied action steps. It reported no grasped object (R0108). The step-1 images independently show the opened door and revealed contents (R0111–R0113). Thus, the absence of an object grasp did not mean this call made no progress: it performed cabinet manipulation.
+
+The Planner recognized that progress and continued the same full-task prompt (R0253). This was a Planner decision to continue a capped execution, not a tool declaration that cabinet opening or the whole task was complete.
+
+### 3. Condiment retrieval and placement succeeded
+
+Around **24–32 s**, the gripper approached the condiment, removed it from the shelf, and carried it downward. It then lowered the container toward the counter (R0016–R0022). By **48.6 s**, the container stood upright on the counter, left of the lime and cutting board, while the gripper had withdrawn (R0028).
+
+The tool-step evidence agrees:
+
+- **Step 2:** the tool identified `grasp_obj: "condiment"` and reported both grasp contact and a held grasp. Images show the container outside the cabinet at the gripper (R0115; R0118–R0120).
+- **Step 3:** the tool retained a detected condiment grasp in its summary but reported no current grasp/contact. The image shows the container upright on the counter, separate from the gripper (R0122; R0125).
+
+The combination supports a completed pick-and-place rather than an unexplained loss of the object. The Planner’s statements that it was holding, then had placed, the condiment are corroborated here (R0254–R0255).
+
+Nevertheless, `objs_on_counter` remained false at step 3 (R0123). This is consistent with the bowl still being on the shelf; the aggregate predicate should not be interpreted as proof that the condiment placement failed.
+
+### 4. Second-door manipulation and ambiguous “grasp activity”
+
+After condiment placement, the arm returned to the cabinet’s right side. Around **50.65–68.9 s**, it worked near the right door/handle and bowl area. By **70.9 s**, the right door was out of the frontal opening and the bowl was exposed on the shelf (R0029–R0039). Step-5 images similarly show the open cabinet and unremoved bowl (R0139–R0141).
+
+An important ambiguity occurs at **step 4**:
+
+- `grasp_detected: true`, `grasped: true`, and `held_apart: true`;
+- but `grasp_contact: false` and `grasp_obj: null` (R0129).
+
+The Planner described this as reaching the bowl area with “grasp activity” and chose to continue (R0256). However, the accompanying close view is dominated by a cabinet handle/door, and the bowl is not shown being carried (R0132–R0134). The subsequent right-door opening makes **door interaction a plausible explanation** for this signal. It is not evidence of a confirmed bowl grasp, and the detector’s precise semantics are unavailable.
+
+### 5. Bowl approaches became repetitive without retrieval
+
+From approximately **75–144 s**, the arm repeatedly approached the bowl’s shelf-level position, changed configuration, and withdrew or approached again. There is no visible bowl transport to the counter (R0041–R0075).
+
+The bowl also appears progressively farther right along the shelf: compare its position around **79–85 s**, **113.45 s**, and **137.75–141.8 s** (R0043–R0046; R0060; R0072–R0074). This is more than simply the bowl disappearing behind the arm, although the sampled views cannot determine every displacement or its exact cause.
+
+The trace establishes the corresponding persistence of the retrieval problem without requiring exact time alignment:
+
+- **Steps 6–7:** both arm calls ended at their caps with no detected grasp/contact (R0143; R0150). Close views show the bowl still on the shelf (R0147; R0154–R0155).
+- The Planner first continued an apparent approach, then explicitly recognized two calls without a bowl grasp and chose to intervene (R0258–R0259).
+
+There is no single defensible “first failure instant.” Earlier movements included productive door opening. The persistent bowl-retrieval failure is clearly established by the repeated unsuccessful approaches after access had improved.
+
+### 6. Recovery attempt: re-localization, retreat, and full-body execution
+
+The Planner re-localized the bowl and commanded a free-space retreat, describing the bowl as deeper in the cabinet than the gripper (R0224–R0226; R0260).
+
+At **step 8**, `move_to` reached within approximately **6.6 mm** of its commanded target in 15 steps (R0157). The endpoint displacement from step 7 was roughly 0.21 m, supporting the description of an approximately 20 cm retreat (R0149; R0156). This was a successful positioning operation—not successful bowl retrieval. The bowl remained on the shelf, and both placement predicates remained false (R0158; R0160–R0162).
+
+The Planner then switched from `rldx_arm` to `rldx_skill`, intending to permit base adjustment (R0261). At **steps 9–10**, however:
+
+- neither call reported grasp/contact;
+- both again exhausted their 40-chunk budgets;
+- reported base drift was only 0.001 m and 0.003 m (R0164; R0171).
+
+Thus, changing the skill interface did not produce meaningful base repositioning or a successful grasp during these calls. Step-10 imagery still shows the bowl on the shelf (R0175). The Planner’s report that it had shifted farther right is consistent with the visual sequence, but its statement that there was “no contact” is stronger than the evidence warrants: the records establish no **detected grasp contact**, not necessarily no incidental physical touch (R0263).
+
+### 7. Recovery attempt: explicit base navigation failed
+
+The Planner sampled the bowl again. One agent-view back-projection was substantially different from the other two; the Planner identified it as a robot hit and switched to wrist-view sampling (R0232–R0235; R0264). This shows active correction of a suspected localization problem, rather than blind acceptance of every valid depth sample.
+
+It then requested navigation toward approximately `[2.632, -0.092]` with a 0.65 m tolerance (R0236; R0265).
+
+At **step 11**, the navigation tool explicitly reported:
+
+- `ok: false`;
+- `stuck: true`;
+- 300 steps;
+- approximately 0.094 m reported movement;
+- final distance **0.917 m**, outside the requested tolerance (R0178).
+
+The robot’s orientation changed substantially between steps 10 and 11, but the intended closer approach was not achieved (R0170; R0177). Separately, around **145.85–149.9 s**, the video viewpoint changed and an already-open cabinet door became a large foreground occluder (R0076–R0078). That is consistent with repositioning, but it is not proof that the door closed or caused the navigation failure.
+
+### 8. Final retries and termination
+
+After navigation failed, the Planner re-localized from the changed view and issued two more full-task skill calls (R0238–R0242; R0266–R0268). At **steps 12–13**, both again returned `ok: true` with `status: "cap"`, but no detected grasp/contact (R0185; R0192).
+
+The late video shows renewed arm movement near the cabinet, followed by withdrawal without the bowl, through **192.45 s** (R0085–R0099). Final multi-view images confirm:
+
+- the bowl remained on the cabinet shelf;
+- the condiment remained on the counter;
+- the lime and garlic remained beside, rather than on, the cutting board (R0195–R0197).
+
+At step 13, both placement predicates and overall success remained false; `gripper_far` was true (R0193–R0194). The Planner saved an incomplete-outcome report and finished with `status: "stuck"` (R0244–R0247; R0269). Those reporting calls did not constitute a later physical verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Bowl acquisition—not general manipulation—was the main bottleneck
+
+The robot demonstrated door manipulation, condiment grasping, carrying, release, and a commanded retreat. The persistent problem was securing and extracting the bowl after opening access. This argues against describing the entire run as a complete inability to manipulate objects.
+
+**If the bowl was difficult to reach or the approach geometry was unsuitable**, that could explain repeated shelf-level approaches without capture. The bowl’s depth/rightward location and the Planner’s repositioning attempts support this possibility. However, no kinematic feasibility analysis or collision/contact record establishes a hard reach limit.
+
+### Bowl displacement may reflect incidental pushing
+
+The apparent rightward movement while the arm repeatedly approached is consistent with incidental nudging or an unsuccessful grasp approach pushing the bowl. It could have made later acquisition harder.
+
+However, exact contact timing and the responsible robot part are not visible reliably. Changing viewpoint, occlusion, and sampling different points on the bowl complicate position comparisons. The evidence supports displacement more strongly than it supports a particular pushing mechanism.
+
+### Grasp summaries require object-specific interpretation
+
+Step 4’s unnamed grasp signal cannot establish a bowl pickup. Door interaction or a detector based partly on gripper configuration are competing explanations; neither is proven. Conversely, later `grasp_contact: false` values do not rule out all transient collisions or pushing.
+
+Likewise, `peak_lift` values cannot be treated as demonstrated bowl lifting: the records do not define the metric sufficiently, and images show no successful extraction.
+
+### Navigation failure is established; its cause is not
+
+The explicit navigation call failed to reach its tolerance and reported stuck. Cabinet/counter geometry or controller limitations are plausible explanations, but no obstacle/contact evidence identifies the cause. The changed view alone cannot establish a collision with the open door.
+
+### No supported synchronization-fault diagnosis
+
+Offline raw records show `vla_desync: true` initially and after the manual move/navigation, then false after subsequent VLA calls (R0199; R0227; R0229; R0237; R0241). Without a definition or internal execution evidence, these flags do not prove stale observations or explain the persistent failure. They also should not automatically be treated as information the Planner used.
+
+## Final synthesis and narrowly supported lessons
+
+This run achieved **partial physical success**, then stalled at bowl retrieval. The Planner did attempt recovery: re-localization, a successful retreat, a switch of skill interface, explicit navigation, and further retries. None yielded a verified bowl grasp. The subsequent ingredient-placement stage was never visibly reached.
+
+The execution layers must remain separate:
+
+- **Planner:** selected continuations and recovery actions, then correctly reported an incomplete outcome.
+- **Individual VLA calls:** each ran a bounded 40-chunk execution under the unchanged full-task prompt; these were not verified single-subgoal completions.
+- **Tools:** mostly returned `ok: true` despite capped, unsuccessful retrieval attempts; navigation explicitly failed.
+- **Task grading:** remained unsuccessful, consistently with the final object arrangement.
+
+The strongest supported avoidance measures are interpretive: require object-identified, visually supported grasp/release evidence before counting placement progress; distinguish successful repositioning from recovered task progress; and do not interpret repeated capped calls or “full-body” capability as proof of improved access. The evidence does **not** justify prescribing a particular bowl grasp pose, collision workaround, or controller repair.

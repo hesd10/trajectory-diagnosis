@@ -1,0 +1,109 @@
+# C286 trajectory diagnosis
+
+## Task and evidence limits
+
+The requested sequence was to place the **shrimp-containing meat container on the freezer’s second-highest rack**, then place the **carrot-and-lime vegetable container on its highest rack** (R0001).
+
+The evidence comprises sampled video frames spanning 0–63.95 seconds, tool-step states and images for steps 0–4, tool records, and historical Planner commentary. Video seconds, tool steps, and wall-clock timestamps have **no established exact correspondence** (R0002–R0003). Frame zero is not guaranteed to be the reset state.
+
+The images support object movement and the eventual drop, but missing continuous depth, contact forces, and detailed scene geometry prevent identification of the precise release/contact mechanism. Historical Planner explanations are treated as claims, not independent verification. Offline records are not assumed to have been visible to the Planner.
+
+## Chronological process and findings
+
+### 1. Initial objects were correctly grouped; the Planner localized the containers
+
+The initial images show two separate open containers on the counter: the vegetable container on the left, containing an orange carrot and green lime, and the shrimp container on the right, near the toaster. A closer state image clearly identifies the shrimp (R0004, 0.0 s; R0104–R0106, step 0).
+
+Initial benchmark feedback reports all three food-containment conditions true, both rack-placement conditions false, and the gripper far from both containers (R0102). Thus, the task began as transportation of already-loaded containers, not sorting loose food.
+
+The Planner inspected the scene, selected two groups of pixels for back-projection, read a policy-memory file, and delegated the full task to `rldx_skill` (R0135–R0143; R0159–R0160). Both back-projection requests returned valid coordinates, but those geometric results alone do not establish object identity or a freezer-rack target (R0138, R0140). No separate analytic movement command appears in the supplied execution record.
+
+### 2. The first skill execution approached the shrimp container but did not secure it
+
+During approximately **0–4 seconds**, the arm lowered toward the shrimp container. From approximately **4.7–14.8 seconds**, the sampled images show little net change, with the gripper remaining at the container rather than lifting it (R0004–R0026).
+
+At **tool step 1**, the first skill execution ended with:
+
+- `grasp_contact=false`, `grasp_detected=false`, and `grasped=false`;
+- a nearly closed gripper;
+- `peak_lift=0.033`;
+- `status="cap"` after 320 action steps (R0108).
+
+The container remained on the counter, with the shrimp still inside; neither destination condition was satisfied (R0109; R0111–R0113). This was a **delayed or unsuccessful initial acquisition**, not a completed pickup. The images cannot determine whether the gripper missed the rim, made ineffective contact, or was still refining its approach.
+
+The Planner correctly described the object as not yet secured and continued the same full-task skill (R0161; R0145).
+
+### 3. Continued execution acquired the correct container and transported it
+
+Around **16–27 seconds**, the arm repeatedly adjusted near the same container. Clear lifting becomes visible around **27.6–28.95 seconds**, followed by movement away from the counter toward the freezer (R0028–R0047; R0048–R0052, 29.6–32.3 s).
+
+Step 2 feedback identifies the held object as **`meat_tupperware`**, with contact and grasp flags true, `peak_lift=0.31`, and reported base displacement of 0.746 (R0115). State images show the container and shrimp being carried beside the freezer (R0118–R0120). The shrimp-containment predicate remained true, but the second-rack predicate was still false (R0116).
+
+This is substantive recovery from the initial acquisition delay. It also supports **correct object selection**, rather than confusion between the meat and vegetable containers.
+
+The Planner called the grasp “secure” and continued for opening and placement (R0162; R0147). The evidence establishes a held object at that checkpoint, not a guarantee of stability throughout later manipulation.
+
+### 4. The freezer became open while the meat container remained held
+
+Between approximately **33 and 42 seconds**, the viewpoint moves around the freezer while the container remains beside the gripper. By **43.1 seconds**, the open door and internal racks are clearly visible (R0053–R0068). The exact door-opening contact or mechanism is not resolved by these frames.
+
+From **44.45–49.8 seconds**, the arm brings the loaded container close to the rack opening and changes its height and orientation (R0070–R0078). The container appears tilted, but perspective and occlusion prevent a reliable tilt-angle measurement or confirmation of shelf support.
+
+At **step 3**, the tool still reports the meat container grasped, and the benchmark still reports the shrimp inside it. However, the second-rack condition remains false (R0122–R0123). The delivered images show the loaded container near the open freezer, with substantial fixture occlusion in the close views (R0125–R0127).
+
+The Planner elected to continue the same skill without interrupting contact (R0163; R0149). This was a continuation from an incomplete placement, not an extra action after a verified successful placement. The evidence does not establish that the container had been aligned with the correct rack or supported by it.
+
+### 5. The placement attempt lost the container and its contents
+
+The decisive visible transition occurs around **49.8–50.5 seconds**: the container is visible beside the gripper at 49.8 seconds but is no longer visibly held in the next supplied frame (R0078–R0079). A container is clearly visible on the floor beside the freezer by **52.5–53.2 seconds** (R0082–R0083). Later frames show it remaining there while the robot moves away (R0084–R0092, 53.85–59.25 s).
+
+The sequence strongly supports a drop of the transported container. A small orange object near the floor is consistent with the shrimp, although these low-resolution views do not provide a precise spill trajectory or final shrimp pose.
+
+At **step 4**, the tool reports no current grasp contact and `grasped=false`, with the gripper open to approximately 0.04. Although `grasp_detected=true` and `grasp_obj="meat_tupperware"` remain reported, those fields do **not** establish that the object is still held (R0129).
+
+The benchmark records a concrete regression:
+
+- `meat_in_tupperware`: **true → false** between steps 3 and 4;
+- `meat_tupperware_second_rack`: still **false**;
+- both vegetable-containment conditions: still **true**;
+- `veg_tupperware_top_rack`: still **false** (R0123, R0130).
+
+The step-4 floor image independently shows the container beside the freezer (R0133). The exact instant and ordering of container release, shrimp escape, and floor impact remain unresolved.
+
+### 6. Inspection followed, but no physical recovery was executed
+
+After the fourth skill execution, the Planner reported the drop and requested a near-floor map query (R0164; R0151). The query returned 18 geometric clusters within the selected height range, without semantic labels identifying the shrimp or container (R0152).
+
+The Planner concluded that the shrimp could not be clearly identified for recovery, saved a failure summary, and finished as `stuck` (R0165; R0153–R0156). No further manipulation, reacquisition, or vegetable-container transfer is recorded. This supports **an inspection followed by abandonment**, not proof that recovery was physically impossible.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Acquisition delay was recoverable, not the terminal failure
+
+The early near-stationary interval and step-1 no-grasp result support inefficient or unsuccessful initial grasping. However, the subsequent lift, transport, and object-specific grasp feedback demonstrate that continuing the skill produced real progress (R0108, R0115; R0045–R0052). The initial delay should not be conflated with the later placement failure.
+
+### The terminal failure occurred during the rack-placement phase
+
+The strongest supported account is that the robot transported the correct loaded container to the open freezer but **lost it before establishing a successful rack placement**.
+
+Possible mechanisms remain conditional:
+
+- **Unsupported release:** the gripper may have opened before the container was adequately seated.
+- **Grasp destabilization or fixture contact:** changing orientation near a shelf or door may have disturbed the hold.
+- **Container tilt:** orientation changes may have contributed to the shrimp escaping before or during the fall.
+
+The open terminal gripper is compatible with release, but does not prove deliberate premature release. Proximity to the freezer makes contact plausible, but does not establish a collision. Likewise, continued containment at step 3 argues against an already-completed spill at that checkpoint (R0123). No supplied evidence identifies the responsible contact surface or controller command.
+
+### Planner decisions, skill behavior, and grading are distinct
+
+The Planner issued **four consecutive executions of the same full-task VLA skill**, preserving the prompt and without recorded analytic motion between them (R0143, R0145, R0147, R0149). The fine-grained grasping, transport, orientation changes, and loss occurred within those skill executions; they were not separately specified Planner actions.
+
+Each execution returned `ok=true` but also `status="cap"`, with 40 chunks and 320 applied action steps (R0108, R0115, R0122, R0129). These results indicate completed, capped calls—not successful task completion. All sampled task-success values remained false, including the final one (R0103, R0110, R0117, R0124, R0131).
+
+An initial offline raw record contains `vla_desync=true`, whereas subsequent skill results show false (R0136, R0144–R0150). Without a defined mechanism or demonstrated consequence, this flag cannot explain either the acquisition delay or the drop.
+
+## Final synthesis
+
+The robot **selected the correct container, eventually grasped it, transported it, and reached an open freezer**. It then lost the container during the placement phase, with the shrimp no longer contained and neither rack placement achieved. The vegetable-transfer phase was never reached.
+
+The narrowly supported avoidance lesson is to distinguish **being near a rack from being supported on it**, and a completed skill call from a completed placement. Any recovery would require renewed identification of both the container and spilled shrimp; the supplied floor clusters did not provide that identification. The evidence does not justify a particular corrective motion or a definitive root-cause mechanism.

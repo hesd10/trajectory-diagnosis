@@ -1,0 +1,106 @@
+# C246 trajectory diagnosis
+
+## Task and evidence limits
+
+The task required **two identical lunches: exactly one onion and one chicken drumstick in each tupperware** (R0001).
+
+The supplied evidence includes sampled frames from a 175.3-second agent-view recording, tool-step images and feedback, and historical Planner statements. Video seconds and tool steps have **no established exact correspondence**; they are cited separately below. The recording’s first frame is not guaranteed to be the reset state (R0002–R0003).
+
+The visible receiving vessels are described here as the **rounded dish beside the coffee machine** and the **rectangular tray beside the stove**. Their correspondence to benchmark objects `tupper0` and `tupper1` is not established. Continuous depth, contact forces, complete object poses, and continuous wrist/navigation views are unavailable. Historical Planner descriptions and the saved final report are evidence of interpretation—not independent verification.
+
+## Chronological process and important findings
+
+### 1. Inspection and initiation
+
+The initial images show a brown onion and a purple onion on an upper refrigerator shelf, with two drumsticks on the shelf below (R0104–R0106, step 0; R0004–R0006, 0–3.7 s). Both lunch-validity flags were initially false, while `no_duplicates` and `gripper_far` were true (R0102–R0103).
+
+The Planner read task notes, inspected the environment, back-projected several image locations, and queried nearby surface geometry (R0184–R0197). It stated that the containers were obscured, then chose the full-task skill because the food appeared reachable (R0230–R0231). Thus, the initial decision delegated destination identification and distribution to the VLA rather than demonstrating a verified food-to-container assignment.
+
+Across the run, the Planner issued **ten invocations of the same full-task `rldx_skill`**, interrupted by one navigation attempt. Every skill invocation used the unchanged task prompt and returned `ok: true`, but also `status: "cap"` after 40 chunks/320 action steps. These were bounded executions, not declarations that packing had succeeded (R0108, R0115, R0122, R0129, R0136, R0143, R0150, R0157, R0171, R0178).
+
+### 2. Both onions transferred to the same rounded dish
+
+The robot approached the upper shelf, removed the brown onion, carried it along the counter, and lowered it into the rounded dish. By **18.45–20.3 s**, the onion is visibly resting there as the arm withdraws (R0009–R0015, 9.2–20.3 s).
+
+At step 1, the tool reported contact and a grasp of `vegetable0`; the returned images show the brown onion at the rounded dish (R0108, R0111–R0113). This supports successful acquisition and transport, although the step’s grasp flag does not itself establish completed release. The Planner continued because it interpreted the activity as placement progress (R0232).
+
+The robot returned for the purple onion, approached it around **29.5–33.2 s**, and carried it to the same dish. By **46.1–49.8 s**, both onions are visible together there, while both drumsticks remain on their shelf (R0020–R0031). Step 3 images independently show the same arrangement; its tool feedback names `vegetable1` as detected but no longer grasped (R0122, R0125–R0127).
+
+**This is the first clearly visible distribution mismatch:** both onions occupy one visible receiving vessel instead of being divided between two lunches. The evidence brackets the second placement around **40.6–46.1 s**, but does not establish an exact release instant (R0026–R0029). The Planner acknowledged moving the second onion onto the counter, yet continued the unchanged full-task skill rather than recording a specific redistribution operation (R0234).
+
+### 3. Both drumsticks transferred to the rectangular tray
+
+The robot next approached the lower food shelf and acquired one drumstick. At **60.9 s**, one is visibly carried while the other remains on the shelf; the robot then moves toward the rectangular tray (R0034–R0039, 55.35–64.55 s). At step 4, the tool reports an active grasp of `meat0`, supported by the close-up images (R0129, R0132–R0134).
+
+The first drumstick is visibly resting on the tray by **70.1 s**, followed by withdrawal and a return to the refrigerator (R0040–R0045, 66.4–75.65 s). Step 5 reports `meat0` detected but no longer grasped, with one drumstick still on the shelf (R0136, R0139–R0141).
+
+The remaining drumstick is then picked up, transported, and deposited in the **same rectangular tray**. Two drumsticks are clearly visible there at **97.75 s**; both onions remain together in the other dish at **99.6 s** (R0048–R0058, 81.15–99.6 s). Step 6 images also show two drumsticks on the tray, and feedback names `meat1` as detected but no longer held (R0143, R0146–R0148).
+
+These transfers demonstrate substantial manipulation capability: all four food items were moved off their source shelves, with no visible transport drop in the supplied samples. However, the resulting arrangement grouped foods **by category**, rather than assembling one of each category per lunch.
+
+By the end of step 6, the Planner explicitly recognized this mismatch: both drumsticks were together and both onions were together. Nevertheless, it again chose the unchanged full-task skill (R0237). This recognition is important: the subsequent lack of correction cannot be attributed solely to the Planner never noticing the distribution problem.
+
+### 4. Return to depleted storage and loss of productive interaction
+
+Instead of redistributing food on the counter, the robot returned to the now-empty refrigerator shelves. From approximately **101.45–127.3 s**, the frames show repeated arm and gripper movements around the drawer/lower shelf area, without visible food acquisition (R0059–R0073).
+
+The corresponding trace phase contains two consecutive skill calls, steps 7 and 8, reporting no grasp contact, no detected grasp, and no held object (R0150, R0157). Step 8’s reported base displacement was only 0.002 m, although its images and the video show arm movement rather than total robot inactivity (R0156–R0162).
+
+The Planner first allowed another attempt, then identified two calls without contact or progress and decided to restage near the counter (R0238–R0240). The record establishes this decision sequence; it does not establish that the claimed “required second attempt” was an externally binding requirement.
+
+### 5. Navigation recovery failed; subsequent skill calls did not recover
+
+The Planner back-projected counter pixels to a median point near **[4.7412, −3.1806, 0.9243]**, then passed its horizontal coordinates to `navigate_to` with a 0.65 m tolerance (R0214–R0216).
+
+Navigation explicitly failed at step 9:
+
+- `ok: false`, `stuck: true`;
+- 300 steps executed;
+- reported movement approximately **0.093 m**;
+- final distance **0.919 m**, outside the requested tolerance.
+
+These values establish failure to reach the navigation goal—not the precise physical cause (R0164). The returned images place the robot close to the refrigerator’s vertical edge, with a close-up view heavily occupied by nearby structure (R0167–R0169). Video frames around **129.15–142.05 s** show a changed view followed by little visible displacement in that vicinity (R0074–R0081), without proving exact alignment to the navigation call.
+
+Afterward, the Planner sampled food-area coordinates again and invoked the same full-task skill twice more (R0218–R0222, R0241–R0243). Neither invocation reported grasp detection or contact. Step 10 showed some base displacement, but step 11 only 0.003 m; both remained unsuccessful (R0171–R0180).
+
+The final video segment shows further arm movements near the lower refrigerator structure, not transfers between the counter vessels (R0082–R0099, 143.9–175.25 s). The final online images likewise show the onions still together and the robot at the refrigerator (R0181–R0183).
+
+The Planner saved an unsuccessful audit and finished with status `stuck` (R0224–R0227, R0244). This was a Planner termination decision; the last environment result still reported `robocasa_terminated: false` (R0223).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Distribution failure is clear; target identity is not
+
+The strongest physical finding is **category-separated placement**: two onions in one dish and two drumsticks in another. That arrangement does not satisfy the requested one-of-each lunches if these are the intended containers.
+
+However, **wrong-receptacle selection remains a competing or additional explanation**. The vessel-to-`tupper` mapping is absent, and `no_duplicates` stayed true despite the visible same-category grouping (for example, R0144 and R0179). This discrepancy cannot be resolved by treating the flag as a literal count of everything visible in any dish. It could reflect different monitored receptacles or narrower grading conditions; the predicate definition is unavailable.
+
+Accordingly, neither “the robot definitely duplicated ingredients inside the benchmark tupperwares” nor “the grader was wrong” is established.
+
+### Local manipulation succeeded without satisfying the relational goal
+
+The observed pick–carry–release sequences argue against a general inability to grasp or transport these foods. The failure instead concerns **destination selection, distribution, or both**.
+
+A conditional explanation is that the VLA favored category-specific destinations or repeated an established placement pattern without maintaining the “one of each in each container” relation. The repeated same-category placements support that possibility, but there is no access to the policy’s internal representation.
+
+At the Planner level, the unchanged prompt left the recognized mismatch to the same skill to resolve (R0237, R0210–R0212). That decision did not produce correction in this run. It does not prove that a different prompt would have succeeded.
+
+### Late stagnation likely involved both task focus and constrained positioning
+
+Returning to empty shelves supports a possible failure to update the next manipulation target after source depletion. Repetitive movements near the refrigerator also make local geometric constraint plausible.
+
+The navigation failure and close structural views support a blocked or poorly reachable restaging configuration. Yet no force or collision data identify a particular obstructing link or surface. The goal was derived from a counter-height point; the record does not show that an accessible base stance or route was validated. Conversely, navigation’s tolerance could have allowed an offset stance, so the sampled surface point alone does not prove an invalid goal.
+
+The raw logs’ `vla_desync` flag becomes true after navigation and false after the next skill call (R0217, R0221). Without its operational definition, it is not evidence that synchronization caused the persistent failure.
+
+### Grading stayed negative throughout
+
+At every recorded step, both `tupper0_valid` and `tupper1_valid` remained false and overall success remained false. At the end, `gripper_far` was true, so the final recorded failure was not explained merely by the gripper remaining near a completed lunch (R0179–R0180).
+
+These sampled flags do not reveal every ingredient relationship or exclude unrecorded transient states. They do establish that **no completed lunch was recognized at any supplied checkpoint**.
+
+## Final synthesis
+
+This run progressed through **four apparently successful food transfers**, but produced category-separated contents rather than verified identical lunches. After recognizing the mismatch, the Planner continued the same full-task skill; execution shifted to empty refrigerator storage, a navigation restaging attempt failed, and two further skill calls produced no food contact or correction.
+
+The narrowly supported lessons are to verify **target-container identity and per-container contents**, rather than infer completion from transport or `ok: true`, and to reassess positioning after explicit navigation failure before treating another unchanged skill call as meaningful recovery. The evidence does not justify a specific collision fix or guarantee that any alternative recovery would succeed.

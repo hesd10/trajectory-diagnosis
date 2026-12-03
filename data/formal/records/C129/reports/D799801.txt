@@ -1,0 +1,114 @@
+# C129 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move **a cup and a bowl from the counter into the dishwasher, then close its door** (R0001).
+
+The evidence includes sampled video frames spanning 0–145.2 seconds, tool-step images and robot states, tool results, grading feedback, and historical Planner commentary. Video time and tool steps have **no established exact alignment** (R0002–R0003); they are described separately below. The images are low-resolution, and dish releases and final positions are partly occluded. There is no continuous depth, contact-force evidence, or precise object-state history.
+
+Planner descriptions are evidence of its interpretation—not independent confirmation. Likewise, `ok: true` means a tool operation returned successfully, not that the requested physical task succeeded.
+
+## Chronological process and findings
+
+### 1. Initial inspection and localization
+
+At video 0–4.6 seconds, a white cup with a reddish interior stands beside a brown bowl on the counter, left of the sink and above the open dishwasher/rack area (R0004–R0007). The step-0 image supports the same arrangement, and the initial grading reports neither correct placement nor a closed dishwasher (R0102, R0104).
+
+The Planner inspected the initial state, read task memory, and requested three batches of pixel back-projections (R0177–R0186). The memory contained a purported successful example with a **different instruction—putting a cup in a cabinet**—so it was not verification of this task (R0180). However, the Planner explicitly recognized the current two-dish dishwasher task, and every subsequent skill call used that correct instruction (R0215, R0108–R0171).
+
+The back-projections returned valid coordinates, but validity alone does not establish correct object identification. In particular, the third batch sampled substantially different depths/heights, so it did not demonstrate a single coherent rack target (R0186).
+
+### 2. Bowl transfer: meaningful movement, unverified placement
+
+At approximately 6.1–9.15 seconds, the gripper approaches and engages the brown bowl. By 10.7–15.3 seconds, the bowl moves with the gripper below the counter toward the dishwasher opening (R0008–R0014). This is substantive progress beyond merely reaching toward the object.
+
+At 18.35 seconds, the brown bowl is visible separately from the gripper in the exposed rack area; it remains visible there around 29.05–35.15 seconds (R0016, R0023–R0027). These views support transfer off the counter, but do **not** establish its exact support, orientation, insertion depth, or accepted placement.
+
+At tool step 1, the first individual VLA call reported:
+
+- `grasp_detected: true`, object label `dish1`;
+- `peak_lift: 0.254`;
+- no current grasp/contact at return;
+- `status: cap`, after 320 applied action steps;
+- all placement checks still false (R0108–R0109).
+
+The Planner interpreted `dish1` as the bowl and continued the skill (R0218). The video makes that interpretation plausible, but the supplied records do not independently define the `dish1` identity. Nor does the returned absence of contact distinguish an intentional release from an unintended loss.
+
+### 3. Cup transfer: leaves the counter, endpoint poorly observed
+
+Around 16.8–21.4 seconds, the gripper returns toward the cup. The cup disappears from its original counter position as the arm moves down toward the dishwasher (R0015–R0018). Cup-colored portions are visible near the gripper during descent, and a reddish rim appears near the lower image boundary around 30.55–35.15 seconds (R0019–R0027).
+
+Thus, both objects leave their original counter locations, but the cup’s release and final supporting surface are not clearly visible. The evidence does not justify asserting that it was securely seated in a rack—or that it fell onto the floor.
+
+At step 2, the counter is clear, the bowl is visible in the dishwasher area, and the cup is only partly visible at the bottom edge (R0118). The second VLA call reports no detected grasp and no placement success (R0115–R0117). That negative grasp report does not erase the visible cup movement; it shows that the telemetry is insufficient to characterize the transfer mechanism.
+
+The Planner acknowledged the failed checks but interpreted the scene as both dishes moved off the counter, with the bowl near the rack, and chose another continuation (R0219).
+
+### 4. Door closure before placement acceptance
+
+Between roughly 36.7 and 47.4 seconds, the dishwasher door rises and obscures the exposed interior, reaching an apparently closed position (R0028–R0035).
+
+Separately, at tool step 3, `is_dishwasher_closed` first becomes true while `check1`, `check2`, and `are_dishes_correctly_placed` remain false (R0123). The step-3 image also shows a closed-looking door (R0125).
+
+This is the central divergence: **the robot achieved door closure without establishing successful dish placement**. The supplied evidence does not reveal an exact earlier instant when either dish became incorrectly positioned. Failed checks before a transfer finishes are not themselves proof of an earlier mishap.
+
+The Planner recognized this divergence, but continued the same full-task instruction to seek correction (R0220).
+
+### 5. Prolonged unproductive activity
+
+From approximately 48.9–79.5 seconds, the arm remains near the dishwasher front with relatively small pose changes and a gradually shifting viewpoint. No renewed dish retrieval or placement is visible (R0036–R0056).
+
+At steps 4 and 5, both skill calls again reach their action caps, report no detected grasp, and leave placement feedback unchanged; the door remains graded closed (R0129–R0138). The Planner first reports no visible progress, then identifies two unproductive continuations and switches to a recovery maneuver (R0221–R0222).
+
+These are distinct levels of behavior:
+
+- **Planner:** repeatedly selects the full-task skill.
+- **Individual VLA calls:** execute bounded action sequences, ending at `cap`.
+- **Physical behavior:** remains concentrated around the door/front.
+- **Task grading:** shows no accepted dish placement.
+
+### 6. Re-staging succeeds as a motion, not as task recovery
+
+After step 5, the Planner requests new back-projections interpreted as the dishwasher handle, then commands a withdrawal and lift (R0197–R0199, R0223).
+
+The step-6 `move_to` reaches within approximately **7.6 mm** of its requested endpoint in 16 steps (R0143). Robot-state changes support the intended roughly 18 cm withdrawal and 15 cm lift (R0135, R0142). Nevertheless, the task checks remain unchanged (R0144–R0145).
+
+The video shows a brief retreat/reorientation around 81–84.05 seconds followed by renewed approach to the handle area (R0057–R0059), without establishing an exact correspondence to step 6.
+
+The Planner calls the next attempt “fresh” (R0224). The raw wrapper records `vla_desync: true` after the manual move and false after the next skill call, but these flags do not disclose the policy’s actual internal history/reset behavior (R0200, R0202).
+
+### 7. Recovery returns to door manipulation
+
+The remaining four VLA calls—steps 7–10—use the same full-task prompt. All reach their caps and report no detected dish grasp (R0150, R0157, R0164, R0171).
+
+The door grading changes:
+
+| Tool steps | Door closed | Placement checks |
+|---|---:|---|
+| 3–7 | True | False |
+| 8–9 | False | False |
+| 10 | True | False |
+
+Sources: R0123, R0130, R0137, R0144, R0151, R0158, R0165, R0172.
+
+The later video, approximately 84–145.2 seconds, shows repeated approaches, rotations, and withdrawals around the handle/front, without visible renewed dish transport (R0059–R0099). The door is not shown returning to the broad, accessible opening seen initially. A false closed check establishes only that the closure criterion was not met—not that sufficient rack access was restored.
+
+The Planner finally reports being stuck and records an unsuccessful outcome after nine VLA calls and one manual move (R0209–R0212, R0228). That report agrees with the final grading, but is not a separate verification stage.
+
+## Explanations and unresolved issues
+
+- **Incorrect final dish positioning is plausible, but the specific defect is unknown.** Persistent placement failures and the partly exposed bowl/cup positions support this possibility. However, visible proximity to the rack is counterevidence to a simple claim that both dishes completely missed the dishwasher. Exact placement criteria and final object poses are unavailable.
+
+- **Early closure plausibly impeded correction.** Closure concealed the dishes while placement checks remained false; subsequent activity concentrated on the door. This supports a sequencing/recovery problem. It does not prove the policy internally believed loading was complete.
+
+- **The recovery maneuver changed arm position without addressing object-state uncertainty.** Its endpoint was reached, but neither dish was re-localized in the recorded recovery sequence. Continued handle interaction produced closure-state changes, not demonstrated placement correction.
+
+- **Base movement may have affected interaction geometry, but its role is uncertain.** From step 0 to step 10, the recorded base shifts approximately 0.275 m horizontally and rotates substantially (R0100, R0170). This could reflect stance adjustment, contact-related motion, or a combination. Force data are absent, so collision, jamming, or slipping cannot be established as the cause.
+
+- **Neither tool failure nor prompt substitution explains the observed outcome.** Calls returned `ok: true`, but every VLA call exhausted its configured action cap; effective prompts remained correct and unoverridden. These facts support execution without task completion, not successful manipulation.
+
+## Final synthesis
+
+The robot **moved both dishes off the counter and closed the dishwasher**, but never obtained accepted placement feedback. After closure, repeated full-task calls and one successful arm re-stage failed to restore productive dish handling; the remaining behavior stayed focused on the door.
+
+The narrowly supported avoidance lesson is to distinguish **counter clearance, valid dish placement, and door closure**. Here, unresolved placement should not have been treated as recoverable merely by repeating door-centered behavior. Further inspection of dish support and position before closure—or during a sufficiently open recovery—would address the demonstrated uncertainty. The evidence does not support a specific grasp adjustment, release correction, or mechanical repair.

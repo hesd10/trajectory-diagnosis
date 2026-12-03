@@ -1,0 +1,87 @@
+# C079 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to place meat/seafood on the cutting board and vegetables in the bowl—not simply move ingredients to the preparation counter (R0001).
+
+The evidence includes sampled frames from a 103.95-second agent-view recording, tool-step images, robot states, tool feedback, and historical Planner statements. Video seconds and tool steps have **no established exact correspondence**; the chronology below relates their broad sequences without assigning exact call boundaries to frames. Frame zero is not guaranteed to be the reset state (R0002–R0003). Missing continuous depth, wrist video, contact forces, and object poses limit conclusions about release mechanics and collisions.
+
+**Main finding:** the robot successfully acquired and transported a vegetable, but left it on the cutting board beside the bowl. It then repeatedly moved away without completing further ingredient handling. Manual reorientation and navigation restored access to the misplaced vegetable, but subsequent skill executions did not recover it.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and ingredient localization — tool step 0
+
+The shelf image shows a brown meat-like item above an elongated green-yellow ingredient and a separate yellow wedge below. The elongated item is subsequently identified by grasp feedback as `vegetable_ingredient`; the exact identity and task category of the wedge are not established. The benchmark’s `random_*` fields do not independently identify that object (R0106, R0108, R0102).
+
+The Planner inspected the scene, queried a world map, read historical manipulation guidance, and back-projected three groups of shelf pixels. Those tools returned coordinates, but geometric validity alone does not verify the Planner’s semantic labels. The Planner explicitly said the bowl and board were outside the current view and delegated shelf access and transport to the full-task skill (R0200–R0209, R0260–R0262).
+
+Initially, all placement predicates and overall success were false (R0102–R0103).
+
+### 2. Productive acquisition and transport, but approach to the wrong destination — step 1; approximately 0–16 seconds
+
+The video shows manipulation at the shelf, withdrawal with an ingredient near the gripper, and movement toward the preparation counter. A brown cutting board and black bowl become visible beside the toaster and coffee machine (R0004–R0019, 0–16.4 s).
+
+The first VLA execution provides strong evidence of successful acquisition: it reports vegetable contact, `grasped: true`, `held_apart: true`, and a peak lift of 0.226. The base also changes position substantially. Nevertheless, `vegetable_in_bowl` remains false (R0107–R0109).
+
+Importantly, the returned wrist and navigation images already place the elongated vegetable **over or against the cutting board**, rather than inside the adjacent bowl (R0111–R0113, step 1). Because the tool still reports an active grasp, these images do not establish that release had occurred. They do establish that the wrong-destination approach preceded the later manual recovery.
+
+The Planner continued the same full-task skill to preserve the active grasp (R0264, R0212). This was continuation of genuine manipulation progress, not a response to a tool error.
+
+### 3. Vegetable left on the board, followed by departure — step 2; approximately 16–35 seconds
+
+Around 16–21 seconds, the gripper lowers over the board and withdraws; the green-yellow ingredient becomes visible on the board. By approximately 22 seconds, the robot is moving away past the stove and toward the sink-side counters, eventually facing a wall (R0019–R0036, 16.4–35.0 s).
+
+The second skill result reports a previously detected vegetable grasp but no terminal contact or held object: `grasp_detected: true`, `grasped: false`, and `held_apart: false`. Its recorded base displacement is 3.561, while the bowl-placement predicate remains false (R0114–R0117). This supports a transition from carrying the vegetable to leaving it behind, not a successful bowl placement.
+
+The precise release instant is obscured by the arm and sampling. The later close views of the vegetable resting on the board independently corroborate the misplaced outcome (R0181–R0183, step 11; R0069–R0072, 71.1–74.35 s).
+
+The Planner recognized release without bowl placement and deliberately allowed another execution to see whether the robot would return to remaining ingredients (R0265). Thus, the failure was noticed at the task-predicate level; it was not simply mistaken for completion.
+
+### 4. Two further skill executions produce no ingredient progress — steps 3–4
+
+The next two executions report no detected grasp or terminal grasp contact, with very small peak-lift values, and no placement predicate changes. Step 3 has substantial base displacement, 3.054; step 4 ends only 0.157 from its starting position (R0122–R0131).
+
+The video shows repeated travel among sink-side counters and wall areas with the arm largely held in a transport posture, rather than another successful ingredient interaction (R0037–R0064, approximately 36.1–65.6 s). The small endpoint displacement for step 4 must not be read as proof of inactivity: the video includes considerable intervening movement.
+
+At 55.8 seconds, the camera view is almost entirely a close wall surface. This establishes temporary visual obstruction or extreme wall proximity, **not a proven collision** or its cause (R0055).
+
+After the first no-progress execution, the Planner allowed a second, then switched to manual restaging (R0266–R0267). Its description of a “required” second attempt is historical reasoning, not evidence that repetition was physically necessary.
+
+### 5. Manual recovery restores visibility and approach distance — steps 5–11
+
+The Planner issued six `move_base` calls with `turn: -0.3` and `steps: 20`, interleaved with depth back-projections. Returned states show actual orientation changes plus small translations; images progressively expose the counter corner, stove, and preparation area (R0136, R0143, R0150, R0157, R0164, R0171; R0139–R0176).
+
+At step 10, the vegetable and board reappear. The Planner explicitly identifies the vegetable-on-board error, localizes the board vicinity, and navigates toward `[4.745, -2.614]` with a 0.65 tolerance (R0273–R0274, R0240–R0242). Navigation reports a final distance of 0.645, satisfying that tool’s specified distance criterion (R0178).
+
+Step-11 images clearly show the elongated vegetable on the board and the black bowl separate beside it. Further back-projections sample the apparent ingredient, board, and bowl regions (R0181–R0183, R0244–R0249). The video likewise shows a return to this arrangement around 70–74 seconds (R0068–R0072).
+
+This was a **partial recovery of viewpoint and stance**, not a recovery of sorting progress. All placement predicates remained false (R0179–R0180).
+
+### 6. Restaged retry fails to recover the vegetable — steps 12–13; approximately 74–104 seconds
+
+The Planner restarted the same full-task skill from the closer stance, then allowed one continuation after it again moved away (R0275–R0277, R0250–R0252).
+
+In the video, the arm makes small movements near the board/bowl region while the vegetable remains visibly on the board through approximately 85 seconds. The robot then departs past the stove toward the sink-side area without visibly carrying it (R0072–R0099, 74.35–103.9 s).
+
+Both executions report no detected grasp or grasp contact. Recorded base displacements are 0.962 and 1.795; all placement predicates remain false (R0185–R0194). The evidence therefore supports failure to reacquire the misplaced vegetable, followed by renewed departure—not a failed placement after a new successful grasp.
+
+The Planner ultimately recorded the run as `stuck` and invoked `finish` with that status (R0254–R0257, R0278). Although it had mentioned a more constrained approach, no such subsequent manipulation appears in the supplied record (R0277).
+
+## Explanations, competing evidence, and unresolved issues
+
+- **Wrong destination selection versus inaccurate execution:** Deliberate-looking lowering over the board, followed by a vegetable resting there, is consistent with the skill selecting the wrong destination. Alternatively, it may have intended the adjacent bowl but mislocalized its target or released prematurely. The close proximity of board and bowl makes that alternative plausible. Neither internal target selection nor release mechanics are recorded, so semantic confusion cannot be established as the root cause (R0017–R0023; R0112–R0113; R0183).
+
+- **Persistent navigation behavior versus purposeful search:** Departures might initially have been an attempt to find remaining ingredients—the Planner explicitly entertained that interpretation. Repeated no-grasp executions and unchanged predicates, including after manual return to the misplaced vegetable, weigh against successful purposeful task progression. They establish ineffective behavior, but not whether perception, navigation, task-phase selection, or another policy mechanism caused it (R0265; R0122, R0129, R0185, R0192).
+
+- **Manual intervention did not cause the initial misplacement:** The vegetable was already at the board during step 1 and no longer held after step 2. Manual movement begins only at step 5. It therefore cannot explain the initial wrong placement or first departure (R0108, R0112, R0115, R0136).
+
+- **No demonstrated tool or synchronization fault:** All six VLA calls return `ok: true` but end at `status: cap`, each applying 320 action steps. This indicates execution to the configured cap, not task completion. Effective prompts match the full task. Offline `vla_desync` flags change around analytic motion and return false after VLA execution; without defined semantics, they do not establish a causal fault or what the Planner knew (R0108, R0115, R0122, R0129, R0185, R0192; R0219, R0251).
+
+- **Grading and physical observation agree on noncompletion:** Final `meat_on_cutting_board`, `vegetable_in_bowl`, and `random_placement_correct` are false, as is overall success. The images independently support the vegetable’s wrong placement. They do not establish final locations of every other ingredient or actual biological cross-contamination. No successful meat handling is evidenced (R0193–R0194; R0183).
+
+## Final synthesis
+
+This run achieved **vegetable pickup and transport, but not correct sorting**. The critical observable error was leaving the vegetable on the meat-designated board. Subsequent execution shifted into repeated movement without useful ingredient contact. Manual recovery successfully restored the task area to view and approached it, but two further skill calls failed to reacquire the vegetable or advance any placement predicate.
+
+The narrowly supported avoidance lesson is to distinguish **transport, tool completion, navigation arrival, and verified placement**. This record supports checking the held ingredient’s destination before release and bounding repeated no-progress continuations. It does not establish a particular controller fix, safe corrective motion, or that a more constrained retry would have succeeded.

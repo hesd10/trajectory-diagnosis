@@ -1,0 +1,110 @@
+# C071 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **briefly rinse the teapot, then place it in the dish rack** (R0001).
+
+The supplied images and records support a trajectory of **eventual pickup and transport, followed by separation from the gripper in the sink and unsuccessful recovery**. Neither rinsing nor rack placement registered.
+
+The video is a low-resolution agent-view recording; the supplied tool-step images add other viewpoints. Video seconds and tool steps have **no established exact correspondence**, so the chronology below cites them separately (R0002–R0003). Missing force data, continuous depth, and detailed object states prevent a definitive account of contact mechanics. Historical Planner explanations and its final report are interpretations, not independent verification.
+
+## Chronological process and important findings
+
+### 1. Initial localization and an unproductive first grasp attempt
+
+The target is the small amber/orange teapot with a handle and spout, initially upright on the counter beside the coffee machine. The robot arm approaches it from above/right (R0004–R0007, **0–3.6 s**; R0104–R0106, **step 0**).
+
+The Planner inspected the scene, requested four back-projected points, and identified their median, approximately `(0.567, −0.821, 0.992)`, as the teapot location (R0163–R0166; R0197–R0198). Valid back-projection establishes measured surface coordinates, not independently verified object identity. It also read general historical guidance before invoking the full-task skill (R0167–R0169).
+
+The early video shows a prolonged near-object posture, followed by withdrawal and another approach rather than immediate pickup (**3.6–21.45 s**, R0007–R0022). At **step 1**, the teapot remains on the counter in both supplied views (R0111–R0112). Skill feedback records `grasp_detected=true`, but terminal `grasp_contact=false`, `grasped=false`, and an open gripper near `0.04` (R0108). Thus, a detected grasp event or attempt was **not a sustained pickup**.
+
+The Planner recognized that the teapot remained on the counter and chose another identical full-task call (R0200). This continuation subsequently produced meaningful progress.
+
+### 2. Successful pickup and transport toward the sink
+
+At approximately **22.65–25.05 s**, the teapot rises with the gripper; it remains carried while the viewpoint traverses the kitchen toward the sink (**26.25–33.4 s**, R0023–R0032).
+
+The **step-2** images independently show the teapot held in front of the robot, with the sink and rack ahead (R0118–R0120). Feedback now reports `grasp_contact=true`, `grasped=true`, and a narrowed gripper near `0.009`. The base moved substantially, with reported displacement `2.157` (R0114–R0115). These mutually consistent observations support a real pickup and transport, not merely a positive detector flag.
+
+The sink has a visible water stream, and the black dish rack sits on the counter to its right (R0032–R0034, **33.4–35.75 s**). The Planner measured destination-view pixels and continued the same skill, stating that it would let the skill complete the approach and rinse (R0173–R0177; R0201–R0202). Those measurements were not followed by an explicit analytic destination motion at this stage.
+
+Rinsing and rack placement were still unregistered at step 2 (R0116–R0117).
+
+### 3. Critical transition: the teapot ends up tipped in the basin, away from the stream
+
+The arm brings the teapot inward over the basin during approximately **36.95–41.7 s** (R0035–R0039). By **42.9 s**, the amber object is below and separated from the fingers; by **44.1–45.3 s**, it rests in the basin while the empty gripper withdraws (R0040–R0042).
+
+This is the clearest visible transition from productive transport to the persistent unsuccessful state. The images bracket separation but do **not** establish the exact instant of release, whether it was commanded, or whether slipping or contact with the sink contributed.
+
+At **step 3**, multiple views show the teapot tipped on its side near the drain, visibly offset from the stream. The circular white feature beside it is the sink drain, not evidence of a detached teapot part (R0125–R0127). Feedback changes from held at step 2 to `grasped=false`, `grasp_contact=false`, an open gripper, and `gripper_far_teapot=true` at step 3 (R0122–R0123).
+
+The Planner described the teapot being in the sink as progress and continued the skill to position it in the stream (R0203). That interpretation captured **destination-area progress**, but not successful rinsing: `in_water=false`, `teapot_contact_time=0`, and `teapot_in_rack=false` remained unchanged (R0123).
+
+### 4. Repeated skill calls do not reacquire the teapot
+
+The video then shows a long interval with the teapot essentially stationary in the basin and the arm hovering to the right, with only small posture changes (**46.5–79.85 s**, R0043–R0071).
+
+At **steps 4 and 5**, both skill calls report:
+
+- No detected or terminal grasp;
+- An open gripper;
+- Small base displacements (`0.040` and `0.005`);
+- No registered rinse or rack-placement progress.
+
+The images confirm that the teapot remains tipped beside, rather than beneath, the stream (R0129–R0141). These results support persistent failure to reacquire the target. The grasp-related flags alone should not be expanded into proof that **no physical contact of any kind** occurred during either call.
+
+The Planner acknowledged one unsuccessful call, allowed one more unchanged attempt, then decided to reposition after two such calls (R0204–R0205).
+
+### 5. A measured arm reposition succeeds geometrically, but not as recovery
+
+After step 5, another four-point back-projection returned a median near `(4.016, −1.441, 0.824)`, which the Planner interpreted as the teapot below the sink rim (R0183–R0184; R0206).
+
+At **step 6**, the Planner commanded the open end effector to `(3.84, −1.451, 1.19)`. The motion tool reached within approximately **2.2 mm** of that target in 17 steps (R0142–R0143). The displacement from the preceding end-effector pose was approximately **0.24 m**; the base was essentially unchanged (R0135, R0142).
+
+This was successful execution of a positioning command—not successful recovery of the object. The target was still substantially above the sampled teapot surface, and the images show the teapot remaining in place (R0146–R0148). Task progress stayed unchanged (R0144–R0145). The Planner’s description of a clear, contact-free path is not fully verifiable without collision or force evidence.
+
+The later video shows renewed reaching and lowering toward the basin (**81.05–89.4 s**, R0072–R0079), followed by another prolonged near-static posture through **113.25 s** (R0080–R0099). These phases resemble the recorded recovery sequence, but cannot be assigned exact tool boundaries.
+
+### 6. Final attempts and termination
+
+The two full-task calls after repositioning, **steps 7 and 8**, lowered the end effector but did not establish a grasp. Both returned `grasp_detected=false`, `grasp_contact=false`, `grasped=false`, with the gripper open (R0149–R0157). Final close views still show the teapot on its side in the basin, away from the stream, and the rack empty (R0160–R0162).
+
+At step 8, the recorded grading state was:
+
+- `in_water=false`
+- `teapot_contact_time=0`
+- `teapot_in_rack=false`
+- `success=false`  
+  (R0158–R0159)
+
+The Planner then wrote an unsuccessful-run summary and finished with status `stuck` (R0191–R0194; R0209). Those records document its stopping decision; they are not a later verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most supported process explanation
+
+The robot solved pickup and gross transport, but failed at the transition into effective rinsing. The teapot ended up unsupported by the gripper, tipped in the basin, and spatially offset from the visible stream. Subsequent execution did not reacquire it or move it into a rinsing relation. Rack placement therefore remained unreached.
+
+### Release error versus slip or intended staging
+
+**If the skill deliberately opened the gripper before achieving water alignment**, premature release is a plausible explanation. The later open gripper and withdrawal are consistent with that possibility.
+
+However, the evidence also permits a slip, sink-contact-induced separation, or an intended temporary placement followed by failed regrasping. There are no gripper-command traces or force measurements resolving these alternatives. The Planner’s later statement that the robot “released” the teapot outside the stream should not settle the mechanism (R0191, R0193).
+
+### Why recovery may have failed
+
+**If the tipped pose and basin geometry made the target harder to perceive or reach**, that could explain why a skill that succeeded on the upright countertop object subsequently failed. The changed pose and persistent hovering support this possibility, but do not identify whether perception, reach geometry, grasp selection, or the learned action policy was responsible.
+
+The restage improved proximity without resolving the problem. It does not prove that recovery was physically impossible or that a particular alternative motion would have worked.
+
+### Tool completion is not physical or task success
+
+All seven VLA calls used the same full-task prompt and returned `ok=true` with `status="cap"`, 40 chunks, and 320 applied steps (R0108, R0115, R0122, R0129, R0136, R0150, R0157). These are completed capped executions—not seven successful task executions. Early continuation was productive; later continuations were not.
+
+The offline raw records mark `vla_desync=true` initially and after the analytic move, but false after VLA calls. Without a defined mechanism, these flags cannot explain the failure; importantly, the basin separation occurred before the manual restage (R0164, R0178, R0186–R0190).
+
+## Final synthesis
+
+**This was a manipulation-transition failure followed by unsuccessful recovery, not a failure to locate or transport the teapot.** The decisive observed change occurred around **42–44 s**, with the corresponding tool-state transition evident between **steps 2 and 3**: a held teapot became a tipped basin object outside the stream. Repeated skill execution and one accurately executed arm reposition did not restore grasping, register rinsing, or achieve rack placement.
+
+The narrowly supported avoidance lesson is to distinguish **“in the sink” from “rinsing”**, and command completion from object-level progress. Repeated open-gripper, unchanged-object outcomes warrant reassessment rather than assuming further identical calls will recover. The evidence does not justify prescribing a specific corrective grasp or motion.

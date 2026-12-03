@@ -1,0 +1,111 @@
+# C207 trajectory diagnosis
+
+## Task and evidence limits
+
+The instruction was **“Lower the heat of the kettle.”** The recorded benchmark operationalized this as bringing a monitored stove knob into **0.35–1.3963**. Initially it read **2.5928**, with `knob_at_low=false` and task success false (R0001, R0102–R0103).
+
+The images show a kettle resting on the rear-center burner, a separate front-center burner, and a row of stove controls. The exact control-to-burner association is not independently established by the images; the Planner’s “center control” identification is an interpretation, not ground truth (R0105–R0106, R0202–R0203).
+
+This diagnosis uses the supplied frames and records only. Video seconds, tool steps, and wall time have **no established exact correspondence**; video frame zero is not guaranteed to be the reset state (R0002–R0003). Low resolution, arm occlusion, missing continuous wrist views, and absent force/depth histories limit contact and rotation diagnosis. There is no independent later verification.
+
+## Chronological process and important findings
+
+### 1. Inspection and localization: a reasonable initial approach
+
+At tool step 0, the robot inspected three camera views and then back-projected two groups of image points. All six points returned valid coordinates. The Planner interpreted these groups as cookware and stove controls and judged them reachable (R0163–R0168, R0193–R0194).
+
+These calls established usable image-to-world samples, but did not independently verify object identity or which knob controlled the kettle’s burner. Nor do the subsequent skill arguments show those coordinates being passed explicitly: the skill received only the original task sentence (R0169).
+
+In the video, the arm starts above the stove and lowers toward the front control area during approximately **0–6 s**. The kettle remains on its burner rather than being picked up (R0004–R0009). This is consistent with an attempt to adjust the stove rather than relocate the kettle.
+
+### 2. First arm-skill execution: approach without measured task progress
+
+The first `rldx_arm` call lowered the end effector from approximately **z=1.292 m to 0.954 m**. The returned close-up shows knobs near the gripper, supporting successful approach to the control region (R0100, R0107, R0111–R0112).
+
+However, the monitored knob remained **2.5928** and success stayed false (R0109–R0110). The call returned:
+
+- `ok=true`;
+- `status="cap"`;
+- 40 chunks and 320 applied action steps;
+- no detected grasp or grasp contact (R0108).
+
+Thus, the execution ran to its configured cap; it did **not** report successful heat adjustment. The Planner recognized the unchanged value but chose another identical task call to continue the attempt (R0198).
+
+### 3. Second and third executions: knob changes in the wrong numerical direction
+
+The next two arm-skill calls changed the monitored knob as follows:
+
+| Tool step | Knob value | Outcome |
+|---|---:|---|
+| 0–1 | 2.5928 | Above low range |
+| 2 | 2.6650 | Farther above low range |
+| 3 | 2.7984 | Farther above low range |
+| 4–8 | 2.7984 | Persistent plateau |
+
+Sources: R0102, R0109, R0116, R0123, R0130, R0137, R0144, R0151, R0158.
+
+The first observed change is therefore between the **step-1 and step-2 endpoints**, followed by another increase by step 3. These are changes away from the required interval, not evidence of successful lowering. They do not, by themselves, quantify actual heat output or kettle temperature.
+
+The step-2 and step-3 close-ups show a knob directly near the gripper, making physical interaction plausible (R0119, R0126). The Planner described the change as “confirming interaction” and continued the same full-task instruction, emphasizing preservation of skill history (R0199–R0200). The stronger supported statement is that the monitored control changed during those executions; the precise contact mechanism is unverified.
+
+Visually, approximately **6–30 s** contains repeated small wrist and arm adjustments near the front-center stove area. Around **31–49 s**, the robot holds a compact, bent-arm posture with smaller local changes and substantial occlusion of the control region (R0010–R0045). These are visual phases, not exact assignments to individual tool calls.
+
+### 4. Fourth and fifth executions: repositioning without further target change
+
+Two more `rldx_arm` executions left the monitored knob at **2.7984**. Both again returned `ok=true`, `status="cap"`, and no detected grasp (R0129–R0138). The end-effector position and orientation changed, and the later close-ups emphasize burner grates rather than a centered control knob (R0128, R0133, R0135, R0140).
+
+The Planner explicitly noticed wrist repositioning after the fourth call, allowed one more continuation, and then recognized two unchanged calls as grounds for restaging (R0201–R0202).
+
+The video shows a larger arm reconfiguration around **50–52 s**, followed by repeated local movements over the cooktop through approximately **80 s** (R0046–R0071).
+
+**An additional visual finding:** a blue circular feature is visible at the otherwise unoccupied front-center burner by **52.4 s**, and appears in later video and tool-step images. Earlier clear views show that burner dark (R0004, R0048, R0067–R0071; R0105 versus R0140). This may represent a changed burner rendering or activation state, but the evidence does not define the blue feature’s semantics. Occlusion prevents establishing its exact onset, and the records provide no corresponding state for that burner. It must not be treated as verified lowering of the kettle’s heat.
+
+### 5. Manual restaging: positioning succeeds, heat adjustment does not
+
+After step 5, the Planner re-localized the presumed center control. The new point samples had a median near **(4.1515, −0.543, 0.9353)**. It then requested an open-hand pose approximately **0.20 m above** that location (R0179–R0181, R0203).
+
+The `move_to` call reached within **0.00489 m** of its commanded target in 15 steps. The returned gripper position increased to approximately **0.0387**, consistent with the requested opening (R0142–R0143). This is genuine recovery at the **positioning-tool level**.
+
+It was not task recovery: the knob remained **2.7984**, and success remained false (R0144–R0145). The Planner described the hand as clear and the motion history as reset (R0204). The raw result contains `vla_desync=true`, but that flag alone does not establish the implementation or correctness of a history reset (R0182).
+
+The video also contains a conspicuous withdrawal/reorientation around **81–85 s**, without a clear kettle displacement (R0072–R0075). Its exact correspondence to the manual move remains unknown.
+
+### 6. Two broader skill retries and termination
+
+The Planner switched from `rldx_arm` to `rldx_skill`, intending to allow base motion for alignment. The returned `base_clip` changed from **0.1** in the earlier calls to **null**, but the actual reported base drifts were only **0.009** and **0.002** (R0204, R0150, R0157).
+
+Both executions again exhausted 40 chunks/320 action steps. Neither changed the monitored knob, and neither detected a grasp (R0150–R0159). Later close-ups show the front-center burner region and blue feature prominently, rather than sustained knob-centered engagement (R0154, R0161).
+
+From approximately **87–102 s**, the video shows prolonged near-stationary positioning over the stove; around **103–106 s**, the arm shifts and returns to a similar posture. The kettle remains visibly on the rear-center burner through the final supplied frame at **113.15 s** (R0077–R0099).
+
+The Planner then saved an audit and finished with `status="stuck"` (R0187–R0190, R0206). The final recorded benchmark state independently supports failure to reach low heat: **2.7984**, `knob_at_low=false`, success false (R0158–R0159). The audit and finish response are reporting actions, not additional physical verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Ineffective or misdirected knob manipulation
+
+**If the early numeric changes resulted from gripper-driven rotation**, the manipulation moved the target control in the wrong direction relative to the required range. Knob proximity and the step-2/3 changes support this interpretation.
+
+However, the evidence cannot distinguish deliberate wrong-direction rotation from incidental pushing, slipping, or a poorly aligned grasp. All seven skill results report no detected grasp, but such flags do not exclude brief contact or nongrasping actuation (R0108, R0115, R0122, R0129, R0136, R0150, R0157).
+
+### Loss of effective control engagement
+
+**If later wrist views reflect where the policy was concentrating its movements**, the shift from knob close-ups to burner/grate views is consistent with ineffective alignment or movement away from the relevant control. The long numeric plateau supports absence of effective target adjustment.
+
+Counterevidence is that camera orientation alone cannot establish the contact point, and the arm frequently occludes it. No precise collision, jam, or mechanical limit can be diagnosed.
+
+### Possible interaction with another burner
+
+The blue front-center feature, spatially separate from the kettle, raises the possibility of an unintended other-burner state change. But this remains conditional: there is no labeled rendering interpretation or non-target knob telemetry. The target knob’s early changes also argue against claiming that the robot interacted **only** with the wrong control.
+
+### Planner continuation versus execution failure
+
+The Planner repeatedly treated continued motion and small knob changes as grounds for another unchanged full-task call, despite those changes increasing the distance from the low range (R0198–R0201). That decision prolonged an unsuccessful behavior before restaging.
+
+Nevertheless, this was not complete absence of monitoring or recovery: the Planner inspected returned values, recognized the plateau, performed one localized restage, changed execution mode, and ultimately reported failure accurately. Each VLA execution was a separate capped call; the repeated sequence should not be mistaken for one successful skill merely because its individual tool responses said `ok=true`.
+
+## Final synthesis
+
+The robot **reached the stove controls, produced two small adverse changes in the monitored knob, then continued moving without further target progress**. A successful open-hand repositioning and two broader skill retries did not restore effective heat adjustment. The kettle remained on its burner, while a separate blue front-burner feature appeared whose meaning and cause remain unresolved.
+
+The narrow lesson supported here is to distinguish **motion, control interaction, and movement toward the target range**. Wrong-direction changes and repeated unchanged endpoints should not be counted as progress, and `ok=true`/capped execution should not be treated as task success. This evidence does not justify prescribing a particular rotation direction, contact pose, or mechanical repair.

@@ -1,0 +1,114 @@
+# C241 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to transfer the **chicken drumstick and potato from their separate plates into the black bowl**, then place that bowl in the refrigerator (R0001).
+
+The supplied evidence comprises sampled video frames spanning 209 seconds, tool-step images and telemetry, benchmark checks, and historical Planner commentary. Video seconds and tool steps have **no established exact correspondence**; they are cited separately below (R0002–R0003). The first video frame is not guaranteed to be the reset state. Limited resolution, occlusion, and missing continuous wrist/depth/contact information prevent a definitive explanation of grasp failure or collisions.
+
+Planner statements are evidence of its interpretation and decisions—not independent physical verification. The earlier successful chicken-and-cucumber task mentioned in the loaded memory is a different run and does not establish anything about this run’s success (R0207–R0208).
+
+## Chronological process and important findings
+
+### 1. Initial inspection and approach: useful preparation, no transfer yet
+
+At the island, the chicken is on the left plate, the black bowl is between the plates, and the potato is on the right plate. The bowl appears empty (R0004–R0006, **0–4.4 s**; R0104–R0106, **step 0**).
+
+The Planner inspected the scene and requested three groups of pixel back-projections. These returned valid coordinates, but the coordinate outputs themselves contain no object-identity verification. The Planner interpreted the chicken as requiring base repositioning and chose the full-task skill (R0209–R0214; R0253–R0254).
+
+During the early video, the robot repositions and lowers its hand toward the work area (R0005–R0012, **2.2–17.6 s**). The first skill invocation ends with no detected grasp, negligible reported peak lift, and all placement checks false (R0108–R0110, **step 1**). This is preparatory progress rather than a completed subgoal.
+
+### 2. Chicken pickup succeeds, but its destination is the potato plate
+
+The hand approaches the chicken around **19.8–22 s**. By **24.2 s**, the chicken is visibly lifted clear of its original plate, and it is carried rightward by **26.4 s** (R0013–R0016). Thus, the initial food grasp and lift are supported visually.
+
+The important deviation follows: the chicken ends up **on the right-hand plate with the potato, not in the bowl**. The precise release is partly obscured around **26.4–30.8 s**, but step-2 images show the chicken beside the potato and an empty bowl; step-3 images confirm both foods on the same plate (R0016–R0018; R0119–R0120; R0126–R0127).
+
+The second individual skill call reports:
+
+- `grasp_detected: true`, identifying `chicken_drumstick`;
+- `peak_lift: 0.165`;
+- no remaining grasp or contact at its endpoint;
+- neither food-in-bowl check satisfied.
+
+These fields are consistent with pickup followed by release elsewhere, not successful bowl placement (R0115–R0117, **step 2**).
+
+The Planner then emphasized that the chicken had been lifted and its original plate was empty, and elected to preserve the skill’s history (R0257). That description captured the pickup but did not acknowledge the incorrect destination already visible in the returned images.
+
+**This is the earliest clearly supported task-level deviation.** There is no supported potato pickup or transfer later in the record.
+
+### 3. The empty bowl is grasped and transported away from the foods
+
+Around **33–37.4 s**, the hand engages the bowl and lifts it from the island (R0019–R0021). Step 3 reports bowl contact and a retained bowl grasp, with reported peak lift of 0.221 (R0122). The accompanying views still show both foods on the right plate (R0126–R0127).
+
+The bowl remains held during a relatively static interval, then the robot backs away and travels toward the refrigerator. By **55–66 s**, both foods are visibly left behind on the island; from **68.2–81.4 s**, the robot approaches the refrigerator carrying the bowl (R0029–R0041). Steps 4–5 likewise report a retained bowl grasp and substantial base movement, including `base_drift: 1.79` at step 5 (R0129, R0136).
+
+This is successful **bowl acquisition and transport**, but it advances the final operation without satisfying its food-loading prerequisite. The empty-bowl conclusion is supported jointly by the bowl views, both foods remaining on the plate, and false food-containment checks—not merely by the Planner’s eventual summary.
+
+The Planner explicitly recognized at step 3 that neither food check had passed, yet continued because bowl contact remained active (R0258–R0259). Thus, continuing with the unloaded bowl was not solely an unseen internal VLA action: the Planner subsequently accepted continuation despite observable prerequisite failure.
+
+### 4. Prolonged adjustment at the open refrigerator, without placement
+
+The refrigerator interior is visible by approximately **79.2–83.6 s**. The record does not establish when or how its door was opened, so a successful door-opening operation cannot be assigned to the robot (R0040–R0042).
+
+For much of **83.6–134.2 s**, the bowl stays near the opening while the arm makes small positional and orientation adjustments. No supported shelf placement occurs (R0042–R0065). At steps 6–8, base displacement is small, the end effector gradually rises, and `bowl_in_fridge` remains false (R0142–R0159).
+
+The Planner localizes pixels it interprets as a shelf and repeatedly continues the full-task skill because the bowl is held (R0225–R0226; R0260–R0264). Those localization results do not prove that the skill used the coordinates: the recorded skill arguments remain only the unchanged task prompt.
+
+A notable diagnostic inconsistency appears at **step 8**: `grasp_contact` becomes false while `grasped`, `grasp_detected`, and `held_apart` remain true (R0157). Images still show the bowl near the hand and refrigerator (R0160–R0162). This is evidence of ambiguous grasp status, **not proof that the bowl was already falling**. The Planner nevertheless describes an “active bowl grasp” when deciding to continue (R0264).
+
+### 5. Bowl loss: floor outcome established, exact mechanism unresolved
+
+The video shows a larger arm reorientation around **136.4–143 s**; by approximately **145.2 s**, the bowl is no longer visibly carried beneath the hand in the agent view (R0066–R0070). Occlusion prevents pinpointing the release or fall from these samples alone.
+
+The stronger evidence comes from **step 9**:
+
+- the gripper is open, with `grasped: false` and `grasp_contact: false`;
+- a returned image shows the black bowl on the orange floor outside the refrigerator;
+- `bowl_in_fridge` remains false.
+
+Together, these establish loss of the carried bowl and an unsuccessful placement outcome (R0163–R0169).
+
+The Planner calls this a slip onto the floor (R0265). **“Bowl ended on the floor” is supported; “slipped” is an unverified mechanism.** The evidence cannot distinguish passive loss of grip, an intentional but misplaced opening command, or release following interaction with refrigerator geometry.
+
+### 6. Recovery calls and manual retraction do not recover the bowl
+
+The next two full-task calls produce no reported grasp/contact and no placement progress (R0171–R0180, **steps 10–11**). Images continue to show the bowl on the floor while the hand remains near the refrigerator opening (R0175–R0183). Video samples similarly show repeated local arm motion rather than a visible floor retrieval (R0071–R0084, **147.4–176 s**).
+
+The Planner then requests back-projection of pixels associated with the fallen bowl. Returned heights are approximately 0.009 m, supporting a floor-level surface, although these depth samples do not independently identify the bowl or its center (R0239–R0240).
+
+At **step 12**, the Planner commands a bounded hand retraction. The end effector moves approximately 0.192 m in negative world-x, with little height change, and finishes about 0.010 m from the requested target (R0177, R0184–R0185). This supports successful execution of the **retraction**, not recovery of any object. The bowl remains on the floor (R0189–R0190).
+
+Two subsequent full-task calls return the arm toward the opening without detected grasp/contact or task progress (R0192–R0201, **steps 13–14**). Final images still show the bowl outside the refrigerator on the floor (R0203–R0204). The Planner records and finishes the run as `stuck` (R0247–R0250; R0271).
+
+## Explanations, competing evidence, and unresolved issues
+
+### Wrong destination and premature progression
+
+The chicken’s transfer to the potato plate could reflect **destination confusion, inaccurate placement, or premature release**. The observed result does not reveal which mechanism occurred. Correct chicken pickup and subsequent bowl pickup argue against a general inability to recognize or grasp those objects, but do not establish correct destination reasoning.
+
+At the supervisory level, the record is clearer: the Planner continued after both images and checks showed incomplete food loading. Its stated preference for preserving history and active contact plausibly allowed the skill to advance further without correcting the earlier error (R0257–R0259). The evidence does not expose the VLA’s internal subgoal state.
+
+### Refrigerator difficulty and bowl loss
+
+If the bowl or hand was constrained by the refrigerator opening, that could explain the long period of small adjustments. However, there is no force trace or sufficiently precise geometry to establish a collision or jam. A poorly aligned approach, unsuitable bowl orientation, or repetitive policy behavior without physical obstruction remain competing explanations.
+
+The step-8 contact discrepancy may indicate weakened retention, but could also reflect different detection criteria or transient contact. Stable transport over earlier steps is counterevidence to an initial bowl-grasp failure (R0122–R0157). The defensible conclusion is **later loss near the opening**, not a specific friction or collision defect.
+
+### Persistent recovery failure
+
+After bowl loss, the arm repeatedly operates near its previous working height rather than visibly retrieving the floor object. This is consistent with failure to switch from insertion behavior to retrieval behavior. Possible explanations include insufficient use of the updated scene, an unsuitable recovery behavior, or floor-reach difficulty; none is established.
+
+The Planner calls the post-retraction execution “fresh.” The raw records show `vla_desync: true` after the manual move and false after the next skill call, but do not document precisely what internal history was reset (R0242, R0244). A confirmed clean restart cannot therefore be assumed.
+
+### Execution status is not task success
+
+There were **13 invocations of the same full-task VLA skill and one manual movement**, not 13 demonstrated subgoal completions. Each skill call returned `ok: true` but also `status: cap`, after 40 chunks/320 applied action steps. These indicate bounded execution, not physical or task success.
+
+Every recorded endpoint kept all three placement checks false. Final benchmark success was false, independently of the Planner’s `stuck` label (R0200–R0201). These endpoint checks do not exclude every transient relation between samples, but the images strongly corroborate the unsuccessful final state.
+
+## Final synthesis
+
+The robot achieved several local operations: **chicken pickup, bowl pickup, bowl transport, and manual hand retraction**. It did not assemble the leftovers: the chicken was deposited with the potato on the wrong plate, and the empty bowl was transported onward. Prolonged adjustment near the refrigerator ended with the bowl on the floor. Repeated continuations and one retraction did not restore contact or advance any placement check.
+
+The narrowly supported avoidance lesson is to verify **destination and prerequisite completion**, rather than treating grasp activity or an emptied source plate as sufficient progress. The record also supports reassessing contradictory grasp indicators and repeated no-contact continuations. It does **not** justify a specific grip-force adjustment, collision fix, or guaranteed floor-retrieval maneuver.

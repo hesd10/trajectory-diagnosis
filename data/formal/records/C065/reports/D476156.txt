@@ -1,0 +1,104 @@
+# C065 trajectory diagnosis
+
+## Task and evidence limits
+
+The requested sequence was **kettle from counter to tray → mug from cabinet to tray → close cabinet doors** (R0001). The recorded execution instead placed the mug first, eventually closed the doors, and never completed the kettle transfer.
+
+The evidence includes sampled frames from a 355.15-second agent-view recording, step-indexed images, commands, robot telemetry, task feedback, and historical Planner commentary. **Video seconds and tool steps are separate timelines without an exact mapping**; the video intervals below describe visual phases, not exact call boundaries (R0002–R0003). Continuous wrist views, contact forces, and precise object trajectories are unavailable. Planner descriptions are assessed against the images and feedback rather than accepted as ground truth.
+
+The relevant objects are distinguishable: a cream patterned mug, a rounded white floral kettle with a black handle, and a brown rectangular tray beside the sink. Step-3 images show the mug on the tray and the kettle separately on the counter (R0125–R0127). This associates `obj1_container_contact` with the mug and `obj2_container_contact` with the kettle through observed changes—not through their numbering or the instruction’s order.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and mug-first execution
+
+At step 0, the mug is visible inside the open upper cabinet; neither object has registered tray contact, and cabinet closure is false (R0102, R0104–R0106). The first video frame is not guaranteed to be the reset state, so earlier preparation cannot be reconstructed (R0002).
+
+The Planner inspected the scene, read a prior strategy file, sampled depth points, and selected the full-body skill to permit repositioning (R0338–R0350, R0451). The prior file claimed success for another seed; it is historical context, not evidence that this execution would succeed (R0340–R0341).
+
+Although every VLA prompt retained the original kettle-first instruction, the first visible transport is the **mug**:
+
+- At approximately **7.5–14.95 s**, the arm removes and carries the mug from the cabinet region toward the counter (R0006–R0008).
+- Step-1 images show the mug close to the gripper above the work surface; step 2 shows it lowered over the tray (R0111–R0113, R0118–R0120).
+- By approximately **41.1–48.6 s**, the mug is upright on the tray and the arm withdraws, while the kettle remains beside it (R0015–R0017).
+- At step 3, the mug’s tray-contact flag becomes true and gripper separation becomes true; overall success remains false (R0123–R0124).
+
+This was genuine partial progress, but it departed from the requested order. The Planner recognized mug placement and continued the full-task skill rather than explicitly redirecting execution to the kettle (R0453–R0456). The record does not establish whether grading separately enforced ordering.
+
+**Telemetry caveat:** steps 1–3 report no detected grasp despite images showing mug transport and placement (R0108, R0115, R0122). Thus these grasp fields cannot reliably establish that no physical holding occurred during a call. Conversely, `peak_lift` alone does not identify which object, if any, was lifted.
+
+### 2. Prolonged cabinet manipulation, then successful recovery
+
+After mug placement, the arm works around the open cabinet rather than transferring the kettle. Across approximately **59.8–138.3 s**, it repeatedly changes height and orientation beside a projecting door. Door orientation changes, but the mug stays on the tray and the kettle stays on the counter when visible (R0020–R0041).
+
+The step record shows both stagnation and intermediate fixture progress:
+
+- Steps 4–5 end with unchanged task flags. The Planner notices lingering near the door and commands a 0.20 m retraction at step 6. The end effector reaches that target within about 7 mm, but cabinet closure remains false (R0129–R0144, R0457–R0459).
+- Steps 7–12 continue the same full-task skill. One door becomes nearly flush while another remains open; step-10–12 images support this partial closure, although the combined closure flag remains false (R0174–R0190).
+- In the video, one front panel appears closed around **142–146 s**, while the remaining open side is visible after the viewpoint changes around **179–194 s** (R0042–R0043, R0052–R0056).
+
+The Planner then localizes the remaining door and approaches it. At step 13, navigation returns **`ok:false`**, finishing about **0.669 m** from a target with **0.65 m** tolerance after 300 steps. Nevertheless, it reports approximately half a metre of movement and `stuck:false` (R0192). This was a tolerance miss, not complete immobility.
+
+After that repositioning, the next full-body skill invocation closes the cabinet: `cab_closed` first becomes true at step 14, with supporting images (R0199–R0204). The video likewise shows the remaining door moving toward closure around **198–202 s** (R0057–R0058).
+
+This is a successful recovery within the larger failed task. Repositioning preceded closure and plausibly improved access, but the evidence does not isolate it as the sole cause.
+
+### 3. Closed cabinet, unresolved kettle, and ineffective VLA retries
+
+Steps 15–16 produce no new placement progress despite substantial base movement within each skill call (R0206–R0214). The video shows the viewpoint turning away from the work area toward a brick wall around **213–221 s**, then returning toward the counter (R0061–R0069). This supports a loss of useful viewing direction, not a specific collision or navigation fault.
+
+The Planner responds by turning the base and navigating toward the tray at steps 17–18. Navigation succeeds under its 0.65 m tolerance, ending about 0.637 m from the target. The resulting images again show the mug on the tray and the kettle adjacent to it (R0220–R0232).
+
+It then switches to **arm-focused VLA execution**, whose feedback includes `base_clip:0.1`, intending to retain the useful base position (R0234, R0477). However:
+
+- Steps 19–20 end without kettle tray contact or a reported grasp (R0234–R0243).
+- Two explicit positioning moves at steps 21–22 reach the requested staging points with small endpoint errors (R0248, R0255).
+- The following VLA calls at steps 23–24 again produce no kettle placement; images show the kettle still on the counter (R0262–R0274).
+
+The video shows the same broad plateau: across approximately **250–310 s**, the mug and kettle remain in their respective tray/counter locations while the arm moves intermittently nearby (R0071–R0087).
+
+At the level of **each individual VLA invocation**, the reported outcome is consistently `ok:true`, `status:"cap"`, 40 chunks and 320 applied actions—not a declaration of subgoal completion. The Planner’s repeated calls are separate decisions; the ineffective movements within a call are skill execution. Neither should be conflated with the benchmark’s success result.
+
+### 4. First scripted kettle grasp: lift, partial transport, then loss of coupling
+
+After the arm-focused retries, the Planner samples what it identifies as the kettle handle and issues `scripted_grasp` at step 25 (R0416–R0418, R0484–R0485).
+
+There is stronger physical evidence here than the tool’s `ok:true` alone:
+
+- The step-25 images show the kettle raised beside the gripper relative to its prior resting position (R0279–R0281).
+- Step 26 shows displacement toward the tray with the kettle still near the gripper (R0286–R0288).
+- Finger position changes from about 0.011 at step 25 to 0.0124 at step 26 and 0.0151 at step 27 (R0275, R0282, R0289). Those values do not, by themselves, prove secure holding.
+
+At step 27, the gripper has moved farther toward the selected tray area, but the kettle remains offset beside the tray. Step 28 moves the gripper again without a comparable kettle displacement in the supplied images (R0293–R0302). The Planner initially described an object-to-grasp offset, then acknowledged that the kettle did not follow and that the grasp might have slipped (R0489–R0491).
+
+The video’s late manipulation phase similarly shows kettle/arm movement around **314 s**, followed by the kettle remaining beside the tray as the arm changes pose (R0088–R0090). These samples do not resolve an exact slip instant.
+
+At step 29, the Planner opens the gripper. Kettle tray contact remains false, and the images show the kettle beside—not successfully supported by—the tray (R0304–R0309). The evidence supports **loss of reliable object–gripper coupling by steps 27–28**, following an initial lift and partial transfer.
+
+### 5. Second grasp attempt and persistent failure
+
+The Planner re-localizes the kettle for a shorter transfer. One depth sample set contains counter-height points mixed with a higher object point; the Planner rejects that set and switches views (R0432–R0435, R0493).
+
+A second scripted grasp at step 30 returns `ok:true`, followed by a short translation at step 31 (R0311, R0318). The Planner claims another lift and then another apparent slip (R0495–R0496). Images show the kettle near the gripper and still beside the tray, but they establish sustained holding less clearly than the first attempt (R0314–R0323). A brief lift is plausible; a stable carry is not demonstrated.
+
+Two final arm-focused calls at steps 32–33 fail to change the remaining placement condition (R0325–R0334). Final step images and video frames at approximately **336–355 s** agree: the mug remains upright on the tray, the kettle remains on the adjacent counter, and cabinet fronts are closed (R0094–R0099, R0335–R0337).
+
+The Planner ends the run as `stuck` (R0444–R0447). That is its termination decision; the independent task-feedback result within this record is still `success:false`, with kettle contact false (R0333–R0334). There is no later verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+- **Task-phase selection may have contributed.** The VLA handled the mug and doors before the kettle, then repeatedly failed to engage the remaining object under the unchanged full-task prompt. This is compatible with ineffective phase selection or continuation behavior. However, the same skill achieved mug placement and cabinet closure, and its internal state is unavailable; a specific policy-memory defect is unproven.
+
+- **Access and visibility plausibly contributed to the door delay.** Door panels dominate several close views, and closure follows base repositioning (R0133–R0169, R0192–R0204). Nevertheless, earlier calls did move a door. The phase was inefficient, not wholly motionless, and neither obstruction nor insufficient reach is established as the exclusive cause.
+
+- **The kettle failure is principally a retention/transfer failure once scripted grasping begins.** Initial lift and displacement argue against “never contacted the kettle.” Subsequent non-following argues against a secure carry. Marginal handle engagement, finger control, pose changes, or environmental contact could explain the loss, but no force/contact history distinguishes them. “Slipped” is a plausible description, not a verified mechanical explanation.
+
+- **Depth validity did not guarantee correct semantic localization.** The mixed samples at step 29 demonstrate this explicitly (R0433–R0435). However, the first scripted attempt did lift the kettle, so localization error alone cannot explain the entire failure.
+
+- **Desynchronization flags do not establish causation.** Raw records mark `vla_desync:true` after manual actions and false after subsequent VLA calls (for example R0365–R0367 and R0439–R0441). Without defined semantics or internal-state evidence, these flags do not prove corrupted history or explain the failed transfers.
+
+## Final synthesis
+
+This run achieved **mug placement and eventual cabinet closure**, but in a different order from the instruction. Its major difficulties were prolonged door manipulation, ineffective kettle-directed VLA retries, and two scripted recovery attempts that did not establish a stable kettle transfer. Earlier progress persisted through the final state.
+
+The narrowly supported avoidance lessons are to distinguish call completion from task completion, reassess unchanged subgoals rather than treating repeated capped calls as progress, and verify that the kettle follows a short test movement before continuing transport. The record does **not** justify prescribing a particular grip force, orientation, or exact slip-prevention maneuver.

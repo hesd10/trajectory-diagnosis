@@ -1,0 +1,99 @@
+# Trajectory diagnosis — C100
+
+## Task and evidence limits
+
+The task was to **fully slide the top oven rack out** (R0001). The record contains an initial inspection, three pixel-back-projection queries, four invocations of the same full-task VLA skill, one navigation attempt, and a final `stuck` report.
+
+The supplied images show an oven built into cabinetry, exposed wire-rack geometry, an apparently lowered/open oven door, and the robot operating close to the opening. They do not reliably distinguish every rack level or establish a secure rack grasp. The target’s identity is specified by the instruction and benchmark field `rack_level: 1`, rather than independently verified from the images (R0102, R0104–R0106).
+
+Video seconds and tool steps have **no exact recorded correspondence**. The video is low-resolution, its first frame is not guaranteed to be the reset state, and continuous wrist imagery, contact forces, and complete simulator states are unavailable. Accordingly, visual phases below are not assigned exact tool boundaries (R0002–R0003). Offline flags and historical Planner claims are treated as evidence, not automatically as Planner knowledge or established physical facts.
+
+## Chronological process and findings
+
+### 1. Inspection and initial localization
+
+At tool step 0, the target-position field was `0.5`, `should_pull` was true, and task success was false (R0102–R0103). The arm partly obscured the oven in the initial agent view; the other supplied views also provided only partial views of the opening and adjacent surfaces (R0104–R0106).
+
+The Planner explicitly recognized that the rack was obscured, then chose to localize the visible oven front and delegate alignment and pulling to the full-task skill (R0166–R0167). Four sampled pixels returned valid 3D coordinates with almost identical heights, approximately `z = 0.678–0.679`, and median position `[0.422, -3.2581, 0.6785]` (R0144–R0145).
+
+This was successful **coordinate retrieval**, not verified rack identification. Nothing in the back-projection output labels those points as a rack bar or graspable edge. The Planner’s approximately 0.675 m surface-distance estimate therefore did not establish that the target rack was reachable with a suitable grasp orientation.
+
+### 2. First two VLA executions: approach without established extraction
+
+The Planner issued the exact task prompt twice, at tool steps 1 and 2. Each invocation applied 320 action steps in 40 chunks and stopped at `status: "cap"`. Both returned `ok: true`, but also reported:
+
+- `grasp_contact: false`
+- `grasp_detected: false`
+- `grasped: false`
+- `grasp_obj: null`
+
+Task success remained false, while the target-position field changed only from `0.5` to `0.4995` and then `0.4990` (R0108–R0110, R0115–R0117). Thus, each individual VLA execution completed its allotted action budget without a reported grasp or meaningful endpoint change in rack position. These were not successful pull operations.
+
+The early video shows genuine arm activity: the arm lowers from beside the oven controls, and the gripper approaches the opening before making repeated local position/orientation adjustments near its lower-right visible region, approximately **0–20 s**. There is no clearly visible sustained outward transport of the wire rack in these frames (R0004–R0030). By roughly **21–31 s**, successive supplied frames show little visible change, consistent with a stalled phase rather than ongoing extraction (R0032–R0045).
+
+The Planner noticed the lack of grasp and near-constant rack position after the first call, but repeated the same prompt to “preserve alignment history.” After the second, it acknowledged no useful movement/contact and selected a base-repositioning recovery (R0169–R0170). Preservation of useful internal history is a Planner rationale; the record does not verify that mechanism.
+
+### 3. Re-localization and navigation: a changed pose, failed arrival, and a rack-state discontinuity
+
+The next localization returned five valid points. Four were near `z = 0.679`, while one was at `z = 0.7968`; their median was `[0.2918, -3.0688, 0.679]` (R0150–R0151). The Planner described this as the “rack-area median” and navigated toward its XY coordinates with tolerance `0.65` and a 150-step limit (R0171, R0152).
+
+Navigation returned:
+
+- `ok: false`, `stuck: true`
+- 150 steps used
+- final target distance `0.6630`, just outside the requested tolerance
+- reported movement `0.0895`
+
+The base pose and orientation nevertheless changed between the step-2 and step-3 snapshots (R0114, R0121–R0122). Visually, a pronounced viewpoint shift occurs around **32.5–34 s**, exposing more of the cabinet side and showing the opening from a more oblique angle. This supports a repositioning event, but not an exact video-to-tool alignment (R0047–R0049).
+
+**The largest recorded rack-state change occurred across this navigation interval**, not across a rack-pulling skill: `current_pos` fell from `0.4990` at step 2 to `0.3582` at step 3. Success remained false (R0116, R0123–R0124). This is important counterevidence to any blanket claim that nothing affected the rack.
+
+The record does not define the coordinate’s units, direction, or success threshold. The decrease therefore establishes a substantial state change, but does not by itself prove an inward push or quantify lost extension.
+
+There is also a continuity caveat: navigation’s reported starting XY position, `[0.8533, -3.5607]`, differs from the preceding step-2 base snapshot, approximately `[1.0241, -3.5600]` (R0114, R0122). Offline raw results mark `vla_desync: true` at step 3, compared with false after step 2; that flag’s operational meaning is not supplied (R0149, R0153). Consequently, the complete movement accounting within this transition cannot be reconstructed.
+
+### 4. Closer-pose retries: no effective recovery
+
+The Planner recognized both the incomplete navigation and the rack-position change, re-localized, and judged the visible surface to be roughly 0.48 m away (R0172–R0173). This third projection again returned a near-common-height cluster around `z = 0.678`, plus one point at `z = 1.077`; valid depths still did not establish a rack grasp location (R0154–R0155).
+
+Two further invocations of the unchanged task prompt followed at steps 4 and 5. Each again exhausted 40 chunks/320 action steps, returned `ok: true` with `status: "cap"`, and reported no grasp/contact. Rack position changed only from `0.3582` to `0.3578` and then `0.3575`; success remained false (R0129–R0131, R0136–R0138).
+
+In the later video, the gripper makes further small approaches and adjustments near the opening, particularly around **40.8–54.4 s**, without clearly drawing the rack outward (R0058–R0076). From approximately **55–71.75 s**, the supplied frames show a largely unchanged configuration with minor gripper movement (R0077–R0099). Step-4 and step-5 endpoint images and end-effector positions likewise show very similar configurations (R0128, R0132–R0135, R0139–R0141).
+
+The recovery therefore changed the approach pose but did not establish effective rack manipulation.
+
+### 5. Termination and grading
+
+The Planner recorded the attempt as unsuccessful and finished with status `stuck` (R0160–R0163, R0175). Benchmark success was false at every recorded step, including the final one (R0103, R0110, R0117, R0124, R0131, R0138).
+
+The report write and finish call completed; neither constitutes physical success or an independent verification stage. Their claim that navigation stopped “against an obstruction” is more specific than the tool evidence, which establishes `stuck` and failed arrival but does not identify a collision object.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Most supported: failure to establish effective rack engagement
+
+Repeated local arm motions, four capped skill executions, absent reported grasps, and nearly unchanged rack endpoints during those executions support a persistent failure to couple the gripper effectively to the target rack (R0108–R0117, R0129–R0138).
+
+However, **“no detected grasp/contact” is not proof of no physical contact anywhere in the trajectory**. The detector’s coverage is unspecified, and the rack-position change across the repositioning interval leaves incidental interaction plausible.
+
+### Possible contributor: uncertain target localization and approach geometry
+
+If the sampled pixels represented nearby surfaces rather than the rack’s graspable front edge, their medians could provide poor guidance for a manipulation-ready base pose. The tightly clustered heights, mixed-depth samples, and lack of semantic labels support this concern (R0145, R0151, R0155).
+
+Counterevidence is that rack geometry was visible in some images, including the close view at step 1 (R0112). The target was not uniformly invisible. Moreover, the VLA calls received the task text—not these coordinates as an explicit grasp target—so a projection error cannot be assumed to directly dictate the hand motion.
+
+### Possible contributor: constrained access or obstruction
+
+If the nearby cabinet, open door, or robot configuration restricted motion, this could explain navigation stalling and repetitive manipulation near the opening. Close-proximity imagery and the navigation result are consistent with that possibility (R0122, R0125–R0127).
+
+They do not identify the blocking body or distinguish collision from another controller/reachability limitation. Reduced distance to a visible surface also did not demonstrably improve rack access.
+
+### Unresolved: cause of the large rack-position change
+
+Incidental robot contact during repositioning is one possible explanation for the step-2-to-step-3 change. Unrecorded transition motion or synchronization effects are alternatives, given the mismatched navigation start position and offline desynchronization flag (R0114, R0122–R0123, R0153). The images and missing force/state history cannot select a definitive mechanism.
+
+## Final synthesis
+
+This was **an unsuccessful engagement-and-extraction process**, not merely a failed final check. The robot approached the oven and adjusted its arm, but two initial skill executions produced negligible rack-state change. A bounded reposition changed the viewpoint, failed its navigation criterion, and coincided with the only substantial rack-state change. Two subsequent skill executions then stalled in a similar local configuration. No full outward slide was established.
+
+The narrowly supported lessons are to distinguish valid depth samples from verified rack localization, distinguish skill-budget completion from manipulation success, and assess rack-state changes after repositioning rather than assuming navigation left the target untouched. The evidence does not justify a particular grasp pose, collision-removal maneuver, or synchronization repair.

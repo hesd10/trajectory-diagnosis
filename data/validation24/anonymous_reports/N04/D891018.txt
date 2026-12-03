@@ -1,0 +1,2395 @@
+{
+  "L1": {
+    "case_key": "96cdbdedd5787ce985cc343f0afe43a24fbda0bf41f2a8fb4dabeb64b62c58ce",
+    "stage": "L1",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "Open the toaster oven and place only heatable sandwich ingredients on its rack, leaving cold/unheatable ingredients on the plate (R0001). The historical Planner interprets heatable targets as bread and sausage and retained items as tomato and onion (R0181), consistent with the named benchmark predicates and the visible four-item scene. Door opening is assessed visually, not from a supplied door-progress predicate. This draft combines video, tool-step multiview observations, execution feedback and attributed Planner text without deriving an exact video/tool/stream conversion (R0002–R0003).",
+    "objects": [
+      "O1 oven: gray countertop toaster oven left of plate, dark front door with horizontal handle and three controls on its right; rack hidden behind the closed door.",
+      "O2 plate: pale blue-white round plate on dark counter right of oven; support/retention surface for all four ingredients.",
+      "O3 bread: golden oval piece initially toward plate's left/back; appearance and local tracking support this alias, also named by the first grasp detector.",
+      "O4 sausage: long pink ridged piece initially across plate's left/front, below bread; target heatable ingredient.",
+      "O5 tomato: small red round item toward plate's back/right; retained cold ingredient.",
+      "O6 onion: purple cut piece toward plate's front/right; retained cold ingredient.",
+      "O7 robot hand/arm: white articulated arm with black trim and opposing light fingers; arm and viewpoint changes are not treated as object transport."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initially the gray toaster oven is closed, to the left of a pale round plate. The plate holds a golden oval bread piece, elongated pink sausage, red tomato and purple onion piece. The robot arm is above/right of the plate. Initial benchmark feedback marks neither heatable ingredient in the toaster, both cold ingredients still on the plate, gripper_far=true and success=false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0004",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0102",
+          "R0103"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The rack is behind the closed door; initial video frame is not guaranteed to be the reset frame.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 0
+          },
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "The Planner identifies bread and sausage as the transfer targets and tomato/onion as plate-retention targets, obtains five batches of pixel back-projections, then requests the whole task through rldx_arm. The localization calls return valid coordinates; they are measurements of selected pixels, not independent confirmation that every intended object or door handle was correctly localized.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0181",
+          "R0151",
+          "R0152",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0156",
+          "R0157",
+          "R0158",
+          "R0159",
+          "R0160",
+          "R0182",
+          "R0161"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Object labeling of the chosen pixels and reachability are Planner interpretations; no fixed original subgoal plan is supplied.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 90,
+            "end": 183
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "In the early video the arm descends toward the plate, folds/rotates over its left side beside the oven controls, then remains close to the golden bread area with small pose adjustments. The hand/arm obscures ingredients during much of the approach. Exposed portions remain at the plate, and the door shows no visible opening.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0017"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Projected proximity does not establish finger contact, clearance from the plate, or gripper-supported transport. Exact correspondence to a tool call is unavailable.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0.85,
+            "end": 11.15
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "The first rldx_arm return ends at its 40-chunk/320-step cap with ok=true, grasp_detected=true and grasp_obj=bread, but grasp_contact=false, grasped=false and held_apart=false. It reports peak_lift=0.407. Returned views show all four ingredients on the plate and the oven closed; compared with the initial similar nav view, bread presents a narrower/changed pose and the sausage has changed alignment on the plate. Benchmark placement flags and success remain false. The Planner calls this 'bread contact' and continues the same task instruction.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0106",
+          "R0113",
+          "R0105",
+          "R0112",
+          "R0111",
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0184"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The changed visible arrangement is not proof of a lift or drop. The supplied definition of peak_lift does not establish bread displacement by that amount. Historical 'contact' is a stronger interpretation than the returned endpoint contact field; detection and endpoint possession need not describe the same instant.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 183,
+            "end": 219
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "The early close approach reverses: the arm rises/reorients away from the plate, exposes empty-looking fingers, and withdraws to the right. All four ingredients are again unobscured on the plate by 14.55 seconds. From 15.4 through 47.95 seconds the sampled arm pose remains largely at the right edge, while the plate contents and closed oven show no consequential change.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0017",
+          "R0018",
+          "R0019",
+          "R0020",
+          "R0021",
+          "R0022",
+          "R0028",
+          "R0034",
+          "R0040",
+          "R0046",
+          "R0052",
+          "R0058",
+          "R0060"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Sparse samples cannot exclude small intervening motions; they show no transported ingredient or established transient task achievement. This video interval is not assigned exact tool boundaries.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 11.15,
+            "end": 47.95
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "The Planner makes two further rldx_arm calls with the same full-task prompt, first to preserve motion history and then for one more continuation. Both end at the cap with no grasp detected or endpoint grasp/contact, and peak_lift values 0.001 and 0.0. The gripper remains off to the right in returned agent views; the other views show ingredients on the plate and no door opening. Neither call changes benchmark task progress.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0184",
+          "R0185",
+          "R0163",
+          "R0165",
+          "R0115",
+          "R0122",
+          "R0116",
+          "R0123",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0125",
+          "R0126",
+          "R0127"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Endpoint reports do not prove absence of every transient physical contact, but no successful transfer is established.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 219,
+            "end": 266
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "After the two unproductive continuations the Planner re-localizes the toaster pixels and commands a free-space restage toward it. move_to changes the end-effector from approximately [0.749,-1.056,1.271] to [0.752,-1.304,1.298], reaching within 0.00447 m of the requested [0.749,-1.306,1.300]. The arm is now nearer the plate/oven side in the agent view without a held ingredient. The door and plate arrangement remain unchanged and success remains false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0186",
+          "R0167",
+          "R0168",
+          "R0187",
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0132",
+          "R0133",
+          "R0134"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Movement toward the toaster is the Planner's intended recovery; successful coordinate arrival does not establish a useful grasp pose or door engagement.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 301,
+            "end": 342
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "The video separately shows a renewed inward arm movement from the right edge at 48.8–49.65 seconds, followed by a near-stationary pose over/in front of the plate through 61.65 seconds and a small outward pose shift by 62.5–65.1 seconds. The plate is partly occluded; the exposed bread/sausage region remains at the plate and the door stays closed.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0060",
+          "R0061",
+          "R0062",
+          "R0063",
+          "R0067",
+          "R0071",
+          "R0076",
+          "R0077",
+          "R0078",
+          "R0080"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This resembles the recorded restage and subsequent skill endpoint, but there is no exact video/tool synchronization. No ingredient possession can be inferred from occlusion.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 47.95,
+            "end": 65.1
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "From the new starting pose, the Planner switches to rldx_skill to allow base adjustment. The first full-body call ends at the 40-chunk cap, with base_drift=0.013 and no detected or endpoint grasp/contact. The arm endpoint shifts modestly, but returned views still show the closed oven and ingredients on the plate. Benchmark progress is unchanged. The Planner elects one further full-body continuation.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0188",
+          "R0171",
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0189"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Tool completion is not physical task completion; endpoint no-contact fields do not resolve every instant inside the call.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 382,
+            "end": 424
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "Late video shows a broad viewpoint change: oven, plate, counter edge and cabinets shift together in the image while retaining their scene relationships. The arm remains on the plate side. This is not evidence that the oven and plate themselves were transported; the oven still appears closed and food stays in the plate region.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0080",
+          "R0081",
+          "R0082",
+          "R0083",
+          "R0084",
+          "R0085",
+          "R0086",
+          "R0087",
+          "R0088"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Camera/base motion is distinguished from object motion by the coherent background shift; its exact robot trajectory and tool timing are not recoverable from these frames.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 65.1,
+            "end": 71.95
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "After that viewpoint change the arm makes another distinct approach: it rotates inward and lowers the fingers toward the plate around 72.8–77.05 seconds, remains close with the ingredient interface partly hidden through 80.5 seconds, then raises/reorients away at 81.35 seconds. No ingredient is visibly carried to the oven. The door remains closed; the last frame exposes the golden bread and other plate contents around the withdrawing hand.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0089",
+          "R0090",
+          "R0091",
+          "R0092",
+          "R0093",
+          "R0094",
+          "R0095",
+          "R0096",
+          "R0097",
+          "R0098",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Exact finger contact and any brief local ingredient displacement during occlusion remain unresolved; no lift/release premise is established.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 72.8,
+            "end": 81.35
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "The second full-body return records base_drift=0.052, a lower end-effector endpoint, and another capped call with no detected grasp, endpoint contact or possession. Final multiview images show the oven closed and bread/sausage still on the plate; the nav view also shows tomato/onion in the plate area. Final benchmark feedback has bread_in_toaster=false, sausage_in_toaster=false, tomato_still_on_plate=true, onion_still_on_plate=true, gripper_far=true and success=false. Recovery therefore changed robot pose but did not achieve door opening or rack placement.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0145",
+          "R0146",
+          "R0147",
+          "R0148"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Final visible geometry and benchmark predicates are separate evidence. gripper_far=true is not a claim that the hand is far from the plate; the predicate's precise geometric definition is not supplied.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 6
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "The Planner records the unsuccessful outcome, saves an audit reporting three arm calls, one restage and two full-body calls, and finishes with status stuck. Its final account states the oven remained closed, neither heatable ingredient reached the rack, and cold ingredients remained on the plate; the observed final state and benchmark feedback support that outcome.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0191",
+          "R0175",
+          "R0176",
+          "R0177",
+          "R0178",
+          "R0144",
+          "R0145",
+          "R0146",
+          "R0148"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The saved audit is historical reporting, not independent contact-mechanism evidence; its initial 'bread contact' wording does not establish a pickup.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 502,
+            "end": 507
+          },
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 6
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "initial_scene_and_localization",
+        "finding": "E01–E02: initial agent/wrist/nav views identify the four objects and plate/oven relationship. Pixel back-projections precede the whole-task arm request; no physical operation occurs in localization.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0152",
+          "R0154",
+          "R0156",
+          "R0158",
+          "R0160",
+          "R0181"
+        ],
+        "remaining_gap": "Back-projection validity does not verify semantic target selection or reachability."
+      },
+      {
+        "scope": "early_plate_manipulation_and_withdrawal",
+        "finding": "E03–E05: inspected approach neighbors, prolonged near-plate pose, reversal and exposed plate afterward, plus initial/first-return wrist and nav views. Ingredient arrangement changes, but there is no clear support clearance or continuous co-motion with the gripper. Withdrawal leaves all ingredients on the plate. Door opening and rack placement are not observed.",
+        "evidence_refs": [
+          "R0007",
+          "R0011",
+          "R0012",
+          "R0017",
+          "R0018",
+          "R0019",
+          "R0021",
+          "R0105",
+          "R0106",
+          "R0112",
+          "R0113",
+          "R0108"
+        ],
+        "remaining_gap": "Q001: brief contact/lift/release cannot be resolved under fixed capability. Existing-image re-read is not temporal densification."
+      },
+      {
+        "scope": "repeated_arm_continuations",
+        "finding": "E05–E06: many neighboring video samples show the withdrawn pose and unchanged objects; independently steps 2 and 3 show the same plate relations across views. Two capped continuations yield no placement improvement or documented regression from a previously achieved placement.",
+        "evidence_refs": [
+          "R0022",
+          "R0034",
+          "R0046",
+          "R0058",
+          "R0060",
+          "R0115",
+          "R0122",
+          "R0118",
+          "R0120",
+          "R0125",
+          "R0127",
+          "R0123"
+        ],
+        "remaining_gap": "Cannot put exact continuation boundaries on the video; absence of motion between samples is not guaranteed."
+      },
+      {
+        "scope": "relocalization_and_restage",
+        "finding": "E07–E08: recovery includes fresh toaster localization, a successful bounded end-effector move and an inward video excursion followed by a hold. Tool-step neighboring views retain food-on-plate and closed-door relations. This is robot repositioning, not object transport.",
+        "evidence_refs": [
+          "R0167",
+          "R0168",
+          "R0121",
+          "R0129",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0060",
+          "R0061",
+          "R0062",
+          "R0063"
+        ],
+        "remaining_gap": "No evidence that the new pose establishes contact with the door; precise video alignment unavailable."
+      },
+      {
+        "scope": "first_full_body_retry",
+        "finding": "E08–E09: compare steps 4 and 5 and video hold/outward-shift neighbors. Robot pose changes slightly while the food and oven relations remain unchanged; no successful transfer occurs at the returned state.",
+        "evidence_refs": [
+          "R0132",
+          "R0134",
+          "R0136",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0076",
+          "R0077",
+          "R0078"
+        ],
+        "remaining_gap": "Occluded interfaces and endpoint-only feedback cannot prove absence of all transient contact."
+      },
+      {
+        "scope": "late_viewpoint_change_and_renewed_plate_approach",
+        "finding": "E10–E12: coherent scene shift is distinguished from ingredient transport. Subsequent inward rotation/descent, close hold and withdrawal form a separate approach episode, not merely a generic repeat. Final wrist/nav views retain bread and sausage on the plate and provide broader cold-item context.",
+        "evidence_refs": [
+          "R0080",
+          "R0082",
+          "R0086",
+          "R0088",
+          "R0090",
+          "R0093",
+          "R0097",
+          "R0098",
+          "R0099",
+          "R0147",
+          "R0148",
+          "R0143"
+        ],
+        "remaining_gap": "No continuous wrist video or contact data to determine small late ingredient motion; fixed evidence cannot add a denser window."
+      },
+      {
+        "scope": "endpoint_and_feedback_interpretation",
+        "finding": "E04, E12–E13: distinguish early grasp detection from final possession and the Planner's 'contact' wording. All sampled progress states lack heatable placement; cold retention remains true. Final closed door is visually supported. Tool ok/cap and move_to arrival do not mean task success; finish is explicitly stuck.",
+        "evidence_refs": [
+          "R0108",
+          "R0184",
+          "R0109",
+          "R0116",
+          "R0123",
+          "R0130",
+          "R0137",
+          "R0144",
+          "R0145",
+          "R0146",
+          "R0177",
+          "R0178"
+        ],
+        "remaining_gap": "Detector and peak_lift semantics are incomplete; no physical causal interpretation is justified solely by those fields."
+      }
+    ],
+    "query_updates": [
+      {
+        "question_id": "Q001",
+        "observation": "Re-read existing early video neighbors and initial/first-return wrist/nav views. These retain plate-side manipulation, altered ingredient pose at the returned state and all four ingredients on the plate afterward. They do not show decisive clearance from plate support or bread moving continuously with the fingers. R0108 confirms detection=true for bread alongside endpoint contact/possession=false. No new frames or views were acquired.",
+        "event_ids": [
+          "E03",
+          "E04",
+          "E05"
+        ],
+        "evidence_refs": [
+          "R0011",
+          "R0012",
+          "R0017",
+          "R0018",
+          "R0021",
+          "R0105",
+          "R0106",
+          "R0112",
+          "R0113",
+          "R0108"
+        ],
+        "remaining_gap": "Transient bread contact, possible lift and any release remain unknown. Fixed capability permits no event-scale temporal densification; repeated re-reading would not close this gap."
+      }
+    ],
+    "process_report": "E01: The execution starts with a closed toaster oven beside a plate holding golden bread, pink sausage, red tomato and purple onion. The required change is selective transfer of bread/sausage to the rack while preserving tomato/onion on the plate; initially neither placement predicate is satisfied. E02: The Planner inspects the scene, selects object/toaster pixels for five back-projection batches, and delegates the entire task to rldx_arm rather than issuing a recorded explicit door-opening primitive.\n\nE03: Early video shows the arm lowering toward the plate, rotating/folding close to its left side and lingering around the bread region. The hand masks the critical interface. The oven front remains closed. E04: The first arm-call endpoint reports a bread grasp detection but no current grasp/contact, with all four ingredients still on the plate. Similar nav views before/after show changed bread presentation and sausage alignment: local rearrangement is retained, not inflated into a successful pickup or drop. The reported peak_lift value is not a measured bread height established by the available imagery. The Planner's description of 'bread contact' is its interpretation of feedback, not independent physical evidence. E05: The early video approach reverses into a rise/reorientation and withdrawal to the right; by 14.55 seconds the complete plate is visible. Subsequent sampled poses through 47.95 seconds largely hold to the right, without food transfer. No transient rack achievement or subsequent loss is established.\n\nE06: In the independently ordered execution record, two additional full-task arm calls each run to the cap. Both have no detected grasp and unchanged benchmark progress; their returned views still show the closed oven and plate-supported ingredients. E07: The Planner then changes strategy: it repeats toaster localization and moves the empty-looking hand to a new free-space coordinate, shifting about 0.25 m in the commanded lateral world direction with a small height adjustment. Coordinate arrival succeeds, but objects remain on the plate. E08: Video separately shows an inward excursion at 48.8–49.65 seconds, a long near-plate hold and a small outward pose adjustment around 62.5 seconds. These observed local episodes are preserved without claiming exact synchronization with the recorded restage or skill calls.\n\nE09: The next recorded action is a full-body rldx_skill attempt, allowing base motion after the restage. It also caps without grasp detection or task-progress improvement, and the Planner requests one more continuation. E10: Late video exhibits coherent movement of the scene within the image, consistent with a changed camera/base viewpoint rather than transported counter objects. E11: Following that shift, the arm makes a distinct renewed inward/downward approach to the plate, holds near the food with substantial occlusion, then lifts/reorients away in the last supplied frame. It does not visibly carry an ingredient to the closed oven. Small hidden contact or displacement is unresolved, not evidence of a slip or collision.\n\nE12: The second full-body endpoint records more base drift and a lower hand position, but again no detected grasp or current possession. Final multiview observations retain bread/sausage on the plate and the oven door closed; the broader nav view also retains the cold ingredients. Benchmark feedback—not pixel-derived success—states both heatable placements false, both cold-retention predicates true, gripper_far true and success false. This combination does not contradict a hand near the plate: gripper_far has no supplied definition requiring distance from that plate. E13: The Planner saves an unsuccessful audit and finishes stuck. Thus the process contains ingredient-area manipulation, withdrawal, ineffective continuations, renewed localization, a successful robot-only restage, full-body retries and another plate approach, but no established oven opening or rack transfer. Cold-item retention is preserved. The root physical reason for noncompletion is not assigned at L1.\n\nVideo seconds, tool steps and stream lines remain separate domains. Matched-looking endpoints support compatible accounts, not a precise clock conversion. The endpoint outcome is known even though occluded transient contact and support changes are not.",
+    "coverage_gaps": [
+      "Q001: Early bread detection cannot be resolved into contact-only, brief pickup/return, or detector-only behavior. No clear clearance, sustained gripper co-motion or release is established; changed pose and plate endpoints remain supported.",
+      "Late close plate interaction is partly occluded. Supplied neighbors show approach/hold/withdrawal but cannot settle transient finger contact or small ingredient displacement. No late pickup/drop is asserted.",
+      "No precise mapping connects video PTS to tool steps or stream lines. Similar scene endpoints are not synchronization sources.",
+      "Fixed capability allows only existing-record re-reading; no denser event-scale frames, new crops or extra camera views can be obtained. Continuous wrist/nav footage, contact forces and full simulator state are absent.",
+      "The rack/interior is concealed by the closed door. No achieved placement is visible, and all supplied benchmark placement states are false; undelivered intermediate benchmark states are not inferred.",
+      "Meanings and temporal aggregation of grasp_detected, peak_lift and gripper_far are not fully specified. They cannot independently establish physical possession, object lift height, or distance from the plate.",
+      "No retrieved historical memory or original complete fixed subgoal plan is supplied. Planner explanations and saved audit text are historical evidence, not privileged physical truth."
+    ]
+  },
+  "L2": {
+    "case_key": "96cdbdedd5787ce985cc343f0afe43a24fbda0bf41f2a8fb4dabeb64b62c58ce",
+    "stage": "L2",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "Open the toaster oven and place only heatable sandwich ingredients on its rack, leaving cold/unheatable ingredients on the plate (R0001). The historical Planner interprets heatable targets as bread and sausage and retained items as tomato and onion (R0181), consistent with the named benchmark predicates and the visible four-item scene. Door opening is assessed visually, not from a supplied door-progress predicate. This draft combines video, tool-step multiview observations, execution feedback and attributed Planner text without deriving an exact video/tool/stream conversion (R0002–R0003).",
+    "objects": [
+      "O1 oven: gray countertop toaster oven left of plate, dark front door with horizontal handle and three controls on its right; rack hidden behind the closed door.",
+      "O2 plate: pale blue-white round plate on dark counter right of oven; support/retention surface for all four ingredients.",
+      "O3 bread: golden oval piece initially toward plate's left/back; appearance and local tracking support this alias, also named by the first grasp detector.",
+      "O4 sausage: long pink ridged piece initially across plate's left/front, below bread; target heatable ingredient.",
+      "O5 tomato: small red round item toward plate's back/right; retained cold ingredient.",
+      "O6 onion: purple cut piece toward plate's front/right; retained cold ingredient.",
+      "O7 robot hand/arm: white articulated arm with black trim and opposing light fingers; arm and viewpoint changes are not treated as object transport."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initially the gray toaster oven is closed, to the left of a pale round plate. The plate holds a golden oval bread piece, elongated pink sausage, red tomato and purple onion piece. The robot arm is above/right of the plate. Initial benchmark feedback marks neither heatable ingredient in the toaster, both cold ingredients still on the plate, gripper_far=true and success=false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0004",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0102",
+          "R0103"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The rack is behind the closed door; initial video frame is not guaranteed to be the reset frame.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 0
+          },
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "The Planner identifies bread and sausage as the transfer targets and tomato/onion as plate-retention targets, obtains five batches of pixel back-projections, then requests the whole task through rldx_arm. The localization calls return valid coordinates; they are measurements of selected pixels, not independent confirmation that every intended object or door handle was correctly localized.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0181",
+          "R0151",
+          "R0152",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0156",
+          "R0157",
+          "R0158",
+          "R0159",
+          "R0160",
+          "R0182",
+          "R0161"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Object labeling of the chosen pixels and reachability are Planner interpretations; no fixed original subgoal plan is supplied.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 90,
+            "end": 183
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "In the early video the arm descends toward the plate, folds/rotates over its left side beside the oven controls, then remains close to the golden bread area with small pose adjustments. The hand/arm obscures ingredients during much of the approach. Exposed portions remain at the plate, and the door shows no visible opening.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0017"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Projected proximity does not establish finger contact, clearance from the plate, or gripper-supported transport. Exact correspondence to a tool call is unavailable.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0.85,
+            "end": 11.15
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "The first rldx_arm return ends at its 40-chunk/320-step cap with ok=true, grasp_detected=true and grasp_obj=bread, but grasp_contact=false, grasped=false and held_apart=false. It reports peak_lift=0.407. Returned views show all four ingredients on the plate and the oven closed; compared with the initial similar nav view, bread presents a narrower/changed pose and the sausage has changed alignment on the plate. Benchmark placement flags and success remain false. The Planner calls this 'bread contact' and continues the same task instruction.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0106",
+          "R0113",
+          "R0105",
+          "R0112",
+          "R0111",
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0184"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The changed visible arrangement is not proof of a lift or drop. The supplied definition of peak_lift does not establish bread displacement by that amount. Historical 'contact' is a stronger interpretation than the returned endpoint contact field; detection and endpoint possession need not describe the same instant.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 183,
+            "end": 219
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "The early close approach reverses: the arm rises/reorients away from the plate, exposes empty-looking fingers, and withdraws to the right. All four ingredients are again unobscured on the plate by 14.55 seconds. From 15.4 through 47.95 seconds the sampled arm pose remains largely at the right edge, while the plate contents and closed oven show no consequential change.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0017",
+          "R0018",
+          "R0019",
+          "R0020",
+          "R0021",
+          "R0022",
+          "R0028",
+          "R0034",
+          "R0040",
+          "R0046",
+          "R0052",
+          "R0058",
+          "R0060"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Sparse samples cannot exclude small intervening motions; they show no transported ingredient or established transient task achievement. This video interval is not assigned exact tool boundaries.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 11.15,
+            "end": 47.95
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "The Planner makes two further rldx_arm calls with the same full-task prompt, first to preserve motion history and then for one more continuation. Both end at the cap with no grasp detected or endpoint grasp/contact, and peak_lift values 0.001 and 0.0. The gripper remains off to the right in returned agent views; the other views show ingredients on the plate and no door opening. Neither call changes benchmark task progress.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0184",
+          "R0185",
+          "R0163",
+          "R0165",
+          "R0115",
+          "R0122",
+          "R0116",
+          "R0123",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0125",
+          "R0126",
+          "R0127"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Endpoint reports do not prove absence of every transient physical contact, but no successful transfer is established.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 219,
+            "end": 266
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "After the two unproductive continuations the Planner re-localizes the toaster pixels and commands a free-space restage toward it. move_to changes the end-effector from approximately [0.749,-1.056,1.271] to [0.752,-1.304,1.298], reaching within 0.00447 m of the requested [0.749,-1.306,1.300]. The arm is now nearer the plate/oven side in the agent view without a held ingredient. The door and plate arrangement remain unchanged and success remains false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0186",
+          "R0167",
+          "R0168",
+          "R0187",
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0132",
+          "R0133",
+          "R0134"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Movement toward the toaster is the Planner's intended recovery; successful coordinate arrival does not establish a useful grasp pose or door engagement.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 301,
+            "end": 342
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "The video separately shows a renewed inward arm movement from the right edge at 48.8–49.65 seconds, followed by a near-stationary pose over/in front of the plate through 61.65 seconds and a small outward pose shift by 62.5–65.1 seconds. The plate is partly occluded; the exposed bread/sausage region remains at the plate and the door stays closed.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0060",
+          "R0061",
+          "R0062",
+          "R0063",
+          "R0067",
+          "R0071",
+          "R0076",
+          "R0077",
+          "R0078",
+          "R0080"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This resembles the recorded restage and subsequent skill endpoint, but there is no exact video/tool synchronization. No ingredient possession can be inferred from occlusion.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 47.95,
+            "end": 65.1
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "From the new starting pose, the Planner switches to rldx_skill to allow base adjustment. The first full-body call ends at the 40-chunk cap, with base_drift=0.013 and no detected or endpoint grasp/contact. The arm endpoint shifts modestly, but returned views still show the closed oven and ingredients on the plate. Benchmark progress is unchanged. The Planner elects one further full-body continuation.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0188",
+          "R0171",
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0189"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Tool completion is not physical task completion; endpoint no-contact fields do not resolve every instant inside the call.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 382,
+            "end": 424
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "Late video shows a broad viewpoint change: oven, plate, counter edge and cabinets shift together in the image while retaining their scene relationships. The arm remains on the plate side. This is not evidence that the oven and plate themselves were transported; the oven still appears closed and food stays in the plate region.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0080",
+          "R0081",
+          "R0082",
+          "R0083",
+          "R0084",
+          "R0085",
+          "R0086",
+          "R0087",
+          "R0088"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Camera/base motion is distinguished from object motion by the coherent background shift; its exact robot trajectory and tool timing are not recoverable from these frames.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 65.1,
+            "end": 71.95
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "After that viewpoint change the arm makes another distinct approach: it rotates inward and lowers the fingers toward the plate around 72.8–77.05 seconds, remains close with the ingredient interface partly hidden through 80.5 seconds, then raises/reorients away at 81.35 seconds. No ingredient is visibly carried to the oven. The door remains closed; the last frame exposes the golden bread and other plate contents around the withdrawing hand.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0089",
+          "R0090",
+          "R0091",
+          "R0092",
+          "R0093",
+          "R0094",
+          "R0095",
+          "R0096",
+          "R0097",
+          "R0098",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Exact finger contact and any brief local ingredient displacement during occlusion remain unresolved; no lift/release premise is established.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 72.8,
+            "end": 81.35
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "The second full-body return records base_drift=0.052, a lower end-effector endpoint, and another capped call with no detected grasp, endpoint contact or possession. Final multiview images show the oven closed and bread/sausage still on the plate; the nav view also shows tomato/onion in the plate area. Final benchmark feedback has bread_in_toaster=false, sausage_in_toaster=false, tomato_still_on_plate=true, onion_still_on_plate=true, gripper_far=true and success=false. Recovery therefore changed robot pose but did not achieve door opening or rack placement.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0145",
+          "R0146",
+          "R0147",
+          "R0148"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Final visible geometry and benchmark predicates are separate evidence. gripper_far=true is not a claim that the hand is far from the plate; the predicate's precise geometric definition is not supplied.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 6
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "The Planner records the unsuccessful outcome, saves an audit reporting three arm calls, one restage and two full-body calls, and finishes with status stuck. Its final account states the oven remained closed, neither heatable ingredient reached the rack, and cold ingredients remained on the plate; the observed final state and benchmark feedback support that outcome.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0191",
+          "R0175",
+          "R0176",
+          "R0177",
+          "R0178",
+          "R0144",
+          "R0145",
+          "R0146",
+          "R0148"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The saved audit is historical reporting, not independent contact-mechanism evidence; its initial 'bread contact' wording does not establish a pickup.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 502,
+            "end": 507
+          },
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 6
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "initial_scene_and_localization",
+        "finding": "E01–E02: initial agent/wrist/nav views identify the four objects and plate/oven relationship. Pixel back-projections precede the whole-task arm request; no physical operation occurs in localization.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0152",
+          "R0154",
+          "R0156",
+          "R0158",
+          "R0160",
+          "R0181"
+        ],
+        "remaining_gap": "Back-projection validity does not verify semantic target selection or reachability."
+      },
+      {
+        "scope": "early_plate_manipulation_and_withdrawal",
+        "finding": "E03–E05: inspected approach neighbors, prolonged near-plate pose, reversal and exposed plate afterward, plus initial/first-return wrist and nav views. Ingredient arrangement changes, but there is no clear support clearance or continuous co-motion with the gripper. Withdrawal leaves all ingredients on the plate. Door opening and rack placement are not observed.",
+        "evidence_refs": [
+          "R0007",
+          "R0011",
+          "R0012",
+          "R0017",
+          "R0018",
+          "R0019",
+          "R0021",
+          "R0105",
+          "R0106",
+          "R0112",
+          "R0113",
+          "R0108"
+        ],
+        "remaining_gap": "Q001: brief contact/lift/release cannot be resolved under fixed capability. Existing-image re-read is not temporal densification."
+      },
+      {
+        "scope": "repeated_arm_continuations",
+        "finding": "E05–E06: many neighboring video samples show the withdrawn pose and unchanged objects; independently steps 2 and 3 show the same plate relations across views. Two capped continuations yield no placement improvement or documented regression from a previously achieved placement.",
+        "evidence_refs": [
+          "R0022",
+          "R0034",
+          "R0046",
+          "R0058",
+          "R0060",
+          "R0115",
+          "R0122",
+          "R0118",
+          "R0120",
+          "R0125",
+          "R0127",
+          "R0123"
+        ],
+        "remaining_gap": "Cannot put exact continuation boundaries on the video; absence of motion between samples is not guaranteed."
+      },
+      {
+        "scope": "relocalization_and_restage",
+        "finding": "E07–E08: recovery includes fresh toaster localization, a successful bounded end-effector move and an inward video excursion followed by a hold. Tool-step neighboring views retain food-on-plate and closed-door relations. This is robot repositioning, not object transport.",
+        "evidence_refs": [
+          "R0167",
+          "R0168",
+          "R0121",
+          "R0129",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0060",
+          "R0061",
+          "R0062",
+          "R0063"
+        ],
+        "remaining_gap": "No evidence that the new pose establishes contact with the door; precise video alignment unavailable."
+      },
+      {
+        "scope": "first_full_body_retry",
+        "finding": "E08–E09: compare steps 4 and 5 and video hold/outward-shift neighbors. Robot pose changes slightly while the food and oven relations remain unchanged; no successful transfer occurs at the returned state.",
+        "evidence_refs": [
+          "R0132",
+          "R0134",
+          "R0136",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0076",
+          "R0077",
+          "R0078"
+        ],
+        "remaining_gap": "Occluded interfaces and endpoint-only feedback cannot prove absence of all transient contact."
+      },
+      {
+        "scope": "late_viewpoint_change_and_renewed_plate_approach",
+        "finding": "E10–E12: coherent scene shift is distinguished from ingredient transport. Subsequent inward rotation/descent, close hold and withdrawal form a separate approach episode, not merely a generic repeat. Final wrist/nav views retain bread and sausage on the plate and provide broader cold-item context.",
+        "evidence_refs": [
+          "R0080",
+          "R0082",
+          "R0086",
+          "R0088",
+          "R0090",
+          "R0093",
+          "R0097",
+          "R0098",
+          "R0099",
+          "R0147",
+          "R0148",
+          "R0143"
+        ],
+        "remaining_gap": "No continuous wrist video or contact data to determine small late ingredient motion; fixed evidence cannot add a denser window."
+      },
+      {
+        "scope": "endpoint_and_feedback_interpretation",
+        "finding": "E04, E12–E13: distinguish early grasp detection from final possession and the Planner's 'contact' wording. All sampled progress states lack heatable placement; cold retention remains true. Final closed door is visually supported. Tool ok/cap and move_to arrival do not mean task success; finish is explicitly stuck.",
+        "evidence_refs": [
+          "R0108",
+          "R0184",
+          "R0109",
+          "R0116",
+          "R0123",
+          "R0130",
+          "R0137",
+          "R0144",
+          "R0145",
+          "R0146",
+          "R0177",
+          "R0178"
+        ],
+        "remaining_gap": "Detector and peak_lift semantics are incomplete; no physical causal interpretation is justified solely by those fields."
+      },
+      {
+        "scope": "relation_retention",
+        "finding": "E01–E13 are retained unchanged after comparison with the integrated narrative. Initial plate support and closed door (E01), selective targets/localization (E02), early approach and changed ingredient presentation without established pickup (E03–E04), withdrawal/plate re-exposure (E05), unproductive continuations (E06), renewed localization and achieved robot-only restage (E07–E08), full-body retry and viewpoint shift (E09–E10), renewed plate approach/withdrawal (E11), and unsuccessful final relations/termination (E12–E13) all survive. No supported transfer or recovery relation was dropped.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0181",
+          "R0152",
+          "R0012",
+          "R0018",
+          "R0021",
+          "R0113",
+          "R0115",
+          "R0122",
+          "R0168",
+          "R0129",
+          "R0134",
+          "R0061",
+          "R0062",
+          "R0136",
+          "R0082",
+          "R0088",
+          "R0093",
+          "R0099",
+          "R0144",
+          "R0148",
+          "R0178"
+        ],
+        "remaining_gap": "Q001 and late occlusion leave transient contact/support changes unresolved; exact video/tool alignment was never established and is not introduced."
+      },
+      {
+        "scope": "consequential_conflicts",
+        "finding": "E04 retains the meaningful contrast between the Planner's 'bread contact' account and R0108: bread detection is true while endpoint contact/possession are false. These fields need not describe the same instant, and neither detection nor peak_lift proves bread transport. E07 and E12 distinguish successful coordinate arrival/tool ok from failed task completion. E10 attributes coherent scene-image displacement to viewpoint change rather than food/oven transport. E12 retains gripper_far=true without interpreting it as distance from the plate. No conflicting achieved rack placement is found.",
+        "evidence_refs": [
+          "R0184",
+          "R0108",
+          "R0109",
+          "R0112",
+          "R0113",
+          "R0129",
+          "R0130",
+          "R0080",
+          "R0082",
+          "R0086",
+          "R0088",
+          "R0143",
+          "R0144",
+          "R0145"
+        ],
+        "remaining_gap": "Detector aggregation, peak_lift and gripper_far definitions are incomplete. Their physical interpretations and exact video/tool timing remain unresolved; the unsuccessful endpoint is not weakened."
+      },
+      {
+        "scope": "source_strength",
+        "finding": "E02 keeps semantic pixel labeling/reachability as Planner interpretations of valid projections. E03–E05 retain visible approach, ingredient pose differences and plate endpoints but do not upgrade proximity, detection or sampled endpoints into continuous possession, clearance, slip or release. E07–E11 distinguish robot/camera motion from object transport; E12 uses images for closed-door/plate relations and benchmark feedback for named predicates and success. E13 treats the audit as historical reporting. No additional unsupported causal upgrade was found; no event revision is required.",
+        "evidence_refs": [
+          "R0152",
+          "R0154",
+          "R0182",
+          "R0011",
+          "R0012",
+          "R0017",
+          "R0018",
+          "R0021",
+          "R0106",
+          "R0113",
+          "R0108",
+          "R0129",
+          "R0082",
+          "R0086",
+          "R0098",
+          "R0099",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0144",
+          "R0145",
+          "R0175"
+        ],
+        "remaining_gap": "Q001 remains unknown. Fixed evidence cannot establish continuous ingredient support or explain why the skill did not open the door."
+      }
+    ],
+    "query_updates": [
+      {
+        "question_id": "Q001",
+        "observation": "Re-read existing early video neighbors and initial/first-return wrist/nav views. These retain plate-side manipulation, altered ingredient pose at the returned state and all four ingredients on the plate afterward. They do not show decisive clearance from plate support or bread moving continuously with the fingers. R0108 confirms detection=true for bread alongside endpoint contact/possession=false. No new frames or views were acquired.",
+        "event_ids": [
+          "E03",
+          "E04",
+          "E05"
+        ],
+        "evidence_refs": [
+          "R0011",
+          "R0012",
+          "R0017",
+          "R0018",
+          "R0021",
+          "R0105",
+          "R0106",
+          "R0112",
+          "R0113",
+          "R0108"
+        ],
+        "remaining_gap": "Transient bread contact, possible lift and any release remain unknown. Fixed capability permits no event-scale temporal densification; repeated re-reading would not close this gap."
+      }
+    ],
+    "process_report": "The integrated account retains E01–E13 without event revisions. The timeline combines independently ordered video observations and tool/Planner records; matching-looking images do not supply a precise cross-domain clock. No new evidence was acquired at L2. The L1 Q001 re-read is incorporated below, and its unresolved support/contact gap is retained rather than converted into a pickup failure.\n\nInitial state and action selection — E01: The gray toaster oven is closed, left of a pale plate containing golden bread, pink sausage, red tomato and purple onion. The robot hand is above/right of the plate. The required change is bread/sausage onto the oven rack while tomato/onion remain on the plate. Initial benchmark feedback reports neither heatable ingredient in the toaster and both cold items retained. E02: The Planner makes that target distinction, obtains five batches of valid pixel back-projections and requests the entire task through rldx_arm. The projections locate selected image pixels; they do not independently prove correct semantic targeting or reachability. No separate achieved door-opening operation is recorded (R0104–R0106, R0102–R0103, R0181, R0151–R0161).\n\nEarly manipulation and its local outcome — E03: At 0.85–11.15 video seconds the arm descends into the plate region, folds/rotates close to the bread side beside the oven controls, and makes small adjustments while obscuring the finger/ingredient interface. Exposed food remains in the plate region and the oven front stays closed. E04 provides the independent tool-step anchor: the first arm-call return is capped after 40 chunks/320 applied steps, with bread grasp detection but no endpoint grasp_contact, grasped or held_apart. Its returned images show all four ingredients on the plate. Initial and first-return similar nav views show a narrower/changed bread presentation and changed sausage alignment, supporting local rearrangement, not a known support-clearance event. Q001's neighboring-frame/multiview re-read did not establish bread moving continuously with the fingers. The reported peak_lift=0.407 is not independently established as bread elevation. At the actual next decision boundary, the Planner describes 'bread contact' and continues the same instruction to preserve motion history. That is an attributed interpretation: detection and endpoint contact/possession are distinct fields and may concern different instants (R0011–R0017, R0106, R0111–R0113, R0108–R0110, R0184).\n\nWithdrawal and ineffective continuations — E05: Video shows a consequential reversal after the early close approach: the arm rises/reorients, exposes empty-looking fingers, then withdraws to the right. By 14.55 seconds the four ingredients are unobscured on the plate. Sampled poses from 15.4 to 47.95 seconds remain largely at the right edge, with no consequential plate/oven change. This is not evidence of a release; the preceding possession premise is unresolved. E06: In the recorded tool order, the Planner makes two further whole-task arm calls, first as a continuation and then once more before changing approach. Each reaches its cap, reports no detected grasp or endpoint contact/possession, and leaves placement predicates false. Returned multiview observations preserve ingredients on the plate and the closed oven. There is no established transient rack achievement followed by regression. The long sampled video plateau is compatible with these unproductive returns but is not assigned exact call boundaries (R0018–R0022, R0034, R0046, R0060, R0115–R0127, R0184–R0185).\n\nRecovery through renewed localization and robot repositioning — E07: Following those two unproductive continuations, the Planner re-localizes the toaster pixels and commands a free-space move toward it. The end-effector changes from approximately [0.749,-1.056,1.271] to [0.752,-1.304,1.298], arriving within 0.00447 m of the requested position. This is a successful robot-coordinate change, not an ingredient transfer or established door engagement. The hand is nearer the plate/oven side in the agent view; other views retain food on the plate and the oven closed. E08: Independently, video preserves a renewed inward excursion at 48.8–49.65 seconds, a near-plate hold through 61.65 seconds, and a small outward pose shift by 62.5–65.1 seconds. The hand partially occludes the plate; visible food remains there. These local episodes are not collapsed into an undifferentiated set of attempts or asserted to be synchronized with the restage (R0186–R0187, R0167–R0168, R0121, R0128–R0134, R0060–R0063, R0076–R0080).\n\nFull-body retries and another plate approach — E09: From the staged pose the Planner switches to rldx_skill so the base can adjust. The first full-body call caps with base_drift=0.013 and no detected grasp or endpoint contact/possession. Modest robot-pose change does not alter the plate/oven relationship or benchmark progress. The Planner then requests one more continuation. E10: At 65.1–71.95 video seconds, oven, plate, counter and cabinets shift coherently within the image while retaining their relationships. This supports viewpoint change rather than transport of the oven or plate. E11: Afterward, the arm makes a distinct inward/downward approach at 72.8–77.05 seconds, remains close with the ingredient interface partly obscured through 80.5 seconds, then raises/reorients away at 81.35 seconds. No food is visibly carried to the oven, whose door stays closed. The final exposed plate region retains the golden bread and other ingredients. Exact late finger contact or brief local food displacement remains unknown; neither a late pickup nor a drop is established (R0188–R0189, R0135–R0141, R0080–R0088, R0089–R0099).\n\nFinal situation and termination — E12: The second full-body return records base_drift=0.052, a lower hand endpoint and another capped call without detected grasp or endpoint possession/contact. Final wrist/nav/agent views show bread and sausage still on the plate and the oven closed, with the broader nav view also retaining tomato/onion in the plate area. Final benchmark feedback—not a pixel-derived success judgment—reports both heatable-placement predicates false, both cold-retention predicates true, gripper_far=true and success=false. The gripper_far field has no supplied definition that makes it a statement about distance from this plate, so it does not negate the observed near-plate hand position. Robot recovery changed pose but did not produce the required final door/rack relations. E13: The Planner saves an unsuccessful audit summarizing three arm calls, one restage and two full-body calls, then finishes stuck. This final report agrees with the endpoint observations and feedback; its earlier 'bread contact' wording remains historical interpretation rather than proof of physical possession (R0142–R0148, R0191, R0175–R0178).\n\nOverall, the known failure is noncompletion of oven opening/rack placement, not a demonstrated slip, release, collision or loss of an achieved placement. The cold items are retained at all supplied benchmark states, and visible endpoints preserve the four-item plate arrangement despite local pose changes early in the run. The process includes approach, withdrawal, stalled continuations, renewed localization, achieved robot-only restaging, full-body adjustments and a renewed plate approach. The occluded transient interaction and the physical reason for noncompletion remain unresolved without weakening those observed actions and endpoints.",
+    "coverage_gaps": [
+      "Q001: Early bread detection cannot be resolved into contact-only, brief pickup/return, or detector-only behavior. No clear clearance, sustained gripper co-motion or release is established; changed pose and plate endpoints remain supported.",
+      "Late close plate interaction is partly occluded. Supplied neighbors show approach/hold/withdrawal but cannot settle transient finger contact or small ingredient displacement. No late pickup/drop is asserted.",
+      "No precise mapping connects video PTS to tool steps or stream lines. Similar scene endpoints are not synchronization sources.",
+      "Fixed capability allows only existing-record re-reading; no denser event-scale frames, new crops or extra camera views can be obtained. Continuous wrist/nav footage, contact forces and full simulator state are absent.",
+      "The rack/interior is concealed by the closed door. No achieved placement is visible, and all supplied benchmark placement states are false; undelivered intermediate benchmark states are not inferred.",
+      "Meanings and temporal aggregation of grasp_detected, peak_lift and gripper_far are not fully specified. They cannot independently establish physical possession, object lift height, or distance from the plate.",
+      "No retrieved historical memory or original complete fixed subgoal plan is supplied. Planner explanations and saved audit text are historical evidence, not privileged physical truth."
+    ],
+    "revisions": []
+  },
+  "L3": {
+    "case_key": "96cdbdedd5787ce985cc343f0afe43a24fbda0bf41f2a8fb4dabeb64b62c58ce",
+    "stage": "L3",
+    "mode": "codex_subscription_pilot",
+    "premise_checks": [
+      {
+        "premise_id": "P01",
+        "statement": "An early successful bread pickup followed by a slip or release is established and explains the unsuccessful task.",
+        "event_ids": [
+          "E03",
+          "E04",
+          "E05"
+        ],
+        "question_ids": [
+          "Q001"
+        ],
+        "evidence_refs": [
+          "R0011",
+          "R0012",
+          "R0017",
+          "R0018",
+          "R0021",
+          "R0106",
+          "R0108",
+          "R0112",
+          "R0113",
+          "R0184"
+        ],
+        "counterevidence_refs": [
+          "R0108",
+          "R0112",
+          "R0113",
+          "R0021"
+        ],
+        "judgment": "not_established",
+        "retained_observation": "The arm approaches the plate and later withdraws. Initial/first-return views show changed bread presentation and sausage alignment, with all ingredients on the plate afterward. The tool detects bread but returns grasp_contact=false and grasped=false. Occlusion prevents establishing support clearance or sustained finger-supported transport; endpoint no-possession does not exclude a transient earlier grasp.",
+        "implication": "Do not explain the task as a dropped or slipped bread transfer. Preserve visible rearrangement and plate endpoints in E03–E05. The Planner's 'bread contact' description and peak_lift value do not establish the missing pickup/release premise; Q001 remains unknown."
+      },
+      {
+        "premise_id": "P02",
+        "statement": "Door opening and rack access were not achieved at the supplied observations; this suggests, but does not prove, ineffective door engagement during skill execution.",
+        "event_ids": [
+          "E01",
+          "E03",
+          "E05",
+          "E06",
+          "E07",
+          "E08",
+          "E09",
+          "E10",
+          "E11",
+          "E12"
+        ],
+        "question_ids": [
+          "Q002"
+        ],
+        "evidence_refs": [
+          "R0104",
+          "R0008",
+          "R0012",
+          "R0021",
+          "R0060",
+          "R0062",
+          "R0082",
+          "R0088",
+          "R0094",
+          "R0099",
+          "R0118",
+          "R0125",
+          "R0132",
+          "R0139",
+          "R0146",
+          "R0148",
+          "R0109",
+          "R0123",
+          "R0137",
+          "R0144"
+        ],
+        "counterevidence_refs": [
+          "R0007",
+          "R0011",
+          "R0095",
+          "R0098",
+          "R0002",
+          "R0003"
+        ],
+        "judgment": "limited",
+        "retained_observation": "The oven is closed in the supplied views, including all returned agentview endpoints. Observed excursions concentrate on the plate side, with withdrawal/holds between them. No ingredient reaches the rack in any supplied benchmark state. This establishes nonachievement at observations and the final failed state, not absence of every door contact or all transient opening between samples.",
+        "implication": "An access/door-approach bottleneck is a conditional mechanism candidate. Neither grasp_contact=false nor visual proximity locates the hand's actual contacts with the handle. Sparse video, occlusion and missing synchronization prevent declaring that the skill never attempted door opening or selected the wrong internal target."
+      },
+      {
+        "premise_id": "P03",
+        "statement": "The Planner continued whole-task delegation after observing noncompletion, then changed robot pose and enabled full-body control without achieving opening or placement.",
+        "event_ids": [
+          "E02",
+          "E04",
+          "E06",
+          "E07",
+          "E09",
+          "E12",
+          "E13"
+        ],
+        "question_ids": [
+          "Q002"
+        ],
+        "evidence_refs": [
+          "R0161",
+          "R0108",
+          "R0109",
+          "R0111",
+          "R0184",
+          "R0115",
+          "R0116",
+          "R0118",
+          "R0185",
+          "R0122",
+          "R0123",
+          "R0186",
+          "R0168",
+          "R0129",
+          "R0130",
+          "R0188",
+          "R0136",
+          "R0137",
+          "R0189",
+          "R0143",
+          "R0144",
+          "R0177"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "After step 1 the Planner has a bread detection, no placement, and returned images, and states it will preserve motion history. After step 2 it explicitly notes no progress and a closed oven, then continues once more. After step 3 it re-localizes and restages. After step 4 it switches to full-body control; after step 5 it acknowledges unchanged progress and continues once more. Final step 6 remains unsuccessful. These are recorded decisions and feedback, not inferred awareness of the offline video.",
+        "implication": "The supported control boundary is Planner selection of whole-task calls/continuations and a move_to recovery, with motor behavior delegated to the tools. Failure after restaging and full-body retries counters a cause confined solely to arm-only control or continuation history. No VLA-internal target, action-selection fault or effect of desynchronization is established."
+      }
+    ],
+    "hypotheses": [
+      {
+        "premise_ids": [
+          "P01",
+          "P02",
+          "P03"
+        ],
+        "claim": {
+          "claim_id": "H01",
+          "statement": "Failure to establish an effective door-opening approach during delegated whole-task execution may have been the immediate access bottleneck: the observed behavior repeatedly occupies plate-side or withdrawn poses while the door remains closed at observations. Ineffective selection or realization of the door-engagement subtask is a candidate, not a demonstrated internal policy error. This accounts for lack of rack access more directly than an unestablished loss of a transported ingredient.",
+          "status": "Suspected",
+          "evidence_refs": [
+            "R0008",
+            "R0012",
+            "R0021",
+            "R0060",
+            "R0062",
+            "R0088",
+            "R0094",
+            "R0099",
+            "R0161",
+            "R0115",
+            "R0122",
+            "R0129",
+            "R0136",
+            "R0143",
+            "R0144",
+            "R0146",
+            "R0185",
+            "R0186",
+            "R0189"
+          ],
+          "counterevidence_refs": [
+            "R0108",
+            "R0011",
+            "R0098",
+            "R0129",
+            "R0136",
+            "R0143",
+            "R0002",
+            "R0003"
+          ],
+          "alternatives": [
+            "The skill intended a valid door approach, but reachability, pose, collision or other unobserved contact prevented effective handle engagement; the supplied data do not identify any one of these.",
+            "The observed plate interaction was an ingredient-first ordering within the whole-task skill, rather than an erroneous internal target. The original full subgoal plan and internal rollout are unavailable.",
+            "A short door interaction occurred between samples without changing the final closed-door state. This would narrow claims about absence of engagement, though it would not change the unsuccessful endpoint.",
+            "Preserved continuation history or arm-only constraints contributed to the early plateau, but cannot alone explain failure of the subsequent restaged full-body retries."
+          ],
+          "uncertainty": "Closed-door endpoints and plate-side trajectories do not identify the internal selected target, exact handle contact, mechanical obstruction or why action output became nearly stationary. Early bread detection is evidence of some detector response, not proof the skill was wholly inactive. Successful restaging and continued failure under full-body control limit simple pose/history-only explanations. The hypothesis concerns an immediate prerequisite bottleneck, not a validated root cause.",
+          "source_basis": "mixed"
+        },
+        "falsifier": "A synchronized original action/target and door-state trace showing successful door opening and usable rack access during the failed manipulation would falsify the proposed access bottleneck. Clear intentional handle engagement with mechanically blocked opening would specifically falsify a target-selection explanation while retaining an execution/geometry alternative. An independently verified bread transport loss after usable rack access would overturn the proposed contrast with a transfer-loss account.",
+        "required_validation": "To separate the alternatives, obtain a synchronized sequence of intended tool/VLA targets and low-level actions, door-joint state, hand/handle contact and ingredient-support observations around both early and late approaches. Existing endpoint fields cannot substitute. If testing an intervention were separately authorized, compare explicit verified door-first control with unchanged whole-task control from comparable initial states and confirm actual door/rack/ingredient relations rather than tool ok. None of this validation is available or performed in this fixed historical diagnosis.",
+        "intervention_candidate": "Unvalidated hypothesis: after a nonproductive whole-task continuation, require a visually verified door-opening subgoal and a door-state checkpoint before another ingredient-transfer rollout, using a semantically verified handle target rather than treating valid pixel projections as sufficient. This could expose an access bottleneck and avoid further unchanged continuations, but might not help if reachability or contact geometry is the limiting factor. No improvement or safety benefit is claimed as tested.",
+        "online_input_requirements": "Use only information actually available at the decision boundary: task text, current returned camera views, the observed lack of placement, capped-call feedback and known robot pose. At stream line 219 the Planner explicitly knows no ingredient is on the rack; at 259 it explicitly recognizes the closed oven; at 301 it recognizes two nonproductive calls; later it acknowledges the unsuccessful staged full-body retry. A stronger door-first controller would require a reliable current door/handle localization and opening-state check, or must request an observation when occluded. It must not assume access to the offline video, hidden contact/door state, a synchronized action cursor or unreported VLA targets. The existing records locate delegation and retry decisions at the Planner/tool interface, not a specific internal VLA failure."
+      }
+    ],
+    "causal_status": "Hypothesis_only",
+    "missing_evidence": [
+      "Q001: continuous visibility or support/contact measurements for the early bread interaction; pickup, slip and release premises remain unestablished.",
+      "Q002: internal skill target/subgoal and motor-action trace, door-joint trajectory and hand/handle contact history, needed to distinguish target selection, execution geometry and unsampled interaction.",
+      "No precise video/tool-step/stream-line synchronization. Neighboring frames and tool-step multiview endpoints have already been inspected; fixed capability cannot provide event-scale densification or new views.",
+      "No supplied definition proving peak_lift is bread elevation or specifying the temporal aggregation of grasp_detected and grasp_contact. These fields cannot establish continuous possession or rule out door contact.",
+      "No validated intervention comparison or physical reachability/contact test. A changed prompt, door-first checkpoint or further restage is a proposed test, not an established remedy."
+    ]
+  }
+}
+
+{
+  "L4": {
+    "case_key": "96cdbdedd5787ce985cc343f0afe43a24fbda0bf41f2a8fb4dabeb64b62c58ce",
+    "stage": "L4",
+    "mode": "codex_subscription_pilot",
+    "premise_checks": [
+      {
+        "premise_id": "P01",
+        "statement": "An early successful bread pickup followed by a slip or release is established and explains the unsuccessful task.",
+        "event_ids": [
+          "E03",
+          "E04",
+          "E05"
+        ],
+        "question_ids": [
+          "Q001"
+        ],
+        "evidence_refs": [
+          "R0011",
+          "R0012",
+          "R0017",
+          "R0018",
+          "R0021",
+          "R0106",
+          "R0108",
+          "R0112",
+          "R0113",
+          "R0184"
+        ],
+        "counterevidence_refs": [
+          "R0108",
+          "R0112",
+          "R0113",
+          "R0021"
+        ],
+        "judgment": "not_established",
+        "retained_observation": "The arm approaches the plate and later withdraws. Initial/first-return views show changed bread presentation and sausage alignment, with all ingredients on the plate afterward. The tool detects bread but returns grasp_contact=false and grasped=false. Occlusion prevents establishing support clearance or sustained finger-supported transport; endpoint no-possession does not exclude a transient earlier grasp.",
+        "implication": "Rechecked the original early neighboring frames, initial/first-return views and detector fields rather than relying on E04's label. A bread pickup followed by release remains unestablished. E03–E05 retain approach, changed presentation/alignment, withdrawal and plate endpoints. No bread-loss causal explanation survives as an established claim; Q001 remains unknown."
+      },
+      {
+        "premise_id": "P02",
+        "statement": "Door opening and rack access were not achieved at the supplied observations; this suggests, but does not prove, ineffective door engagement during skill execution.",
+        "event_ids": [
+          "E01",
+          "E03",
+          "E05",
+          "E06",
+          "E07",
+          "E08",
+          "E09",
+          "E10",
+          "E11",
+          "E12"
+        ],
+        "question_ids": [
+          "Q002"
+        ],
+        "evidence_refs": [
+          "R0104",
+          "R0008",
+          "R0012",
+          "R0021",
+          "R0060",
+          "R0062",
+          "R0082",
+          "R0088",
+          "R0094",
+          "R0099",
+          "R0118",
+          "R0125",
+          "R0132",
+          "R0139",
+          "R0146",
+          "R0148",
+          "R0109",
+          "R0123",
+          "R0137",
+          "R0144"
+        ],
+        "counterevidence_refs": [
+          "R0007",
+          "R0011",
+          "R0095",
+          "R0098",
+          "R0002",
+          "R0003"
+        ],
+        "judgment": "limited",
+        "retained_observation": "The oven is closed in the supplied views, including all returned agentview endpoints. Observed excursions concentrate on the plate side, with withdrawal/holds between them. No ingredient reaches the rack in any supplied benchmark state. This establishes nonachievement at observations and the final failed state, not absence of every door contact or all transient opening between samples.",
+        "implication": "Rechecked original closed-door images, occluded approach neighbors and benchmark endpoints. Retain the observed closed door and failed final placement, but do not infer absence of every transient handle engagement/opening. Revise E12 explicitly to bound its nonachievement statement to supplied observations/final relations. H01 remains conditional; the data cannot identify internal target selection versus execution/geometry."
+      },
+      {
+        "premise_id": "P03",
+        "statement": "The Planner continued whole-task delegation after observing noncompletion, then changed robot pose and enabled full-body control without achieving opening or placement.",
+        "event_ids": [
+          "E02",
+          "E04",
+          "E06",
+          "E07",
+          "E09",
+          "E12",
+          "E13"
+        ],
+        "question_ids": [
+          "Q002"
+        ],
+        "evidence_refs": [
+          "R0161",
+          "R0108",
+          "R0109",
+          "R0111",
+          "R0184",
+          "R0115",
+          "R0116",
+          "R0118",
+          "R0185",
+          "R0122",
+          "R0123",
+          "R0186",
+          "R0168",
+          "R0129",
+          "R0130",
+          "R0188",
+          "R0136",
+          "R0137",
+          "R0189",
+          "R0143",
+          "R0144",
+          "R0177"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "After step 1 the Planner has a bread detection, no placement, and returned images, and states it will preserve motion history. After step 2 it explicitly notes no progress and a closed oven, then continues once more. After step 3 it re-localizes and restages. After step 4 it switches to full-body control; after step 5 it acknowledges unchanged progress and continues once more. Final step 6 remains unsuccessful. These are recorded decisions and feedback, not inferred awareness of the offline video.",
+        "implication": "Rechecked actual commands, returned states and the Planner's decision-boundary text. Planner whole-task delegation, repeated continuations, renewed localization, achieved move_to restaging and full-body retries are supported. No basis is found to locate the failure inside a particular VLA component. The failed full-body retries remain counterevidence to a solely arm-only or preserved-history explanation."
+      }
+    ],
+    "claim_checks": [
+      {
+        "claim_id": "E01",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0001",
+          "R0102",
+          "R0103",
+          "R0104",
+          "R0105",
+          "R0106"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "Images support the scene and plate contents; benchmark fields supply named initial predicates. The rack is concealed and video frame zero is not guaranteed to be reset."
+      },
+      {
+        "claim_id": "E02",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0181",
+          "R0151",
+          "R0152",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0156",
+          "R0157",
+          "R0158",
+          "R0159",
+          "R0160",
+          "R0182",
+          "R0161"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "Valid back-projections support measured selected pixels, not verified semantic labels or guaranteed reachability. Whole-task delegation is directly recorded."
+      },
+      {
+        "claim_id": "E03",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0005",
+          "R0007",
+          "R0008",
+          "R0010",
+          "R0011",
+          "R0012",
+          "R0015",
+          "R0017"
+        ],
+        "counterevidence_refs": [
+          "R0007",
+          "R0011"
+        ],
+        "limitations": "Approach/rotation and plate-side occupancy are visible. Occlusion limits contact and support claims; no clearance or transport is asserted."
+      },
+      {
+        "claim_id": "E04",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0106",
+          "R0113",
+          "R0105",
+          "R0112",
+          "R0111",
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0184"
+        ],
+        "counterevidence_refs": [
+          "R0108",
+          "R0112",
+          "R0113"
+        ],
+        "limitations": "Changed bread presentation and sausage alignment are retained. Detection, peak_lift and the Planner's 'contact' interpretation do not prove bread clearance, possession or a release. All four ingredients are visible on the plate at return."
+      },
+      {
+        "claim_id": "E05",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0017",
+          "R0018",
+          "R0019",
+          "R0020",
+          "R0021",
+          "R0022",
+          "R0034",
+          "R0046",
+          "R0058",
+          "R0060"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "Withdrawal and exposed plate contents are supported. The later plateau describes sampled poses, not uninterrupted immobility. Empty-looking fingers do not retrospectively prove or disprove an earlier grasp."
+      },
+      {
+        "claim_id": "E06",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0184",
+          "R0185",
+          "R0163",
+          "R0165",
+          "R0115",
+          "R0122",
+          "R0116",
+          "R0123",
+          "R0118",
+          "R0120",
+          "R0125",
+          "R0127"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "Two continuations and their unchanged endpoints are recorded. Returned no-grasp/contact fields cannot exclude all transient contacts; exact video boundaries remain unavailable."
+      },
+      {
+        "claim_id": "E07",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0186",
+          "R0167",
+          "R0168",
+          "R0187",
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0132",
+          "R0133",
+          "R0134"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "Renewed localization and coordinate arrival are established, as are unchanged plate/oven endpoints. The move is not proof of a useful door-handle approach."
+      },
+      {
+        "claim_id": "E08",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0060",
+          "R0061",
+          "R0062",
+          "R0063",
+          "R0067",
+          "R0071",
+          "R0076",
+          "R0077",
+          "R0078",
+          "R0080"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "The inward excursion, hold and small outward adjustment are retained in their video domain. The partly occluded plate does not establish ingredient possession or exact synchronization to a tool call."
+      },
+      {
+        "claim_id": "E09",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0188",
+          "R0171",
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0189"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "The control-mode change, returned drift, capped result and next continuation decision are recorded. Full-body authorization is not evidence of successful physical recovery."
+      },
+      {
+        "claim_id": "E10",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0080",
+          "R0081",
+          "R0082",
+          "R0084",
+          "R0086",
+          "R0088"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "Coherent background/fixture motion supports a viewpoint change, not transported oven/plate. This does not recover the precise camera trajectory; food visibility is partial."
+      },
+      {
+        "claim_id": "E11",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0089",
+          "R0090",
+          "R0091",
+          "R0092",
+          "R0093",
+          "R0094",
+          "R0095",
+          "R0096",
+          "R0097",
+          "R0098",
+          "R0099"
+        ],
+        "counterevidence_refs": [
+          "R0095",
+          "R0098"
+        ],
+        "limitations": "A renewed approach, close hold and last-frame withdrawal are distinguishable. No food transport to the oven is visible; occlusion leaves transient contact/local displacement unresolved."
+      },
+      {
+        "claim_id": "E12",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0145",
+          "R0146",
+          "R0147",
+          "R0148"
+        ],
+        "counterevidence_refs": [
+          "R0002",
+          "R0003"
+        ],
+        "limitations": "Traceable as explicitly revised: robot-pose change and unsuccessful final open-door/rack relations are established. The earlier categorical wording is not retained as proof that no transient opening ever occurred. gripper_far and success are benchmark fields, not visual distance estimates."
+      },
+      {
+        "claim_id": "E13",
+        "status": "traceable",
+        "evidence_refs": [
+          "R0191",
+          "R0175",
+          "R0176",
+          "R0177",
+          "R0178",
+          "R0144",
+          "R0145",
+          "R0146",
+          "R0148"
+        ],
+        "counterevidence_refs": [],
+        "limitations": "Saved audit and stuck termination are recorded. The final physical outcome is independently supported at the endpoint; audit wording about earlier contact or continuous door state is not independent mechanism evidence."
+      },
+      {
+        "claim_id": "H01",
+        "status": "insufficient",
+        "evidence_refs": [
+          "R0008",
+          "R0012",
+          "R0021",
+          "R0060",
+          "R0062",
+          "R0088",
+          "R0094",
+          "R0099",
+          "R0161",
+          "R0115",
+          "R0122",
+          "R0129",
+          "R0136",
+          "R0143",
+          "R0144",
+          "R0146",
+          "R0185",
+          "R0186",
+          "R0189"
+        ],
+        "counterevidence_refs": [
+          "R0108",
+          "R0011",
+          "R0098",
+          "R0129",
+          "R0136",
+          "R0143",
+          "R0002",
+          "R0003"
+        ],
+        "limitations": "Insufficient to establish a cause, but traceable as a conditional door-access/approach candidate. Closed-door observations do not expose the internal target or distinguish target selection from failed execution/geometry. The original alternatives and falsifiers remain operative. The proposed door-first checkpoint is untested, not an improvement demonstrated by this execution."
+      }
+    ],
+    "omission_checks": [
+      {
+        "scope": "early_interaction_and_query_integration",
+        "finding": "E03–E05 retain the early near-plate operation, changed ingredient presentation/alignment, reversal, withdrawal and four-item plate endpoint. Q001's existing-record re-read is incorporated: no support clearance or continuous gripper-carried bread is established. No supported pickup, release or rack achievement was omitted.",
+        "evidence_refs": [
+          "R0011",
+          "R0012",
+          "R0017",
+          "R0018",
+          "R0021",
+          "R0105",
+          "R0106",
+          "R0108",
+          "R0112",
+          "R0113"
+        ],
+        "remaining_gap": "Q001: the occluded transient support/contact state is still unknown; fixed re-reading cannot densify it."
+      },
+      {
+        "scope": "continuations_and_recovery_order",
+        "finding": "E05–E09 retain the withdrawn plateau, two further arm continuations, actual renewed toaster localization, achieved robot-only restage, inward excursion/hold, switch to full-body control and further continuation. Recovery was attempted and coordinate arrival succeeded even though task progress did not. No supported recovery step was lost from L1 or L2.",
+        "evidence_refs": [
+          "R0022",
+          "R0060",
+          "R0115",
+          "R0122",
+          "R0186",
+          "R0168",
+          "R0129",
+          "R0134",
+          "R0061",
+          "R0062",
+          "R0076",
+          "R0077",
+          "R0188",
+          "R0136",
+          "R0189"
+        ],
+        "remaining_gap": "Exact alignment of recorded calls with video excursions is unavailable; no conversion is invented."
+      },
+      {
+        "scope": "late_turns_and_endpoint",
+        "finding": "E10–E13 retain coherent viewpoint change, renewed inward/downward plate approach, close hold, final withdrawal, all final support/target relations and stuck termination. No observed successful placement or regression from a successful placement is missing. E12 is narrowed only as to all-time opening claims, not its established unsuccessful endpoint.",
+        "evidence_refs": [
+          "R0080",
+          "R0082",
+          "R0086",
+          "R0088",
+          "R0090",
+          "R0094",
+          "R0098",
+          "R0099",
+          "R0144",
+          "R0145",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0178"
+        ],
+        "remaining_gap": "Late occlusion leaves brief contacts/local food motion unknown. No door-joint history establishes what happened between samples."
+      },
+      {
+        "scope": "relation_retention",
+        "finding": "E01–E13 survive in the complete final narrative: initial plate/oven relations and selective targets; approach, rearrangement and withdrawal; unchanged continuations; renewed localization and achieved robot restage; full-body retries, viewpoint shift and renewed approach; failed final placement and termination. E12 alone is explicitly narrowed from potentially all-time nonopening to observed/final nonachievement. No supported transfer or recovery relation is dropped.",
+        "evidence_refs": [
+          "R0104",
+          "R0105",
+          "R0181",
+          "R0012",
+          "R0113",
+          "R0021",
+          "R0115",
+          "R0122",
+          "R0168",
+          "R0129",
+          "R0134",
+          "R0062",
+          "R0136",
+          "R0082",
+          "R0094",
+          "R0099",
+          "R0144",
+          "R0148",
+          "R0178"
+        ],
+        "remaining_gap": "Transient support changes and precise cross-domain timing were never established and remain gaps."
+      },
+      {
+        "scope": "consequential_conflicts",
+        "finding": "E04 resolves the 'bread contact' text versus detection=true/contact=false/possession=false by preserving distinct field meanings and attributing the Planner's interpretation; it does not choose an unsupported physical history. E07/E12 separate coordinate/tool success from task failure. E10 separates camera movement from object transport. E12 does not read gripper_far as distance from the plate. H01 is limited by failed staged full-body retries, opposing a history-only or arm-only cause. No conflicting achieved rack placement is found.",
+        "evidence_refs": [
+          "R0184",
+          "R0108",
+          "R0109",
+          "R0113",
+          "R0129",
+          "R0130",
+          "R0082",
+          "R0086",
+          "R0136",
+          "R0143",
+          "R0144",
+          "R0145"
+        ],
+        "remaining_gap": "Field aggregation and internal control targets are unavailable; the remaining mechanism contrast is Q002, not a resolved causal contradiction."
+      },
+      {
+        "scope": "source_strength",
+        "finding": "E02 retains semantic target/reachability claims as Planner interpretations. E03–E05 and P01 retain rearrangement/endpoints without upgrading detection or proximity into pickup/release. E10–E11 do not convert viewpoint change or occlusion into transport. P02 requires the explicit E12 narrowing: closed samples prove the final closed state, not continuous nonopening. E13 remains historical reporting. H01 remains an insufficiently validated causal candidate, not an established VLA fault.",
+        "evidence_refs": [
+          "R0152",
+          "R0154",
+          "R0182",
+          "R0011",
+          "R0012",
+          "R0018",
+          "R0021",
+          "R0106",
+          "R0113",
+          "R0108",
+          "R0082",
+          "R0086",
+          "R0098",
+          "R0099",
+          "R0144",
+          "R0146",
+          "R0148",
+          "R0175",
+          "R0002",
+          "R0003"
+        ],
+        "remaining_gap": "Q001/Q002 cannot be closed using current images or returned summary fields; no other decisive source upgrade is retained."
+      }
+    ],
+    "revisions": [
+      {
+        "event_id": "E12",
+        "action": "revise",
+        "reason": "Original final images and benchmark fields establish closed-door/failed-placement endpoint relations, but sampled video and missing synchronization do not exclude every transient opening. Replace the potentially categorical 'did not achieve door opening' phrase with observed/final nonachievement. Retain robot-pose recovery, all plate-support relations, all returned fields and the unsuccessful outcome; this resolves P02's limited premise without weakening the endpoint.",
+        "evidence_refs": [
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0145",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0002",
+          "R0003"
+        ]
+      }
+    ],
+    "final_events": [
+      {
+        "event_id": "E01",
+        "statement": "Initially the gray toaster oven is closed, to the left of a pale round plate. The plate holds a golden oval bread piece, elongated pink sausage, red tomato and purple onion piece. The robot arm is above/right of the plate. Initial benchmark feedback marks neither heatable ingredient in the toaster, both cold ingredients still on the plate, gripper_far=true and success=false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0001",
+          "R0004",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0102",
+          "R0103"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The rack is behind the closed door; initial video frame is not guaranteed to be the reset frame.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 0
+          },
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "The Planner identifies bread and sausage as the transfer targets and tomato/onion as plate-retention targets, obtains five batches of pixel back-projections, then requests the whole task through rldx_arm. The localization calls return valid coordinates; they are measurements of selected pixels, not independent confirmation that every intended object or door handle was correctly localized.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0181",
+          "R0151",
+          "R0152",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0156",
+          "R0157",
+          "R0158",
+          "R0159",
+          "R0160",
+          "R0182",
+          "R0161"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Object labeling of the chosen pixels and reachability are Planner interpretations; no fixed original subgoal plan is supplied.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 90,
+            "end": 183
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "In the early video the arm descends toward the plate, folds/rotates over its left side beside the oven controls, then remains close to the golden bread area with small pose adjustments. The hand/arm obscures ingredients during much of the approach. Exposed portions remain at the plate, and the door shows no visible opening.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0017"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Projected proximity does not establish finger contact, clearance from the plate, or gripper-supported transport. Exact correspondence to a tool call is unavailable.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0.85,
+            "end": 11.15
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "The first rldx_arm return ends at its 40-chunk/320-step cap with ok=true, grasp_detected=true and grasp_obj=bread, but grasp_contact=false, grasped=false and held_apart=false. It reports peak_lift=0.407. Returned views show all four ingredients on the plate and the oven closed; compared with the initial similar nav view, bread presents a narrower/changed pose and the sausage has changed alignment on the plate. Benchmark placement flags and success remain false. The Planner calls this 'bread contact' and continues the same task instruction.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0106",
+          "R0113",
+          "R0105",
+          "R0112",
+          "R0111",
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0184"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The changed visible arrangement is not proof of a lift or drop. The supplied definition of peak_lift does not establish bread displacement by that amount. Historical 'contact' is a stronger interpretation than the returned endpoint contact field; detection and endpoint possession need not describe the same instant.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 183,
+            "end": 219
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "The early close approach reverses: the arm rises/reorients away from the plate, exposes empty-looking fingers, and withdraws to the right. All four ingredients are again unobscured on the plate by 14.55 seconds. From 15.4 through 47.95 seconds the sampled arm pose remains largely at the right edge, while the plate contents and closed oven show no consequential change.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0017",
+          "R0018",
+          "R0019",
+          "R0020",
+          "R0021",
+          "R0022",
+          "R0028",
+          "R0034",
+          "R0040",
+          "R0046",
+          "R0052",
+          "R0058",
+          "R0060"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Sparse samples cannot exclude small intervening motions; they show no transported ingredient or established transient task achievement. This video interval is not assigned exact tool boundaries.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 11.15,
+            "end": 47.95
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "The Planner makes two further rldx_arm calls with the same full-task prompt, first to preserve motion history and then for one more continuation. Both end at the cap with no grasp detected or endpoint grasp/contact, and peak_lift values 0.001 and 0.0. The gripper remains off to the right in returned agent views; the other views show ingredients on the plate and no door opening. Neither call changes benchmark task progress.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0184",
+          "R0185",
+          "R0163",
+          "R0165",
+          "R0115",
+          "R0122",
+          "R0116",
+          "R0123",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0125",
+          "R0126",
+          "R0127"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Endpoint reports do not prove absence of every transient physical contact, but no successful transfer is established.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 3
+          },
+          {
+            "domain": "stream_line",
+            "start": 219,
+            "end": 266
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "After the two unproductive continuations the Planner re-localizes the toaster pixels and commands a free-space restage toward it. move_to changes the end-effector from approximately [0.749,-1.056,1.271] to [0.752,-1.304,1.298], reaching within 0.00447 m of the requested [0.749,-1.306,1.300]. The arm is now nearer the plate/oven side in the agent view without a held ingredient. The door and plate arrangement remain unchanged and success remains false.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0186",
+          "R0167",
+          "R0168",
+          "R0187",
+          "R0121",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0132",
+          "R0133",
+          "R0134"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Movement toward the toaster is the Planner's intended recovery; successful coordinate arrival does not establish a useful grasp pose or door engagement.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 301,
+            "end": 342
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "The video separately shows a renewed inward arm movement from the right edge at 48.8–49.65 seconds, followed by a near-stationary pose over/in front of the plate through 61.65 seconds and a small outward pose shift by 62.5–65.1 seconds. The plate is partly occluded; the exposed bread/sausage region remains at the plate and the door stays closed.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0060",
+          "R0061",
+          "R0062",
+          "R0063",
+          "R0067",
+          "R0071",
+          "R0076",
+          "R0077",
+          "R0078",
+          "R0080"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This resembles the recorded restage and subsequent skill endpoint, but there is no exact video/tool synchronization. No ingredient possession can be inferred from occlusion.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 47.95,
+            "end": 65.1
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "From the new starting pose, the Planner switches to rldx_skill to allow base adjustment. The first full-body call ends at the 40-chunk cap, with base_drift=0.013 and no detected or endpoint grasp/contact. The arm endpoint shifts modestly, but returned views still show the closed oven and ingredients on the plate. Benchmark progress is unchanged. The Planner elects one further full-body continuation.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0188",
+          "R0171",
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0189"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Tool completion is not physical task completion; endpoint no-contact fields do not resolve every instant inside the call.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 382,
+            "end": 424
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "Late video shows a broad viewpoint change: oven, plate, counter edge and cabinets shift together in the image while retaining their scene relationships. The arm remains on the plate side. This is not evidence that the oven and plate themselves were transported; the oven still appears closed and food stays in the plate region.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0080",
+          "R0081",
+          "R0082",
+          "R0083",
+          "R0084",
+          "R0085",
+          "R0086",
+          "R0087",
+          "R0088"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Camera/base motion is distinguished from object motion by the coherent background shift; its exact robot trajectory and tool timing are not recoverable from these frames.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 65.1,
+            "end": 71.95
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "After that viewpoint change the arm makes another distinct approach: it rotates inward and lowers the fingers toward the plate around 72.8–77.05 seconds, remains close with the ingredient interface partly hidden through 80.5 seconds, then raises/reorients away at 81.35 seconds. No ingredient is visibly carried to the oven. The door remains closed; the last frame exposes the golden bread and other plate contents around the withdrawing hand.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0089",
+          "R0090",
+          "R0091",
+          "R0092",
+          "R0093",
+          "R0094",
+          "R0095",
+          "R0096",
+          "R0097",
+          "R0098",
+          "R0099"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Exact finger contact and any brief local ingredient displacement during occlusion remain unresolved; no lift/release premise is established.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 72.8,
+            "end": 81.35
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "The second full-body return records base_drift=0.052, a lower end-effector endpoint, and another capped call with no detected grasp, endpoint contact or possession. Final multiview images show the oven closed and bread/sausage still on the plate; the nav view also shows tomato/onion in the plate area. Final benchmark feedback has bread_in_toaster=false, sausage_in_toaster=false, tomato_still_on_plate=true, onion_still_on_plate=true, gripper_far=true and success=false. Recovery changed robot pose but did not produce the required final open-door/rack-placement relations; no successful opening or placement is established in the supplied observations.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0145",
+          "R0146",
+          "R0147",
+          "R0148"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Final closed-door/plate relations and benchmark failure are established. The prior wording 'did not achieve door opening' is narrowed to observed states and the final outcome, not a claim excluding every unsampled transient opening. gripper_far=true is not a claim that the hand is far from the plate; the predicate's precise geometric definition is not supplied.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 6
+          }
+        ]
+      },
+      {
+        "event_id": "E13",
+        "statement": "The Planner records the unsuccessful outcome, saves an audit reporting three arm calls, one restage and two full-body calls, and finishes with status stuck. Its final account states the oven remained closed, neither heatable ingredient reached the rack, and cold ingredients remained on the plate; the observed final state and benchmark feedback support that outcome.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0191",
+          "R0175",
+          "R0176",
+          "R0177",
+          "R0178",
+          "R0144",
+          "R0145",
+          "R0146",
+          "R0148"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The saved audit is historical reporting, not independent contact-mechanism evidence; its initial 'bread contact' wording does not establish a pickup.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 502,
+            "end": 507
+          },
+          {
+            "domain": "tool_step",
+            "start": 6,
+            "end": 6
+          }
+        ]
+      }
+    ],
+    "final_report": "Final integrated report. E01–E11 and E13 are retained from L2. E12 is explicitly revised: its earlier phrase 'did not achieve door opening' now means that required open-door/rack-placement relations were not produced at the observed endpoints or final state; it does not exclude every unsampled transient opening. This narrowing preserves the known unsuccessful final outcome. The timeline uses separate video, tool-step and stream-line domains, without a precise conversion. The audit rechecks original supplied observations and records; no new observations were obtained at L4.\n\nInitial state and action selection — E01: The gray toaster oven is closed, left of a pale plate containing golden bread, pink sausage, red tomato and purple onion. The robot hand is above/right of the plate. The required change is bread/sausage onto the oven rack while tomato/onion remain on the plate. Initial benchmark feedback reports neither heatable ingredient in the toaster and both cold items retained. E02: The Planner makes that target distinction, obtains five batches of valid pixel back-projections and requests the entire task through rldx_arm. The projections locate selected image pixels; they do not independently prove correct semantic targeting or reachability. No separate achieved door-opening operation is recorded (R0104–R0106, R0102–R0103, R0181, R0151–R0161).\n\nEarly manipulation and its local outcome — E03: At 0.85–11.15 video seconds the arm descends into the plate region, folds/rotates close to the bread side beside the oven controls, and makes small adjustments while obscuring the finger/ingredient interface. Exposed food remains in the plate region and the oven front stays closed. E04 provides the independent tool-step anchor: the first arm-call return is capped after 40 chunks/320 applied steps, with bread grasp detection but no endpoint grasp_contact, grasped or held_apart. Its returned images show all four ingredients on the plate. Initial and first-return similar nav views show a narrower/changed bread presentation and changed sausage alignment, supporting local rearrangement, not a known support-clearance event. Q001's neighboring-frame/multiview re-read did not establish bread moving continuously with the fingers. The reported peak_lift=0.407 is not independently established as bread elevation. At the actual next decision boundary, the Planner describes 'bread contact' and continues the same instruction to preserve motion history. That is an attributed interpretation: detection and endpoint contact/possession are distinct fields and may concern different instants (R0011–R0017, R0106, R0111–R0113, R0108–R0110, R0184).\n\nWithdrawal and ineffective continuations — E05: Video shows a consequential reversal after the early close approach: the arm rises/reorients, exposes empty-looking fingers, then withdraws to the right. By 14.55 seconds the four ingredients are unobscured on the plate. Sampled poses from 15.4 to 47.95 seconds remain largely at the right edge, with no consequential plate/oven change. This is not evidence of a release; the preceding possession premise is unresolved. E06: In the recorded tool order, the Planner makes two further whole-task arm calls, first as a continuation and then once more before changing approach. Each reaches its cap, reports no detected grasp or endpoint contact/possession, and leaves placement predicates false. Returned multiview observations preserve ingredients on the plate and the closed oven. There is no established transient rack achievement followed by regression. The long sampled video plateau is compatible with these unproductive returns but is not assigned exact call boundaries (R0018–R0022, R0034, R0046, R0060, R0115–R0127, R0184–R0185).\n\nRecovery through renewed localization and robot repositioning — E07: Following those two unproductive continuations, the Planner re-localizes the toaster pixels and commands a free-space move toward it. The end-effector changes from approximately [0.749,-1.056,1.271] to [0.752,-1.304,1.298], arriving within 0.00447 m of the requested position. This is a successful robot-coordinate change, not an ingredient transfer or established door engagement. The hand is nearer the plate/oven side in the agent view; other views retain food on the plate and the oven closed. E08: Independently, video preserves a renewed inward excursion at 48.8–49.65 seconds, a near-plate hold through 61.65 seconds, and a small outward pose shift by 62.5–65.1 seconds. The hand partially occludes the plate; visible food remains there. These local episodes are not collapsed into an undifferentiated set of attempts or asserted to be synchronized with the restage (R0186–R0187, R0167–R0168, R0121, R0128–R0134, R0060–R0063, R0076–R0080).\n\nFull-body retries and another plate approach — E09: From the staged pose the Planner switches to rldx_skill so the base can adjust. The first full-body call caps with base_drift=0.013 and no detected grasp or endpoint contact/possession. Modest robot-pose change does not alter the plate/oven relationship or benchmark progress. The Planner then requests one more continuation. E10: At 65.1–71.95 video seconds, oven, plate, counter and cabinets shift coherently within the image while retaining their relationships. This supports viewpoint change rather than transport of the oven or plate. E11: Afterward, the arm makes a distinct inward/downward approach at 72.8–77.05 seconds, remains close with the ingredient interface partly obscured through 80.5 seconds, then raises/reorients away at 81.35 seconds. No food is visibly carried to the oven, whose door stays closed. The final exposed plate region retains the golden bread and other ingredients. Exact late finger contact or brief local food displacement remains unknown; neither a late pickup nor a drop is established (R0188–R0189, R0135–R0141, R0080–R0088, R0089–R0099).\n\nFinal situation and termination — E12: The second full-body return records base_drift=0.052, a lower hand endpoint and another capped call without detected grasp or endpoint possession/contact. Final wrist/nav/agent views show bread and sausage still on the plate and the oven closed, with the broader nav view also retaining tomato/onion in the plate area. Final benchmark feedback—not a pixel-derived success judgment—reports both heatable-placement predicates false, both cold-retention predicates true, gripper_far=true and success=false. The gripper_far field has no supplied definition that makes it a statement about distance from this plate, so it does not negate the observed near-plate hand position. Robot recovery changed pose but did not produce the required final door/rack relations. E13: The Planner saves an unsuccessful audit summarizing three arm calls, one restage and two full-body calls, then finishes stuck. This final report agrees with the endpoint observations and feedback; its earlier 'bread contact' wording remains historical interpretation rather than proof of physical possession (R0142–R0148, R0191, R0175–R0178).\n\nOverall, the known failure is noncompletion of oven opening/rack placement, not a demonstrated slip, release, collision or loss of an achieved placement. The cold items are retained at all supplied benchmark states, and visible endpoints preserve the four-item plate arrangement despite local pose changes early in the run. The process includes approach, withdrawal, stalled continuations, renewed localization, achieved robot-only restaging, full-body adjustments and a renewed plate approach. The occluded transient interaction and the physical reason for noncompletion remain unresolved without weakening those observed actions and endpoints.\n\nFinal mechanism audit — P01 rejects an established bread-pickup/then-release premise: the early pose change and later plate endpoint survive, but support clearance and continuous finger-supported transport do not become facts. P02 retains observed closed-door states and lack of established rack access, with the E12 narrowing above. P03 retains the actual decision sequence and the Planner's available knowledge: after the first return it knows neither ingredient is placed; before the next continuation it explicitly recognizes a closed oven/no progress; it then tries renewed localization, restaging and full-body control. The offline video is not assumed to have been available at those decisions.\n\nH01 survives only as an unvalidated hypothesis: ineffective selection or realization of a door-opening approach during whole-task execution may have blocked rack access. The evidence is insufficient to establish this mechanism, much less a specific internal VLA fault. A correctly intended approach defeated by geometry/reachability/contact, an ingredient-first ordering, and a short unsampled door interaction remain alternatives. The early detector response counters an account of wholly inactive execution; failed retries after successful restaging and full-body authorization counter a cause solely due to preserved arm-only continuation history. A synchronized record of actual opening and usable rack access would falsify the access-bottleneck account; confirmed intentional handle engagement with blocked mechanics would specifically challenge the target-selection explanation. Neither is available. A verified door-first subgoal/checkpoint is only an intervention candidate, not a tested remedy.\n\nThe surviving conclusion is therefore concrete but bounded: the robot repeatedly manipulated or approached the plate area, withdrew, retried, re-localized and repositioned, yet ended with a closed oven and all ingredients still on the plate, with benchmark success=false and termination stuck. The unknowns are the transient support/contact history (Q001) and the mechanism preventing effective door/rack progress (Q002), not whether the final task was completed.",
+    "unresolved_questions": [
+      "Q001",
+      "Q002"
+    ],
+    "limitations": "Fixed capability permits only re-reading the common package. No new frames, crops, camera views, state variables or records were obtained during this audit; no additional read was expected to close the identified gaps.\n\nVideo seconds, tool steps and stream lines remain independent. Matching-looking endpoint views are not a synchronization source.\n\nThe early and late finger/ingredient interfaces are partly occluded. No continuous wrist/nav video, contact forces, full simulator state or support trajectory establishes transient pickup, clearance, release or slip.\n\nThe closed door hides the rack. Supplied observations establish a closed final door and no completed placements; they do not prove continuous nonopening between samples. E12 explicitly reflects this distinction.\n\ngrasp_detected, grasp_contact, peak_lift and gripper_far lack complete supplied temporal/geometric definitions. Detection is not possession; peak_lift is not established bread elevation; gripper_far is not assumed to measure distance from the plate.\n\nThe full internal subgoal/action sequence, handle-contact history and door-joint trajectory are unavailable. Planner commands and decision-boundary text locate delegation/recovery choices, not a specific VLA-internal cause.\n\nH01 is hypothesis-only and insufficient to establish physical causation. Its intervention candidate has not been executed or validated. Historical audit language is not independent mechanism evidence."
+  }
+}
+
+## Original stage L1 response
+L1 submitted successfully. No later stages submitted.
+
+## Original stage L2 response
+L2 submitted successfully. No later stages submitted.
+
+## Original stage L3 response
+L3 submitted successfully. No later stages submitted.
+
+## Original stage L4 response
+L4 submitted successfully.

@@ -1,0 +1,126 @@
+# C155 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to retrieve **the cinnamon and honey bottle from the cabinet and place both next to the mug** (R0001).
+
+The supplied images show an already-open upper cabinet, a prominent brown-filled, gray-lidded jar, additional containers to its right, and an orange mug on the counter beside a coffee machine. Most manipulation concentrates on the prominent jar. Its exact identity—cinnamon or honey—is not securely established by readable labeling; neither is the mapping of benchmark `obj1` and `obj2` to particular visible containers (R0104–R0106).
+
+This diagnosis uses the supplied video frames, step images, command results, and historical Planner statements. Important limits are:
+
+- Video seconds and tool steps have **no established exact correspondence** (R0002–R0003).
+- Frame zero is not guaranteed to be the reset state; the open cabinet cannot be credited to an action in this record (R0002, R0004).
+- Continuous contact forces, depth, wrist/nav video, and complete object states are unavailable. Brief contact between samples cannot be excluded.
+- Planner interpretations and its final audit are evidence of its reasoning, not independent verification. Offline-only fields are not assumed to have been known to it.
+
+## Chronological process and important findings
+
+### 1. Scene inspection and initial localization
+
+At step 0, both objects’ proximity and counter-placement predicates were false, and task success was false (R0102–R0103). The mug and cabinet contents were visible, so the task began with access to the shelf rather than a demonstrated cabinet-opening operation.
+
+The Planner inspected the scene, read manipulation guidance, and sampled depth at several image locations before invoking the full-task skill (R0184–R0195, R0233–R0235). These were reasonable preparation operations, but the sampled points were not all reliable object locations:
+
+- The first presumed container samples returned a common depth plane at approximately `y = −0.027` (R0189).
+- Later samples interpreted as the jar lid clustered around `y = −0.254`, with one sample still returning the earlier plane (R0203).
+
+This discrepancy supports possible foreground/background mixing. It does not establish that the initial measurements caused the VLA failure: the subsequent skill call received the task text, not these coordinates (R0196).
+
+### 2. Initial approach reached the jar region, but did not establish a verified pickup
+
+In the video, the arm rises toward the cabinet over approximately **0–5 seconds**, then repeatedly approaches and withdraws near the gray-lidded jar. The jar remains visibly in its shelf location; no transport toward the mug is evident (R0004–R0013, 0–11.35 s).
+
+The first `rldx_skill` invocation, ending at step 1, applied 320 action steps across 40 chunks and stopped at its cap. It reported:
+
+- `ok: true`, `status: "cap"`
+- `grasp_detected: true`, `grasped: true`, `held_apart: true`
+- but `grasp_contact: false` and `grasp_obj: null` (R0108).
+
+This is **ambiguous grasp feedback, not a confirmed object acquisition**. The end effector rose from approximately 1.280 m to 1.539 m, while returned images still show the jar at the cabinet and no demonstrated carried payload (R0100, R0107, R0111–R0113). The reported `peak_lift: 0.295` therefore cannot be treated as evidence that the jar itself was lifted.
+
+The Planner interpreted the result as “grasp progress” and continued the same task call (R0237). That decision had some support in the positive grasp flags, but contrary evidence was already present in the absent identified/contact-confirmed grasp and unchanged placement predicates (R0108–R0110).
+
+### 3. Two continuations produced repeated approach behavior without acquisition
+
+Steps 2 and 3 were identical full-task `rldx_skill` calls. Both exhausted the same 40-chunk/320-step budget, with no reported grasp contact or detected grasp (R0115, R0122).
+
+At step 2, the end-effector position was almost unchanged from step 1 and the gripper was open. At step 3, it was farther back along the approach direction and nearly closed, without a detected object (R0107, R0114, R0121). The close-up images continue to show the jar on the shelf rather than moving with the gripper (R0119, R0126).
+
+The video independently shows the persistent pattern: repeated small approach/withdrawal cycles around the same jar, rather than progression into extraction and placement—for example, **11.35–35.35 seconds** and **36.65–60.65 seconds** (R0013–R0032, R0033–R0052). These intervals are not assigned to exact tool calls.
+
+The Planner recognized the lack of contact and placement progress, allowed one continuation, then chose to change the approach (R0238–R0239). Thus, the failure was recognized rather than consistently mistaken for success.
+
+### 4. First arm re-staging succeeded geometrically, but the subsequent grasp attempts did not
+
+After re-localizing the presumed lid near `(1.019, −0.254, 1.587)`, the Planner commanded an open-gripper move to `(1.019, −0.355, 1.525)` (R0203–R0204, R0240).
+
+At step 4, `move_to` reached within approximately **8.7 mm** of its requested point (R0129). This was a successful positioning operation, not a successful grasp. The returned image showed the jar ahead of the open fingers (R0133).
+
+The Planner then switched to `rldx_arm`, retaining the complete task prompt while constraining base motion. Steps 5 and 6 each ran to the cap without reported contact or a detected grasp; all object-placement predicates remained false (R0136–R0145). The arm again ended near the familiar high approach region, with the jar still on the shelf (R0135, R0142, R0140, R0147).
+
+This recovery changed the starting pose but did not change the acquisition outcome.
+
+### 5. Base adjustment was attempted, but meaningful closer positioning failed
+
+The Planner next proposed improving reach by moving the base forward (R0243). A floor-height map query returned **zero matched pixels and zero clusters** (R0210–R0211). That result provides no evidence of a clear route. The Planner described the navigation view as occluded, consistent with returned views dominated by the arm and counter area (R0148, R0244).
+
+Two distinct tool outcomes followed:
+
+- **Step 7:** `move_base`, with `forward: 0.3` for 15 steps, returned `ok: true` but measured only about **1 cm** of forward displacement (R0150). The input value is not established as a requested 30 cm translation.
+- **Step 8:** `navigate_to` targeted `(1.012, −0.258)` with a 0.45 m tolerance. After 100 steps it reported about **4 mm** of movement, a final distance of **0.534 m**, `stuck: true`, and `ok: false` (R0157).
+
+The Planner attributed this to blockage at the counter (R0247). The measured navigation failure supports ineffective forward progress, but does not identify the exact obstructing surface or physical mechanism.
+
+### 6. Lower arm re-staging was achieved, then the skill returned to the previous high approach
+
+After another localization, the Planner lowered the open gripper toward the jar body. Step 9 reached the requested position within approximately **10 mm**, ending at height 1.463 m (R0163–R0164). The close-up image showed the lower body prominently ahead of the gripper (R0168).
+
+However, the next `rldx_arm` call returned the end effector to approximately 1.541 m, and the final continuation ended near 1.545 m. Neither call reported contact or a detected grasp; both again exhausted the action budget (R0170–R0178). This supports the Planner’s observation that the skill returned to the same high approach after the lower re-staging (R0250).
+
+The video contains a visibly lower approach around **88.4–90.95 seconds**, followed by renewed high approach/withdrawal behavior through **120 seconds**. No jar extraction or placement is visible (R0074–R0076, R0077–R0099). The resemblance to the logged re-staging is useful corroboration, not an exact synchronization.
+
+### 7. Termination reflected persistent acquisition failure
+
+Across the run, there were **seven VLA invocations**: three `rldx_skill` calls and four `rldx_arm` calls. Each returned `ok: true` but stopped at `status: "cap"` after 320 action steps. Those results establish execution completion within the configured budget—not fulfillment of the task (R0108, R0115, R0122, R0136, R0143, R0171, R0178).
+
+At step 11:
+
+- Both objects’ `close` and `on_counter` predicates remained false.
+- `success` remained false.
+- No held object was identified (R0178–R0180).
+
+The Planner saved an unsuccessful audit and called `finish` with status `stuck` (R0228–R0231). These were reporting actions, not a later physical verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Persistent local grasp-control failure is the strongest supported description
+
+The repeated visual approach cycles, unchanged shelf relationship, and return to similar end-effector poses after re-staging support a failure to transition from approach into secure acquisition.
+
+**Conditionally**, this could reflect unsuitable grasp geometry, insufficient forward reach, collision avoidance, or a learned controller repeatedly selecting the same ineffective approach. The evidence does not distinguish these mechanisms. Successful manual positioning at steps 4 and 9 shows that some pose changes were achievable, but does not establish that a collision-free grasp was reachable from that stance.
+
+### Localization uncertainty may have affected setup, but is not a sufficient explanation
+
+The depth-plane discrepancy supports sampling ambiguity, and the Planner later acknowledged initial background hits (R0189, R0203, R0228). However, later lid samples were relatively consistent, and the robot still failed after fresh localization and two successful positioning moves (R0213, R0217, R0221, R0129, R0164).
+
+Therefore, **if** localization error contributed, it was not demonstrably the sole cause.
+
+### The initial positive grasp signal was not validated
+
+The step-1 positive flags might reflect a heuristic response to gripper aperture or motion, a transient interaction, or another detector behavior. Detector internals are unavailable. The absent object identity/contact flag, stationary-looking jar, and subsequent negative results argue against a sustained pickup (R0108, R0111–R0119).
+
+A brief touch remains possible; a confirmed pickup followed by a drop is not supported.
+
+### Planner recovery was real but did not escape the repeated behavior
+
+The Planner re-localized, changed arm position twice, switched to base-constrained calls, and attempted closer navigation. It did not simply repeat one command indefinitely. Nevertheless, several continuations occurred after negative-contact results, and the final continuation followed explicit recognition that the controller had returned to its old approach (R0242, R0250).
+
+Those decisions prolonged an unproductive pattern. They are distinct from the VLA’s within-call behavior, and the record does not prove that a different Planner decision would have succeeded.
+
+Offline `vla_desync` flags also do not establish a synchronization fault: they were true after analytic interventions but false after subsequent VLA calls, including unsuccessful ones (R0205, R0207, R0223, R0225).
+
+## Final synthesis
+
+**The run stalled at object acquisition, not at transport or placement.** The arm repeatedly approached one prominent shelf jar without a verified sustained grasp. Two arm re-stagings were executed accurately, but subsequent VLA calls returned to similar ineffective approach behavior. A closer base approach produced minimal movement and an explicit navigation-stuck result. No supplied image demonstrates either requested condiment being placed beside the mug, consistent with the continuously false placement predicates and final failure grade.
+
+Narrowly supported avoidance lessons are to avoid treating positive grasp heuristics or capped-call `ok` results as acquisition proof, to distinguish an empty map query from confirmed free space, and to require observable new progress before extending repeated no-contact attempts. The evidence does **not** justify prescribing a particular alternative grasp, route, or physical repair.

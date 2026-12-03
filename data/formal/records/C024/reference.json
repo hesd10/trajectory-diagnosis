@@ -1,0 +1,161 @@
+{
+  "case_id": "C024",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "Initial repeated opening attempts did not open the closed oven or establish a detected handle grasp.",
+      "necessary_components": [
+        "The target was the oven door beneath the upper appliance.",
+        "Opening attempts were repeated from the initial base position.",
+        "The arm moved near the oven face and then lower, while the door remained visibly closed at the observed checkpoints.",
+        "The attempts reached their execution limit without registered grasp contact."
+      ],
+      "auxiliary_evidence": [
+        "Two rldx_skill calls each returned status cap.",
+        "Their base drift was small."
+      ],
+      "importance": "Establishes the initial failure and the reason later recovery actions were attempted.",
+      "evidence": [
+        "R0104, R0111–R0112 and R0118–R0119: initial appliance configuration and unsuccessful attempt endpoints.",
+        "R0004–R0011, R0014, R0019, R0024, R0029 and R0034: early arm excursions without visible door opening.",
+        "R0175 and R0177: repeated opening commands, capped execution and no detected grasp/contact."
+      ],
+      "time_scope": "Tool steps 0–2. Early video observations span 0–31.05 seconds; exact video-to-tool alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Negative endpoint contact feedback proves that no brief physical contact occurred anywhere during either attempt."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "A localization-guided base recovery changed the observed base position toward the target, despite navigation feedback reporting zero movement.",
+      "necessary_components": [
+        "After the initial failures, the handle target was sampled again and used for a navigation request.",
+        "The recorded base pose and images changed to a closer position across this intervention.",
+        "The navigation result nevertheless reported no movement and zero steps, while accepting the final position within tolerance.",
+        "The discrepancy does not establish how the displacement was implemented."
+      ],
+      "auxiliary_evidence": [
+        "Base x changed from approximately 4.847 to 5.018 with nearly unchanged y.",
+        "The returned target distance was approximately 0.482 m against a 0.5 m tolerance.",
+        "The zero-motion fields are relevant because they conflict with the cross-step state change, not because their exact numeric formatting matters."
+      ],
+      "importance": "Preserves both the attempted recovery and the misleading motion summary; omitting either would misdescribe whether the robot changed position.",
+      "evidence": [
+        "R0179: refreshed localization used by the subsequent navigation command.",
+        "R0177 and R0181: changed base coordinates, alongside moved=0 and steps=0 in the navigation result.",
+        "R0118 versus R0125, and R0120 versus R0127: changed agent and navigation views.",
+        "R0034–R0037: a visible viewpoint transition in the video."
+      ],
+      "time_scope": "Tool steps 2–3; stream lines 250–293. Video viewpoint transition is visible around 31.05–33.15 seconds, without an exact tool-step mapping.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The robot certainly did not move because the navigation summary says zero.",
+        "The displacement was necessarily a teleport, reset or synchronization failure."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "MAIN",
+      "core_event": "Further opening attempts from the changed base position again failed to engage and open the oven.",
+      "necessary_components": [
+        "The opening skill was retried after the base intervention.",
+        "The wrist approached the oven face but subsequently ended lower, below the handle.",
+        "The door remained visibly closed, and the retries again ended at the execution limit without registered grasp contact."
+      ],
+      "auxiliary_evidence": [
+        "The endpoint end-effector height decreased from approximately 1.070 m to 0.934 m.",
+        "Two further rldx_skill calls were issued."
+      ],
+      "importance": "Shows that changing the base position did not resolve the failure and explains the subsequent direct arm staging.",
+      "evidence": [
+        "R0183, R0185 and R0187: refreshed localization followed by repeated capped opening attempts.",
+        "R0132–R0133 and R0139–R0140: wrist near the oven face, then lower, with the door still closed.",
+        "R0048–R0051 and R0054: a lower-face arm excursion followed by withdrawal in the video."
+      ],
+      "time_scope": "Tool steps 4–5, after step 3 and before direct staging. Supporting video excursion is sampled at 45.55–51.75 seconds; exact correspondence is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": []
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "The robot directly raised and advanced an open gripper toward the localized oven handle as another recovery attempt.",
+      "necessary_components": [
+        "This intervention followed the unsuccessful retries from the changed base position.",
+        "The gripper was opened and moved through an intermediate waypoint to a higher staging position near the handle.",
+        "The staging moves reached their requested positions but did not themselves constitute a handle grasp or door opening."
+      ],
+      "auxiliary_evidence": [
+        "Two move_to commands reached endpoints within roughly one centimetre of their targets.",
+        "The final staging height was approximately 1.164 m, close to the queried handle height of approximately 1.169 m."
+      ],
+      "importance": "Distinguishes a substantive arm-position recovery from simply repeating the same unsuccessful command.",
+      "evidence": [
+        "R0189: current handle-directed localization.",
+        "R0187, R0191 and R0193: lower prior endpoint, then open-gripper moves upward and toward the target.",
+        "R0146–R0147 and R0153–R0154: staged gripper and nearby oven handle, with no visible opening."
+      ],
+      "time_scope": "Tool steps 5–7; staging commands at stream lines 472 and 504. Exact video mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Reaching the staging coordinates established a successful grasp."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "The subsequent arm-mode attempts moved away from the staged handle position and failed; the execution ended stuck with the oven still closed.",
+      "necessary_components": [
+        "After direct staging, control switched to repeated arm-mode opening attempts.",
+        "The arm retreated to a lower position rather than maintaining the near-handle staging configuration.",
+        "These attempts ended at the execution limit without registered grasp contact.",
+        "The final oven door was visibly closed, task-success feedback remained unsuccessful, and the run was explicitly finished as stuck."
+      ],
+      "auxiliary_evidence": [
+        "Rldx_arm was called at tool steps 8 and 9.",
+        "The final end-effector height was approximately 1.000 m.",
+        "The environment termination field remained false before the explicit finish call."
+      ],
+      "importance": "Captures the failed final recovery, the physical endpoint and the actual stopping decision without confusing command execution with task success.",
+      "evidence": [
+        "R0193, R0195 and R0197: staged position followed by lower arm endpoints, capped arm-mode attempts and unsuccessful task feedback.",
+        "R0153–R0154, R0160–R0161 and R0167–R0169: loss of the staging configuration and closed final oven.",
+        "R0068–R0070, R0074, R0079, R0084, R0089 and R0099: late retreat and closed-door endpoint.",
+        "R0200–R0201: explicit finish request and returned stuck status."
+      ],
+      "time_scope": "Tool steps 7–9, followed by finish at stream line 626. Late video observations span 66.25–98.35 seconds; exact tool alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The oven was mechanically jammed or locked.",
+        "An empty task_progress field independently proves zero intermediate progress.",
+        "A successful tool return means the oven-opening task succeeded."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json, complete.",
+    "Original supplied record index, including commands, feedback, state records and contemporaneous robot text; robot assertions were not treated as ground truth.",
+    "Raw records inspected through read_records: R0173, R0175, R0177, R0179, R0181, R0183, R0185, R0187, R0189, R0191, R0193, R0195, R0197 and R0200–R0201.",
+    "Original state pixels: R0104–R0106, R0111–R0112, R0118–R0120, R0125–R0127, R0132–R0134, R0139–R0140, R0146–R0147, R0153–R0154, R0160–R0161 and R0167–R0169.",
+    "Original video-frame pixels: R0004–R0011, R0014, R0019, R0024, R0029, R0034–R0037, R0039, R0044, R0048–R0051, R0054, R0059, R0064–R0070, R0074, R0079, R0084, R0089 and R0099."
+  ],
+  "limitations": [
+    "Video seconds, tool steps and stream lines are separate clocks; exact alignment is unknown.",
+    "Visual review used the listed original frames and snapshots, not every video frame. Occlusion and limited resolution prevent ruling out brief contact or minute door motion.",
+    "Physical contact history and the cause of failure remain UNRESOLVED; endpoint grasp flags are not continuous force measurements.",
+    "The mechanism behind the navigation motion-summary discrepancy remains UNRESOLVED.",
+    "No implementation meaning or physical mechanism was inferred from vla_desync flag changes.",
+    "Continuous depth, audio, contact force, precise scene geometry and a fixed complete original subgoal plan are unavailable."
+  ],
+  "protocol_issues": []
+}

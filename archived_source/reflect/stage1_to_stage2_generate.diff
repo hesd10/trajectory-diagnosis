@@ -1,0 +1,11 @@
+--- stage1/generate.py
++++ stage2/generate.py
+@@ -7,6 +7,8 @@
+  items=pilot.base_items(row)
+  return items,{'base_input_lock':sha(H/'base_inputs'/row['case_id']/'INPUT_LOCK.json'),'image_blocks':sum(x['type']=='image' for x in items),'image_sha256':[hashlib.sha256(base64.b64decode(x['url'].split(',',1)[1])).hexdigest() for x in items if x['type']=='image'],'text_sha256':[hashlib.sha256(x['text'].encode()).hexdigest() for x in items if x['type']=='text']}
+ def failure_is_retryable(out):
++ from service_guard import check_service_failure
++ check_service_failure(out)
+  assert read(out/'PROCESS_EXIT.json')['exited'] is True,'Unconfirmed child exit'
+  ex=read(out/'EXECUTION.json');terms=list(ex.get('confirmed_turn_terminals',{}).values())
+  if not terms and not ex.get('unresolved_active_turn') and (ex.get('error') or {}).get('message')=='Official Codex process exited':raise RuntimeError('LOCAL_INITIALIZATION_FAILURE: '+str(ex['error']))

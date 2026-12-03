@@ -1,0 +1,108 @@
+# C010 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to pick up the mug from the counter and place it under the coffee-machine dispenser (R0001). The relevant object is the small gray mug with a greenish interior and a handle, initially upright in front of the machine’s dark drip tray—not the nearby knife block or metallic container (R0104–R0106, step 0).
+
+The supplied evidence includes sampled video frames spanning 146.35 seconds, step-indexed camera images, robot states, tool results, and historical Planner commentary. **Video seconds cannot be mapped exactly to tool steps or wall-clock times** (R0002–R0003). Frame zero is not guaranteed to be the reset state. Missing continuous wrist imagery, contact forces, and precise object poses limit conclusions about grasp stability, collisions, and release timing. Historical Planner explanations are interpretations, not independent confirmation.
+
+## Chronological process and important findings
+
+### 1. Inspection and initial approach
+
+At step 0, the mug was upright on the counter, outside the machine’s tray. The Planner inspected the scene and sampled image pixels it identified as the mug and tray. The back-projection tool returned valid coordinates for all samples, with median positions approximately `(1.215, −0.489, 0.976)` and `(1.182, −0.326, 0.975)` respectively (R0186–R0189). Valid depth samples establish surface coordinates, not independently verified object identities or suitable grasp poses.
+
+The Planner judged the mug within arm reach and chose an arm skill rather than navigation (R0222–R0223). It passed the complete task instruction to `rldx_arm`; the sampled coordinates were not explicit arguments to that skill (R0190).
+
+The early video shows normal approach progress: the hand lowers toward the upright mug around **1.55–4.6 s**, and the mug subsequently moves upward in the image and closer to the tray around **6.15–7.7 s**. This is consistent with pickup and transport, although the images alone do not establish a continuously secure grasp (R0005–R0009).
+
+### 2. Early displacement followed by tipping
+
+The first clear physical breakdown is visible by **9.25 s**: the mug is lying on its side on the counter immediately beside the front of the machine, rather than standing under the dispenser. It remains sideways at **10.8–12.3 s** (R0010–R0012). The sampled sequence places the visible transition after the upright-looking position around 7.7 s, but does not reveal the precise loss-of-support event.
+
+Separately, the **step-1** returned images clearly show the sideways mug beside the tray, including a close view of its opening and handle (R0111–R0113). Thus, the failed orientation was available to the Planner, not merely discovered offline.
+
+The first skill reported:
+
+- `grasp_detected: true`, with generic object label `"obj"`;
+- `peak_lift: 0.127`;
+- but endpoint `grasped: false` and `grasp_contact: false`;
+- `ok: true`, with `status: "cap"` after 320 applied action steps (R0108).
+
+These fields support a reported grasp event during execution, **not a retained grasp or completed placement**. The benchmark still reported success false (R0110). The Planner recognized the tipping and continued the same full-task call, stating that it wanted to preserve controller history (R0225).
+
+### 3. Further manipulation, then stalled recovery
+
+The second arm call again reported a detected grasp and a larger `peak_lift` value, but ended without a held object and with success false (R0115–R0117). Step-2 images show the mug still sideways beside the machine, with changed orientation/position relative to step 1 (R0118–R0120).
+
+In the video, repeated hand approaches and mug motion occur around **13.85–26.2 s**. The mug changes position and orientation near the tray but is not visibly restored to a stable upright placement (R0013–R0021). This supports additional manipulation; it does not independently prove the Planner’s stronger statement that the controller “grasped and lifted” it again (R0226).
+
+Steps **3 and 4** were further full-task arm calls. Neither reported a detected grasp; both exhausted their execution caps and ended unsuccessful (R0122–R0131). Their returned images retain the sideways mug beside the tray (R0125–R0134). The Planner acknowledged two calls without visible progress before changing approach (R0227–R0228).
+
+The video likewise contains a prolonged low-progress interval around **27.75–50.85 s**: the hand remains to the right of the mug or makes small adjustments while the mug stays substantially unchanged (R0022–R0037). Later approaches around **52.4–63.15 s** still leave it sideways (R0038–R0045). These are visual intervals, not exact assignments to particular calls.
+
+### 4. First hand repositioning: successful motion, unsuccessful recovery
+
+After step 4, the Planner resampled the tipped mug and selected an elevated, offset hand position (R0198–R0199; R0228–R0229). At **step 5**, `move_to` reached approximately `(1.331, −0.468, 1.173)`, within **0.0118 m** of its commanded target (R0136).
+
+This was a genuine positioning result: the hand moved above the work area while the mug remained sideways on the counter (R0139–R0141). It was not a mug placement or grasp recovery. The Planner’s claim that the motion occurred “without contact” is stronger than endpoint feedback alone can establish, although no consequential disturbance is apparent in the returned images (R0230).
+
+The following arm execution, **step 6**, reported another detected grasp and `peak_lift: 0.16`, but again ended with no retained grasp and success false (R0143–R0145). The mug had shifted somewhat but remained beside the tray (R0146–R0148).
+
+A comparable visual pattern appears around **66.25–73.95 s**: the hand approaches, the mug tilts or shifts, and the hand retreats without leaving it upright under the dispenser (R0047–R0052). Thus, recovery produced additional object motion, but not the required final relation.
+
+### 5. Repeated non-acquisition and a second repositioning
+
+At **steps 7 and 8**, the Planner repeated the full-task arm skill. Both calls reported no detected grasp and ended at the cap, with success false (R0150–R0159). The mug remained sideways in the returned scene images (R0153–R0162). The wrist image at step 8 largely shows countertop, illustrating that not every returned viewpoint gave a useful view of the target (R0161).
+
+The video from roughly **75.5–112.45 s** shows repeated small hand movements and extended near-static periods, with no visible restoration of the mug (R0053–R0077).
+
+The Planner then refreshed its estimated mug location and performed a second elevated hand move (R0208–R0210; R0233–R0235). At **step 9**, `move_to` reached its target within **0.00311 m** (R0164). Again, the positioning operation succeeded locally while the mug remained on its side (R0167–R0169).
+
+### 6. Full-body skill attempts and termination
+
+The final two executions, **steps 10 and 11**, switched from `rldx_arm` to `rldx_skill`, which the Planner described as a full-body alternative. The task prompt remained unchanged (R0212, R0214; R0235–R0236).
+
+Both executions:
+
+- applied 320 action steps and ended with `status: "cap"`;
+- reported no detected or retained grasp;
+- left benchmark success false (R0171–R0180).
+
+The gripper ended nearly closed at step 10 and open again at step 11, but closure did not establish object acquisition. Reported base drift was only 0.001 and 0.0, respectively, so this switch did not produce substantial recorded base repositioning (R0170–R0178).
+
+Visually, the arm makes larger changes around **114–124.8 s**, then moves across the foreground and intermittently obscures the mug through the final frames (R0078–R0099). When visible, the mug remains beside the machine—for example at **138.65 s** (R0094). The final step-11 navigation view directly confirms it is still sideways outside the tray (R0183).
+
+The Planner saved an audit and terminated with status **`stuck`** (R0216–R0219). Those administrative operations completed; they did not constitute another physical attempt or independent verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Early manipulation lost the required upright state
+
+The strongest supported physical diagnosis is **initial object displacement followed by tipping near the tray, then failure to recover the sideways mug**.
+
+If the mug was securely grasped initially, tipping could have resulted from unstable retention, inappropriate orientation, or release before stable support. Alternatively, contact with the counter or tray could have rotated it during transport or placement. The images establish the resulting sideways state, but do not distinguish slipping, commanded release, pushing, or collision. A tray collision should therefore not be asserted as the cause (R0008–R0012; R0111–R0113).
+
+### Recovery repeatedly failed to establish useful control
+
+A sideways mug adjacent to the machine presents a different grasp geometry from the initial upright mug. If the skill continued using an approach poorly suited to that geometry, this could explain repeated nearby hand movements without sustained acquisition.
+
+Supporting evidence is the persistent sideways pose, repeated no-grasp results, and unsuccessful retries. Counterevidence is that steps 2 and 6 did report grasp events and object displacement: the mug was not demonstrably unreachable or completely immovable (R0115, R0143). The evidence does not isolate perception error, approach orientation, grasp-point selection, or low-level control as the dominant cause.
+
+### Planner retries and skill execution are distinct
+
+The Planner made **nine full-task VLA calls—seven arm calls and two `rldx_skill` calls—with two intervening hand repositionings**. Every VLA call reached its 40-chunk cap. This shows persistent non-completion across repeated bounded executions, not nine successful pick-and-place actions (R0108–R0178).
+
+The Planner explicitly noticed failures and attempted recovery; it did not simply overlook the tipped mug. However, repeating the unchanged full-task instruction did not yield a successful recovery. Its claims about preserving controller history, or repeating “as required,” document its rationale—not verified controller internals or governing requirements (R0225–R0236).
+
+### Feedback does not identify the mechanical cause
+
+`ok: true` indicates tool-level completion without a reported tool error. Likewise, `grasp_detected`, `peak_lift`, proximity flags, and endpoint contact fields have different meanings and cannot be substituted for placement success. The later calls even report substantial `peak_lift` values without any detected grasp, so that metric alone cannot establish successful mug transport (R0171, R0178).
+
+Offline raw results show `vla_desync: true` initially and after the two manual moves, then false after subsequent VLA calls. Without defined semantics, this is not evidence that desynchronization caused the failure, nor that the Planner knew those offline fields (R0185, R0201, R0203, R0211, R0213).
+
+## Final synthesis
+
+The robot approached and moved the correct mug, but the mug became sideways beside the coffee-machine tray early in the visible sequence. Subsequent manipulation occasionally shifted it, while two accurately executed hand repositionings and repeated arm/full-body skill calls failed to restore a stable grasp and complete placement. Final imagery and benchmark feedback agree on non-completion (R0180, R0183).
+
+The narrowly supported procedural lesson is to distinguish **hand-motion completion, transient grasp detection, and stable mug placement**. Repeated capped calls without verified object-state improvement did not recover this run. A specific mechanical correction cannot be justified from the supplied evidence because the tipping mechanism and later grasp failures remain unresolved.

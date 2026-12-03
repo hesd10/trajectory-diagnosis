@@ -1,0 +1,165 @@
+{
+  "case_id": "C100",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot lowered its arm toward the open oven and repeatedly attempted the top-rack task without appreciable rack progress or detected grasp engagement.",
+      "necessary_components": [
+        "The intended target was the top oven rack.",
+        "Before base repositioning, the arm approached the oven opening and repeated the same task attempt.",
+        "Returned feedback showed no detected grasp/contact and essentially unchanged rack position."
+      ],
+      "auxiliary_evidence": [
+        "Two task calls returned capped rather than successful completion.",
+        "Reported rack position changed only from 0.5000 to 0.4990.",
+        "The oven was already open in the initial inspected images."
+      ],
+      "importance": "Establishes the unsuccessful initial manipulation phase and why a different approach was subsequently attempted.",
+      "evidence": [
+        "R0104-R0106, R0111-R0113 and R0118-R0120: initial and early endpoint camera images show the oven and lowered arm.",
+        "Original video frames 0, 10, 20, 40, 60, 80, 160, 240, 320, 400, 480, 560 and 640: approach and repeated arm positioning without a visible completed extraction.",
+        "R0143, R0147 and R0149: task identity, nearly unchanged position and negative grasp feedback."
+      ],
+      "time_scope": "Tool steps 0-2, stream lines 57-238. Early video observations span approximately 0-32 seconds; exact video-to-tool mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Negative returned grasp feedback proves there was no physical contact anywhere during the attempts."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "After the initial unsuccessful attempts, the robot re-localized the oven area and repositioned its base, but navigation stopped short and reported being stuck.",
+      "necessary_components": [
+        "This was a recovery attempt after the initial manipulation plateau.",
+        "The robot used renewed localization to navigate toward the oven area, changing its position and orientation.",
+        "The repositioning was only partially achieved; navigation reported stuck rather than reaching its requested stopping condition."
+      ],
+      "auxiliary_evidence": [
+        "The navigation target used the preceding back-projection median's horizontal coordinates.",
+        "The returned distance was approximately 0.663 against a requested tolerance of 0.65.",
+        "The raw vla_desync flag changed from false before navigation to true afterward; its mechanism is not established."
+      ],
+      "importance": "Distinguishes an attempted but unsuccessful base-level recovery from uninterrupted repetition at the original pose.",
+      "evidence": [
+        "R0150-R0153: localization, navigation target and returned failure/stuck status.",
+        "R0118-R0120 compared with R0125-R0127: changed camera geometry and base approach.",
+        "Original video frames 640, 646, 650, 652, 654, 655, 656, 658, 660, 662, 664, 666, 668, 670, 680, 690, 700, 710, 720, 740, 770 and 790: turning/repositioning followed by little further viewpoint change.",
+        "R0170-R0172: contemporaneous statements establish the intended recovery sequence, not its physical cause."
+      ],
+      "time_scope": "Between tool steps 2 and 3, stream lines 279-327. The visible viewpoint transition occurs around 32-35 seconds, followed by a largely stable view through roughly 39.5 seconds; exact tool alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A particular cabinet, door or other obstruction is proven to have caused the navigation stall."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "Across the repositioning interval, the task's rack-position feedback dropped substantially from its earlier plateau.",
+      "necessary_components": [
+        "The change concerns the rack-position field associated with the top-rack task.",
+        "The reported position after navigation was materially lower than immediately before navigation.",
+        "This is a recorded state change, not evidence that the requested outward pull succeeded."
+      ],
+      "auxiliary_evidence": [
+        "The position decreased from 0.4990 at step 2 to 0.3582 at step 3.",
+        "Task success remained false and the task still indicated pulling was required.",
+        "The contemporaneous robot text acknowledged the changed value."
+      ],
+      "importance": "Prevents an inaccurate account in which the rack state remained unchanged throughout the entire execution.",
+      "evidence": [
+        "R0149 and R0153: substantial decrease across tool steps 2-3, with unchanged task identity and no success.",
+        "R0172: the robot explicitly acknowledged the changed rack-position feedback.",
+        "R0118 and R0125, plus video frames 646-680 inspected at the listed samples: changing perspective and partial visibility limit independent physical interpretation."
+      ],
+      "time_scope": "Tool-step transition 2 to 3; stream-line endpoints 238 and 327. The physical change cannot be assigned an exact video time.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The numeric decrease alone establishes an exact inward displacement or identifies what moved the rack.",
+        "The entire execution had no rack-state change."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "Further attempts from the repositioned pose failed to produce meaningful additional rack progress, and the execution ended as stuck without task completion.",
+      "necessary_components": [
+        "Manipulation was retried after repositioning and another localization check.",
+        "The subsequent attempts again returned no detected grasp/contact and essentially unchanged rack-position feedback.",
+        "The robot finished with a stuck status, and final task-success feedback was false."
+      ],
+      "auxiliary_evidence": [
+        "Two further full-task calls returned capped.",
+        "Reported position remained near 0.358, ending at 0.3575.",
+        "The arm continued local positioning near the oven rather than visibly extracting the rack.",
+        "The raw vla_desync flag returned to false after the next task call; no implementation-level consequence is established."
+      ],
+      "importance": "Shows that the recovery did not rescue the task and identifies the actual terminal outcome.",
+      "evidence": [
+        "R0154-R0159: renewed localization, subsequent task calls, negative grasp feedback and position plateau.",
+        "R0132-R0134 and R0139-R0141: later and final camera states.",
+        "Original video frames 800, 880, 960, 1040, 1120, 1200, 1280, 1360 and 1435: continued local arm activity without a visible completed extraction.",
+        "R0162-R0163: explicit finish call and returned stuck status; R0159 supplies final task-success feedback independently of the narrative summary."
+      ],
+      "time_scope": "Tool steps 4-5, stream lines 368-504. Later video observations cover approximately 40-71.75 seconds; exact correspondence with calls is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The task succeeded because manipulation calls returned ok=true.",
+        "The final camera image alone proves formal task acceptance."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "BOUNDARY",
+      "core_event": "The physical cause and precise direction of the mid-run rack change, including whether incidental contact caused it, remain unresolved.",
+      "necessary_components": [
+        "The unresolved question concerns physical interpretation of the restaging interval, not the confirmed feedback decrease or navigation failure.",
+        "Endpoint grasp feedback does not establish continuous absence of contact.",
+        "The historical obstruction explanation is not independently verified by the available pixels and feedback."
+      ],
+      "auxiliary_evidence": [
+        "The camera turns while the rack is partly occluded.",
+        "No continuous contact-force or complete scene-state evidence is supplied.",
+        "Raw synchronization-flag changes do not identify a collision or explain the rack movement."
+      ],
+      "importance": "Separates supported execution changes from an unsupported causal account of the failure.",
+      "evidence": [
+        "R0149 and R0153: rack-position change and navigation failure, without a contact-cause measurement.",
+        "R0118-R0127 and inspected video frames 640-790: viewpoint changes and incomplete visibility during repositioning.",
+        "R0175 and R0162-R0163: obstruction is asserted in historical robot text, not independently measured.",
+        "TASK.json and R0002-R0003: modality and temporal-alignment limits."
+      ],
+      "time_scope": "Primarily the tool-step 2-to-3 transition. Video observations around 32-39.5 seconds provide visual context but no exact tool mapping.",
+      "assessability": "UNRESOLVED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The base definitely pushed the top rack inward.",
+        "The robot definitely never touched the rack.",
+        "A synchronization flag proves the physical failure mechanism."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json; supplied task, metadata and step-state records R0001-R0003 and R0100-R0141.",
+    "Original raw records retrieved and inspected: R0143, R0145, R0147, R0149-R0155, R0157, R0159, R0162-R0163, R0166-R0167 and R0169-R0175. Historical robot prose was treated as execution testimony, not reference truth.",
+    "Original pixels for all three state cameras at steps 0-5: R0104-R0106, R0111-R0113, R0118-R0120, R0125-R0127, R0132-R0134 and R0139-R0141.",
+    "Original video frames: 0, 10, 20, 40, 60, 80, 160, 240, 320, 400, 480, 560, 640, 646, 650, 652, 654, 655, 656, 658, 660, 662, 664, 666, 668, 670, 680, 690, 700, 710, 720, 740, 770, 790, 800, 880, 960, 1040, 1120, 1200, 1280, 1360 and 1435."
+  ],
+  "limitations": [
+    "Video, tool steps and stream/wall-clock time have no exact recorded alignment; sampled video is not an exhaustive frame-by-frame inspection.",
+    "Images are 256-by-256 and partially occluded. The task specifies the top rack, but pixels do not independently establish a grasp on that rack.",
+    "Rack-position units, normalization and physical-direction convention are not supplied; no exact physical displacement is inferred from the scalar decrease.",
+    "Continuous depth, contact force, audio, complete scene states and continuous wrist/navigation video are unavailable.",
+    "Back-projection validity establishes returned geometry, not semantic identification of a top-rack grasp point.",
+    "The supplied evidence does not establish the implementation meaning or actual physical effects of vla_desync."
+  ],
+  "protocol_issues": []
+}

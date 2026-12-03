@@ -1,0 +1,1451 @@
+{
+  "L1": {
+    "case_key": "57cc3adac7c2d172ae948e6c0d2b2c283e4514959b9fd02859fe1ee72bd196c3",
+    "stage": "L1",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "The requested sequence is to open the microwave, put the bowl containing the waffle inside, close the door, and turn the microwave on (R0001). At tool step 0, benchmark feedback reports waffle_in_bowl=true, bowl_in_microwave=false, microwave_on=false, and success=false (R0102-R0103). The target is the upper dark-windowed microwave above a separate lower oven-like appliance. Its front appears closed in the supplied images. The bowl and waffle cannot be confidently identified visually. The process below combines the delivered video samples, all nine tool-step multiview observations, robot state/feedback, and historical calls/text, without converting video seconds into tool steps. Historical memory and Planner interpretations are evidence of received guidance and decisions, not proof of physical state.",
+    "objects": [
+      "M1: upper microwave, dark rectangular window with silver trim and a dark vertical handle at its right edge; its adjacent keypad is most clearly visible in the wrist views.",
+      "D1: M1's door/handle assembly; tracked relative to the stationary microwave surround, not by wrist-image rotation.",
+      "C1: M1's keypad/control area, with visible STOP/CLEAR and START/ENTER labels in close views; distinct from D1's handle.",
+      "B1: task-designated bowl, not confidently identified in the delivered images; its relation to M1 is supplied by benchmark feedback, not a visual track.",
+      "W1: task-designated waffle, not visually tracked; benchmark feedback consistently places it in B1.",
+      "A1: lower silver-and-black oven-like appliance with horizontal handle, below M1; scene reference, not the microwave target.",
+      "G1: robot's white articulated arm and two-finger gripper; often partly outside the right edge of agentview during front-panel operations."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initially the robot faces the stacked appliances. M1's visible door is closed-looking; no bowl or waffle is confidently localized in the views. Benchmark feedback establishes W1 in B1, B1 not in M1, microwave off, and task unsuccessful.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0100",
+          "R0102",
+          "R0103",
+          "R0104",
+          "R0105",
+          "R0106"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Neither the bowl's support/location nor a door-joint value is supplied. Closed-looking is a visual endpoint observation, not a measured latch state.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "Before manipulation, the Planner obtains pixel back-projections and a world-map cluster query, then reads historical global memory. The map supplies unlabeled geometry, not an identified bowl. The Planner states that the bowl is outside the current view and elects to use the full-task skill to open the microwave and reposition.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0165",
+          "R0166",
+          "R0167",
+          "R0168",
+          "R0169",
+          "R0170",
+          "R0195",
+          "R0196"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The memory establishes guidance received, including continuity/restaging and placement-before-control advice; it does not establish live contacts or object positions. No successful bowl localization is recorded.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 88,
+            "end": 133
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "In the early video samples, G1 moves upward/right across the appliance front and becomes largely clipped by the right image boundary by 5.95 s. Finger/arm portions are again visible near M1's right edge at 8.35-13.15 s, followed by a mostly settled right-side posture. M1's visible door outline does not open in these samples; no carried bowl is visible.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0017"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The gripper's terminal contact region is clipped. Reappearance at the frame edge does not establish release, regrasp, or a separate complete attempt. This video interval is not precisely assigned to a tool call.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 15.5
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "The first full-task skill returns at step 1 with the arm elevated and the wrist view close to C1, including STOP/CLEAR and START/ENTER. Relative to step 0, the end effector changes from approximately [0.682,-3.170,1.304] to [0.620,-2.804,1.491], and the fingers are nearly closed. The tool reaches its cap with ok=true but no detected grasp/contact; the placement and power predicates remain unchanged and success remains false. The Planner then chooses another identical call.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0100",
+          "R0107",
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0171",
+          "R0198"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Reaching the panel region is supported, but a specific button press or handle contact is not. Tool completion at the cap is not task completion.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 170,
+            "end": 205
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "The second full-task skill returns at step 2 near the same front-panel region, with the end effector slightly higher and differently oriented. Its feedback changes to grasp_detected=true, grasped=true and held_apart=true, while grasp_contact=false and grasp_obj=null. The wrist image still shows the keypad near STOP/CLEAR; the visible door remains closed-looking and task predicates do not improve. The Planner interprets the detector result as a grasp near the handle and continues to preserve continuity.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0114",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0173",
+          "R0199"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The positive detector indication is observed as feedback, not proof of physical handle possession, bowl grasp, or transport. Q001 remains unresolved. No conflicting contact fields are suppressed.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 2
+          },
+          {
+            "domain": "stream_line",
+            "start": 210,
+            "end": 242
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "The third and fourth full-task calls end at almost the same end-effector position near C1, with small orientation changes. The returned grasp indications are now false, with no contact and no object identity; the microwave remains off and the bowl-outside predicate persists. Their images show no achieved door opening or bowl transfer. After step 3 the Planner allows one more continuation; after step 4 it records repeated lack of progress and changes approach. Independently, video samples from 15.5 through 64.5 s show a prolonged similar right-side arm posture and unchanged visible door outline.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0124",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0200",
+          "R0201",
+          "R0017",
+          "R0025",
+          "R0033",
+          "R0041",
+          "R0049",
+          "R0057",
+          "R0058",
+          "R0175",
+          "R0177"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The loss of a detector indication is not an observed object release. Changes in wrist-image angle are consistent with recorded wrist orientation changes and do not show door rotation. The stable video interval is independent corroboration, not a synchronized call boundary.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 247,
+            "end": 308
+          },
+          {
+            "domain": "video_seconds",
+            "start": 15.5,
+            "end": 64.5
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "Following the stalled calls, the Planner requests three new image-point back-projections at step 4. The returned median is approximately [0.6372,-2.8849,1.5274]. It labels this a handle sample and plans to open the fingers and retreat into an aligned free-space position, rather than issuing another immediate skill continuation.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0179",
+          "R0180",
+          "R0201",
+          "R0202",
+          "R0133"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Back-projection validates sampled geometry, not the Planner's semantic identification of those pixels as the handle or the collision-free nature of the proposed path.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 308,
+            "end": 349
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "The analytic move at step 5 commands open fingers and position [0.757,-2.885,1.527]. Feedback reports arrival within about 0.00984 m, with end effector [0.763,-2.884,1.519] and gripper opening about 0.04. Compared with step 4, the end effector moves approximately [+0.148,-0.090,-0.005] m. The wrist view now reveals more of C1 and the adjacent handle, with open separated fingers; the arm has backed away from its previous close panel posture. The visible door remains closed-looking; bowl/power predicates remain unchanged. The Planner then starts a fresh full-task skill.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0128",
+          "R0133",
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0181",
+          "R0203"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This is an observed restaging motion, not a demonstrated successful handle acquisition. No object accompanies the visible open fingers; prior possession or a release is not established. Collision-free execution cannot be proved without contact/path evidence.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 352,
+            "end": 384
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "A distinct video excursion occurs around 64.5-71.65 s: the visible arm lowers/withdraws at 65.7 s relative to its preceding posture, reverses direction in the following samples, and rises back toward the microwave's right-side region by 69.25-71.65 s. The appliance surround remains nearly fixed and the visible door outline stays closed-looking. No bowl transport is visible.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0057",
+          "R0058",
+          "R0059",
+          "R0060",
+          "R0061",
+          "R0062",
+          "R0063",
+          "R0064"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This ordered withdrawal and return is retained separately from generic repeated attempts. It resembles the recorded restage/reapproach, but no genuine synchronization permits identifying its exact tool-step boundaries or the activating contact. The gripper is partly clipped.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 63.3,
+            "end": 71.65
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "After the restage, the resumed full-task skill at step 6 returns G1 to approximately [0.614,-2.805,1.520], near the previous panel location; the fingers are nearly closed and the wrist view is again close to C1. Benchmark feedback changes microwave_on from false at step 5 to true at step 6, while bowl_in_microwave stays false, waffle_in_bowl stays true, and success stays false. Thus activation is achieved before the required placement, not successful reheating completion. The Planner explicitly recognizes this ordering problem and elects to continue the full-task skill.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0135",
+          "R0137",
+          "R0140",
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0145",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0183",
+          "R0204"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The activation transition is established by benchmark feedback, not an illuminated pixel or observed button press. The specific control interaction is unknown (Q002). Nearness to STOP/CLEAR in the endpoint image does not identify the control that activated M1.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 389,
+            "end": 428
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "Two further identical full-task calls at steps 7 and 8 finish at their caps with nearly unchanged front-panel poses and no detected grasp/contact. Both retain microwave_on=true, bowl_in_microwave=false, waffle_in_bowl=true and success=false. The Planner chooses the final continuation after step 7 despite no placement progress. The final multiview images still show the closed-looking door and close panel posture, without a visible bowl. Independently, video samples from 72.85 to 113.45 s retain the returned right-side posture and show no subsequent visible opening or transfer.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0149",
+          "R0150",
+          "R0151",
+          "R0152",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0156",
+          "R0157",
+          "R0158",
+          "R0159",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0205",
+          "R0065",
+          "R0073",
+          "R0081",
+          "R0089",
+          "R0097",
+          "R0098",
+          "R0099",
+          "R0185",
+          "R0187"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "No sampled task predicate recovers the missing placement. This does not establish zero motion between observations or exact bowl support outside the field of view. The final video interval is not assigned an exact tool-step mapping.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 433,
+            "end": 466
+          },
+          {
+            "domain": "video_seconds",
+            "start": 72.85,
+            "end": 113.45
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "The execution ends with an audit write and finish(status='stuck'), after seven full-task skill calls and one analytic open-gripper restage. The final recorded benchmark outcome is unsuccessful: waffle in bowl, bowl not in microwave, microwave on. The historical summary reports failure to open the door or move the bowl; the independent evidence supports failure to achieve opening/placement in supplied observations, not an exhaustive proof that the unseen bowl never moved.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0158",
+          "R0159",
+          "R0189",
+          "R0190",
+          "R0191",
+          "R0192",
+          "R0206"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The final bowl location/support is unknown beyond its predicate relations. 'Stuck' is the execution's reported termination status, and success=false is benchmark feedback; neither is inferred solely from the images.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 8,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 504,
+            "end": 509
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "Initial task grounding and localization (E01-E02)",
+        "finding": "Compared all three initial views: target appliance is visible, but B1/W1 are not confidently localized. Initial geometry queries return points/clusters without a bowl identity. The memory read is contextual guidance only.",
+        "evidence_refs": [
+          "R0102",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0166",
+          "R0168",
+          "R0170",
+          "R0196"
+        ],
+        "remaining_gap": "Bowl appearance, support and position are unavailable; Q003."
+      },
+      {
+        "scope": "Initial approach and first skill endpoint (E03-E04)",
+        "finding": "Neighboring early frames show upward/right arm motion relative to a stable appliance surround, then right-edge clipping and small adjustments. The step-1 close view places the gripper at the microwave keypad region, without visible opening, pickup or payload motion.",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0011",
+          "R0015",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0108"
+        ],
+        "remaining_gap": "Clipped contact region and unsynchronized time domains prevent resolving exact contact/approach boundaries."
+      },
+      {
+        "scope": "Second skill and positive grasp feedback (E05)",
+        "finding": "Compared step-1/2/3 close and wider views. The wrist rotates and the end effector rises slightly by step 2; no door displacement or transported object is established. A positive grasp detector is transient in the records, not an observed physical lift or release.",
+        "evidence_refs": [
+          "R0112",
+          "R0114",
+          "R0115",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0122",
+          "R0126"
+        ],
+        "remaining_gap": "Handle possession/contact remains unresolved; Q001. Peak-lift diagnostics cannot identify a lifted task object."
+      },
+      {
+        "scope": "Repeated continuation before restage (E06)",
+        "finding": "Step-3 and step-4 robot positions are almost identical; their wrist images change angle slightly but the visible fixture relation does not change. Benchmark predicates remain unchanged. Existing video neighbors across the long stable phase add no identifiable object episode.",
+        "evidence_refs": [
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0039",
+          "R0040",
+          "R0041",
+          "R0056",
+          "R0057",
+          "R0058"
+        ],
+        "remaining_gap": "Intervening contact and very brief door motion are not ruled out by sparse samples; no additional temporal window is available."
+      },
+      {
+        "scope": "Renewed localization and actual analytic withdrawal (E07-E08)",
+        "finding": "Fresh back-projections precede a measured approximately 17 cm end-effector displacement and finger opening. The next wrist view exposes a wider panel/handle region. This is an actual pose reset, not only a verbal recovery plan; it does not yet improve placement or power state.",
+        "evidence_refs": [
+          "R0180",
+          "R0128",
+          "R0133",
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0139",
+          "R0140",
+          "R0141"
+        ],
+        "remaining_gap": "Semantic accuracy of sampled handle points and contact clearance during the path are not established."
+      },
+      {
+        "scope": "Video withdrawal, reversal and renewed approach (E09)",
+        "finding": "Existing consecutive samples 63.3-71.65 s show an arm excursion and return relative to stationary appliance features, rather than a camera-induced apparent door movement. The meaningful reversal is preserved separately.",
+        "evidence_refs": [
+          "R0057",
+          "R0058",
+          "R0059",
+          "R0060",
+          "R0061",
+          "R0062",
+          "R0063",
+          "R0064"
+        ],
+        "remaining_gap": "Exact gripper separation and synchronization with the tool restage/resumed skill are unavailable. Rereading these same sparse frames would not densify the event."
+      },
+      {
+        "scope": "Post-restage return and premature activation (E10)",
+        "finding": "Step-5/6 views and robot positions show the open, backed-off gripper returning to a close panel pose with nearly closed fingers. Only the power predicate improves; the placement prerequisite remains false. No sampled placement achievement is later lost.",
+        "evidence_refs": [
+          "R0135",
+          "R0137",
+          "R0140",
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0145",
+          "R0147"
+        ],
+        "remaining_gap": "The actual activating button/contact and its video time are unknown; Q002. No unsupported collision or accidental-press mechanism is asserted."
+      },
+      {
+        "scope": "Last continuations and final situation (E11-E12)",
+        "finding": "Step-7/8 multiple views and late video samples show no new fixture/object relation. Feedback retains the premature-on state with missing placement and success=false. Termination is explicitly stuck; no successful bowl transfer, closing-after-loading, or recovery is observed.",
+        "evidence_refs": [
+          "R0151",
+          "R0152",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0158",
+          "R0159",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0097",
+          "R0098",
+          "R0099",
+          "R0191",
+          "R0192"
+        ],
+        "remaining_gap": "Final bowl support/location remains off-camera. Closed-looking endpoints do not prove an uninterrupted closed state between samples."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "E01-E02 establish the task and starting relations: the robot faces the upper microwave above a separate oven-like appliance; the microwave door appears closed, and the bowl/waffle are not confidently visible. Benchmark feedback, rather than pixels, establishes that the waffle is already in the bowl, the bowl is not in the microwave, and the microwave is off. The Planner obtains current image back-projections and unlabeled map clusters, reads historical global guidance, and acknowledges that the bowl is outside the current view. These preparations do not produce a recorded bowl localization.\n\nThe early video account (E03) shows the arm rising and moving right, largely leaving the agentview boundary, with small subsequent right-edge adjustments and no visible door opening or carried object. In the independently timed execution record, the first full-task call ends close to the microwave keypad, with nearly closed fingers and no detected grasp/contact (E04). The second call returns a positive grasp indication (E05), which the Planner interprets as handle engagement. However, the same feedback reports no contact and no identified object, while the close image shows the keypad region and no demonstrated handle possession or door motion. The third and fourth calls end near the same front-panel pose, lose that detector indication, and retain all task predicates unchanged (E06). This is not evidence of a physical drop. The longer sampled video likewise shows little visible change, without establishing exact call boundaries.\n\nThe recovery is concrete and ordered. After two further unproductive endpoints, the Planner re-samples three image points it calls the handle (E07), then executes an open-gripper analytic move (E08). The end effector moves about 17 cm from its prior location, and the wider wrist view reveals both keypad and adjacent handle. The task predicates remain unchanged, so the restage is a pose recovery, not task completion. A distinguishable video episode (E09) shows lowering/withdrawal at about 65.7 s followed by a reversal and return toward the right-side front region by 69.25-71.65 s. This observation is retained without assuming a precise match to the analytic move or resumed skill; the appliance surround stays nearly fixed and the visible door remains closed-looking.\n\nThe resumed skill returns the gripper close to the panel at step 6 (E10). Here the benchmark records the consequential state change: microwave_on becomes true, but bowl_in_microwave is still false and waffle_in_bowl is still true. Activation therefore occurs before the requested placement. This transition is known even though the activating contact is not visible. The endpoint's proximity to STOP/CLEAR does not identify the button previously contacted. The Planner recognizes that the microwave is on without the bowl inside, but continues the unchanged full-task prompt. Two additional capped calls remain at the panel with no placement improvement and no detected grasp/contact (E11). Late video samples and final multiview observations show no achieved door opening or bowl transfer.\n\nThe execution terminates as stuck after seven full-task skill calls and one analytic restage (E12). Every skill return reports ok=true with status=cap, which records tool execution rather than physical completion. The final benchmark outcome is definitively unsuccessful: the waffle remains in the bowl by predicate, the bowl is not in the microwave, and the microwave is on. The door is closed-looking at the supplied endpoints; there is no observed opening-and-loading followed by closing. No sampled successful placement is subsequently lost. The historical claim that the bowl never moved is not adopted as a directly observed fact, because its location, support and motion are not visually tracked.\n\nThis draft uses the complete supplied package jointly, including neighboring frames and alternate endpoint views. No evidence reread was requested because the meaningful remaining gaps require unavailable temporal densification, off-camera visibility or contact data, not repetition of delivered records. Q001-Q003 preserve those gaps. Video seconds, tool steps and stream lines remain separate, and the recorded memory is treated only as guidance the Planner received. Mechanism attribution is deferred rather than inferred from stalled motion or detector flags.",
+    "coverage_gaps": [
+      "Q001: Step-2 actual handle/object engagement is unknown despite a known positive grasp detector. Contact, possession, fixture clearance and transport are not interchangeable.",
+      "Q002: The off-to-on transition is bounded by tool steps 5 and 6, but the activating contact/button, exact instant and video correspondence are unknown.",
+      "Q003: Bowl/waffle visual identity, physical support, off-camera movement and any brief unobserved transfer cannot be reconstructed. All sampled benchmark relations remain known.",
+      "Door appearance is consistent with closed at all supplied observations; no joint/latch state or dense contact-scale evidence excludes a transient between-sample motion.",
+      "R0002-R0003 explicitly provide no video-to-tool-step synchronization; video frame zero is not guaranteed to be reset. Similar images are not a synchronization source.",
+      "Evidence access is fixed: only already delivered records can be reread, so additional frames, crops, views or state data cannot resolve these gaps. Existing roughly 1.2-second video sampling is not continuous observation.",
+      "Continuous wrist/navview video, contact force, continuous depth, full simulator state, high-resolution history, audio and the original fixed complete subgoal plan are unavailable. No inference uses another execution or evaluation expectations."
+    ]
+  },
+  "L2": {
+    "case_key": "57cc3adac7c2d172ae948e6c0d2b2c283e4514959b9fd02859fe1ee72bd196c3",
+    "stage": "L2",
+    "mode": "codex_subscription_pilot",
+    "task_grounding": "The requested sequence is to open the microwave, put the bowl containing the waffle inside, close the door, and turn the microwave on (R0001). At tool step 0, benchmark feedback reports waffle_in_bowl=true, bowl_in_microwave=false, microwave_on=false, and success=false (R0102-R0103). The target is the upper dark-windowed microwave above a separate lower oven-like appliance. Its front appears closed in the supplied images. The bowl and waffle cannot be confidently identified visually. The process below combines the delivered video samples, all nine tool-step multiview observations, robot state/feedback, and historical calls/text, without converting video seconds into tool steps. Historical memory and Planner interpretations are evidence of received guidance and decisions, not proof of physical state.",
+    "objects": [
+      "M1: upper microwave, dark rectangular window with silver trim and a dark vertical handle at its right edge; its adjacent keypad is most clearly visible in the wrist views.",
+      "D1: M1's door/handle assembly; tracked relative to the stationary microwave surround, not by wrist-image rotation.",
+      "C1: M1's keypad/control area, with visible STOP/CLEAR and START/ENTER labels in close views; distinct from D1's handle.",
+      "B1: task-designated bowl, not confidently identified in the delivered images; its relation to M1 is supplied by benchmark feedback, not a visual track.",
+      "W1: task-designated waffle, not visually tracked; benchmark feedback consistently places it in B1.",
+      "A1: lower silver-and-black oven-like appliance with horizontal handle, below M1; scene reference, not the microwave target.",
+      "G1: robot's white articulated arm and two-finger gripper; often partly outside the right edge of agentview during front-panel operations."
+    ],
+    "events": [
+      {
+        "event_id": "E01",
+        "statement": "Initially the robot faces the stacked appliances. M1's visible door is closed-looking; no bowl or waffle is confidently localized in the views. Benchmark feedback establishes W1 in B1, B1 not in M1, microwave off, and task unsuccessful.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0100",
+          "R0102",
+          "R0103",
+          "R0104",
+          "R0105",
+          "R0106"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Neither the bowl's support/location nor a door-joint value is supplied. Closed-looking is a visual endpoint observation, not a measured latch state.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 0
+          }
+        ]
+      },
+      {
+        "event_id": "E02",
+        "statement": "Before manipulation, the Planner obtains pixel back-projections and a world-map cluster query, then reads historical global memory. The map supplies unlabeled geometry, not an identified bowl. The Planner states that the bowl is outside the current view and elects to use the full-task skill to open the microwave and reposition.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0165",
+          "R0166",
+          "R0167",
+          "R0168",
+          "R0169",
+          "R0170",
+          "R0195",
+          "R0196"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The memory establishes guidance received, including continuity/restaging and placement-before-control advice; it does not establish live contacts or object positions. No successful bowl localization is recorded.",
+        "time_domains": [
+          {
+            "domain": "stream_line",
+            "start": 88,
+            "end": 133
+          }
+        ]
+      },
+      {
+        "event_id": "E03",
+        "statement": "In the early video samples, G1 moves upward/right across the appliance front and becomes largely clipped by the right image boundary by 5.95 s. Finger/arm portions are again visible near M1's right edge at 8.35-13.15 s, followed by a mostly settled right-side posture. M1's visible door outline does not open in these samples; no carried bowl is visible.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0010",
+          "R0011",
+          "R0012",
+          "R0013",
+          "R0014",
+          "R0015",
+          "R0016",
+          "R0017"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The gripper's terminal contact region is clipped. Reappearance at the frame edge does not establish release, regrasp, or a separate complete attempt. This video interval is not precisely assigned to a tool call.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 0,
+            "end": 15.5
+          }
+        ]
+      },
+      {
+        "event_id": "E04",
+        "statement": "The first full-task skill returns at step 1 with the arm elevated and the wrist view close to C1, including STOP/CLEAR and START/ENTER. Relative to step 0, the end effector changes from approximately [0.682,-3.170,1.304] to [0.620,-2.804,1.491], and the fingers are nearly closed. The tool reaches its cap with ok=true but no detected grasp/contact; the placement and power predicates remain unchanged and success remains false. The Planner then chooses another identical call.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0100",
+          "R0107",
+          "R0108",
+          "R0109",
+          "R0110",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0171",
+          "R0198"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Reaching the panel region is supported, but a specific button press or handle contact is not. Tool completion at the cap is not task completion.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "domain": "stream_line",
+            "start": 170,
+            "end": 205
+          }
+        ]
+      },
+      {
+        "event_id": "E05",
+        "statement": "The second identical full-task call ends at step 2 near the microwave front-panel region, slightly higher than the step-1 endpoint and with changed wrist orientation. The tool reports grasp_detected=true, grasped=true and held_apart=true, but simultaneously grasp_contact=false and grasp_obj=null. The wrist view shows the keypad near STOP/CLEAR, without establishing that the fingers hold D1 or any payload. M1 remains closed-looking in the wider views, and benchmark relations remain waffle in bowl, bowl not in microwave, microwave off, success false. At the next decision boundary the Planner explicitly interprets the returned detection as a grasp near the handle and preserves the same skill prompt to try to open the door.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0114",
+          "R0115",
+          "R0116",
+          "R0117",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0173",
+          "R0199",
+          "R0107",
+          "R0112"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The detector transition and the Planner's interpretation are known; physical handle possession, clearance from support, and object transport are not established. No positive payload identity is returned. Q001 remains unknown.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 2,
+            "end": 2
+          },
+          {
+            "domain": "stream_line",
+            "start": 210,
+            "end": 242
+          }
+        ]
+      },
+      {
+        "event_id": "E06",
+        "statement": "The third full-task call returns at step 3 with the grasp indication false and the gripper still near C1; the Planner calls the handle attempt stalled but permits one more identical continuation. The fourth call again ends near the same panel position, with small wrist-orientation changes and no detected grasp/contact or identified object. Both endpoints retain microwave off, bowl not in microwave, waffle in bowl and success false, with no achieved opening or transfer visible. After step 4 the Planner changes from continuation to renewed localization/restaging. This is loss of a detector indication, not an established physical release or loss of a successfully opened door. Independently, the delivered video samples from 15.5 through 64.5 s show a prolonged similar right-side arm posture and unchanged visible door outline.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0124",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0131",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0200",
+          "R0201",
+          "R0017",
+          "R0025",
+          "R0033",
+          "R0041",
+          "R0049",
+          "R0057",
+          "R0058",
+          "R0175",
+          "R0177"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The two recorded continuations are ordered by tool steps and stream lines. The stable video interval is not precisely assigned to them. Wrist-image rotation does not establish fixture rotation, and the fixed samples cannot reveal every intervening contact or brief motion.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 3,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 247,
+            "end": 308
+          },
+          {
+            "domain": "video_seconds",
+            "start": 15.5,
+            "end": 64.5
+          }
+        ]
+      },
+      {
+        "event_id": "E07",
+        "statement": "Following the stalled calls, the Planner requests three new image-point back-projections at step 4. The returned median is approximately [0.6372,-2.8849,1.5274]. It labels this a handle sample and plans to open the fingers and retreat into an aligned free-space position, rather than issuing another immediate skill continuation.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0179",
+          "R0180",
+          "R0201",
+          "R0202",
+          "R0133"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "Back-projection validates sampled geometry, not the Planner's semantic identification of those pixels as the handle or the collision-free nature of the proposed path.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 4
+          },
+          {
+            "domain": "stream_line",
+            "start": 308,
+            "end": 349
+          }
+        ]
+      },
+      {
+        "event_id": "E08",
+        "statement": "The analytic move at step 5 commands open fingers and position [0.757,-2.885,1.527]. Feedback reports arrival within about 0.00984 m, with end effector [0.763,-2.884,1.519] and gripper opening about 0.04. Compared with step 4, the end effector moves approximately [+0.148,-0.090,-0.005] m. The wrist view now reveals more of C1 and the adjacent handle, with open separated fingers; the arm has backed away from its previous close panel posture. The visible door remains closed-looking; bowl/power predicates remain unchanged. The Planner then starts a fresh full-task skill.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0128",
+          "R0133",
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0138",
+          "R0139",
+          "R0140",
+          "R0141",
+          "R0181",
+          "R0203"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This is an observed restaging motion, not a demonstrated successful handle acquisition. No object accompanies the visible open fingers; prior possession or a release is not established. Collision-free execution cannot be proved without contact/path evidence.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 4,
+            "end": 5
+          },
+          {
+            "domain": "stream_line",
+            "start": 352,
+            "end": 384
+          }
+        ]
+      },
+      {
+        "event_id": "E09",
+        "statement": "A distinct video excursion occurs around 64.5-71.65 s: the visible arm lowers/withdraws at 65.7 s relative to its preceding posture, reverses direction in the following samples, and rises back toward the microwave's right-side region by 69.25-71.65 s. The appliance surround remains nearly fixed and the visible door outline stays closed-looking. No bowl transport is visible.",
+        "status": "Observed",
+        "source_basis": "visual",
+        "evidence_refs": [
+          "R0057",
+          "R0058",
+          "R0059",
+          "R0060",
+          "R0061",
+          "R0062",
+          "R0063",
+          "R0064"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "This ordered withdrawal and return is retained separately from generic repeated attempts. It resembles the recorded restage/reapproach, but no genuine synchronization permits identifying its exact tool-step boundaries or the activating contact. The gripper is partly clipped.",
+        "time_domains": [
+          {
+            "domain": "video_seconds",
+            "start": 63.3,
+            "end": 71.65
+          }
+        ]
+      },
+      {
+        "event_id": "E10",
+        "statement": "The fresh full-task skill after the open-gripper restage returns at step 6 to approximately [0.614,-2.805,1.520], close to its former panel location rather than remaining at the backed-off step-5 position. The fingers are nearly closed and the wrist image again shows C1 at close range. Benchmark feedback establishes an off-to-on transition between steps 5 and 6 while bowl_in_microwave stays false, waffle_in_bowl stays true and success stays false. Activation therefore occurs without the required placement being achieved at the returned state; no observed loading-and-closing sequence precedes it. At stream line 428 the Planner explicitly recognizes that the microwave is on while the bowl is outside, then chooses another identical full-task call in the hope of correcting the sequence.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0135",
+          "R0137",
+          "R0140",
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0145",
+          "R0146",
+          "R0147",
+          "R0148",
+          "R0183",
+          "R0204"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The microwave activation and the missing placement are established benchmark outcomes. The particular control/contact that activated it, exact activation instant, and any unsampled intermediate relations remain unknown. The STOP/CLEAR label in an endpoint view does not identify the previously actuated control. Q002 remains unknown.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 5,
+            "end": 6
+          },
+          {
+            "domain": "stream_line",
+            "start": 389,
+            "end": 428
+          }
+        ]
+      },
+      {
+        "event_id": "E11",
+        "statement": "After recognizing the premature-on state, the Planner issues the next full-task call, which returns at step 7 without placement progress. It then elects one final identical continuation, ending at step 8. Both calls reach their caps with no detected grasp/contact and nearly unchanged panel-region endpoints: the recorded end-effector positions at steps 6 and 8 differ by less than 3 mm, although this does not bound motion within the calls. Both retain microwave_on=true, bowl_in_microwave=false, waffle_in_bowl=true and success=false. The step-7/8 multi-view images retain the closed-looking door and close keypad posture, with no visible bowl transport. Independently, video samples from 72.85 to 113.45 s show the returned right-side posture without a subsequent visible opening or transfer.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0149",
+          "R0150",
+          "R0151",
+          "R0152",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0156",
+          "R0157",
+          "R0158",
+          "R0159",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0205",
+          "R0065",
+          "R0073",
+          "R0081",
+          "R0089",
+          "R0097",
+          "R0098",
+          "R0099",
+          "R0185",
+          "R0187",
+          "R0142",
+          "R0204"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "There is no sampled recovery of the missing placement or reversal of the on predicate. Near-identical endpoint positions do not prove immobility or absence of contact throughout each call. Final bowl support remains outside the available visual account, and the late video interval has no exact tool-step alignment.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 7,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 433,
+            "end": 466
+          },
+          {
+            "domain": "video_seconds",
+            "start": 72.85,
+            "end": 113.45
+          }
+        ]
+      },
+      {
+        "event_id": "E12",
+        "statement": "The execution ends with an audit write and finish(status='stuck'), after seven full-task skill calls and one analytic open-gripper restage. The final recorded benchmark outcome is unsuccessful: waffle in bowl, bowl not in microwave, microwave on. The historical summary reports failure to open the door or move the bowl; the independent evidence supports failure to achieve opening/placement in supplied observations, not an exhaustive proof that the unseen bowl never moved.",
+        "status": "Observed",
+        "source_basis": "mixed",
+        "evidence_refs": [
+          "R0158",
+          "R0159",
+          "R0189",
+          "R0190",
+          "R0191",
+          "R0192",
+          "R0206"
+        ],
+        "counterevidence_refs": [],
+        "uncertainty": "The final bowl location/support is unknown beyond its predicate relations. 'Stuck' is the execution's reported termination status, and success=false is benchmark feedback; neither is inferred solely from the images.",
+        "time_domains": [
+          {
+            "domain": "tool_step",
+            "start": 8,
+            "end": 8
+          },
+          {
+            "domain": "stream_line",
+            "start": 504,
+            "end": 509
+          }
+        ]
+      }
+    ],
+    "phase_checks": [
+      {
+        "scope": "Initial task grounding and localization (E01-E02)",
+        "finding": "Compared all three initial views: target appliance is visible, but B1/W1 are not confidently localized. Initial geometry queries return points/clusters without a bowl identity. The memory read is contextual guidance only.",
+        "evidence_refs": [
+          "R0102",
+          "R0104",
+          "R0105",
+          "R0106",
+          "R0166",
+          "R0168",
+          "R0170",
+          "R0196"
+        ],
+        "remaining_gap": "Bowl appearance, support and position are unavailable; Q003."
+      },
+      {
+        "scope": "Initial approach and first skill endpoint (E03-E04)",
+        "finding": "Neighboring early frames show upward/right arm motion relative to a stable appliance surround, then right-edge clipping and small adjustments. The step-1 close view places the gripper at the microwave keypad region, without visible opening, pickup or payload motion.",
+        "evidence_refs": [
+          "R0004",
+          "R0005",
+          "R0006",
+          "R0007",
+          "R0008",
+          "R0009",
+          "R0011",
+          "R0015",
+          "R0111",
+          "R0112",
+          "R0113",
+          "R0108"
+        ],
+        "remaining_gap": "Clipped contact region and unsynchronized time domains prevent resolving exact contact/approach boundaries."
+      },
+      {
+        "scope": "Second skill and positive grasp feedback (E05)",
+        "finding": "Step-1/2/3 close and wider views show wrist reorientation and a modest endpoint rise at step 2, but no demonstrated door displacement, payload clearance or object transport. The positive detector is a recorded transient, followed by a false indication, not a visually confirmed grasp-and-release episode. E05 and E06 retain that distinction and the Planner's continuation decisions.",
+        "evidence_refs": [
+          "R0112",
+          "R0114",
+          "R0115",
+          "R0118",
+          "R0119",
+          "R0120",
+          "R0122",
+          "R0126"
+        ],
+        "remaining_gap": "Handle possession/contact remains unresolved; Q001. Peak-lift diagnostics cannot identify a lifted task object."
+      },
+      {
+        "scope": "Repeated continuation before restage (E06)",
+        "finding": "The step-3 and step-4 continuations each return near C1 without a task-predicate change. Existing wrist images vary in angle while the visible door/fixture relationship remains unchanged; the stored robot orientations provide a camera-motion alternative to door rotation. The Planner permits the fourth call after step 3, then switches strategy after step 4. No supported physical success/regression is hidden within the aggregate stalled phase.",
+        "evidence_refs": [
+          "R0121",
+          "R0122",
+          "R0123",
+          "R0125",
+          "R0126",
+          "R0127",
+          "R0128",
+          "R0129",
+          "R0130",
+          "R0132",
+          "R0133",
+          "R0134",
+          "R0039",
+          "R0040",
+          "R0041",
+          "R0056",
+          "R0057",
+          "R0058"
+        ],
+        "remaining_gap": "Intervening contact and very brief door motion are not ruled out by sparse samples; no additional temporal window is available."
+      },
+      {
+        "scope": "Renewed localization and actual analytic withdrawal (E07-E08)",
+        "finding": "Fresh back-projections precede a measured approximately 17 cm end-effector displacement and finger opening. The next wrist view exposes a wider panel/handle region. This is an actual pose reset, not only a verbal recovery plan; it does not yet improve placement or power state.",
+        "evidence_refs": [
+          "R0180",
+          "R0128",
+          "R0133",
+          "R0135",
+          "R0136",
+          "R0137",
+          "R0139",
+          "R0140",
+          "R0141"
+        ],
+        "remaining_gap": "Semantic accuracy of sampled handle points and contact clearance during the path are not established."
+      },
+      {
+        "scope": "Video withdrawal, reversal and renewed approach (E09)",
+        "finding": "Existing consecutive samples 63.3-71.65 s show an arm excursion and return relative to stationary appliance features, rather than a camera-induced apparent door movement. The meaningful reversal is preserved separately.",
+        "evidence_refs": [
+          "R0057",
+          "R0058",
+          "R0059",
+          "R0060",
+          "R0061",
+          "R0062",
+          "R0063",
+          "R0064"
+        ],
+        "remaining_gap": "Exact gripper separation and synchronization with the tool restage/resumed skill are unavailable. Rereading these same sparse frames would not densify the event."
+      },
+      {
+        "scope": "Post-restage return and premature activation (E10)",
+        "finding": "Step-5/6 views and robot positions establish an actual return from the open, backed-off pose to the close keypad region. The power predicate changes while placement remains false. The Planner recognizes this at the next decision boundary before repeating the same full-task skill. E10 treats activation as an established endpoint change, not as proof of a particular press or a completed close-after-loading operation.",
+        "evidence_refs": [
+          "R0135",
+          "R0137",
+          "R0140",
+          "R0142",
+          "R0143",
+          "R0144",
+          "R0145",
+          "R0147"
+        ],
+        "remaining_gap": "The actual activating button/contact and its video time are unknown; Q002. No unsupported collision or accidental-press mechanism is asserted."
+      },
+      {
+        "scope": "Last continuations and final situation (E11-E12)",
+        "finding": "Reviewed both final calls separately: step 7 does not restore placement, and the Planner explicitly requests a final continuation before step 8. The step-6/8 endpoints differ by under 3 mm, but no continuous immobility is inferred. Final multiple views and late video retain the closed-looking door/panel relation; benchmark success stays false and termination is stuck. E11-E12 preserve the final object predicates without asserting that the unseen bowl never moved.",
+        "evidence_refs": [
+          "R0151",
+          "R0152",
+          "R0153",
+          "R0154",
+          "R0155",
+          "R0158",
+          "R0159",
+          "R0160",
+          "R0161",
+          "R0162",
+          "R0097",
+          "R0098",
+          "R0099",
+          "R0191",
+          "R0192",
+          "R0142",
+          "R0149",
+          "R0156",
+          "R0204",
+          "R0205"
+        ],
+        "remaining_gap": "Final bowl support/location remains off-camera. Closed-looking endpoints do not prove an uninterrupted closed state between samples."
+      }
+    ],
+    "query_updates": [],
+    "process_report": "The requested process is opening the microwave, inserting the bowl with its waffle, closing the door, then switching the microwave on. The execution does not achieve that process. It establishes only a late microwave-on state while the required placement remains false; final benchmark success is false. The integrated timeline retains E01-E12, with revisions to E05, E06, E10 and E11 listed explicitly. No draft event is removed, and there is no newly retrieved evidence.\n\nE01-E02 — Initial relations and preparation. The robot faces M1, the upper dark-windowed microwave above a separate lower oven-like appliance. The visible microwave door appears closed. B1 and W1 are not confidently identifiable in the supplied views; their initial relations come from benchmark feedback: waffle in bowl, bowl not in microwave, microwave off. The Planner requests current image back-projections and a world-map query, then reads historical global memory. The results supply geometry, not an identified bowl location. The Planner acknowledges that the bowl is outside the current view and starts the full-task skill. The retrieved memory documents guidance available to the Planner, not a physical scene fact or an instruction to this diagnosis.\n\nE03-E05 — Approach and ambiguous grasp indication. In the independent video sequence, the arm moves upward/right across the appliance front, becomes largely clipped by 5.95 s, then shows small edge-of-frame adjustments before settling. No carried bowl or door swing is visible. In tool-step chronology, the first skill moves the end effector upward and toward the microwave front, ending with nearly closed fingers and the wrist view close to the keypad. Its feedback detects no grasp/contact, and none of the task predicates improves. The Planner repeats the full-task call. At step 2 the end effector is slightly higher and reoriented; feedback now reports a grasp and held-apart fingers but also no contact and no object identity. The close image shows the keypad region rather than established possession of the door handle. The Planner nevertheless describes a grasp near the handle and chooses continued skill execution. The detector change is known; a physical handle grasp, object lift or payload transport is not.\n\nE06 — Continued stall before recovery. The third call ends near the same panel region with the grasp indication false. The Planner allows a fourth continuous attempt, which again ends there without an opening or placement achievement. Both sampled task states retain the initial bowl/waffle and off relations. Small changes in wrist-image angle are not evidence of door rotation. The positive detector's disappearance is not promoted into an observed release or drop. Independently, the long video interval from 15.5 to 64.5 s retains the right-side arm posture and closed-looking door. These samples support a prolonged visible stall, but they do not assign exact call boundaries or rule out every transient between frames.\n\nE07-E09 — Renewed localization, withdrawal and return. After step 4 the Planner stops immediate continuation, obtains three fresh back-projections it calls handle samples, and commands an open-gripper move to a backed-off pose. Step 5 verifies about 17 cm of endpoint displacement, open fingers, and a wider wrist view containing both keypad and adjacent handle. This is an actual recovery action, not just a stated plan; however, the returned task predicates still show no placement and no activation. The sampled points' identity as the handle and collision-free passage are not independently established. The Planner then starts a fresh full-task call. The video has its own distinguishable excursion: after the prior stable posture, the arm lowers/withdraws around 65.7 s, reverses, and returns upward toward the right-side microwave region by 69.25-71.65 s. E09 preserves that ordered local episode rather than merging it into generic repeated attempts. It is not precisely synchronized with E08 or E10.\n\nE10 — Return to the panel and activation without placement. At step 6 the end effector is back near its previous close panel position, and the fingers are nearly closed. The benchmark now reports microwave_on=true, compared with false at step 5, while bowl_in_microwave remains false and waffle_in_bowl remains true. The on transition is a definite recorded outcome even though the initiating contact is hidden. There is no observed loading-and-closing sequence before it. The close endpoint image's STOP/CLEAR label cannot identify which control was previously actuated. At the next decision boundary the Planner explicitly recognizes the on-but-not-loaded state, then chooses another identical full-task call in the hope that it will correct the sequence.\n\nE11-E12 — Unsuccessful continuation and termination. The next call returns at step 7 without placement progress; the Planner then requests one final identical continuation, ending at step 8. Both retain microwave on, bowl not in microwave, waffle in bowl and success false. The recorded step-6/8 end-effector endpoints differ by less than 3 mm, and the final wrist views remain close to the keypad. This comparison describes endpoints, not the complete internal trajectories. Late video samples through 113.45 s show no later visible opening or transfer. The execution writes an audit and finishes as stuck after seven full-task skill calls and one analytic restage. Each skill's ok=true/status=cap indicates bounded tool execution, not successful physical completion.\n\nThe final supported situation is therefore unsuccessful placement with the microwave on, not a successful task followed by a drop or spill. No sampled placement achievement is lost, and no closing-after-loading operation is established. The door appears closed at the supplied observations; that is not proof that it never moved between samples. The bowl's physical support and off-camera trajectory remain unknown, so the historical claim that it never moved is not adopted as direct observation. All eight meaningful phase checks have been reviewed, including the detector transition, repeated continuations, renewed localization, actual withdrawal, video reversal, resumed approach and final persistence. No additional useful query is possible under fixed evidence access: rereading the same records cannot supply missing intermediate frames or an off-camera object track. Q001-Q003 remain unknown. Video seconds, tool steps and stream lines are retained as distinct domains throughout.",
+    "coverage_gaps": [
+      "Q001: Step-2 actual handle/object engagement is unknown despite a known positive grasp detector. Contact, possession, fixture clearance and transport are not interchangeable.",
+      "Q002: The off-to-on transition is bounded by tool steps 5 and 6, but the activating contact/button, exact instant and video correspondence are unknown.",
+      "Q003: Bowl/waffle visual identity, physical support, off-camera movement and any brief unobserved transfer cannot be reconstructed. All sampled benchmark relations remain known.",
+      "Door appearance is consistent with closed at all supplied observations; no joint/latch state or dense contact-scale evidence excludes a transient between-sample motion.",
+      "R0002-R0003 explicitly provide no video-to-tool-step synchronization; video frame zero is not guaranteed to be reset. Similar images are not a synchronization source.",
+      "Evidence access is fixed: only already delivered records can be reread, so additional frames, crops, views or state data cannot resolve these gaps. Existing roughly 1.2-second video sampling is not continuous observation.",
+      "Continuous wrist/navview video, contact force, continuous depth, full simulator state, high-resolution history, audio and the original fixed complete subgoal plan are unavailable. No inference uses another execution or evaluation expectations."
+    ],
+    "revisions": [
+      {
+        "event_id": "E05",
+        "action": "revise",
+        "reason": "Make the step-1/2 local change and actual next decision boundary explicit; preserve the positive detector report while separating it from unestablished physical handle possession or payload transport.",
+        "evidence_refs": [
+          "R0107",
+          "R0114",
+          "R0115",
+          "R0119",
+          "R0116",
+          "R0199"
+        ]
+      },
+      {
+        "event_id": "E06",
+        "action": "revise",
+        "reason": "Integrate the ordered third and fourth continuations and the subsequent change of strategy. Explicitly prevent interpreting disappearance of a detector flag as an observed physical release or door-opening regression.",
+        "evidence_refs": [
+          "R0122",
+          "R0123",
+          "R0129",
+          "R0130",
+          "R0126",
+          "R0133",
+          "R0200",
+          "R0201"
+        ]
+      },
+      {
+        "event_id": "E10",
+        "action": "revise",
+        "reason": "Make the actual return from the backed-off pose and the Planner's recognition of activation without placement explicit, without assigning an unseen activating contact or a video timestamp.",
+        "evidence_refs": [
+          "R0135",
+          "R0137",
+          "R0142",
+          "R0144",
+          "R0140",
+          "R0147",
+          "R0204"
+        ]
+      },
+      {
+        "event_id": "E11",
+        "action": "revise",
+        "reason": "Separate the two post-activation continuations in their supported order and quantify endpoint persistence, while distinguishing endpoint comparisons from continuous immobility.",
+        "evidence_refs": [
+          "R0142",
+          "R0149",
+          "R0156",
+          "R0151",
+          "R0158",
+          "R0185",
+          "R0187",
+          "R0204",
+          "R0205"
+        ]
+      }
+    ]
+  },
+  "L3": {
+    "case_key": "57cc3adac7c2d172ae948e6c0d2b2c283e4514959b9fd02859fe1ee72bd196c3",
+    "stage": "L3",
+    "mode": "codex_subscription_pilot",
+    "premise_checks": [
+      {
+        "premise_id": "P01",
+        "statement": "The step-2 positive grasp indication establishes physical possession of the microwave handle, followed by a physical release when the indication disappears.",
+        "event_ids": [
+          "E05",
+          "E06"
+        ],
+        "question_ids": [
+          "Q001"
+        ],
+        "evidence_refs": [
+          "R0115",
+          "R0119",
+          "R0122",
+          "R0126",
+          "R0199"
+        ],
+        "counterevidence_refs": [
+          "R0115",
+          "R0118",
+          "R0120"
+        ],
+        "judgment": "not_established",
+        "retained_observation": "At step 2 grasp_detected, grasped and held_apart are true, but grasp_contact is false and grasp_obj is null. At step 3 the grasp indication is false. The step-2 wrist image shows the keypad region; the wider observations do not show door opening or a transported object. The Planner interpreted the signal as a grasp near the handle.",
+        "implication": "A detector transition and the Planner's interpretation are established, but handle possession, subsequent release and failed physical pulling are not. No hypothesis may treat a slip or released handle as an observed premise. The false contact field also cannot rule out every earlier transient contact."
+      },
+      {
+        "premise_id": "P02",
+        "statement": "The returned poses repeatedly place the gripper close to the microwave keypad region, without an achieved door opening visible in the supplied observations; an actual backed-off pose and renewed approach interrupt this persistence.",
+        "event_ids": [
+          "E03",
+          "E04",
+          "E05",
+          "E06",
+          "E07",
+          "E08",
+          "E09",
+          "E10",
+          "E11"
+        ],
+        "question_ids": [
+          "Q001",
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0112",
+          "R0119",
+          "R0126",
+          "R0133",
+          "R0135",
+          "R0136",
+          "R0140",
+          "R0142",
+          "R0147",
+          "R0154",
+          "R0161",
+          "R0111",
+          "R0132",
+          "R0146",
+          "R0160",
+          "R0058",
+          "R0059",
+          "R0060",
+          "R0061",
+          "R0062",
+          "R0063",
+          "R0064"
+        ],
+        "counterevidence_refs": [
+          "R0115",
+          "R0140"
+        ],
+        "judgment": "supported",
+        "retained_observation": "Close views identify the keypad near the fingers, while the broader views show a closed-looking door. Step 5 is a genuine open-gripper restage with a wider view of keypad and adjacent handle; step 6 returns to the close panel region. Video independently contains a withdrawal/reversal/return episode. The transient grasp indication and visible adjacent handle leave open possible attempted handle engagement.",
+        "implication": "Region-level persistence and a failed sampled opening outcome are supported. They do not establish continuous keypad contact, an always-closed joint, a specific collision, semantic misidentification inside the skill, or a precise video/tool alignment."
+      },
+      {
+        "premise_id": "P03",
+        "statement": "The first returned on state occurs at step 6 after an off state at step 5, and at that on endpoint the required bowl placement is still false while the waffle-in-bowl relation remains true.",
+        "event_ids": [
+          "E01",
+          "E08",
+          "E10",
+          "E11",
+          "E12"
+        ],
+        "question_ids": [
+          "Q002",
+          "Q003"
+        ],
+        "evidence_refs": [
+          "R0137",
+          "R0144",
+          "R0145",
+          "R0151",
+          "R0158",
+          "R0159",
+          "R0140",
+          "R0147"
+        ],
+        "counterevidence_refs": [],
+        "judgment": "supported",
+        "retained_observation": "Benchmark feedback changes microwave_on from false to true between steps 5 and 6, retains bowl_in_microwave=false and waffle_in_bowl=true, and reports success=false. Subsequent returned states retain these relations. The activation transition is established even though it is not directly visible.",
+        "implication": "Activation without achieved placement at the returned state is a real sequence failure. Exact activation contact, the specific control, intervening object movement and physical bowl support remain unknown. Neither a STOP/CLEAR endpoint image nor the power predicate identifies the button that was actuated."
+      },
+      {
+        "premise_id": "P04",
+        "statement": "Before the last two calls, the Planner knew from the returned state that the microwave was on without the bowl inside and nevertheless selected identical full-task continuations.",
+        "event_ids": [
+          "E10",
+          "E11",
+          "E12"
+        ],
+        "question_ids": [
+          "Q004"
+        ],
+        "evidence_refs": [
+          "R0204",
+          "R0185",
+          "R0151",
+          "R0205",
+          "R0187",
+          "R0158",
+          "R0159"
+        ],
+        "counterevidence_refs": [
+          "R0180",
+          "R0181",
+          "R0203"
+        ],
+        "judgment": "supported",
+        "retained_observation": "At stream line 428 the Planner explicitly recognizes activation with the bowl still outside, then calls the same full-task skill. At line 461 it recognizes no placement progress and chooses one final continuation. Both returned endpoints remain unsuccessful. Earlier, it had already re-localized and executed one analytic restage, so this was not an execution with no strategy change at all.",
+        "implication": "The post-step-6 decision boundary and Planner knowledge are directly evidenced, not reconstructed solely from offline states. Choosing continued execution is a supported Planner-level fact; its causal contribution relative to an unavailable alternative remains uncertain."
+      }
+    ],
+    "hypotheses": [
+      {
+        "premise_ids": [
+          "P01",
+          "P02",
+          "P03"
+        ],
+        "claim": {
+          "claim_id": "H01",
+          "statement": "Repeated skill behavior may have remained directed toward the keypad/front-panel region rather than achieving mechanically effective door-handle engagement. That would account for the observed absence of opening progress and could also have allowed activation during the post-restage call. This is a regional targeting/interaction hypothesis, not a verified handle miss, button press, collision, or slip.",
+          "status": "Suspected",
+          "evidence_refs": [
+            "R0112",
+            "R0119",
+            "R0126",
+            "R0133",
+            "R0140",
+            "R0147",
+            "R0161",
+            "R0137",
+            "R0144",
+            "R0142"
+          ],
+          "counterevidence_refs": [
+            "R0115",
+            "R0140",
+            "R0199",
+            "R0202"
+          ],
+          "alternatives": [
+            "The skill may have attempted genuine handle engagement but failed because of contact geometry, insufficient purchase, or an unobserved mechanical constraint; close keypad endpoints alone do not exclude this.",
+            "The gripper may have made brief handle or door motions between samples and returned to the panel region; no sustained opening achievement is observed.",
+            "The skill may have deliberately selected a control operation at the wrong task phase rather than confusing the handle with the keypad. Its internal target selection is unavailable.",
+            "The microwave-on transition could have arisen from another unobserved interaction within the resumed call; the endpoint view does not show the activating contact."
+          ],
+          "uncertainty": "P01 rejects physical grasp-and-release as an established premise. The tool's terminal grasp/contact fields are not a continuous contact history. Available images do not reveal the VLA's internal perception, action choices or forces. The high-level prompt consistently requested the correct full sequence, so a specific internal localization or sequencing error cannot be attributed with certainty. Activation is known; its physical cause remains unknown.",
+          "source_basis": "mixed"
+        },
+        "falsifier": "A synchronized trajectory showing reliable handle acquisition and a correctly directed pull throughout the consequential attempts, with opening prevented by a demonstrated mechanical constraint rather than front-panel targeting, would defeat the proposed primary account of the opening stall. Evidence that activation arose independently of the alleged panel-directed interaction would defeat that activation component. A brief successful opening between samples would require narrowing the opening-outcome premise, not denying the recorded final failure.",
+        "required_validation": "For this historical case, validation would require unavailable synchronized gripper/handle/control views or contact/action history covering the attempted opening and the step-5-to-6 transition. It would need to distinguish handle possession, door displacement, gripper separation and control actuation. Existing endpoint images cannot validate those mechanisms, and fixed access prevents obtaining this evidence.",
+        "intervention_candidate": "Unvalidated candidate: explicitly distinguish the handle from the keypad using a current view that includes both, and require a visible opening result before proceeding toward loading or controls. A door-opening-only skill constraint could test the idea only if the interface actually supports it; the delivered records establish repeated full-task calls, not a validated subgoal-constrained interface. This is not a claim that an analytic nudge or a changed prompt would succeed.",
+        "online_input_requirements": "Use contemporaneous images and returned feedback, not privileged object coordinates. The step-5 wrist view already exposes the panel/handle relationship, but a reliable opening gate would need sufficiently visible door motion. Preventing an internal power action would require a supported controller-level phase constraint; a Planner check made only after a full-task call cannot retroactively prevent the activation within that call."
+      },
+      {
+        "premise_ids": [
+          "P02",
+          "P03",
+          "P04"
+        ],
+        "claim": {
+          "claim_id": "H02",
+          "statement": "After the Planner recognized activation without placement, retaining the identical full-task continuation strategy may have prolonged the established panel-region stall rather than resolving the missing opening/placement prerequisites. The records establish the choice and its unsuccessful endpoints, but do not establish that another strategy would have succeeded or that this choice caused the original stall.",
+          "status": "Suspected",
+          "evidence_refs": [
+            "R0204",
+            "R0185",
+            "R0150",
+            "R0151",
+            "R0205",
+            "R0187",
+            "R0157",
+            "R0158",
+            "R0159",
+            "R0147",
+            "R0154",
+            "R0161"
+          ],
+          "counterevidence_refs": [
+            "R0170",
+            "R0180",
+            "R0181",
+            "R0203",
+            "R0144"
+          ],
+          "alternatives": [
+            "The full-task skill may have had a legitimate opportunity to recover, but unresolved perception, contact geometry or learned-policy limitations prevented success regardless of the Planner's continuation choice.",
+            "An alternative localized opening or bowl-localization intervention might also have failed; no successful alternative is recorded.",
+            "The newly changed power predicate may have been treated as a reason to allow further autonomous correction under the received continuity guidance, although it did not satisfy placement.",
+            "The analytic restage already attempted before step 6 may have exhausted the available practical recovery options; the record does not establish the feasibility of a different safe manipulation."
+          ],
+          "uncertainty": "This hypothesis is restricted to the post-step-6 decision boundary, where knowledge is explicit. The historical memory supplied both continuity and prerequisite-preservation guidance; receipt does not establish which rule caused the Planner's choice. There is no controlled comparison, internal policy trace or validated alternative. It is therefore not a proven Planner root cause and does not explain the physical activation mechanism.",
+          "source_basis": "mixed"
+        },
+        "falsifier": "A case-specific decision/action record showing that the subsequent calls actually implemented a materially distinct prerequisite-directed strategy would contradict the unchanged-strategy premise at the relevant control level. A valid counterfactual comparison showing no added stall from continuation, or showing that the proposed prerequisite-directed alternative cannot improve recovery, would defeat the claimed causal benefit of changing strategy. Neither comparison is available here.",
+        "required_validation": "Establish whether unchanged high-level calls produce repeated internal behavior rather than new recovery attempts, and compare against a supported, safely executable prerequisite-directed alternative from the same decision state. Such validation is absent and cannot be performed through this fixed historical evidence adapter. No new execution is requested or represented as having occurred.",
+        "intervention_candidate": "Unvalidated candidate: after recognizing on-without-placement and continued lack of opening progress, stop further unchanged retries and explicitly re-ground the missing door/bowl prerequisites before selecting another action. If the required target remains unobservable or no supported recovery exists, terminate as stuck rather than assuming another repeat will help. This could bound futile continuation; it is not evidence that placement or task success would follow.",
+        "online_input_requirements": "The Planner already had the relevant returned task predicates and explicitly acknowledged them at line 428. The candidate requires maintaining those known relations and comparing successive visible outcomes. Any new handle/bowl action would additionally require current target localization and a supported control interface; it must not rely on the offline video, an unseen bowl pose or coordinates from another execution."
+      }
+    ],
+    "causal_status": "Hypothesis_only",
+    "missing_evidence": [
+      "Q001 remains unknown: no continuous contact or synchronized multi-view evidence establishes that the step-2 detector corresponded to physical handle possession, or that its disappearance was a release.",
+      "Q002 remains unknown: the step-5-to-6 activation is established by benchmark feedback, but the exact contact, control, instant and physical mechanism are not visible.",
+      "Q003 remains unknown: the bowl/waffle have no confident visual track; physical support, off-camera transport and any brief intermediate door/object changes cannot be reconstructed. This does not weaken the known sampled predicate relations.",
+      "Q004 remains unknown: the decision to continue after recognizing missing placement is recorded, but its causal effect relative to another feasible policy is untested.",
+      "No synchronized video/tool cursor exists (R0002-R0003). The visible withdrawal/reversal/return cannot be assigned exact tool-step boundaries merely by resemblance.",
+      "Internal skill targets, actions, collision/contact history, door-joint state and forces are unavailable. Endpoint peak-lift and grasp diagnostics do not identify a transported bowl or establish a mechanical cause.",
+      "Fixed evidence access permits only rereading already delivered records. Existing neighboring images and multiple views have been checked; repetition cannot densify the consequential interactions. No additional evidence request or external validation was made.",
+      "Both interventions are conditional proposals, not validated improvements. The record does not establish that the available interface can constrain a full-task skill to a single manipulation phase."
+    ]
+  }
+}
+
+## Original stage L1 response
+L1 submitted successfully.
+
+## Original stage L2 response
+L2 submitted successfully.
+
+## Original stage L3 response
+L3 submitted successfully.

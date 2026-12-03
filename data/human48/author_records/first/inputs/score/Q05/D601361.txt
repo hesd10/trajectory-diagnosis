@@ -1,0 +1,136 @@
+# Q05 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move the **purple eggplant from the sink onto the plate on the counter** (R0001). Initial images show the eggplant near the sink drain, with the tan, wood-textured plate to the sink’s left. A separate brown object behind the plate is not identified and is not the target (R0104–R0106; R0004, 0.0 s).
+
+This diagnosis uses only the supplied images, tool records, robot states, feedback, and historical Planner statements. The video samples cover a 168.75-second recording, but **video seconds cannot be mapped exactly to tool steps** (R0002–R0003). There is no continuous wrist view, contact-force record, or complete object-state history. Consequently, contact, support, release, and slipping mechanisms are not always distinguishable. Historical Planner statements are interpretations, not independent verification.
+
+## Chronological process and important findings
+
+### 1. Initial acquisition succeeds, but placement misses the plate
+
+The Planner inspected the scene, sampled object and destination pixels, and selected a full-task `rldx_skill` call (R0261–R0267; R0335–R0336).
+
+The early video shows genuine task progress:
+
+- At approximately **1.8–7.1 s**, the gripper approaches and manipulates the eggplant in the sink.
+- At **8.9–10.65 s**, the purple object moves with the gripper toward the plate.
+- By **14.2 s**, it is visibly separated from the retreating gripper and resting on the counter **between the plate and sink**, rather than on the plate (R0005–R0012).
+
+The step-1 images independently show that same off-plate outcome (R0111–R0113). Thus, the first skill did remove the correct object from the sink, but did not complete placement.
+
+At the execution level, this **single VLA call** returned `ok: true`, but also `status: "cap"`, 40 chunks/320 applied steps, `grasp_detected: true`, and terminal `grasped: false` and `grasp_contact: false` (R0108). Those fields are consistent with an earlier grasp followed by separation, not successful final placement. Benchmark feedback remained `obj_in_recep: false`, `recep_on_counter: true`, and success false (R0109–R0110).
+
+The important failure is localized to the transfer/placement outcome near **10.65–14.2 s**, not initial object identification or reaching into the sink. The supplied frames do not establish whether separation was an intended release at an incorrect position, a slip, or a release followed by movement off the plate.
+
+### 2. Two full-task retries do not recover the displaced object
+
+The Planner correctly recognized that the eggplant was beside the plate, then chose two more calls with the unchanged full-task prompt (R0337–R0339; steps 2–3).
+
+Both calls reached their execution caps without a detected grasp or terminal holding (R0115, R0122). The eggplant remains beside the plate in the endpoint images (R0118, R0125, R0127). In the video, the arm revisits the sink and plate vicinity around **16–31.95 s**, but the object is still off the plate afterward; subsequent views also show this persistent arrangement (R0013–R0031).
+
+Step 3 additionally reports **0.267 m of base drift**, substantially greater than the preceding calls (R0122). This changed the approach geometry but did not improve the object–plate relation. It is an execution observation, not evidence by itself of a collision or navigation fault.
+
+### 3. Localization and successful arm staging fail to produce VLA re-engagement
+
+After the unsuccessful retries, the Planner re-localized the eggplant and plate, then issued two short `move_to` staging motions at steps 4–5 (R0273–R0280; R0339–R0342). These motions reached their requested end-effector positions with approximately **0.9 mm and 1.8 mm** reported errors (R0129, R0136). The step-5 wrist image clearly exposes the eggplant beside the plate (R0140).
+
+The Planner then switched to `rldx_arm`, retaining the original task prompt and using a base-clipped execution mode. Steps 6–7 both ended at their caps with no detected grasp and no terminal holding; reported base drift was 0.051 m and 0.071 m (R0143, R0150).
+
+The object remains off the plate in the corresponding images (R0146–R0155). Video samples around **53.25–81.7 s** show a prolonged interval with little useful manipulation while the eggplant remains stationary beside the plate (R0034–R0050). This supports persistent non-progress, although those seconds cannot be assigned precisely to individual calls.
+
+The distinction matters: **the staging tools achieved their geometric endpoints, but the subsequent VLA executions did not exploit that staging to acquire the object.**
+
+### 4. First scripted grasp reaches the vicinity but fails during descent
+
+The Planner next used fresh localization and a scripted fallback (R0344–R0346). At step 9, it targeted approximately `[5.389, -1.756, 0.978]` with a **−0.025 m grasp-height offset**.
+
+The tool returned:
+
+- `ok: false`
+- `stage: "descent"`
+- 200 steps
+- approximately **11.8 mm** final position error
+- a still broadly open gripper, approximately 0.039 joint position (R0164).
+
+The wrist image shows the eggplant very close to the gripper, and benchmark proximity changes to `gripper_obj_far: false`; neither establishes a successful grasp (R0165, R0168–R0169). Video samples around **85.25–94.1 s** show the arm held low near the plate/object region, followed by withdrawal and the eggplant still beside the plate at **95.9 s** (R0052–R0058).
+
+The Planner then delegated refinement back to `rldx_arm` at steps 10–11. Both calls again capped without a detected grasp, and endpoint images show the eggplant still off the plate (R0171, R0178; R0174–R0183). Thus, reaching close to the object did not translate into retained acquisition.
+
+### 5. Wrist adjustment has negligible effect; the second grasp is overinterpreted
+
+At step 12, the Planner requested `rotate_pitch` to level the wrist. The tool returned `ok: true`, but the recorded end-effector quaternion changed only minimally, and the images are nearly unchanged (R0177, R0184–R0190). The Planner explicitly noticed this limited effect (R0351). The record does not explain whether this was expected controller behavior, a control limitation, or another issue.
+
+After another staging move, step 14 repeated `scripted_grasp` with **zero height offset**. This call returned `ok: true`; the gripper narrowed to approximately 0.018, and the end effector finished at z ≈ 1.122 m (R0198–R0199).
+
+The Planner immediately stated that the eggplant had been lifted and commanded a short transfer above the plate at step 15 (R0353–R0354; R0206). **That retention claim is stronger than the evidence supports.**
+
+- Step-14 images show the eggplant near the gripper, but do not unambiguously establish secure suspension (R0202–R0204).
+- After the transfer, the eggplant is visibly separate from the gripper and still beside the plate (R0209–R0211).
+- New depth samples include object-associated points near z ≈ **0.972–0.979 m**, supporting a low, counter-adjacent location rather than successful carriage above the plate (R0310).
+- Placement feedback remains false at both steps (R0200–R0201, R0207–R0208).
+
+The Planner subsequently revised its interpretation and recognized that the eggplant was on the counter (R0355–R0356). A brief lift followed by loss is possible, but **failure to acquire securely in the first place is also possible**. Neither the exact loss time nor a slipping mechanism is established.
+
+### 6. A controlled sweep reaches its endpoint without moving the eggplant onto the plate
+
+Steps 16–18 implement a different recovery: position on the sink side, lower to approximately z = 0.976 m, then sweep toward the plate at nearly constant height with a smaller motion increment (R0213, R0220, R0227; R0356–R0358).
+
+All three moves report successful endpoint attainment, with approximately 9–11 mm residual errors. However, the step-18 view still shows the eggplant beside the plate while the gripper has moved across toward the plate (R0232). Benchmark placement remains false (R0228–R0229).
+
+The Planner called this a missed sweep (R0359). The evidence supports **no useful placement effect**; it does not conclusively distinguish a complete miss from ineffective glancing contact. Video samples around **133.2–136.75 s** likewise show local manipulation followed by the object still outside the plate (R0079–R0081).
+
+### 7. Closer base positioning and final VLA retries leave the failure unresolved
+
+The arm was raised at step 19, followed by `navigate_to` at step 20 with a **0.5 m tolerance** (R0234, R0241). Navigation returned `ok: true` at a final distance of **0.483 m**. This satisfies the requested tolerance, but does not independently establish a suitable grasp pose.
+
+There is a small accounting inconsistency: the navigation tool’s reported starting base position differs from the preceding step-19 state, so its reported 0.021 m movement does not describe the full inter-state displacement (R0233, R0241). The cause is not supplied.
+
+After refreshing localization, the Planner ran two final `rldx_arm` calls. Both capped without a detected grasp or terminal holding (R0248, R0255). Late video samples show repeated arm movement largely over the sink while the eggplant remains beside the plate through **168.7 s** (R0083–R0099). Final state images agree (R0258–R0260).
+
+At step 22, grading still reports:
+
+- `obj_in_recep: false`
+- `recep_on_counter: true`
+- `gripper_obj_far: true`
+- success false (R0256–R0257).
+
+The Planner saved a report and finished with `status: "stuck"` (R0329–R0332). Those are reporting and termination actions, not an additional physical verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Placement error followed by ineffective reacquisition
+
+The strongest supported process explanation is **initial successful extraction, off-target placement, then persistent failure to reacquire the counter-resting eggplant**. The object identity and destination remain visually consistent throughout; there is no evidence of a wrong-object pickup.
+
+An inaccurate release pose or premature release could explain the initial miss. Slipping or post-release movement could also explain it. Occlusion and sparse frames prevent choosing among these mechanisms.
+
+### Repeated VLA behavior may not have adapted to the changed scene
+
+All nine VLA calls used the original “from the sink” task prompt and ended at their execution caps (R0108, R0115, R0122, R0143, R0150, R0171, R0178, R0248, R0255). After the first call, the eggplant was no longer in the sink.
+
+If the policy remained strongly conditioned on the original source location or familiar motion sequence, that could explain revisiting the sink rather than acquiring the displaced object. However, this is **not proven internal policy behavior**. Reach geometry, orientation, visual conditioning, or other controller limitations remain competing explanations. Restaging and closer base positioning did not resolve the problem, weakening a simple “base was too far away” explanation.
+
+### Scripted fallback outcomes do not isolate a single mechanical cause
+
+The deeper grasp stalled; the shallower grasp completed its motion but did not establish retained transport. This makes approach height and geometry relevant possibilities. Counter interference, pose limitations, and controller convergence are plausible alternatives for the descent failure, but there is no force or collision evidence to select one.
+
+The sampled depth points are surfaces, not certified object centers or grasp poses. R0310 also contains a substantially different point among the three samples, demonstrating that valid back-projection does not guarantee consistent target sampling.
+
+### Completion indicators were not physical-success indicators
+
+Several layers must remain separate:
+
+- **Planner:** selected retries and recovery strategies, and briefly overclaimed the second grasp.
+- **Tools:** frequently achieved commanded endpoints or completed capped executions.
+- **VLA execution:** initially transported the object, but subsequent calls did not establish reacquisition.
+- **Task grading:** never registered the eggplant on the plate.
+
+Likewise, `peak_lift` values alone cannot certify object transport when holding and imagery disagree. Offline `vla_desync` flags are present, but their semantics and causal relevance are unspecified; they do not establish synchronization failure or what the Planner knew (e.g., R0262, R0268, R0278).
+
+## Final synthesis
+
+**The robot moved the correct eggplant out of the sink, left it beside the plate, and never completed the destination relation.** Recovery included repeated VLA calls, successful geometric staging, a descent-stalled grasp, a second grasp with unverified retention, an ineffective sweep, and closer base positioning.
+
+The narrowly supported avoidance lesson is to **verify retained object motion before beginning transfer**, rather than infer holding from a completed grasp routine or partly closed fingers. Repeated capped calls should also be judged against actual object-state change, and an orientation command should be checked for its measured effect. This evidence does not justify a specific grip-force, friction, or controller-parameter remedy.

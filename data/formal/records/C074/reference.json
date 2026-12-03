@@ -1,0 +1,218 @@
+{
+  "case_id": "C074",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The robot transfers the jam from the upper cabinet shelf down to the digital scale, leaving it sideways rather than upright.",
+      "necessary_components": [
+        "The transferred object is the task jam, initially on the shelf inside the open cabinet.",
+        "The destination is the digital scale on the counter below.",
+        "The jam ends up sideways at the scale platform, not in an upright placement."
+      ],
+      "auxiliary_evidence": [
+        "The target is visually distinguishable by its red lid and red/white label.",
+        "At step 1, feedback already registers on-scale placement and non-upright orientation, while still reporting a target grasp; this does not establish release at that instant."
+      ],
+      "importance": "Establishes the principal task progress and the placement defect that remains unresolved.",
+      "evidence": [
+        "R0104-R0106: initial shelf objects, open cabinet and empty scale.",
+        "R0005-R0012 and supplemental video frames 180,200,240,300,350,400,420: shelf approach, downward transfer and withdrawal leaving the jam sideways.",
+        "R0119-R0120: unobstructed views distinguish the sideways jam at the scale from the other jar.",
+        "R0235: target grasp and initial placement/orientation feedback."
+      ],
+      "time_scope": "Tool steps 0-2; placement feedback changes at step 1 and the jam is separate from the gripper by step 2. Independently, video PTS 0-21.95 s covers the transfer. Exact cross-clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The jam was successfully placed upright.",
+        "The exact release instant, tipping cause or physical support contacts are established."
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "LOCAL",
+      "core_event": "After transferring the jam, the robot also picks up the other jar from the shelf and leaves it sideways on the counter beside the scale.",
+      "necessary_components": [
+        "This is the second, non-target jar, not another grasp of the jam.",
+        "It moves from the same upper shelf to the counter on the scale's right side.",
+        "It is subsequently released and left sideways."
+      ],
+      "auxiliary_evidence": [
+        "The second jar is brown/orange with a dark lid.",
+        "Step 2 identifies the grasped object as obj_distractor; step 3 no longer reports it held."
+      ],
+      "importance": "Without this event, the extra object manipulation could be mistaken for an attempt to correct the jam.",
+      "evidence": [
+        "R0012-R0020: the remaining shelf jar disappears during the second approach and subsequently appears beside the scale.",
+        "R0119: second jar at the gripper while the jam remains separately visible at the scale.",
+        "R0125-R0127 and supplemental frames 780,800: second jar beside the scale after withdrawal.",
+        "R0237 and R0239: distractor grasp followed by release feedback."
+      ],
+      "time_scope": "Tool steps 2-3; independently video PTS approximately 21.95-41.1 s. Exact release time and video/tool mapping are unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The second jar's specific food contents are known.",
+        "This manipulation successfully corrected the jam's orientation."
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "LOCAL",
+      "core_event": "Repeated cabinet-door approaches and back-and-forth swings produce only partial closure for an extended period.",
+      "necessary_components": [
+        "The arm repeatedly works around the cabinet door edge after the jar transfers.",
+        "The door motion is not a single successful closing sweep; repeated approaches and swings leave the cabinet partly open.",
+        "The cabinet remains unclosed through this phase."
+      ],
+      "auxiliary_evidence": [
+        "A larger inward swing occurs late in this phase, but a door remains visibly ajar.",
+        "Repeated full-task arm calls return without satisfying cabinet closure."
+      ],
+      "importance": "Preserves the prolonged ineffective manipulation and partial progress rather than presenting cabinet closure as immediate or smooth.",
+      "evidence": [
+        "R0023-R0052: repeated approaches and changing door angles, followed by a larger partial swing.",
+        "R0053-R0063 and R0167,R0174: persistent partly open cabinet.",
+        "R0130,R0137,R0144,R0151,R0158,R0165,R0172: closure remains unsatisfied at successive returned states."
+      ],
+      "time_scope": "Tool steps 4-10; independently video PTS approximately 52.1-161.7 s. Exact cross-clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The cabinet had already fully closed during these returned states.",
+        "A specific latch, collision or controller defect caused the difficulty."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "LOCAL",
+      "core_event": "A scripted retraction intended to reset the cabinet approach fails to reach its target, after which task-skill execution resumes.",
+      "necessary_components": [
+        "The first explicit re-stage occurs while the arm is extended toward the cabinet's right side and the cabinet is still open.",
+        "The requested retraction does not reach its waypoint.",
+        "The robot subsequently returns to a full-task skill call rather than treating the retraction as successful."
+      ],
+      "auxiliary_evidence": [
+        "The move_to return reports failure with about 0.28 m remaining error.",
+        "The following command changes from the earlier rldx_arm calls to rldx_skill.",
+        "The recorded vla_desync flag becomes true after the move and false after the subsequent skill call; this is only an observed flag sequence."
+      ],
+      "importance": "Identifies the first failed intervention and the recovery sequence preceding eventual cabinet closure.",
+      "evidence": [
+        "R0292-R0294: contemporaneous statements establish retraction intent and the decision to resume task-skill execution, not physical ground truth.",
+        "R0258-R0259: requested waypoint and failed movement result.",
+        "R0174-R0183: cabinet remains open across the intervention.",
+        "R0260: subsequent full-task skill command."
+      ],
+      "time_scope": "Tool step 11 and the following step-12 command; stream lines 531-614. Exact correspondence to video PTS is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The retraction reached the requested free-space position.",
+        "The flag change proves a particular desynchronization mechanism."
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "The cabinet finally closes after the earlier incomplete attempts.",
+      "necessary_components": [
+        "Both cabinet doors reach the closed configuration.",
+        "This occurs after the jam transfer and the prolonged incomplete cabinet work.",
+        "Closure is corroborated by task feedback, not inferred solely from the robot's commentary."
+      ],
+      "auxiliary_evidence": [
+        "The cabinet_closed predicate first becomes satisfied at returned step 12.",
+        "Video shows the right door closing before the remaining left door."
+      ],
+      "importance": "Records completion of the cabinet subtask despite the earlier difficulty.",
+      "evidence": [
+        "R0067-R0072: remaining open doors move inward and reach the closed configuration.",
+        "R0188-R0190: step-12 agent, wrist and navigation views show the closed cabinet.",
+        "R0179 versus R0186 and R0261: closure feedback changes from unsatisfied to satisfied."
+      ],
+      "time_scope": "Between returned tool steps 11 and 12. Independently, video PTS approximately 172.7-186.4 s covers the final door motions, with both closed by 183.65 s. Exact cross-clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "Mechanical latching or a particular contact mechanism is established.",
+        "Cabinet closure alone establishes whole-task success."
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "LOCAL",
+      "core_event": "A later re-approach waypoint attempt diverges downward and away from the work area, and subsequent skill calls fail to reacquire the jam.",
+      "necessary_components": [
+        "This is the later re-stage, after cabinet closure, intended to bring the gripper toward a new jam approach.",
+        "Instead of reaching the nearby waypoint, the arm ends much farther away and lower.",
+        "Following task-skill calls do not visibly reacquire the jam and report no grasp/contact recovery."
+      ],
+      "auxiliary_evidence": [
+        "The waypoint error grows from approximately 0.24 m before movement to approximately 1.38 m afterward.",
+        "The wrist views change from the workspace to floor/wall views.",
+        "Later arm movement is visible, so failed task recovery does not mean complete robot immobility."
+      ],
+      "importance": "Distinguishes a substantial motion divergence and unsuccessful recovery from an ordinary unsuccessful grasp attempt.",
+      "evidence": [
+        "R0297-R0299 and R0266-R0268: declared jam-approach intent, localization and waypoint command.",
+        "R0198,R0205-R0206 and R0269: before/after end-effector positions and failed move result.",
+        "R0202,R0209-R0211 and R0083-R0088: arm moves away while the countertop objects remain unchanged.",
+        "R0216-R0225 and R0271,R0273: subsequent arm states and absent grasp/contact feedback."
+      ],
+      "time_scope": "Tool steps 14-17, with divergence at step 15 and subsequent skill calls at steps 16-17. Independently, video PTS approximately 216.55-260.4 s covers the late excursion and continued motion. Exact cross-clock mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "The later waypoint was reached.",
+        "A specific servo, collision or desynchronization mechanism caused the divergence.",
+        "The final recovery regrasped or righted the jam."
+      ]
+    },
+    {
+      "event_id": "K07",
+      "dimension": "MAIN",
+      "core_event": "The execution ends stuck: the jam remains sideways at the scale and the cabinet stays closed, but overall task success is never obtained.",
+      "necessary_components": [
+        "Continued execution after cabinet closure does not correct the jam's non-upright orientation.",
+        "Final feedback accepts the on-scale and cabinet-closed conditions while uprightness remains unsatisfied.",
+        "The run explicitly finishes as stuck with unsuccessful task feedback, not as a completed weighing task."
+      ],
+      "auxiliary_evidence": [
+        "The final gripper-object separation condition is satisfied.",
+        "The final environment result still reports robocasa_terminated false before the explicit finish call."
+      ],
+      "importance": "Separates partial accomplishment from formal completion and preserves the unsuccessful terminal outcome.",
+      "evidence": [
+        "R0193,R0200,R0207,R0214,R0221 and corresponding success records: unchanged late progress and unsuccessful status.",
+        "R0204,R0211,R0218,R0225 and R0099: sideways jam and closed cabinet persist to the end.",
+        "R0273: final task feedback.",
+        "R0276-R0277: explicit finish status stuck; their narrative summary is not used as independent visual proof."
+      ],
+      "time_scope": "Late tool steps 13-17, followed by finish at stream line 895; final video frame 5208 at PTS 260.4 s. Exact mapping between finish and video time is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A numerical weight measurement or successful overall task acceptance is demonstrated."
+      ]
+    }
+  ],
+  "old_mapping": [],
+  "viewed_evidence": [
+    "TASK.json and the supplied original task/alignment metadata, state and command payloads, localization returns, historical robot commentary and terminal records.",
+    "All indexed original video images R0004-R0099.",
+    "Original state images R0104-R0106,R0111-R0113,R0118-R0120,R0125-R0127,R0132,R0139,R0146,R0153,R0160,R0167,R0174-R0176,R0181-R0183,R0188-R0190,R0195,R0202,R0204,R0209-R0211,R0216-R0218,R0223-R0225.",
+    "Supplemental original video frames 180,200,240,300,350,400,420,570,620,780,800.",
+    "Raw records reread through case_evidence: R0227,R0235,R0237,R0239,R0253,R0259,R0261,R0263,R0265,R0269,R0271,R0273,R0276,R0277."
+  ],
+  "limitations": [
+    "Video PTS, tool steps and stream/wall time are separate clocks with no exact recorded mapping.",
+    "Visual review used sampled original frames and selected supplemental frames, not every video frame; occlusion limits precise grasp, release and tipping timing.",
+    "Low-resolution images and missing continuous depth/contact-force data do not establish exact support contacts, latch mechanics or physical failure causes.",
+    "Historical robot commentary establishes stated intent, not independent truth. Feedback establishes reported task conditions, not pixels or a measured weight.",
+    "The vla_desync flag sequence is observable, but its implementation definition and causal mechanism are not reliably established by the supplied evidence."
+  ],
+  "protocol_issues": []
+}

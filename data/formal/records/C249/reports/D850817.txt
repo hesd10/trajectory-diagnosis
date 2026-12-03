@@ -1,0 +1,129 @@
+# C249 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to **wash the lettuce in the sink by running water over it** (R0001). This requires more than approaching or grasping the lettuce: the lettuce must receive running water in the sink.
+
+The supplied evidence comprises tool steps 0–12, Planner statements, tool feedback, state images, and sampled video frames covering 0–173.35 seconds. **Video seconds cannot be mapped exactly to tool steps** (R0002–R0003). The chronology below therefore keeps those references separate. Contact forces, continuous depth, continuous wrist views, and precise object poses are unavailable.
+
+Planner statements and the previously written task notes are evidence of interpretation and intended strategy—not independent confirmation of physical events. The offline records likewise do not establish what the Planner knew unless delivery is specifically recorded.
+
+## Chronological process and important findings
+
+### 1. Initial scene and localization
+
+The lettuce is visibly inside a metal mesh colander on the countertop beside the sink, near a countertop appliance. The sink is a separate destination to the right in the later views. Initial state images show the faucet and empty basins, with no discernible water stream (R0104–R0106, step 0; R0111–R0113, step 1). Video frames at 1.8–14.6 seconds show the lettuce–colander assembly remaining on the counter (R0005–R0012).
+
+The Planner read task notes advocating faucet activation and visible-stream verification before the composite washing instruction (R0191–R0192). Those notes describe another claimed successful pattern; they do not establish that it would work here. The actual recorded sequence instead began with localization and approach, followed by full-task skill calls.
+
+The Planner labeled selected image locations as lettuce, basin, and faucet (R0241–R0245). Back-projection returned valid coordinates, including an initial target near `[2.359, -0.358, 1.025]` (R0195–R0200). **Valid depth projection does not itself verify the semantic identity of the selected surface.**
+
+### 2. First approach stopped short; two full-task executions did not secure the lettuce
+
+At step 1, navigation toward `[2.359, -0.358]` moved the base approximately 0.154 m but ended 0.815 m from the target, outside the requested 0.65 m tolerance. The result was `ok:false` after 300 steps, although `stuck:false` (R0108). Thus, movement occurred, but the requested approach condition was not reached.
+
+The Planner acknowledged the shortfall and delegated further adjustment and washing to the full-body skill (R0244–R0246). Steps 2 and 3 each executed the unchanged washing prompt for 40 chunks/320 actions. Both returned:
+
+- `ok:true`, but `status:"cap"`;
+- no detected grasp or grasp contact;
+- no identified grasped object;
+- an open gripper around 0.04;
+- `washed_time:0` and task success false.
+
+These are completed, capped executions—not successful washes (R0115–R0117; R0122–R0124).
+
+The visual sequence shows meaningful arm motion rather than complete inactivity. Around 20.05–29.2 seconds, the gripper approaches the colander; through approximately 31–47.45 seconds it repeatedly changes pose near its rim and contents (R0015–R0030). Step-2 and step-3 images still show lettuce within the colander, with the mesh/rim prominent near the gripper view (R0118–R0127). There is no demonstrated extraction or transport to the sink.
+
+### 3. First manual staging failed; a longer second approach also missed tolerance
+
+After two unsuccessful skill calls, the Planner re-localized and attempted to place the gripper approximately 18 cm above the measured target (R0247–R0248).
+
+At step 4, `move_to` targeted `[2.265, -0.260, 1.208]`, but the end effector finished near `[2.343, -0.236, 1.005]`: about 0.219 m from the requested position and roughly 0.203 m below its requested height. The tool returned `ok:false` after 200 steps (R0129). This was a substantial staging failure, not simply a small positioning residual.
+
+The Planner attributed this to excessive base distance and tried another approach (R0249–R0250). At step 5, navigation moved the base approximately 0.247 m but ended 0.804 m from its updated target, outside the 0.60 m tolerance, despite allowing 600 steps. Again, `ok:false` accompanied `stuck:false` (R0136).
+
+The video also shows **colander disturbance**, not just failed lettuce pickup. Around 49.25–58.4 seconds, its apparent orientation and position change near the gripper; further rocking or tipping is visible around 69.35–91.25 seconds (R0031–R0036; R0042–R0054). These images support physical disturbance of the container. They do not establish a secure grasp, exact contact mechanism, or precise lift height. Lettuce remains visibly associated with the colander.
+
+### 4. Two more full-body calls produced arm movement but no washing progress
+
+From the changed base position, the Planner issued two further full-body executions of the same task prompt (R0251–R0254).
+
+Steps 6 and 7 again exhausted 40 chunks/320 actions each, reporting no grasp/contact and `washed_time:0` (R0143–R0145; R0150–R0152). The step-6 `peak_lift:0.282` field must not be read as proof that the lettuce was lifted: the same result reports no grasp, and the images show the lettuce still in the colander (R0146–R0148).
+
+In the video, the arm rises around 91.25–96.7 seconds, stays in a similar elevated configuration through much of 98.55–109.5 seconds, then withdraws and reorients during approximately 111.3–122.25 seconds (R0054–R0071). This is motion without an established object-transfer outcome. The tilted colander remains beside the appliance, outside the sink.
+
+### 5. Segmented staging succeeded geometrically, but did not establish a usable grasp
+
+The next recovery changed the staging method. The Planner used two shorter arm movements, first raising and moving partway toward the target, then completing the approach above it (R0254–R0257).
+
+Both movements succeeded under their positional criteria:
+
+| Step | Requested end-effector position | Final position error |
+|---|---|---:|
+| 8 | `[2.370, -0.354, 1.200]` | 0.0090 m |
+| 9 | `[2.172, -0.354, 1.180]` | 0.0055 m |
+
+(R0157; R0164.)
+
+This is a genuine recovery of **end-effector positioning**, unlike step 4. It does not verify that the target coordinate was on the lettuce or that the resulting orientation offered an unobstructed grasp. The associated images show close proximity to the appliance and colander, with substantial occlusion (R0160–R0169). Washing progress remained zero (R0158–R0159; R0165–R0166).
+
+### 6. Arm-focused execution generated one ambiguous grasp report, then lost it
+
+At step 10, the Planner switched to `rldx_arm`, retaining the complete washing prompt. The result used `base_clip:0.1`, with only 0.002 m reported base drift. It again reached its execution cap, but now reported:
+
+- `grasp_detected:true` and `grasped:true`;
+- `held_apart:true`, with gripper position about 0.008;
+- **`grasp_contact:false` and `grasp_obj:null`**;
+- `washed_time:0` and task success false.
+
+(R0171–R0173.)
+
+This is evidence of a positive grasp detector output, **not verified lettuce possession**. The simultaneous lack of identified object/contact makes its physical meaning uncertain. Step-10 images show lettuce still inside the tilted colander beside the gripper (R0174–R0176).
+
+Separately, video frames around 125.9–135.05 seconds show another approach around the colander. At 136.85–142.35 seconds, the colander rocks or tilts more upright while its green contents remain visible inside (R0073–R0082). This supports container disturbance, but cannot be assigned exactly to the step-10 detector event.
+
+The Planner appropriately described the result as a reported grasp and continued the identical instruction without manual motion (R0258). At step 11, however, grasp detection was false again and the gripper was nearly closed at approximately 0.001. A further identical continuation at step 12 produced the same negative grasp state and no wash progress (R0178–R0187; R0259).
+
+### 7. Persistent terminal failure
+
+From approximately 144.15 to 173.35 seconds, the sampled video shows little visible change: the arm remains near the counter and the tilted colander still contains the lettuce outside the sink (R0083–R0099). Final step images independently support that relationship (R0181–R0190).
+
+The final benchmark state is `washed_time:0`, `success:false` (R0186–R0187). The Planner saved a report and ended with status `stuck` (R0235–R0238; R0260). That administrative termination is consistent with the evidence, but is distinct from both the earlier navigation tools’ `stuck:false` flags and physical task completion.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Reach and approach geometry plausibly contributed—but do not explain everything
+
+Both navigation attempts missed their approach tolerances, and the first arm staging missed substantially. These support an access or positioning difficulty. Possible mechanisms include constrained approach geometry, collision interference, or controller/kinematic limitations; none is directly established.
+
+Counterevidence to a purely “unreachable target” explanation is that the later segmented staging reached both requested coordinates accurately (R0157; R0164). Nevertheless, successful point positioning did not solve grasping.
+
+### Container interaction may have displaced effort away from lettuce acquisition
+
+Repeated colander tipping, persistent lettuce containment, and mesh-dominated close views are consistent with the gripper interacting with the container rather than securely isolating the lettuce. If so, container motion could also have changed the target geometry between attempts.
+
+However, a rim grasp, collision, snag, or specific wrong-object grasp cannot be confirmed. There are no contact forces or identified grasped objects. The step-10 positive signal could represent brief physical retention, non-lettuce interference, or a detector inference associated with finger separation; the evidence cannot distinguish these alternatives.
+
+### Localization uncertainty is plausible, not proven
+
+Some back-projection batches contain substantially different coordinates for nearby selected pixels—for example, step 4 samples span roughly 0.214 m in x and 0.224 m in y (R0214). Mesh, contents, background, and occlusion could produce such variation. Changing object pose could also contribute.
+
+Consequently, the Planner’s “above the lettuce” descriptions should be understood as intended positioning relative to its estimate, not independently verified lettuce-relative geometry.
+
+### Running water was never established
+
+There is no explicit faucet-activation call or recorded stream-verification decision in the supplied sequence. No supplied image clearly demonstrates flowing water over the lettuce. This leaves a required task condition unestablished.
+
+It does **not** prove the faucet remained off continuously: later views often exclude or obscure it, and the composite skill could in principle contain faucet actions. More decisively, the visual evidence never establishes lettuce transfer into the sink, and every recorded wash counter remains zero.
+
+### Repetition and continuity did not recover the task
+
+All seven VLA executions capped after 320 actions. Manual repositioning interrupted some sequences, but consecutive unchanged calls also failed—steps 2–3, 6–7, and 10–12. Therefore, manual intervention alone is not a supported explanation for the failure.
+
+Offline raw results mark `vla_desync:true` after primitives and false after VLA executions (for example, R0212, R0226–R0234). Without implementation semantics, this cannot establish a malfunction or explain the outcome.
+
+## Final synthesis
+
+The robot made partial operational progress: it changed base position, reached the work area, and eventually achieved accurate staged arm positions. **It did not establish sustained lettuce possession, transfer into the sink, or running-water exposure.** Repeated manipulation visibly disturbed the colander; one ambiguous grasp report disappeared on continuation. The final zero wash counter and false success state agree with the observed endpoint.
+
+The narrowly supported lesson is to keep separate checks for **position reached, identified object retained, and actual washing progress**. Neither a capped call with `ok:true` nor an unidentified grasp signal should substitute for those checks. Any future recovery would need to resolve target/container interaction and verify water exposure; this record does not establish which specific motion or faucet strategy would succeed.

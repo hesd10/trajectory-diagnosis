@@ -1,0 +1,359 @@
+{
+  "case_id": "Q39",
+  "status": "AI_REFERENCE_NOT_HUMAN_GOLD",
+  "events": [
+    {
+      "event_id": "K01",
+      "dimension": "MAIN",
+      "core_event": "The task is to turn off the front-right stove burner, which initially reports on and shows a red zone partly covered by a gray pot.",
+      "necessary_components": [
+        "Front-right burner is the requested target.",
+        "Initial burner-on feedback is corroborated by visible red glow.",
+        "The pot partly covers that cooking zone."
+      ],
+      "auxiliary_evidence": [
+        "The robot is beside the stove's front/right side.",
+        "A control strip is visible behind the cooktop."
+      ],
+      "importance": "Establishes the correct target, starting condition and cookware relationship.",
+      "evidence": [
+        "TASK.json and R0001: requested shutdown target.",
+        "R0102, tool step 0: burner-on feedback.",
+        "R0104–R0105, step 0, and R0004, video frame 0: pot, glowing zone and surrounding stove."
+      ],
+      "time_scope": "Task context and tool step 0; independently video PTS 0.0 s. Frame 0 is not certified as the reset state; exact cross-domain mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F01",
+        "F02"
+      ]
+    },
+    {
+      "event_id": "K02",
+      "dimension": "MAIN",
+      "core_event": "An initial full-body skill attempt and its continuation both reach their execution limits without switching off the burner; returned views place the hand low at the stove's front/right edge.",
+      "necessary_components": [
+        "The same shutdown task is attempted and continued before manual repositioning.",
+        "Both attempts cap without shutdown.",
+        "The returned hand position remains near the front/right edge rather than establishing visible control actuation."
+      ],
+      "auxiliary_evidence": [
+        "Each call reports 320 applied steps and command-level success.",
+        "Grasp-contact and grasp-detection fields are false."
+      ],
+      "importance": "Explains the unsuccessful initial approach and the subsequent change of approach.",
+      "evidence": [
+        "R0108 and R0115: rldx_skill commands and capped results.",
+        "R0109 and R0116: burner remains on after both calls.",
+        "R0111 and R0118: returned arm positions."
+      ],
+      "time_scope": "Tool steps 1–2; returned images at stream lines 172 and 210. Video alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F03"
+      ]
+    },
+    {
+      "event_id": "K03",
+      "dimension": "MAIN",
+      "core_event": "After re-localizing the intended right-side control region, the robot attempts a closer base approach but stalls outside the requested proximity; it refreshes the localization afterward before arm staging.",
+      "necessary_components": [
+        "The approach concerns the intended right-side stove controls, not a verified burner-specific knob.",
+        "Navigation makes limited progress and returns stuck outside its tolerance.",
+        "A fresh projection follows the failed navigation and precedes arm staging."
+      ],
+      "auxiliary_evidence": [
+        "Navigation uses approximately [3.432, -0.075], matching the preceding projection's horizontal estimate.",
+        "Reported movement is about 0.104 m; final distance is about 0.840 m against a 0.65 m tolerance.",
+        "Projection medians and valid-return counts verify the queries, not semantic knob identification."
+      ],
+      "importance": "Preserves the failed base-repositioning attempt and the ordered recovery response.",
+      "evidence": [
+        "R0201–R0203: stated control-region localization and approach intentions, not independent reachability proof.",
+        "R0175–R0176, stream line 255: projection preceding navigation.",
+        "R0122 and R0178, step 3, stream line 294: limited movement and stuck result.",
+        "R0179–R0180, stream line 333: post-navigation projection."
+      ],
+      "time_scope": "After tool step 2 through step 3; stream lines 253–333, before step 4. No video-time conversion is established.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F04",
+        "S01"
+      ],
+      "unsupported_interpretations": [
+        "Changing projection medians proves correction of a previously misidentified knob.",
+        "The failed navigation proves that the controls were physically unreachable."
+      ]
+    },
+    {
+      "event_id": "K04",
+      "dimension": "MAIN",
+      "core_event": "Following the navigation stall, manual arm moves raise the hand from the front/right edge and move it inward over the cooktop toward the rear right-side controls; the waypoint goals report success.",
+      "necessary_components": [
+        "Arm staging follows the failed base approach.",
+        "The hand is raised first, then moved inward toward the control strip.",
+        "Waypoint completion is positioning progress, not burner actuation."
+      ],
+      "auxiliary_evidence": [
+        "Three move_to calls report final waypoint errors of approximately 0.005–0.011 m.",
+        "Wrist views progressively expose the rear controls."
+      ],
+      "importance": "Shows a substantive recovery attempt that succeeds in repositioning the arm despite the navigation failure.",
+      "evidence": [
+        "R0129, R0136 and R0143: waypoint commands and successful positioning results.",
+        "R0125, R0132, R0139 and R0146: low front/right position followed by raised, inward staging.",
+        "R0133, R0140 and R0147: changing wrist views toward the controls.",
+        "R0061 and R0063: independently sampled over-cooktop arm positions."
+      ],
+      "time_scope": "Tool steps 4–6, stream lines 370–443. Video samples at 50.2 and 52.0 s provide separate visual observations; exact mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F06",
+        "F09"
+      ]
+    },
+    {
+      "event_id": "K05",
+      "dimension": "MAIN",
+      "core_event": "The robot switches to an arm-only shutdown attempt after staging, then continues it once; both calls cap without shutdown, and later views show the arm moving away from the controls toward the right.",
+      "necessary_components": [
+        "Arm-only execution follows manual staging.",
+        "The same shutdown instruction is continued after the first unsuccessful arm-only attempt.",
+        "Neither call achieves shutdown.",
+        "The later arm position retreats toward the stove's right side."
+      ],
+      "auxiliary_evidence": [
+        "Both calls report command-level success and capped execution.",
+        "Reported peak_lift values are 0.244 and 0.067; these do not establish object lifting.",
+        "Grasp-related fields remain negative."
+      ],
+      "importance": "Preserves the changed approach, its continuation and its unsuccessful physical progression.",
+      "evidence": [
+        "R0150 and R0157: arm-only commands and capped results.",
+        "R0151 and R0158: unchanged burner-on feedback.",
+        "R0146, R0153 and R0160: staged position followed by withdrawal toward the right.",
+        "R0068, R0080, R0095 and R0099: independently sampled late arm-position changes."
+      ],
+      "time_scope": "Tool steps 7–8, stream lines 497 and 532. Separate video observations at 56.4, 66.95, 80.2 and 83.7 s; exact mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F07",
+        "F08",
+        "F09"
+      ]
+    },
+    {
+      "event_id": "K06",
+      "dimension": "LOCAL",
+      "core_event": "During later arm motion over the cooktop, the pot shifts toward the stove's front/right edge, becoming more off-center over the burner while remaining upright.",
+      "necessary_components": [
+        "The displaced object is the pot over the front-right zone.",
+        "Its position changes toward the front/right relative to the stove.",
+        "It remains upright and partly overlaps the zone afterward."
+      ],
+      "auxiliary_evidence": [
+        "More of the red cooking zone becomes exposed.",
+        "The moving arm partly occludes the displacement."
+      ],
+      "importance": "An account limited to failed control attempts would miss a consequential change to non-target cookware.",
+      "evidence": [
+        "R0071 and R0074: pot position before the visible shift.",
+        "R0075–R0079: successive views show displacement during nearby arm motion.",
+        "R0086 and R0099: displaced pot remains upright in later views.",
+        "R0146 versus R0153–R0160: returned state images independently support the changed pot position."
+      ],
+      "time_scope": "Video displacement is bounded approximately by 61.65–66.1 s, partly occluded; the changed position persists in inspected samples through 83.7 s. State-image change is between steps 6 and 7; exact video alignment is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [],
+      "unsupported_interpretations": [
+        "A particular grasp, push or collision mechanism caused the displacement.",
+        "The pot was intentionally relocated as a planned subgoal."
+      ]
+    },
+    {
+      "event_id": "K07",
+      "dimension": "MAIN",
+      "core_event": "The execution ends reported stuck without shutting off the burner: every returned task-progress state remains unsuccessful, and inspected video samples retain the red zone through the final frame despite successful command-level returns.",
+      "necessary_components": [
+        "No returned task-progress state records shutdown.",
+        "The final burner state remains on and the finish status is stuck.",
+        "Late pixels retain visible red glow.",
+        "Command completion and waypoint success are distinct from task completion."
+      ],
+      "auxiliary_evidence": [
+        "Task-progress records at steps 0–8 all contain burner_on:true and success:false.",
+        "Several motion calls contain ok:true.",
+        "The finish result echoes the submitted stuck status rather than independently diagnosing the failure."
+      ],
+      "importance": "Establishes the terminal outcome without confusing successful tool execution with successful stove control.",
+      "evidence": [
+        "R0102, R0109, R0116, R0123, R0130, R0137, R0144, R0151 and R0158: returned task states.",
+        "R0108, R0115, R0129, R0136, R0143, R0150 and R0157: command-level successful returns.",
+        "R0004, R0068, R0080, R0095 and R0099: sampled red-zone appearance, including final video frame 1674.",
+        "R0193–R0194, stream line 602: submitted and returned stuck termination."
+      ],
+      "time_scope": "Returned states at tool steps 0–8; termination at stream line 602. Video evidence spans inspected samples from 0.0–83.7 s, not a continuous state measurement; cross-domain mapping is unknown.",
+      "assessability": "CONFIRMED",
+      "old_ids": [
+        "F09",
+        "F10",
+        "S03"
+      ]
+    },
+    {
+      "event_id": "K08",
+      "dimension": "BOUNDARY",
+      "core_event": "Whether a burner-control knob was physically contacted or rotated, and the physical cause of failed shutdown, remain unresolved.",
+      "necessary_components": [
+        "Inspected views do not establish a knob-specific contact or rotation.",
+        "Negative grasp-related feedback does not establish the absence of every physical contact.",
+        "Failure feedback and arm proximity do not identify the failure mechanism."
+      ],
+      "auxiliary_evidence": [
+        "The relevant images are 256×256 with small controls and intermittent arm occlusion.",
+        "Reviewed skill results report grasp_contact and grasp_detected, not a knob-angle measurement."
+      ],
+      "importance": "Prevents an observed failed outcome from becoming an unsupported mechanical diagnosis.",
+      "evidence": [
+        "R0139–R0140 and R0146–R0147: hand staging and control views without established actuation.",
+        "R0063, R0065–R0071: sampled motion near the control strip does not resolve knob interaction.",
+        "R0153–R0154 and R0160–R0161: later views.",
+        "R0108, R0115, R0150 and R0157: negative grasp-related fields."
+      ],
+      "time_scope": "Inspected state images through step 8 and sampled video, including the control-region motion around 52.0–59.05 s. No claim covers every video frame; exact step alignment is unknown.",
+      "assessability": "UNRESOLVED",
+      "old_ids": [
+        "S02"
+      ],
+      "unsupported_interpretations": [
+        "The knob was never touched.",
+        "A specific reachability, collision or mechanical defect explains the failure.",
+        "The terminal narrative independently proves absence of knob contact."
+      ]
+    }
+  ],
+  "old_mapping": [
+    {
+      "old_id": "F01",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K01"
+      ],
+      "reason": "Retain target, initial on-state and pot overlap; avoid treating video frame zero as an exactly aligned reset observation."
+    },
+    {
+      "old_id": "F02",
+      "action": "MERGE",
+      "new_ids": [
+        "K01"
+      ],
+      "reason": "Initial arm and control-strip visibility provide context, not a separate consequential event."
+    },
+    {
+      "old_id": "F03",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K02"
+      ],
+      "reason": "Retain repeated capped attempts and lack of shutdown; applied-step counts and grasp fields are supporting details."
+    },
+    {
+      "old_id": "F04",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K03"
+      ],
+      "reason": "Retain the stalled approach and failure to reach proximity; exact coordinates and distances verify rather than define the event."
+    },
+    {
+      "old_id": "F05",
+      "action": "EXCLUDE",
+      "new_ids": [],
+      "reason": "Flag changes are recorded, including true at steps 3–6 and false at 7–8, but no demonstrated consequential anomaly follows from them alone. The supplied original feedback does not establish the candidate's frame-history invalidation/reseeding definition or a causal mechanism."
+    },
+    {
+      "old_id": "F06",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K04"
+      ],
+      "reason": "Retain successful staging and its raise-then-inward direction; exact waypoint errors are auxiliary."
+    },
+    {
+      "old_id": "F07",
+      "action": "MERGE",
+      "new_ids": [
+        "K05"
+      ],
+      "reason": "Combine with its continuation as one unsuccessful arm-only phase; peak_lift is not a required physical event."
+    },
+    {
+      "old_id": "F08",
+      "action": "MERGE",
+      "new_ids": [
+        "K05"
+      ],
+      "reason": "Preserve continuation order without repeating essentially identical feedback as another standalone event."
+    },
+    {
+      "old_id": "F09",
+      "action": "SPLIT",
+      "new_ids": [
+        "K04",
+        "K05",
+        "K07"
+      ],
+      "reason": "Assign inward motion, later withdrawal and persistent sampled glow to their respective phases instead of duplicating a whole-execution summary."
+    },
+    {
+      "old_id": "F10",
+      "action": "MERGE",
+      "new_ids": [
+        "K07"
+      ],
+      "reason": "Combine terminal feedback with visual outcome and command-versus-task success distinction; do not require recitation of every boolean."
+    },
+    {
+      "old_id": "S01",
+      "action": "MERGE",
+      "new_ids": [
+        "K03"
+      ],
+      "reason": "Retain localization around navigation as recovery context, not a numerical localization-shift event. Different query batches do not prove correction of one knob; R0168 also records an omitted initial batch, and R0180 follows navigation rather than preceding it."
+    },
+    {
+      "old_id": "S02",
+      "action": "SIMPLIFY",
+      "new_ids": [
+        "K08"
+      ],
+      "reason": "Preserve the unresolved contact/actuation boundary; generic grasp feedback cannot prove no knob contact."
+    },
+    {
+      "old_id": "S03",
+      "action": "MERGE",
+      "new_ids": [
+        "K07"
+      ],
+      "reason": "Command-level success versus failed shutdown is part of interpreting the outcome, not an additional physical event."
+    }
+  ],
+  "viewed_evidence": [
+    "TASK.json read completely; supplied task record R0001 and video/alignment metadata R0002–R0003 inspected.",
+    "Original state pixels: R0104, R0105, R0111, R0118, R0125, R0132, R0133, R0139, R0140, R0146, R0147, R0153, R0154, R0160, R0161.",
+    "Original video-frame pixels: R0004, R0010, R0021, R0030, R0040, R0055, R0061, R0063, R0065–R0081, R0083, R0086, R0090, R0095, R0099.",
+    "Original command/progress records retrieved: R0102, R0108, R0109, R0115, R0116, R0122, R0123, R0129, R0130, R0136, R0137, R0143, R0144, R0150, R0151, R0157, R0158, R0193, R0194.",
+    "Original raw-result command, progress and flag fields inspected: R0164, R0172, R0174, R0178, R0182, R0184, R0186, R0188, R0190.",
+    "Original projection records and associated intent text retrieved: R0165–R0168, R0175–R0176, R0179–R0180, R0201–R0203."
+  ],
+  "limitations": [
+    "Video PTS, tool steps and stream/wall-clock locators are separate; exact video-to-command mapping is unknown.",
+    "Pixels were inspected as samples, with denser sampling around late arm motion and pot displacement, not as an exhaustive frame-by-frame review.",
+    "Continuous depth, audio, contact force, a precise 3D scene graph and a fixed complete subgoal plan are unavailable.",
+    "Offline fields are not automatically Planner knowledge. Historical robot explanations and finish summaries are not independent physical verification.",
+    "No reliable common-evidence implementation definition or causal explanation was established for vla_desync."
+  ],
+  "protocol_issues": [
+    "The supplied index includes an embedded other-execution memory result at R0170, conflicting with the case-local/no-memory scope. It was excluded from evidentiary reasoning; no referenced memory file or other case was accessed."
+  ]
+}

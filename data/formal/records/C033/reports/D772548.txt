@@ -1,0 +1,124 @@
+# C033 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to move a **cup and bowl from the counter into the dishwasher, then close its door** (R0001).
+
+The evidence contains sampled video frames spanning 0–209.35 seconds, tool-step states and images, tool results, and historical Planner commentary. **Video seconds, tool steps, and wall-clock times are not exactly aligned**; the chronology below keeps those domains separate (R0002–R0003). Frame zero is not guaranteed to be the reset state.
+
+The images establish broad object movements, but not precise contact forces, grasp geometry, rack clearance, or hinge motion. Planner statements about reach, obstruction, or handle contact are interpretations—not independent physical measurements. Offline records are not automatically evidence of what the Planner knew.
+
+## Chronological process and findings
+
+### 1. Initial inspection and localization
+
+The initial images show a **red cup with a white rim/interior and a brown bowl** on the counter, with the bowl left of the cup. An open dishwasher and projecting wire rack are below them (R0004, 0 s; R0104–R0106, step 0).
+
+The Planner inspected the scene, read task memory, and requested depth back-projections. The memory contained an incongruous historical task—placing a cup in a cabinet—but the actual skill prompts consistently retained the current dishwasher task. Thus, the memory mismatch is real, but task substitution is not demonstrated (R0214–R0222; R0268–R0269).
+
+The sampled dish points were relatively clustered. The presumed rack samples varied substantially in height, approximately 0.53 m versus 0.09 m; the Planner recognized that they could include gaps and declined to use them as reliable placement coordinates (R0217, R0219, R0221; R0269). Valid back-projection results establish surface coordinates, not object identity or usable contact locations.
+
+### 2. Cup transfer succeeds visibly; bowl acquisition stalls
+
+**Video observations:** The arm approaches the cup around 4.4–6.6 s, moves it off the counter around 8.8 s, and lowers it toward the dishwasher during approximately 11–17.65 s. By 19.85 s, the cup is separate from the withdrawing gripper and lies sideways in the wire-rack region. The bowl remains on the counter (R0006–R0013).
+
+**Tool-step evidence:** The first skill execution reports a detected grasp of `dish0`, but no retained grasp or contact at its endpoint. Its returned image shows the red cup in the rack area (R0108, R0111–R0112, step 1). The sequence supports associating `dish0` with the cup, although no explicit semantic ID mapping is supplied.
+
+The Planner continued the same full-task skill, initially describing productive cup progress and then attempts to acquire the bowl (R0271–R0274). At steps 2–4:
+
+- The bowl remains visibly on the counter.
+- No grasp is detected in the corresponding skill summaries.
+- Placement and closure grading remain false (R0115–R0131; R0118–R0134).
+
+The video shows repeated movements between the counter edge and dishwasher region around 22–42 s, followed by relatively little visible arm change around 44–64 s while the bowl remains above (R0014–R0033). This establishes a period of ineffective progress, but not a precise collision onset or continuous immobility.
+
+The sideways cup orientation is an observation, **not established misplacement**: later grading accepts both dishes. Likewise, early false `check1` and `check2` values cannot safely be assigned individually to cup and bowl because their definitions are absent.
+
+### 3. Base repositioning misses its navigation criterion but precedes bowl-loading recovery
+
+After repeated unsuccessful bowl attempts, the Planner re-localized it and requested navigation toward its estimated position with a 0.70 m tolerance (R0230–R0234; R0274–R0275).
+
+At **step 5**, navigation:
+
+- Reported approximately 0.132 m movement.
+- Ended approximately 0.786 m from its target, outside tolerance.
+- Returned `ok: false`, but `stuck: false` (R0136).
+
+The returned images and robot state show a changed position and heading, not a wholly failed movement (R0135, R0139–R0141). The Planner explicitly acknowledged stopping short, refreshed localization, and resumed the skill (R0276–R0277). An empty world-map query before navigation supplied no positive free-space evidence (R0232–R0233).
+
+In the video, the view changes substantially around 66.1 s, revealing more of the sink and dishwasher front. The bowl remains on the counter through the subsequent approach (R0034–R0047, 66.1–94.75 s).
+
+At step 6, the bowl is still on the counter and no grasp is detected (R0143, R0147–R0148). At step 7, however:
+
+- The skill reports a detected grasp of `dish1`, with no retained endpoint grasp.
+- Returned images show both dishes in the dishwasher rack/door region and the counter cleared.
+- Both placement checks become true, while door closure and overall success remain false (R0150–R0155).
+
+The video independently shows the bowl being approached around 96.95–101.35 s, carried toward the dishwasher around 103.55–105.8 s, and lowered into its loading region around 108–112.4 s. It is subsequently visible beside the cup (R0048–R0058). This supports associating `dish1` with the bowl.
+
+**Recovery was therefore substantive:** the placement subtask became accepted after repositioning and further skill execution. The evidence does not isolate whether translation, rotation, refreshed skill context, or additional attempts produced that improvement.
+
+### 4. Closure attempts repeatedly return to an unproductive door-side configuration
+
+After step 7, the Planner correctly identified closure as the remaining requirement, but continued invoking the same full-task skill rather than issuing a separately recorded door-specific skill (R0279–R0280).
+
+At steps 8–9, both dishes remain accepted, but closure stays false. The endpoint end-effector height is approximately 0.65 m in both states; step 9 reports only 0.006 m `peak_lift` (R0156–R0166). These are consistent with limited vertical progress, though `peak_lift` is not a door-motion measurement.
+
+The video shows the arm settling near the dishwasher’s outer edge around 114.6–119 s, followed by prolonged similar configurations through approximately 143.25 s. The rack and door remain visibly open (R0056–R0069). Wrist images at steps 8–9 show the panel, rack, and handle close to the gripper, but do not establish a secure handle grasp (R0161, R0168).
+
+The Planner described the arm as constrained and chose a clearance lift (R0281–R0282). That interpretation is plausible, but physical jamming is not directly measured.
+
+### 5. Two successful arm lifts fail to produce closure
+
+**First intervention—step 10:** A `move_to` command raises the end effector from approximately 0.650 m to 0.843 m, ending about 7.7 mm from its target. The gripper stays open. Thus, the commanded arm repositioning succeeds; dishwasher closure does not (R0170–R0173).
+
+The following skill calls at steps 11–12 bring the endpoint back down to approximately 0.63–0.64 m. Both placement checks remain true and closure remains false (R0177–R0187). The video similarly shows a brief higher configuration around 145.45 s followed by renewed low door-side configurations and gradual viewpoint change through approximately 176.3 s (R0070–R0084). This is recovery of arm mobility without recovery of task progress.
+
+A notable accompanying state change is the reported base height: approximately **0.710 m at step 7, 0.784 m at step 9, and 0.885 m at step 12**, with changes in heading and horizontal position (R0149, R0163, R0184). Step 12 also reports 0.081 m base drift. These changes are important, but do not by themselves prove that contact lifted or displaced the robot.
+
+**Second intervention—step 13:** After sampling the presumed handle through wrist depth, the Planner commanded finger closure and an approximately 0.20 m upward move to test whether the door would follow (R0254–R0256; R0285–R0286).
+
+The arm reaches approximately 0.839 m, within 8.7 mm of its target, and the fingers end nearly closed. Nevertheless, the door-closed check remains false, and returned images still show an open dishwasher (R0191–R0197). There is no measured secure handle attachment or door-angle change. Consequently, this proves an executed lift, not a successful grasp-and-lift of the door.
+
+### 6. Final retries and termination
+
+The Planner makes two further full-task skill calls at steps 14–15. The arm undergoes a larger excursion—ending at approximately 1.18 m height at step 14, then 0.61 m at step 15—but closure remains false and dish placement remains accepted (R0198–R0208).
+
+The video shows larger arm movements around 180.7–191.7 s, followed by the arm partly leaving the view. The dishwasher remains open in the final sampled frames through 209.35 s (R0086–R0099). Final state images corroborate the exposed rack and dishes (R0209–R0211).
+
+The Planner then records a partial result and finishes with `status: stuck` (R0262–R0265; R0289). That is a Planner termination decision consistent with the final grading, not a separate later verification.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Bowl difficulty: reach or approach geometry is plausible, not proven
+
+The bowl persists through multiple failed attempts, and loading succeeds after the base moves and turns. This supports a conditional explanation involving access or approach geometry (R0125–R0148).
+
+However, navigation did not reach its requested tolerance, and the first subsequent skill call still did not grasp the bowl. Additional execution time or changed policy state could also explain recovery. The Planner’s “beyond comfortable reach” statement is not a measured reachability result.
+
+### Door failure: ineffective engagement is better supported than a specific mechanical fault
+
+Repeated low door-side configurations, limited progress, and two lifts that move the gripper without achieving closure are consistent with **failure to establish or maintain useful door engagement**.
+
+Possible mechanisms include an unsuitable contact pose, contact against the panel or handle rather than a useful grasp, or interference involving the projecting rack. None is established. There is no force record, hinge trajectory, or precise rack-clearance state. Camera-relative handle angles also change when the wrist moves, so they cannot alone establish door rotation.
+
+Successful free arm lifts argue against a completely immobilized manipulator. They do not exclude a local contact constraint or an unsuitable closure trajectory.
+
+### Planner, skill, tool, and grading outcomes are distinct
+
+There were **12 executions of the same VLA skill**, interleaved with one navigation command and two manual arm moves. Each skill execution returned `ok: true` but also `status: cap`, with 40 chunks and 320 applied action steps—not a declared physical task completion (R0108–R0206).
+
+- **Planner:** Chose continuations, repositioning, two lift interventions, and eventual termination.
+- **Tool execution:** Navigation missed its criterion; both arm moves reached theirs.
+- **VLA behavior:** Achieved dish transfer but repeatedly failed to obtain closure within its execution budgets.
+- **Task grading:** Accepted placement from step 7 onward, while closure and overall success remained false.
+
+The field `all_checks_passed: true` plainly did **not** mean the entire task passed, since it coexisted with false closure and success (R0151–R0152; R0207–R0208).
+
+Offline `vla_desync` flags occur initially and after manual interventions, then return false after subsequent skill calls. Without documented semantics, they do not establish a synchronization fault causing this failure (R0213, R0235, R0239, R0249, R0251, R0257, R0259).
+
+## Final synthesis
+
+This was **successful dish loading after an early bowl-acquisition stall, followed by persistent failure to close the dishwasher**. Base repositioning preceded meaningful loading recovery. Later arm lifts restored clearance or changed posture but did not establish effective door manipulation. Repeated full-task retries preserved accepted dish placement without completing the remaining requirement.
+
+The narrowly supported avoidance lesson is to distinguish **arm motion and completed skill calls from verified door progress**. Once placement is accepted, repeated returns to the same door-side configuration warrant checking actual door engagement and rack clearance before treating another lift as a closure attempt. The evidence does not support prescribing a specific grasp, force, or motion path.

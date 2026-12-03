@@ -1,0 +1,115 @@
+# C160 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to gather **four empty soda cans into a cluster next to the stove** (R0001). The record supports an initial successful grasp, subsequent loss of that grasp, relocation of a second can near the stove, and a prolonged failure to resume collection.
+
+Evidence includes sampled video frames across 193.1 seconds, tool-step images, robot states, tool feedback, and historical Planner commentary. **Video seconds and tool steps are separate timelines with no exact recorded mapping**; the chronological comparisons below do not establish exact synchronization (R0002–R0003). Force data, continuous wrist/depth views, complete object trajectories, and a fixed original subgoal plan are unavailable. Planner statements are interpretations, not independent physical verification.
+
+Two manipulated objects can be identified reasonably well:
+
+- **Blue island can:** strongly associated with tool identity `can3` by the step-2 grasp feedback and wrist image (R0115, R0119).
+- **Purple counter can:** strongly associated with `can2` through the step-8 manipulation feedback and surrounding images (R0157, R0153–R0162).
+
+A red can-like object is visible to the stove’s right during the approach, but its tool identity is not established (R0036, 65.05 s; R0132, step 4). The supplied evidence does not securely locate and track all four cans.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and approach to the island
+
+The Planner inspected the initial views, issued three pixel-backprojection queries, and queried height-filtered scene clusters before invoking the full-body skill (R0198–R0208). The queries returned valid geometric samples and 16 clusters, but these were not a verified four-can inventory or a labeled stove target (R0201, R0203, R0205, R0207).
+
+The Planner chose the full-body skill because it interpreted the stove as beyond arm reach (R0247). Every recorded skill invocation used the **same complete task prompt**, rather than an explicit can-specific pickup or placement instruction.
+
+Physical progress was initially normal: the robot moved along the island and aligned with an upright blue can near its edge. This is visible around **6.1–18.3 s** (R0007–R0013). At **step 1**, the wrist image clearly showed that can ahead, but feedback reported no grasp or contact (R0112, R0108). The reported base displacement was 1.125; it indicates substantial motion, not necessarily unwanted drift.
+
+### 2. Blue-can acquisition, then loss before substantial base transport
+
+The robot closed around and lifted the blue can. Around **22.35–30.5 s**, blue remains visible beside the raised gripper (R0015–R0019). At **step 2**, feedback reported:
+
+- `grasp_obj: can3`
+- `grasp_contact: true`
+- `grasped: true`
+- `held_apart: true`
+
+The wrist image independently shows the blue can between the fingers (R0115, R0119). This was a genuine intermediate manipulation success, not merely a completed tool call.
+
+The Planner then continued the full-task skill with the stated intention of transporting the can toward the stove (R0250). However, at **step 3**, the can was no longer held: contact and `grasped` were false, the fingers were nearly closed, and the images no longer showed the can in the gripper (R0121–R0122, R0125–R0127). The base position changed negligibly from step 2, while end-effector height fell from approximately 1.278 to 0.853 (R0114, R0121).
+
+The video shows lowering and reorientation near the island over approximately **32.5–48.75 s**, without a clearly visible supported placement (R0020–R0028). This supports **loss of secure possession during local arm motion**, before the later substantial navigation toward the stove. It does not establish the exact release instant, a floor impact, or the can’s resting location.
+
+The Planner recognized the loss and continued the same skill as a recovery attempt (R0251). Its later description of loss “during transport” is broader than the physical evidence: intended transport had begun, but substantial base transport had not yet occurred.
+
+### 3. Navigation succeeds, but the lost can is not recovered
+
+At **steps 4–5**, the base made substantial movements, with reported displacements of 1.590 and 2.682, while feedback reported no grasped object (R0129, R0136). Video around **58.95–81.3 s** shows movement around the island and into the stove-counter area (R0033–R0044).
+
+This was useful navigation, but **not successful transport of the blue can**. No subsequent record confirms its recovery.
+
+At the counter, a purple can stood left of a black countertop appliance, which itself stood left of the stovetop (R0139–R0141, step 5). The Planner called the appliance a microwave; its precise type is immaterial to the manipulation. It backprojected the purple-can region and an adjacent stove-area region, then resumed the unchanged full-task skill (R0218–R0222, R0253–R0254).
+
+### 4. Prolonged purple-can approach, followed by relocation beside the stove
+
+The robot reached toward the purple can over approximately **87.4–111.75 s** (R0047–R0059). The approach involved a long interval with the hand close to the can but little obvious object displacement.
+
+At **steps 6–7**, feedback still reported no detected grasp or contact, despite close hand–can proximity in the images (R0143, R0150, R0146–R0154). The Planner correctly treated contact as unconfirmed and continued the attempt (R0255–R0256).
+
+The can appears raised with the hand around **113.8 s**, followed by arm movement to the right (R0060–R0064). By **123.95–128 s**, it lies horizontally on the counter in front of the appliance’s right side, beside the stove (R0065–R0067).
+
+At **step 8**, feedback reported a detected grasp of `can2` during the call but no grasp or contact at its endpoint (R0157). The returned images corroborate the purple can’s changed position and horizontal orientation (R0160–R0162).
+
+Thus, **one can was physically relocated toward the requested collection area**. The release itself is partly obscured: deliberate placement, release followed by tipping, and an uncontrolled short drop onto the counter cannot be distinguished confidently. Lying sideways is not itself a task violation; the instruction did not require upright cans. Nor does this one-object relocation establish a compliant four-can cluster.
+
+### 5. Persistent stall after the purple-can relocation
+
+Across approximately **128–160.55 s**, the robot remains near the same counter area with modest pose changes; the purple can remains on the counter (R0067–R0083).
+
+At **steps 9–10**, both full-task calls ended with:
+
+- No detected grasp or contact.
+- Open gripper.
+- Small base displacements, 0.040 and 0.090.
+- No satisfaction of the cluster or stove-proximity conditions.
+
+These observations support the Planner’s report of two stalled calls, rather than simply slow successful collection (R0164–R0173, R0258–R0259). There is no confirmed collection of another can in this interval.
+
+### 6. A real pose change, but no successful task recovery
+
+The Planner queried the navigation view for floor-height clusters; the query returned none (R0232–R0233). It interpreted this as the floor being outside the current view and chose an empty-gripper raise instead of a base reposition (R0260). The empty result alone does not establish why no floor points matched, although the supplied navigation image was counter-focused (R0176).
+
+At **step 11**, the explicit `move_to` command raised the end effector by approximately **15.4 cm**, keeping its horizontal position nearly unchanged. It reached within approximately **4.9 mm** of the requested target (R0170, R0177–R0178). This is a supported motion-level success. Video shows a corresponding late upward arm movement around **160.55–164.6 s**, without establishing exact tool synchronization (R0083–R0085).
+
+The Planner stated that skill history had reset (R0261). The raw result records `vla_desync: true` after the manual move and false after the next skill call, but does not document the internal reset mechanism (R0235, R0237).
+
+Two more full-task invocations, **steps 12–13**, produced no detected grasp or contact and no satisfied task conditions (R0185–R0194). The final call included a larger base adjustment of 0.303, and the late video shows renewed arm/base motion, but no confirmed new collection (R0093–R0099). The purple can remains visible in several late frames before partial occlusion; disappearance behind the arm is not evidence of another loss.
+
+The Planner then saved a report and finished with `status: stuck` (R0240–R0243). Those records are terminal reporting actions, not an additional verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Blue-can loss: established event, unresolved mechanism
+
+A true grasp followed by loss of possession is strongly supported by images and contact feedback. **If the grip was marginal**, wrist reorientation or lowering could have caused slipping. Alternatively, a commanded release or collision could have caused separation. Missing force data and obscured object motion prevent choosing among these mechanisms.
+
+The step-3 `grasp_detected: true` does not contradict endpoint loss: the same result reports `grasped: false` and no current contact (R0122). It should not be read as continuous successful holding.
+
+### Late stall: failure to resume collection, not total immobility
+
+**If the full-task policy became locally stuck after releasing the purple can**, repeated unchanged prompts could have prolonged that behavior. Another possibility is that remaining cans were outside useful perception or required a navigation transition the policy did not initiate.
+
+However, the robot had already demonstrated navigation and two object interactions, and later executed the requested raise accurately. This argues against total actuator failure. The raise also failed to restore collection, weakening any claim that a small hand-height adjustment alone was sufficient. No evidence establishes a specific obstruction, perception fault, or policy-memory defect.
+
+### Planner, skill, tool, and grading outcomes differ
+
+- **Planner:** repeatedly continued the complete-task skill, recognized grasp loss and later stagnation, and attempted one explicit pose intervention.
+- **VLA skill executions:** achieved useful intermediate behavior, but every invocation ended at `status: cap`, with 40 chunks and 320 applied action steps—not a declared task-completion condition (e.g., R0108, R0115, R0157, R0192).
+- **Tool behavior:** `ok: true` indicates that calls ran successfully. It does not establish grasp retention, correct placement, or task success.
+- **Task grading:** success, `cluster_ok`, and `close_to_stove` remained false through step 13 (R0103–R0194).
+
+The progress fields require caution. `d_stove` remained approximately 4.5957 despite the visible purple-can relocation; `on_counter` became false while `on_ctr` remained true, and `i` remained 3 (R0116, R0158, R0193). Their aggregation semantics are not supplied. They establish unmet benchmark conditions, but cannot securely identify every can’s location or prove that no individual can approached the stove.
+
+## Final synthesis
+
+The run **approached and grasped the blue island can, lost it during subsequent local manipulation, navigated empty-handed to the stove counter, relocated the purple can beside the stove, and then failed to resume collection**. A precise empty-gripper raise succeeded mechanically but did not resolve the stall. No four-can cluster was achieved or verified.
+
+The narrowly supported avoidance lessons are to distinguish **current possession from earlier grasp detection**, confirm retention before treating navigation as object transport, and check object-level progress before repeatedly continuing capped full-task calls. The record does not support a specific grip-force adjustment, collision-avoidance maneuver, or recovery route.

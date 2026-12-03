@@ -1,0 +1,109 @@
+# C149 trajectory diagnosis
+
+## Task and evidence limits
+
+The goal was to put **one corn and one chicken drumstick into each of two containers** on the nearby counter (R0001).
+
+The evidence includes sampled video frames, tool-step images and robot states, tool results, benchmark feedback, and historical Planner commentary. Video seconds and tool steps have **no established exact correspondence**; they are cited separately below. The video begins after an unknown reset-relative point. Missing continuous depth, contact forces, continuous wrist imagery, and detailed scene geometry limit conclusions about collisions and reachability (R0002–R0003).
+
+Planner descriptions are evidence of its interpretation, not independent verification. Likewise, skill `ok: true` and call completion do not establish successful manipulation.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and an unproductive first attempt
+
+At step 0, the refrigerator is open. The supplied views show two drumsticks on different shelves and two adjacent corn objects—one predominantly yellow and one husked/green—on the lower occupied shelf (R0104–R0106). The containers are initially outside the main view, as the Planner also notes (R0277).
+
+The Planner reads task-specific notes, obtains wrist-camera back-projections of food pixels, and invokes the full-task skill (R0221–R0227). Those projections provide surface coordinates, not proof of a collision-free grasp. Its assertion that the food is “within arm reach” remains an interpretation (R0278).
+
+The first skill execution ends at its cap with no detected grasp and no valid lunch (R0108–R0110, step 1). Video frames around **0–17.35 s** show repeated arm adjustments near the shelves without an established transfer (R0004–R0011). This is an early delay, not yet the persistent terminal failure.
+
+### 2. First drumstick transferred successfully
+
+The next skill execution records a detected grasp of **`meat1`**, but no object held at the endpoint (R0115, step 2). Endpoint images show a drumstick resting inside the left, rounded container and the right, rectangular container empty (R0118–R0120).
+
+The video supplies the physical sequence: movement toward the counter around **22.3–24.8 s**, lowering over the left container at **27.25 s**, and a drumstick remaining inside after withdrawal at **29.75–32.25 s** (R0013–R0017). Thus, “not grasped” at the endpoint is consistent with successful release, not evidence of a failed pickup.
+
+Both container-valid flags remain false because neither lunch is complete yet (R0116). The Planner recognizes the partial placement, localizes both containers, and continues the full-task instruction (R0231–R0235; R0281–R0282).
+
+### 3. First lunch completed
+
+Step 3 returns the robot to the refrigerator without a detected grasp. Its images show the remaining drumstick and both corn objects on the shelf (R0122, R0125–R0127).
+
+Step 4 detects **`vegetable0`** during execution, ends without holding it, and changes `tupper0_valid` to true (R0129–R0130). The images explicitly show one yellow corn and one drumstick inside the rounded container (R0132–R0134).
+
+The corresponding visual operation occurs across approximately **39.65–64.45 s**: several approaches to the corn, withdrawal carrying the yellow object, travel to the counter, and placement alongside the drumstick (R0020–R0030). At **64.45 s**, both foods are visible in the container.
+
+This is verified normal progress. The combination of images and benchmark feedback strongly associates the rounded container with `tupper0`, without relying solely on the Planner’s claim that the first lunch is complete (R0284).
+
+### 4. Second corn transferred; the completed lunch preserved
+
+Steps 5–6 reposition the robot toward the refrigerator. Neither records a grasp, but the base moves substantially and the remaining drumstick and husked corn are visible at step 6 (R0136, R0143, R0147–R0148). The video similarly shows a prolonged return/repositioning phase around **66.95–96.7 s** (R0031–R0043). This interval has little manipulation progress, but it is not wholly stationary.
+
+After refreshed food localization, step 7 ends with **`vegetable1` grasped**, with contact and held-apart indicators true (R0243–R0248; R0150). Images show the husked corn near the gripper beside the empty rectangular container; the first lunch remains intact (R0153–R0155).
+
+Step 8 ends with the corn no longer held and the robot back at the refrigerator (R0157, R0160–R0162). The video shows the corn being carried around **109.05–111.55 s**, lowered into the rectangular container at **114.05 s**, and remaining there after withdrawal at **116.5–119 s** (R0048–R0052). Later step-14 and step-15 images also show it in that container (R0202, R0209).
+
+The green appearance is therefore not evidence that the robot selected an unrelated food: the wrist image shows yellow kernels within the husk (R0154). The second container is still incomplete, so `tupper1_valid: false` does not contradict successful corn placement (R0158).
+
+### 5. Persistent failure to retrieve the remaining drumstick
+
+After the corn transfer, the remaining drumstick is visible on the refrigerator shelf (R0161–R0162, step 8). Steps 9 and 10 repeatedly invoke the same full-task skill, but both report **no detected grasp or grasp contact** (R0164, R0171). Images continue to show the drumstick on the shelf (R0168, R0176).
+
+In the video, the robot approaches the remaining item around **128.9–133.85 s**, then stays in very similar extended poses through approximately **151.2 s** before withdrawing and trying again (R0056–R0069). Later repetitions occupy roughly **163.6–195.85 s** (R0070–R0083). These frames support prolonged unsuccessful acquisition rather than a failed delivery after pickup.
+
+The persistent bottleneck is therefore established by **steps 9–10**, after the second corn placement. Its precise physical onset cannot be assigned to an individual frame or action.
+
+The Planner initially describes the gripper as aligned and allows another continuation, then explicitly recognizes two unsuccessful attempts (R0290–R0291). The first lunch remains valid and no duplicates are reported throughout (R0165, R0172).
+
+### 6. Recovery attempts changed posture but did not recover the task
+
+**Arm repositioning, step 11.** After fresh wrist back-projection, the Planner commands an approximately 0.25 m movement toward the food (R0255–R0257; R0292). `move_to` reaches its requested end-effector position within about **0.003 m**, reporting `ok: true` (R0178). This establishes successful movement to a waypoint—not a successful grasp. The drumstick remains on the shelf (R0182–R0183).
+
+**Renewed skill executions, steps 12–13.** Two further full-task executions again report no grasp/contact, with unchanged lunch validity (R0185–R0194). Images show continued close approaches without retrieval (R0188–R0197). The successful waypoint move therefore did not resolve the acquisition problem.
+
+**Scripted fallback, step 14.** The Planner freshly localizes what it identifies as the drumstick’s upper surface and requests a scripted grasp with a 0.07 m approach offset and −0.025 m grasp offset (R0263–R0265; R0295–R0296). The tool fails at **`stage: "approach"`**, after 200 steps, with a reported final distance of **0.123 m** and an open gripper (R0199). This is an approach failure, not evidence of a completed finger closure followed by slipping.
+
+The base also changes position substantially between steps 13 and 14—about **0.38 m horizontally** from the supplied coordinates (R0191, R0198). The Planner notices that shift (R0297), but the evidence does not establish whether it arose from contact, coupled control, or another mechanism.
+
+### 7. Withdrawal, refrigerator closure, and termination
+
+The Planner returns to the full-body skill for steps 15–16. Both executions reach their caps without detecting a grasp; lunch validity remains unchanged (R0206–R0215). The arm withdraws from the shelf, and the refrigerator subsequently closes.
+
+Video frames show the interior still open at **223.1 s**, the door swinging inward around **225.6–228.05 s**, and an apparently closed door by **233–235.5 s** (R0094–R0099). Step-16 images likewise show the closed refrigerator (R0216–R0218). The exact door-contact mechanism is not visible well enough to establish causation.
+
+The Planner records the partial outcome and finishes as **`stuck`** (R0271–R0274, R0299). This is a reporting/termination decision, not a successful task grade.
+
+## Explanations, competing evidence, and unresolved issues
+
+### Likely bottleneck: acquisition geometry or control, rather than lunch assignment
+
+If the final approach was constrained by shelf clearance, refrigerator structure, wrist orientation, or the available arm/base configuration, that could explain repeated near-object poses and the scripted approach’s failure to converge. The visual confinement and step-14 approach error support this family of explanations (R0169, R0197–R0204; R0199).
+
+However, there are no collision or force records proving obstruction, and the earlier transfers demonstrate that the robot could retrieve other food from the refrigerator. The evidence supports **a persistent final-item acquisition problem**, not a definitive diagnosis of an unreachable object or a specific collision.
+
+### Localization error remains possible, but stale coordinates are not established
+
+A low-resolution surface projection could identify a visible point without supplying a usable grasp center, orientation, or finger clearance. That remains a plausible contributor.
+
+Counterevidence to a simple stale-target explanation is the repeated use of fresh wrist projections, including immediately before the scripted fallback (R0255–R0256, R0263–R0264). Moreover, that fallback fails during approach, so its result does not test whether the chosen below-surface grasp offset would have worked.
+
+### Repeated skill continuation prolonged the stall, but was initially productive
+
+The Planner repeatedly chose the same full-task instruction. Early continuations produced three successful food placements; later continuations produced no detected grasp or benchmark advance. The Planner did eventually change strategy through a waypoint move and scripted fallback, so this was not exclusively blind repetition (R0178, R0199).
+
+Each of the **14 recorded VLA executions** used the same effective prompt and ended with `status: "cap"`, 40 chunks, and 320 applied action steps. Individual executions could encompass navigation, pickup, and release; they were not separately documented pick/place subskills. Their `ok: true` results indicate execution without the reported tool failure, not completion of the lunch task (for example, R0115, R0129, R0150, R0213).
+
+### Door closure was a late complication, not the original cause
+
+The final drumstick attempts were already failing while the refrigerator remained open. Closure could prevent further direct access, but it cannot explain the preceding extended stall (R0056–R0083 versus R0094–R0099). Whether closure was incidental contact or a learned action is unresolved.
+
+The offline `vla_desync` flags also do not establish a causal explanation. They appear after non-VLA interventions and return false on subsequent skill results; the stall predates those interventions (R0254, R0258, R0260, R0266, R0268).
+
+## Final synthesis
+
+The robot **completed and preserved one lunch, placed corn in the second container, then persistently failed to acquire the remaining drumstick**. A successful arm waypoint move did not restore progress; the scripted fallback failed before reaching its approach point. Subsequent skill executions withdrew the arm and ended with the refrigerator closed.
+
+Final benchmark feedback is consistent with that trajectory: `tupper0_valid: true`, `tupper1_valid: false`, `no_duplicates: true`, `gripper_far: true`, and overall success false (R0214–R0215). There is no later independent verification.
+
+The narrowly supported avoidance lesson is to distinguish **waypoint convergence, skill-call completion, and object acquisition**. Repeated no-grasp results warrant reassessing the remaining object’s approach geometry rather than treating further identical calls as progress. This evidence does not justify a particular replacement grasp pose or claim that any specific recovery would succeed.

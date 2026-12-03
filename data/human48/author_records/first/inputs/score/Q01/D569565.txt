@@ -1,0 +1,105 @@
+# Q01 trajectory diagnosis
+
+## Task and evidence limits
+
+The task was to take **one ice cube from the bowl and a lemon wedge from the refrigerator, then put both into the lemonade glass** (R0001).
+
+The evidence contains tool-step states, delivered camera images, Planner commentary, and sampled video frames from a 349.6-second recording. **Video seconds and tool steps have no established exact correspondence**; the chronology below uses both without equating them (R0002–R0003). Contact forces, continuous wrist/depth views, and complete object trajectories are unavailable.
+
+The citrus target appears **green**, despite being named `lemon_wedge` in task/tool records. It is distinct from the pale, red-centered food item on a lower refrigerator shelf (R0190, R0203, R0280). Color alone does not establish a wrong-object selection.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and approach to the ice
+
+The refrigerator is initially closed, with the brown bowl on the adjacent counter. As the robot moves left, the glass becomes visible beside the bowl (R0004–R0007, **0–11.05 s**).
+
+The Planner reads a stored seed-0 success summary and recipe before acting (R0319–R0326). These describe another historical attempt, not success in this run. Although the Planner initially describes starting the skill to open the refrigerator, the first execution instead moves to the bowl (R0424–R0425). Step 1 records approximately **0.632 m base displacement**, an open gripper near the ice, and no detected grasp (R0108–R0109).
+
+This is an initial difference between the Planner’s anticipated operation and the full-task skill’s actual ordering—not itself a task failure, because the requested ingredient order was unrestricted.
+
+### 2. Ice manipulation succeeds after repeated attempts, but the skill does not promptly move on
+
+The early video shows repeated reaches into the bowl and motions toward the adjacent glass, including around **22.1, 36.8–40.45, and 55.2–58.85 s** (R0010, R0014–R0015, R0019–R0020). Small transparent objects and finger contact are difficult to resolve in these frames.
+
+The step records distinguish an unsuccessful early attempt from later progress:
+
+- **Step 2:** `ice_cube1` was detected during execution, but endpoint `grasped` and `grasp_contact` are false, and no ice is graded in the cup. The accompanying bowl image still shows two cubes (R0115–R0116, R0119).
+- **Step 4:** `ice1_in_cup` first becomes true; `ice2_in_cup` remains false (R0129–R0130).
+- **Step 5:** a closer image shows a cube-like object inside the glass and another remaining in the bowl, supporting the graded placement (R0140).
+
+The Planner recognizes the ice placement and continues the same full-task skill to obtain the lemon (R0429–R0430). Nevertheless, steps 5–6 produce no new detected grasp, and the hand returns to the bowl (R0136, R0143, R0146–R0148). The Planner explicitly identifies this lack of progress and changes strategy (R0431).
+
+Thus, the ice subtask makes genuine progress, followed by a **failure to transition reliably to the remaining ingredient**, rather than continuous failure from the outset.
+
+### 3. Manual hand repositioning precedes refrigerator access
+
+At steps 7–8, the Planner raises and shifts the hand toward the refrigerator. Both `move_to` calls reach their positional targets within approximately **7 mm and 6 mm**, respectively (R0150, R0157; intent in R0432–R0434).
+
+Importantly, **the refrigerator is already visibly open in the step-8 images** (R0160–R0161), before the next full-body skill call. The video likewise shows the interior exposed by **99.35 s** (R0031). Therefore, opening cannot be attributed exclusively to the subsequent step-9 VLA execution merely because the Planner reports “the fridge is open” afterward (R0435). The exact door-contact mechanism is not recorded.
+
+Steps 9–11 leave the hand around the opening without an ingredient grasp (R0164, R0171, R0178). The video shows a prolonged period of relatively little visible progress near the refrigerator’s right edge, approximately **106.7–143.5 s** (R0033–R0043).
+
+### 4. Approach adjustments improve access but do not initially secure the wedge
+
+The Planner uses back-projected image points and attempts a short base approach at **step 12**. Navigation reports `stuck:true`, `ok:false`, after 120 steps, with only **0.108 m movement** and final distance **0.572 m**, outside the requested 0.55 m tolerance (R0185). Despite failing its positional criterion, the changed viewpoint exposes the green wedge clearly (R0190).
+
+An important grading anomaly occurs during this period:
+
+- Ice-in-cup is true through step 11.
+- It becomes false at step 12, true at 13, false at 14, and true again at 15.
+- It remains true in subsequent supplied states (R0179, R0186, R0193, R0200, R0207, R0312).
+
+The Planner notices the first disappearance and return of this flag (R0439, R0441). There is **no corresponding demonstrated ice-removal-and-replacement sequence**. These reversals should not be narrated as proven physical loss and recovery.
+
+At steps 13–17, the robot repeatedly approaches the wedge. The Planner refines its estimated location, moves the hand above it, and switches to `rldx_arm` (R0370–R0374, R0442–R0446). The positional move succeeds, but neither subsequent arm-skill call detects a grasp (R0206, R0213, R0220). Images still show the wedge at the shelf (R0203, R0217, R0224).
+
+At **step 18**, a scripted grasp fails specifically during **approach**, stopping approximately **0.143 m** from its approach target after 200 steps, with the gripper open (R0227). It does not demonstrate a completed descent-and-grasp attempt. The Planner’s explanation that the refrigerator edge blocks the arm is explicitly a hypothesis (R0448), although the crowded opening and repeated reaching motions are consistent with access difficulty (R0230–R0232; video R0055–R0067, **187.65–231.8 s**).
+
+### 5. Base repositioning initially faces the door, then manual turns restore shelf access
+
+The robot withdraws its hand successfully at step 19 and reaches a new base waypoint at step 20 (R0234, R0241). However, the resulting view faces the **inside of the open door**, rather than the target shelf (R0244–R0246). Successful waypoint navigation therefore does not equal a useful manipulation pose.
+
+The next two full-body skill calls do not grasp anything (R0248, R0255). The video shows the hand lingering near the door panel around **235.5–261.25 s** (R0068–R0075), matching the Planner’s recognition of poor orientation (R0450–R0453).
+
+Three explicit turning commands at steps 23–25 progressively reveal the shelf and wedge (R0262, R0269, R0276; images R0265, R0272, R0279–R0281). Corresponding video views show the interior returning around **268.6–272.3 s** (R0077–R0078). This is a meaningful recovery of viewing and approach geometry, though not yet ingredient acquisition.
+
+### 6. A detected lemon grasp and extraction are followed by loss
+
+Step 26 brings the hand close to the wedge without a detected grasp (R0283–R0288). During the next individual arm-skill execution, **step 27**, the tool reports:
+
+- `grasp_obj:"lemon_wedge"`
+- `grasp_contact:true`
+- `grasped:true`
+- `held_apart:true`
+- gripper position approximately 0.01 (R0290).
+
+The wedge is no longer on its original shelf and is visible beside the wrist/hand assembly (R0293–R0295). Video frames show it moving out with the arm around **298.05–305.4 s** (R0085–R0087).
+
+However, **“securely grasped” is stronger than the visual evidence warrants**. The green wedge appears alongside the exterior of the wrist assembly, rather than unambiguously clamped between the fingertips. The tool supports a detected grasp/contact state; it does not establish robust retention under subsequent movement. The Planner nevertheless describes it as secure and continues the same arm skill to carry it toward the lemonade (R0462).
+
+By **step 28**, endpoint contact, grasp, and held-apart flags are false, the gripper is nearly fully closed, and the lemon is still not in the cup (R0297–R0298). In the video, the green object appears below the wrist near the lower arm at **309.1 s**, then disappears from the visible hand area by **312.75 s** (R0088–R0089). Together, these observations strongly support **loss after extraction**, but not a precise release instant or confirmed landing location.
+
+### 7. Recovery does not reacquire the wedge
+
+The Planner recognizes the loss and allows two further arm-skill calls (R0463–R0464). Steps 29–30 show no detected grasp or contact and no lemon placement (R0304–R0305, R0311–R0312). The late video mainly shows the robot remaining near the open refrigerator, without a demonstrated return to the glass or successful reacquisition (R0090–R0099, **316.45–349.55 s**).
+
+A tiny green feature near the bottom edge of a final image prompts a tentative floor-object interpretation (R0315, R0465). The depth lookup instead returns approximately **[4.4565, −1.0341, 1.4471]**, near hand height rather than establishing a floor location. The Planner acknowledges this localization failure (R0416, R0466).
+
+The run finishes as `stuck`. Final grading has **ice1 in cup, ice2 not in cup, lemon not in cup, success false** (R0312–R0313, R0419–R0420). The saved summary is a historical report, not an independent verification stage.
+
+## Explanations, competing evidence, and unresolved issues
+
+- **Refrigerator access/orientation difficulty is well supported; a specific collision mechanism is not.** Repeated unsuccessful reaches, the failed scripted approach, and later improvement after turning support an unfavorable approach configuration. However, successful nearby hand motions and eventual extraction argue against absolute unreachability. Shelf/door interference, arm configuration, localization error, and policy behavior remain competing explanations (R0206, R0227, R0244–R0288).
+
+- **Retention failure is better supported than a completely fictitious pickup.** The wedge visibly leaves the shelf with the arm, and step 27 reports contact and grasp. Its unusual wrist-adjacent position leaves open whether it was marginally pinched, supported against another robot surface, or otherwise insufficiently retained. Slip, commanded release, or contact during movement cannot be distinguished without intra-call controls and force/contact evidence (R0085–R0089, R0290, R0297).
+
+- **Repeated full-task continuation sometimes preserves unproductive behavior.** Bowl revisits, door-facing execution, and post-loss calls make no new task progress. Nevertheless, continuation also eventually produces ice placement and lemon extraction, so repetition was not uniformly ineffective. All 20 supplied VLA calls end at `status:"cap"` with 40 chunks/320 applied steps; their `ok:true` values do not certify task completion (e.g., R0108, R0129, R0255, R0290, R0311).
+
+- **Ice grading reversals remain unexplained.** Physical settling near a containment boundary, transient object movement, or feedback/state effects could explain them. The evidence does not identify which. Raw `vla_desync` flags also lack sufficient documented semantics to establish a causal fault; notably, the step-14 ice reversal occurs with that flag false (R0360–R0372).
+
+## Final synthesis
+
+This run **placed one ice cube, struggled to transition and align at the refrigerator, eventually extracted the lemon wedge, then lost it before delivery and failed to reacquire it**. The decisive unresolved physical failure is retention after extraction; the preceding access problems consumed many attempts but were partly overcome.
+
+Narrowly supported precautions are to distinguish **detected grasp from stable retention**, verify useful shelf-facing geometry after navigation, and avoid treating repeated capped skill completions or isolated containment flags as proof of durable progress. The evidence does not support a specific grip-force adjustment, collision fix, or recovery coordinate.

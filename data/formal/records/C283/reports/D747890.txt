@@ -1,0 +1,100 @@
+# C283 trajectory diagnosis
+
+## Task and evidence limits
+
+The task required opening the blender, placing the tomato, chili pepper and onion inside, replacing the lid, and pressing power (R0001).
+
+The evidence supports **successful tomato acquisition followed by a persistent stall beside a still-covered blender**, not successful ingredient loading or blending. This assessment separates camera observations, skill diagnostics, Planner choices and benchmark grading.
+
+The supplied video frames span 0–64.95 seconds. Their exact correspondence to tool steps is unknown; frame zero is not guaranteed to be the reset state (R0002–R0003). Images are low-resolution and frequently arm-occluded. There is no continuous wrist/depth record, contact-force evidence or precise object geometry. Consequently, exact contact mechanics and any brief hidden events cannot be established. Historical Planner statements and its final report are interpretations, not independent verification.
+
+## Chronological process and important findings
+
+### 1. Initial inspection and limited viewpoint adjustment
+
+At tool step 0, the arm obscured much of the blender and ingredient area. Another supplied view showed the gray lid covering the blender (R0104–R0106). The early video likewise shows substantial arm occlusion at 0–1.35 seconds (R0004–R0006). All three ingredient-placement predicates and `blender_on` were false (R0102).
+
+The Planner identified occlusion, read historical guidance, and chose a small backward base movement (R0144–R0146; R0164–R0166). The movement returned `ok: true`, with approximately 0.047 m displacement in negative world Y (R0108, step 1). The command’s `forward: -0.3` should not be interpreted as a measured 0.3 m translation.
+
+The updated views exposed more of the blender while leaving ingredients partly obscured (R0111–R0113). Three back-projected pixels returned valid coordinates clustered near `[2.8334, -0.5167, 1.4117]` (R0148–R0149). The Planner called these lid samples (R0167), but coordinate validity alone does not establish semantic identity or grasp suitability.
+
+**Normal progress:** inspection, a bounded viewpoint change and successful geometric sampling occurred. No task-placement progress was recorded at this stage (R0109).
+
+### 2. First full-task skill: ingredient approach and tomato acquisition, without lid removal
+
+The Planner delegated the entire original instruction to `rldx_skill`; it did not issue a separate lid-opening command or pass the sampled coordinates as explicit skill arguments (R0150).
+
+The video shows:
+
+- **2.75–4.1 s:** the arm moves aside enough to reveal the upright blender with its gray lid and a blue-rimmed ingredient plate to its right (R0008–R0010).
+- **4.8–13 s:** the arm works around the plate, with the grasp area substantially occluded (R0011–R0023).
+- **13.65–20.5 s:** the arm rises and moves toward the blender’s upper side. No clearly separated lid or unobstructed open mouth is visible (R0024–R0034).
+
+These are video observations, not exact boundaries of the first call.
+
+At the first skill endpoint, tool step 2, diagnostics reported tomato grasp/contact and a `peak_lift` of 0.437. The call applied 320 action steps and stopped at its 40-chunk cap, with `ok: true` and `status: "cap"` (R0115). A close view shows the red tomato near the robot, beside the lid; the chili pepper and onion remain visible on the plate (R0119). The lid still appears to cover the jar (R0120).
+
+Thus, **tomato acquisition is supported by both images and diagnostics**, while placement is not: all four task-progress predicates remained false (R0116). The tool’s successful return was not task completion.
+
+### 3. Three continuations preserve the grasp but do not advance the task
+
+After the first call, the Planner explicitly continued to preserve the tomato grasp (R0170). It subsequently acknowledged that placement was unconfirmed, then that the lid was still closed, but chose further identical full-task calls because contact remained stable (R0171–R0172).
+
+| Endpoint | Skill behavior | Observed/task state |
+|---|---|---|
+| **Step 3** | Another 320 steps; capped; tomato grasp/contact true; reported peak lift 0.077 (R0122) | Tomato remains beside the covering lid; no placement or power predicate true (R0126–R0127, R0123). |
+| **Step 4** | Another 320 steps; capped; tomato grasp/contact true; peak lift 0.029 (R0129) | Close view still shows tomato outside, lid covering the blender, and chili/onion on the plate (R0133); predicates remain false (R0130). |
+| **Step 5** | Another 320 steps; capped; tomato grasp/contact true; peak lift 0.023 (R0136) | Final close view again shows the tomato outside beside the lid and the other ingredients on the plate (R0140); all predicates remain false (R0137). |
+
+The four invocations therefore applied **1,280 skill action steps** in total. They were repeated calls to the same skill with the same prompt, not four independently specified subgoal plans. There was no intervening manual arm correction, explicit lid-opening recovery or reset in the supplied trace (R0150–R0157).
+
+The video independently shows prolonged low-progress behavior: after roughly **20.5 s**, the arm stays near the blender’s upper side with small posture changes through **64.95 s**, rather than performing distinct loading, lid-setting or button-press sequences (R0034–R0099). The stall is apparent over this interval, but its exact onset and call boundary cannot be fixed.
+
+The robot was not literally motionless. Endpoint poses and reported base drift change across calls; base drift was 0.004, 0.027, 0.013 and 0.010 m respectively (R0115, R0122, R0129, R0136). These changes did not produce a verified task-state transition.
+
+### 4. Termination without recovery
+
+The Planner eventually described the behavior as repeatedly holding the tomato against the closed blender, saved a report, and ended with status `stuck` (R0173; R0158–R0161).
+
+That is a Planner termination decision. Independently, the final benchmark state reports:
+
+- Tomato, chili pepper and onion placement: **false**
+- Blender on: **false**
+- Overall success: **false**  
+  (R0137–R0138, step 5)
+
+The report-writing and finish calls did not perform further manipulation or verification.
+
+## Explanations, competing evidence and unresolved issues
+
+### Most supported interpretation: grasp progress failed to become prerequisite progress
+
+The skill acquired an ingredient while the required opening remained covered, then failed to transition to opening or loading. This conflicts with the requested “open, then place” sequence (R0001; R0119–R0120).
+
+**Conditionally**, holding the tomato may have constrained the available lid-manipulation behavior, producing a sequencing deadlock. However, the record does not expose the skill’s internal plan or prove that an occupied gripper made opening impossible. The exact intended action during the stall remains unknown.
+
+### Closed-lid obstruction is plausible, but “jammed against the lid” is unverified
+
+The repeated tomato–lid proximity, covered jar and absent placement support an obstruction interpretation (R0126–R0127, R0133, R0140). The Planner also described contact against the closed blender (R0173).
+
+But the grasp-contact flags identify tomato contact, not a measured tomato–lid collision. Without force or precise geometry, the evidence cannot distinguish physical blocking from poor alignment, an unproductive control posture, or failure to select the next action. There is no basis for claiming a particular jam, collision force or damaged mechanism.
+
+### Continuation was initially reasonable but did not resolve the stall
+
+The first call produced genuine acquisition progress, so another call could plausibly have completed transport or opening. This counters an interpretation that every continuation was baseless.
+
+Later, however, the Planner had repeated false progress predicates and images of the unchanged prerequisite, and explicitly recognized the closed lid before the final continuation (R0123, R0130; R0171–R0172). The observed weakness was **using continued grasp/contact as sufficient reason to continue despite no opening or placement progress**.
+
+Historical guidance favored preserving contact-positive continuity (R0145), and the Planner’s explanations are consistent with that influence. This does not establish that the guidance caused the stall or that interrupting the skill would have succeeded.
+
+### Alternative contributing factors remain unproven
+
+- **Perception or access difficulty:** initial occlusion was substantial, but later endpoint views revealed the lid and held tomato. Persistent total blindness is therefore unsupported.
+- **Execution budget:** every call hit its cap, but three further calls produced no verified semantic progress. A cap alone neither proves failure nor supports assuming more time would solve it.
+- **Synchronization or base motion:** offline raw records show `vla_desync: true` before skill execution and false afterward, with no reported base clipping (R0143, R0147, R0151–R0157). These fields do not establish a synchronization or reach-limit cause.
+
+## Final synthesis
+
+The run progressed through inspection, a small stance adjustment and tomato acquisition, then remained in a **held-tomato/covered-blender state**. Repeated full-task continuations maintained the grasp but did not achieve lid removal, ingredient placement or power activation. No recovery was demonstrated before termination.
+
+The narrowly supported avoidance lesson is to distinguish **retained contact** from **advancing task prerequisites** when deciding whether to continue. Repeatedly unchanged lid and placement states warrant reassessment rather than treating grasp flags as sufficient progress. The evidence does not justify a specific release, forceful lid maneuver or manual motion prescription.
